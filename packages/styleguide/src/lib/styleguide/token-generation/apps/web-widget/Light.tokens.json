@@ -1,0 +1,417 @@
+{
+	"$description": "Webitel Widget tokens (prefix Widget/) — mode: Webitel (default). Values resolved; DS / Color Palette aliases noted in $description.",
+	"Widget": {
+		"Semantic": {
+			"Roles": {
+				"accent": {
+					"$type": "color",
+					"$value": "#0F198A",
+					"$description": "alias: Color Palette: indigo/700"
+				},
+				"primary": {
+					"$type": "color",
+					"$value": "#D5E3F6",
+					"$description": "alias: Color Palette: blue/100"
+				},
+				"secondary": {
+					"$type": "color",
+					"$value": "#F0F1F5",
+					"$description": "alias: Color Palette: gray/50"
+				}
+			},
+			"Derived": {
+				"accent-disabled": {
+					"$type": "color",
+					"$value": "#BABFF7",
+					"$description": "alias: Color Palette: indigo/150"
+				},
+				"accent-hover": {
+					"$type": "color",
+					"$value": "#0D1573",
+					"$description": "alias: Color Palette: indigo/750"
+				},
+				"accent-pressed": {
+					"$type": "color",
+					"$value": "#0A115C",
+					"$description": "alias: Color Palette: indigo/800"
+				},
+				"accent-subtle": {
+					"$type": "color",
+					"$value": "#E8EAFC",
+					"$description": "alias: Color Palette: indigo/50"
+				},
+				"on-accent": {
+					"$type": "color",
+					"$value": "#FFFFFF",
+					"$description": "alias: Color Palette: gray/0"
+				},
+				"on-primary": {
+					"$type": "color",
+					"$value": "#0A0B0F",
+					"$description": "alias: Color Palette: gray/950"
+				},
+				"on-secondary": {
+					"$type": "color",
+					"$value": "#0A0B0F",
+					"$description": "alias: Color Palette: gray/950"
+				}
+			},
+			"Gap": {
+				"2xs": {
+					"$type": "dimension",
+					"$value": "4px",
+					"$description": "alias: DS: Primitive/Sizes/Gap/2xs"
+				},
+				"sm": {
+					"$type": "dimension",
+					"$value": "16px",
+					"$description": "alias: DS: Primitive/Sizes/Gap/sm"
+				},
+				"xs": {
+					"$type": "dimension",
+					"$value": "8px",
+					"$description": "alias: DS: Primitive/Sizes/Gap/xs"
+				}
+			},
+			"Padding": {
+				"2xs": {
+					"$type": "dimension",
+					"$value": "4px",
+					"$description": "alias: DS: Primitive/Sizes/Paddings/2xs"
+				},
+				"md": {
+					"$type": "dimension",
+					"$value": "24px",
+					"$description": "alias: DS: Primitive/Sizes/Paddings/md"
+				},
+				"sm": {
+					"$type": "dimension",
+					"$value": "16px",
+					"$description": "alias: DS: Primitive/Sizes/Paddings/sm"
+				},
+				"xs": {
+					"$type": "dimension",
+					"$value": "8px",
+					"$description": "alias: DS: Primitive/Sizes/Paddings/xs"
+				}
+			},
+			"Radius": {
+				"2xl": {
+					"$type": "dimension",
+					"$value": "24px"
+				},
+				"full": {
+					"$type": "dimension",
+					"$value": "9999px"
+				},
+				"lg": {
+					"$type": "dimension",
+					"$value": "8px",
+					"$description": "alias: DS: Primitive/Sizes/Border-radius/lg"
+				},
+				"xl": {
+					"$type": "dimension",
+					"$value": "16px",
+					"$description": "alias: DS: Primitive/Sizes/Border-radius/xl"
+				}
+			}
+		},
+		"Components": {
+			"ActionCard": {
+				"Colors": {
+					"background": {
+						"$type": "color",
+						"$value": "#F8FAFC"
+					},
+					"borderColor": {
+						"$type": "color",
+						"$value": "#E0E3EB",
+						"$description": "alias: Widget/Components/Widget/Colors/borderColor"
+					}
+				},
+				"Sizes": {
+					"gap": {
+						"$type": "dimension",
+						"$value": "16px",
+						"$description": "alias: Widget/Semantic/Gap/sm"
+					},
+					"padding": {
+						"$type": "dimension",
+						"$value": "16px",
+						"$description": "alias: Widget/Semantic/Padding/sm"
+					}
+				}
+			},
+			"Avatar": {
+				"Colors": {
+					"background": {
+						"$type": "color",
+						"$value": "#E8EAFC",
+						"$description": "alias: Widget/Semantic/Derived/accent-subtle"
+					},
+					"textColor": {
+						"$type": "color",
+						"$value": "#0F198A",
+						"$description": "alias: Widget/Semantic/Roles/accent"
+					}
+				}
+			},
+			"Bubble": {
+				"Colors": {
+					"Operator": {
+						"background": {
+							"$type": "color",
+							"$value": "#D5E3F6",
+							"$description": "alias: Widget/Semantic/Roles/primary"
+						},
+						"textColor": {
+							"$type": "color",
+							"$value": "#0A0B0F",
+							"$description": "alias: Widget/Semantic/Derived/on-primary"
+						}
+					},
+					"User": {
+						"textColor": {
+							"$type": "color",
+							"$value": "#0A0B0F",
+							"$description": "alias: Widget/Semantic/Derived/on-secondary"
+						}
+					}
+				}
+			},
+			"Button": {
+				"Colors": {
+					"Filled": {
+						"activeBackground": {
+							"$type": "color",
+							"$value": "#0A115C",
+							"$description": "alias: Widget/Semantic/Derived/accent-pressed"
+						},
+						"background": {
+							"$type": "color",
+							"$value": "#0F198A",
+							"$description": "alias: Widget/Semantic/Roles/accent"
+						},
+						"disabledBackground": {
+							"$type": "color",
+							"$value": "#BABFF7",
+							"$description": "alias: Widget/Semantic/Derived/accent-disabled"
+						},
+						"hoverBackground": {
+							"$type": "color",
+							"$value": "#0D1573",
+							"$description": "alias: Widget/Semantic/Derived/accent-hover"
+						},
+						"textColor": {
+							"$type": "color",
+							"$value": "#FFFFFF",
+							"$description": "alias: Widget/Semantic/Derived/on-accent"
+						}
+					},
+					"Outlined": {
+						"borderColor": {
+							"$type": "color",
+							"$value": "#0F198A",
+							"$description": "alias: Widget/Semantic/Roles/accent"
+						},
+						"textColor": {
+							"$type": "color",
+							"$value": "#0F198A",
+							"$description": "alias: Widget/Semantic/Roles/accent"
+						}
+					}
+				},
+				"Send": {
+					"Colors": {
+						"iconColor": {
+							"$type": "color",
+							"$value": "#FFFFFF",
+							"$description": "alias: Widget/Semantic/Derived/on-accent"
+						}
+					}
+				}
+			},
+			"ChatClosedNotice": {
+				"Sizes": {
+					"borderRadius": {
+						"$type": "dimension",
+						"$value": "8px",
+						"$description": "alias: Widget/Semantic/Radius/lg"
+					}
+				}
+			},
+			"Dialog": {
+				"Colors": {
+					"Mask": {
+						"background": {
+							"$type": "color",
+							"$value": "#00000066"
+						}
+					}
+				}
+			},
+			"Footer": {
+				"Colors": {
+					"background": {
+						"$type": "color",
+						"$value": "#FFFFFF",
+						"$description": "alias: DS: Semantic/Color-scheme/Content/background"
+					},
+					"borderColor": {
+						"$type": "color",
+						"$value": "#E0E3EB",
+						"$description": "alias: Widget/Components/Widget/Colors/borderColor"
+					},
+					"textColor": {
+						"$type": "color",
+						"$value": "#667399",
+						"$description": "alias: DS: Semantic/Color-scheme/Text/mutedColor"
+					}
+				},
+				"Sizes": {
+					"paddingBottom": {
+						"$type": "dimension",
+						"$value": "16px",
+						"$description": "alias: Widget/Semantic/Padding/sm"
+					},
+					"paddingTop": {
+						"$type": "dimension",
+						"$value": "8px",
+						"$description": "alias: Widget/Semantic/Padding/xs"
+					}
+				}
+			},
+			"Header": {
+				"Colors": {
+					"background": {
+						"$type": "color",
+						"$value": "#0F198A",
+						"$description": "alias: Widget/Semantic/Roles/accent"
+					},
+					"borderColor": {
+						"$type": "color",
+						"$value": "#E0E3EB",
+						"$description": "alias: Widget/Components/Widget/Colors/borderColor"
+					},
+					"textColor": {
+						"$type": "color",
+						"$value": "#FFFFFF",
+						"$description": "alias: Widget/Semantic/Derived/on-accent"
+					}
+				},
+				"Sizes": {
+					"actionsGap": {
+						"$type": "dimension",
+						"$value": "4px",
+						"$description": "alias: Widget/Semantic/Gap/2xs"
+					},
+					"leftGap": {
+						"$type": "dimension",
+						"$value": "8px",
+						"$description": "alias: Widget/Semantic/Gap/xs"
+					},
+					"padding": {
+						"$type": "dimension",
+						"$value": "16px",
+						"$description": "alias: Widget/Semantic/Padding/sm"
+					}
+				}
+			},
+			"Launcher": {
+				"Colors": {
+					"Badge": {
+						"background": {
+							"$type": "color",
+							"$value": "#E54C4C",
+							"$description": "alias: DS: Components/Badge/Colors/Error/background"
+						},
+						"borderColor": {
+							"$type": "color",
+							"$value": "#FFFFFF",
+							"$description": "alias: DS: Semantic/Color-scheme/Content/background"
+						},
+						"textColor": {
+							"$type": "color",
+							"$value": "#FFFFFF",
+							"$description": "alias: DS: Semantic/Color-scheme/Base/Typography/text-on-brand-color"
+						}
+					},
+					"background": {
+						"$type": "color",
+						"$value": "#0F198A",
+						"$description": "alias: Widget/Semantic/Roles/accent"
+					},
+					"hoverBackground": {
+						"$type": "color",
+						"$value": "#0D1573",
+						"$description": "alias: Widget/Semantic/Derived/accent-hover"
+					},
+					"iconColor": {
+						"$type": "color",
+						"$value": "#FFFFFF",
+						"$description": "alias: Widget/Semantic/Derived/on-accent"
+					}
+				},
+				"Sizes": {
+					"size": {
+						"$type": "dimension",
+						"$value": "60px"
+					}
+				}
+			},
+			"Popup": {
+				"Colors": {
+					"background": {
+						"$type": "color",
+						"$value": "#FFFFFF",
+						"$description": "alias: DS: Semantic/Color-scheme/Content/background"
+					},
+					"borderColor": {
+						"$type": "color",
+						"$value": "#E0E3EB",
+						"$description": "alias: Widget/Components/ActionCard/Colors/borderColor"
+					},
+					"iconColor": {
+						"$type": "color",
+						"$value": "#1F222E",
+						"$description": "alias: DS: Semantic/Color-scheme/Base/Typography/text-main-color"
+					},
+					"textColor": {
+						"$type": "color",
+						"$value": "#1F222E",
+						"$description": "alias: DS: Semantic/Color-scheme/Base/Typography/text-main-color"
+					}
+				}
+			},
+			"Widget": {
+				"Colors": {
+					"background": {
+						"$type": "color",
+						"$value": "#FFFFFF",
+						"$description": "alias: DS: Semantic/Color-scheme/Content/background"
+					},
+					"borderColor": {
+						"$type": "color",
+						"$value": "#E0E3EB",
+						"$description": "alias: DS: Semantic/Color-scheme/Content/borderColor"
+					}
+				},
+				"Sizes": {
+					"borderRadius": {
+						"$type": "dimension",
+						"$value": "24px",
+						"$description": "alias: Widget/Semantic/Radius/2xl"
+					},
+					"height": {
+						"$type": "dimension",
+						"$value": "700px"
+					},
+					"width": {
+						"$type": "dimension",
+						"$value": "400px"
+					}
+				}
+			}
+		}
+	}
+}
