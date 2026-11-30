@@ -12,16 +12,12 @@ Webitel і реєструє те, що їй передали.
 
 ```ts
 import WebitelUiLean from '@webitel/ui-sdk/lean';
-import WtBadge from '@webitel/ui-sdk/components/wt-badge/wt-badge.vue';
 import WtButton from '@webitel/ui-sdk/components/wt-button/wt-button.vue';
-import WtLoader from '@webitel/ui-sdk/components/wt-loader/wt-loader.vue';
-import PButton from 'primevue/button';
 import Tooltip from 'primevue/tooltip';
 import { en } from 'primelocale/js/en.js';
 
 app.use(WebitelUiLean, {
-	components: { WtButton, WtLoader, WtBadge },
-	primevueComponents: { PButton },
+	components: { WtButton },
 	directives: { tooltip: Tooltip },
 	locale: en,
 });
@@ -39,10 +35,12 @@ app.use(WebitelUiLean, {
 
 ## На що зважати
 
-- **Дочірні компоненти.** Компоненти ui-sdk рендерять дочірні компоненти за
-  глобальним іменем, без імпорту. Тому їх теж треба передати: напр. `WtButton`
-  потребує `WtLoader`, `WtBadge` і `PButton`. Якщо щось пропущено, Vue в dev-режимі
-  попередить `Failed to resolve component`.
+- **Дочірні компоненти.** Передавати треба лише ті компоненти, які застосунок
+  рендерить напряму. Компоненти, що самі імпортують свої дочірні (`wt-button`,
+  `wt-badge`), тягнуть їх за собою. Частина старіших компонентів ще рендерить
+  дочірні за глобальним іменем, без імпорту — тоді ці дочірні теж треба
+  передати, а краще додати їхній імпорт у сам компонент. Якщо щось пропущено,
+  Vue в dev-режимі попередить `Failed to resolve component`.
 - **Глобальний CSS** (змінні styleguide, типографіка, Tailwind, шрифти)
   lean-версія не підключає — це робить застосунок.
 - **Тема PrimeVue** та сама, що й у стандартному плагіні: обидва беруть її з

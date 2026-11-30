@@ -5,7 +5,7 @@ Date: 2026-11-26
 ## Status
 
 Accepted. Task: [WEB-25](https://webitel.atlassian.net/browse/WEB-25).
-Entry: `src/install-lean.ts`, shared PrimeVue options: `src/plugins/primevue/primevue.options.ts`,
+Entry: `src/install.lean.ts`, shared PrimeVue options: `src/plugins/primevue/primevue.options.ts`,
 docs: `docs/pages/packages/ui-sdk/plugins/lean-install.md`.
 
 ## Context
@@ -64,17 +64,21 @@ app.use(WebitelUiLean, {
 - `createPrimevueOptions({ locale })` and `withCompatMode()` moved from
   `primevue.plugin.js` to `primevue.options.ts`. Both the default plugin and the
   lean entry use them, so the theme has one source.
-- `package.json` exports `./lean` and lists `src/install-lean.ts` in `files`.
+- `package.json` exports `./lean` and lists `src/install.lean.ts` in `files`.
 - Global CSS, fonts and icons stay the app's job.
 
 ## Consequences
 
 - **The default plugin behaves as before**; only where its PrimeVue options come
   from changed.
-- **The app lists child components itself.** ui-sdk components render children
-  by global name without importing them (`WtButton` renders `wt-loader` and
-  `p-button`), so a lean app must register those too. Vue warns in dev about
-  any it misses.
+- **Components import their own children.** A lean app registers only the
+  components it renders directly; the bundler pulls in the rest. Many ui-sdk
+  components still render children by global name (as `wt-button` did with
+  `wt-loader` and `p-button`); for those the app has to register the children
+  too, and Vue warns in dev about any it misses. They move to explicit imports
+  as lean apps start using them; `wt-button` and `wt-badge` already have.
+  A dependency map inside the lean entry was rejected: it would make the bundler
+  pull in every component again.
 - **`wt-icon` still loads the whole icon sprite** (266 icons, ~113 KB gzip)
   through `assets/icons`. Letting a lean app register only its icons is a
   separate change.
@@ -83,6 +87,8 @@ app.use(WebitelUiLean, {
 
 ## Enforcement
 
+- A component renders its children through imports, not global names, so it
+  works in lean apps without extra registration.
 - The theme for both entries comes from `createPrimevueOptions()` only; a theme
   change goes into `primevue.options.ts`, not into either entry.
 - New global setup in the default plugin (a plugin, a provide) needs a decision

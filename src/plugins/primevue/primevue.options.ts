@@ -1,8 +1,8 @@
 import type { PrimeVueConfiguration } from 'primevue/config';
 import type { Component } from 'vue';
-import WebitelTheme from './theme/webitel-theme.js';
+import WebitelTheme from './theme/webitel-theme';
 
-// [Claude] PrimeVue settings shared by the full plugin (primevue.plugin.js) and the lean install (src/install-lean.ts), so both render the same Webitel theme.
+// [Claude] PrimeVue settings shared by the full plugin (primevue.plugin.js) and the lean install (src/install.lean.ts), so both render the same Webitel theme.
 export const createPrimevueOptions = ({
 	locale,
 }: {
