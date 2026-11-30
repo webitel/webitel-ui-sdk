@@ -47,3 +47,5 @@ app.use(WebitelUiLean, {
   lean-версія не підключає — це робить застосунок.
 - **Тема PrimeVue** та сама, що й у стандартному плагіні: обидва беруть її з
   `src/plugins/primevue/primevue.options.ts`.
+
+Чому окрема точка входу і що розглядали замість неї — [ADR 0003](../../../../adr/0003-lean-install-entry.md).
