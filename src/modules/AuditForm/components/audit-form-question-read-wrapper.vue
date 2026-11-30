@@ -30,12 +30,12 @@
           {{ question.question }}
         </p>
       </div>
-      <wt-hint
+      <wt-icon
         v-if="question.description"
-        @click.stop
-      >
-        <span class="audit-form-question-read__description">{{ question.description }}</span>
-      </wt-hint>
+        :color="IconColor.INFO"
+        icon="rounded-info"
+        size="sm"
+      />
     </header>
     <section class="audit-form-question-read-content">
       <component
@@ -78,7 +78,7 @@ import { EngineAuditQuestionType } from '@webitel/api-services/gen/models';
 import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { WtDivider, WtHint, WtIcon } from '../../../components';
+import { WtDivider, WtIcon } from '../../../components';
 import { IconColor } from '../../../enums';
 import isEmpty from '../../../scripts/isEmpty.js';
 import AuditFormAnswerEditingInfo from './form-answers/answer-editing-info/audit-form-answer-editing-info.vue';
@@ -191,13 +191,6 @@ const resetAnswer = () => {
 
 .audit-form-question-read__critical-violation-icon {
   flex-shrink: 0;
-}
-
-.audit-form-question-read__description {
-  display: block;
-  max-width: 200px;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 
 .audit-form-question-read-content {
