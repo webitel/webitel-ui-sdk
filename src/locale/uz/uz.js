@@ -478,6 +478,8 @@ export default {
 	},
 	validation: {
 		hourRange: "Soatlar 00 dan 23 gacha bo'lishi kerak",
+		timerangeEndNotEqualStart:
+			"Tugash vaqti boshlanish vaqtiga teng bo'lishi mumkin emas",
 		timerangeStartLessThanEnd:
 			'"Dan" vaqti "Gacha" vaqtidan kech bo\'lishi mumkin emas',
 		timerangeNotIntersect:

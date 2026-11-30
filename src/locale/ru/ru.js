@@ -473,6 +473,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Часы должны быть от 00 до 23',
+		timerangeEndNotEqualStart:
+			'Время окончания не может совпадать со временем начала',
 		timerangeStartLessThanEnd: 'Время От не может быть больше чем До',
 		timerangeNotIntersect:
 			'Временные интервалы в один день не могут пересекаться',

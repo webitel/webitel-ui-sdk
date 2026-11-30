@@ -478,6 +478,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Orele trebuie să fie între 00 și 23',
+		timerangeEndNotEqualStart:
+			'Ora de sfârșit nu poate fi egală cu ora de început',
 		timerangeStartLessThanEnd:
 			'Ora "De la" nu poate fi mai târzie decât "Până la"',
 		timerangeNotIntersect:

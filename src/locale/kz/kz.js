@@ -474,6 +474,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Сағат 00-ден 23-ке дейін болуы керек',
+		timerangeEndNotEqualStart:
+			'Аяқталу уақыты басталу уақытына тең болмауы керек',
 		timerangeStartLessThanEnd:
 			'"Бастап" уақыты "Дейін" уақытынан кеш болмауы керек',
 		timerangeNotIntersect:

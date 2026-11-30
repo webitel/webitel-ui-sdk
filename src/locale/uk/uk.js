@@ -472,6 +472,7 @@ export default {
 	},
 	validation: {
 		hourRange: 'Години мають бути від 00 до 23',
+		timerangeEndNotEqualStart: 'Час кінця не може дорівнювати часу початку',
 		timerangeStartLessThanEnd: 'Час Від не може бути більший ніж До',
 		timerangeNotIntersect: 'Інтервали часу в один день не можуть перетинатися',
 		required: "Обов'язкове поле",

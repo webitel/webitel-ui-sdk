@@ -471,6 +471,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Las horas deben estar entre 00 y 23',
+		timerangeEndNotEqualStart:
+			'La hora de fin no puede ser igual a la hora de inicio',
 		timerangeStartLessThanEnd:
 			'La hora "Desde" no puede ser posterior a "Hasta"',
 		timerangeNotIntersect:
