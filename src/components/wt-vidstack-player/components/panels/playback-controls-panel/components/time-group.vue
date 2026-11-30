@@ -1,5 +1,5 @@
 <template>
-  <div class="time-group">
+  <div class="time-group typo-body-2">
     <media-time v-if="props.countdown" type="current" remainder />
 
     <template v-else>
@@ -24,11 +24,6 @@ const props = withDefaults(
 
 <style  scoped>
 .time-group {
-  font-family: 'Montserrat', monospace;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16px;
-  text-transform: none;
   display: flex;
   align-items: center;
   gap: var(--spacing-2xs);
