@@ -1,5 +1,6 @@
 /** Raw Figma "Design Tokens" export shape (a recursive tree of groups and leaf tokens). */
-export type TokenType = 'color' | 'number' | 'string';
+/** `dimension` is the W3C design-token type for sizes with a unit ("16px"); Figma's own export uses `number` instead. */
+export type TokenType = 'color' | 'number' | 'string' | 'dimension';
 
 export interface FigmaColorValue {
 	colorSpace?: string;
