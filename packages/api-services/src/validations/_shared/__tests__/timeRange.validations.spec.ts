@@ -24,10 +24,17 @@ describe('getTimeRangeDuration', () => {
 		],
 		[
 			{
-				start: 700,
-				end: 600,
+				start: 1320,
+				end: 360,
 			},
-			0,
+			480,
+		],
+		[
+			{
+				start: 1320,
+				end: 0,
+			},
+			120,
 		],
 		[
 			{
@@ -57,6 +64,17 @@ describe('setTimeRangeDuration', () => {
 			start: 540,
 			end: 660,
 		});
+	});
+
+	it('wraps end past midnight', () => {
+		const range = {
+			start: 1320,
+			end: 1380,
+		};
+
+		setTimeRangeDuration(range, 480);
+
+		expect(range.end).toBe(360);
 	});
 
 	it('counts from 0 when start is unset', () => {
