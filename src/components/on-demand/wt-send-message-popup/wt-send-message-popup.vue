@@ -42,6 +42,10 @@ import { useI18n } from 'vue-i18n';
 import { useEventBus } from '../../../composables';
 import { WtChatEmoji } from '../..';
 
+import WtButton from '../../wt-button/wt-button.vue';
+import WtPopup from '../../wt-popup/wt-popup.vue';
+import WtTextarea from '../../wt-textarea/wt-textarea.vue';
+
 interface ChatItem {
 	id: string;
 	protocol: string;

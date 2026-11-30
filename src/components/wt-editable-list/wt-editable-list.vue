@@ -64,6 +64,10 @@ import { computed, ref, useSlots } from 'vue';
 import { IconAction } from '../../enums';
 import { useTableEmpty } from '../../modules/TableComponentModule/composables/useTableEmpty';
 import type { SortOrder } from '../../scripts/sortQueryAdapters';
+import WtActionBar from '../wt-action-bar/wt-action-bar.vue';
+import WtEmpty from '../wt-empty/wt-empty.vue';
+import WtIconAction from '../wt-icon-action/wt-icon-action.vue';
+import WtTable from '../wt-table/wt-table.vue';
 
 const rows = defineModel<Row[]>({
 	default: () => [],

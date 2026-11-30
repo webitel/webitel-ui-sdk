@@ -32,7 +32,9 @@
 
 <script setup lang="ts">
 import type { RadioButtonProps } from 'primevue/radiobutton';
+import PRadio from 'primevue/radiobutton';
 import { computed, useSlots } from 'vue';
+import WtLabel from '../wt-label/wt-label.vue';
 
 /**
  * @emits {string | number | boolean | object} input - Fires when radio is selected. Emits the "value" prop

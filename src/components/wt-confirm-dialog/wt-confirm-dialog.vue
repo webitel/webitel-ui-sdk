@@ -52,6 +52,9 @@
 <script setup>
 import { ref, useAttrs } from 'vue';
 
+import WtButton from '../wt-button/wt-button.vue';
+import WtPopup from '../wt-popup/wt-popup.vue';
+
 const props = defineProps({
 	title: {
 		type: String,

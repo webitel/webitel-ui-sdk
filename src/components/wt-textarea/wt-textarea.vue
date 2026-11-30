@@ -10,7 +10,7 @@
       :disabled="disabled"
       :for="name"
       :required="required"
-      :invalid="invalid"
+      :invalid="invalid ?? undefined"
       v-bind="labelProps"
     >
       <!-- @slot Custom input label -->
@@ -27,7 +27,7 @@
         ref="textarea-wrapper"
         v-model="model"
         :placeholder="placeholder || label"
-        :invalid="invalid"
+        :invalid="invalid ?? undefined"
         :disabled="disabled"
         :rows="rows"
         :auto-resize="autoresize"
@@ -53,6 +53,7 @@
 <script setup lang="ts">
 import type { SuperCompatibleRegleFieldStatus } from '@regle/core';
 import type { TextareaProps } from 'primevue/textarea';
+import PTextarea from 'primevue/textarea';
 import { computed, onMounted, ref, toRef, useSlots, useTemplateRef } from 'vue';
 import { ComponentSize, MessageVariant } from '../../enums';
 import { useValidation } from '../../mixins/validationMixin/useValidation';
@@ -60,6 +61,9 @@ import type {
 	CompatCustomValidator,
 	VuelidateFieldLike,
 } from '../../mixins/validationMixin/vuelidate/useVuelidateValidation';
+import type { PrimevueInstance } from '../_internals/types/PrimevueInstance';
+import WtLabel from '../wt-label/wt-label.vue';
+import WtMessage from '../wt-message/wt-message.vue';
 
 /**
  * @emits {string} input - Fires when textarea value changes. Emits value
@@ -214,12 +218,19 @@ const handleInput = () => {
 const checkTextareaHeight = async () => {
 	if (!props.autoresize) return;
 
-	const textareaEl = textareaWrapperRef.value?.$el;
+	// [Claude] PrimeVue's published instance types don't declare `$el`.
+	const textareaEl = (textareaWrapperRef.value as PrimevueInstance | null)?.$el;
+
+	// [Claude] Same result as before for a missing element, where both sides were undefined.
+	if (!textareaEl) {
+		isScrollHidden.value = true;
+		return;
+	}
 
 	// firstly textarea renders widths are equal, then clientHeight changes for 2px by primevue extra space
 	if (
-		textareaEl?.scrollHeight === textareaEl?.clientHeight ||
-		textareaEl?.scrollHeight === textareaEl?.clientHeight + 2
+		textareaEl.scrollHeight === textareaEl.clientHeight ||
+		textareaEl.scrollHeight === textareaEl.clientHeight + 2
 	) {
 		isScrollHidden.value = true;
 	} else {

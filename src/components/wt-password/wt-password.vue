@@ -4,7 +4,7 @@
       v-bind="shownLabelProps"
       :disabled="disabled"
       :for="inputId"
-      :invalid="invalid"
+      :invalid="invalid ?? undefined"
     >
       <slot
         name="label"
@@ -19,7 +19,7 @@
         ref="password"
         v-model="shownValue"
         :disabled="disabled"
-        :invalid="invalid"
+        :invalid="invalid ?? undefined"
         :placeholder="placeholder || shownLabel"
         :toggle-mask="false"
         :feedback="false"
@@ -67,6 +67,9 @@
 <script setup lang="ts">
 import type { SuperCompatibleRegleFieldStatus } from '@regle/core';
 import type { PasswordProps } from 'primevue';
+import PInputGroup from 'primevue/inputgroup';
+import PInputGroupAddon from 'primevue/inputgroupaddon';
+import PPassword from 'primevue/password';
 import type { InputHTMLAttributes } from 'vue';
 import { computed, ref, toRefs, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -80,6 +83,8 @@ import { generatePassword } from '../../scripts/generatePassword';
 import { useInputControl } from '../_internals/composables';
 import WtCopyAction from '../wt-copy-action/wt-copy-action.vue';
 import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
+import WtLabel from '../wt-label/wt-label.vue';
+import WtMessage from '../wt-message/wt-message.vue';
 
 /** native attrs are omitted: keeping them overflows prop inference (TS2590) */
 interface WtPasswordProps

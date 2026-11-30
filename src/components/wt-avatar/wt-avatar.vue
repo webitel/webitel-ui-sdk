@@ -28,10 +28,12 @@
 </template>
 
 <script setup>
+import PAvatar from 'primevue/avatar';
 import { computed } from 'vue';
-
 import defaultAvatar from '../../assets/components/atoms/wt-avatar/default-avatar.svg';
 import AbstractUserStatus from '../../enums/AbstractUserStatus/AbstractUserStatus.enum.js';
+import WtBadge from '../wt-badge/wt-badge.vue';
+import WtIcon from '../wt-icon/wt-icon.vue';
 
 const props = defineProps({
 	/**

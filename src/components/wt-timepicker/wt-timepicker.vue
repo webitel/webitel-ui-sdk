@@ -5,7 +5,7 @@
   >
     <wt-label
       v-if="label || !noLabel"
-      :invalid="invalid"
+      :invalid="invalid ?? undefined"
       v-bind="labelProps"
     >
       <!-- @slot Custom input label -->
@@ -34,7 +34,7 @@
         v-if="isHour"
         v-model:model-value="hour"
         :disabled="disabled"
-        :label="labelHours"
+        :label="labelHours ?? undefined"
         :v="v"
         :regle-validation="regleValidation"
         :custom-validators="customValidators"
@@ -45,7 +45,7 @@
         v-if="isMin"
         v-model:model-value="min"
         :disabled="disabled"
-        :label="labelMin"
+        :label="labelMin ?? undefined"
         :min-value="hour ? -1 : 0"
         :max-value="60"
         :v="v"
@@ -57,7 +57,7 @@
         v-if="isSec"
         v-model:model-value="sec"
         :disabled="disabled"
-        :label="labelSec"
+        :label="labelSec ?? undefined"
         :min-value="min ? -1 : 0"
         :max-value="60"
         :v="v"
@@ -87,6 +87,10 @@ import type {
 	CompatCustomValidator,
 	VuelidateFieldLike,
 } from '../../mixins/validationMixin/vuelidate/useVuelidateValidation';
+
+import WtLabel from '../wt-label/wt-label.vue';
+import WtMessage from '../wt-message/wt-message.vue';
+import WtTimeInput from '../wt-time-input/wt-time-input.vue';
 
 // const SEC_IN_DAY = 60 * 60 * 24;
 const SEC_IN_HOUR = 60 * 60;

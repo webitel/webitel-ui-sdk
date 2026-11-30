@@ -58,8 +58,8 @@
 
 <script lang="ts" setup>
 import type { ButtonProps } from 'primevue';
+import PButton from 'primevue/button';
 import { computed, inject, ref, toRef, useAttrs, watch } from 'vue';
-
 import {
 	ButtonColor,
 	ButtonVariant,
@@ -69,6 +69,7 @@ import {
 import type { BadgeSeverity } from '../wt-badge-new/types/WtBadge';
 import WtBadge from '../wt-badge-new/wt-badge.vue';
 import WtIcon from '../wt-icon/wt-icon.vue';
+import WtLoader from '../wt-loader/wt-loader.vue';
 
 const primevueSizeMap: Record<string, string> = {
 	[ComponentSize.XS]: 'extra-small',

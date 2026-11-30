@@ -5,7 +5,9 @@
 <script setup lang="ts">
 import type { DividerProps } from 'primevue';
 
-interface Props extends DividerProps {
+import PDivider from 'primevue/divider';
+
+export interface Props extends DividerProps {
 	variant?: 'horizontal' | 'vertical';
 }
 
