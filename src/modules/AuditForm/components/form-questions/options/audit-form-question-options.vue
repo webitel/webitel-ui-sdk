@@ -57,6 +57,7 @@
         :label="$t('webitelUI.auditForm.allowNa.label')"
         :selected="answerModel?.score"
         value="na"
+        @update:selected="updateAnswer"
       />
     </div>
     <div v-else>Unknown mode: {{ mode }}</div>
