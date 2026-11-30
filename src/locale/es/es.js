@@ -688,6 +688,10 @@ export default {
 			option: 'Opción | Opciones',
 			score: 'Puntuación | Puntuaciones',
 			addQuestion: 'Añadir criterio',
+			addGroup: 'Añadir grupo',
+			groupName: 'Nombre del grupo',
+			dropCriteriaHint:
+				'Arrastre los criterios aquí o haga clic en AÑADIR CRITERIO.',
 			answerType: 'Tipo de respuesta',
 			type: {
 				options: 'Opciones',
@@ -695,7 +699,20 @@ export default {
 				yes: 'Seleccionar "Sí"',
 			},
 			criticalViolation: 'Violación crítica',
+			allowNa: {
+				label: 'N/A',
+				hint: 'Permite marcar este criterio como No aplicable. No se tendrá en cuenta en la puntuación ni en la puntuación máxima.',
+			},
 			clearSelection: 'Limpiar selección',
+			validations: {
+				noNegativeMaxScore: 'La puntuación máxima debe ser 0 o superior.',
+				noNegativeOptions:
+					'Al menos una opción debe tener una puntuación de 0 o superior.',
+			},
+			weight: {
+				label: 'Peso',
+				hint: 'Multiplica la puntuación en el total. Por defecto es 1: una puntuación de 5 cuenta como 5. Con peso 2, la misma puntuación cuenta como 10, y el máximo del criterio también se duplica.',
+			},
 		},
 		deleteConfirmationPopup: {
 			title: 'Confirmar eliminación',

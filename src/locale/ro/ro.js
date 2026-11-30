@@ -694,6 +694,10 @@ export default {
 			option: 'Opțiune | Opțiuni',
 			score: 'Scor | Scoruri',
 			addQuestion: 'Adaugă criteriu',
+			addGroup: 'Adaugă grup',
+			groupName: 'Numele grupului',
+			dropCriteriaHint:
+				'Trageți criteriile aici sau faceți clic pe ADAUGĂ CRITERIU.',
 			answerType: 'Tip răspuns',
 			type: {
 				options: 'Opțiuni',
@@ -701,7 +705,20 @@ export default {
 				yes: 'Selectează "Da"',
 			},
 			criticalViolation: 'Încălcare critică',
+			allowNa: {
+				label: 'N/A',
+				hint: 'Permite marcarea acestui criteriu ca Neaplicabil. Nu va fi luat în calcul nici în scor, nici în punctajul maxim.',
+			},
 			clearSelection: 'Șterge selecția',
+			validations: {
+				noNegativeMaxScore: 'Scorul maxim trebuie să fie 0 sau mai mare.',
+				noNegativeOptions:
+					'Cel puțin o opțiune trebuie să aibă scorul 0 sau mai mare.',
+			},
+			weight: {
+				label: 'Pondere',
+				hint: 'Înmulțește scorul în total. Implicit este 1: un scor de 5 contează ca 5. Cu ponderea 2, același scor contează ca 10, iar maximul criteriului se dublează și el.',
+			},
 		},
 		deleteConfirmationPopup: {
 			title: 'Confirmă ștergerea',
