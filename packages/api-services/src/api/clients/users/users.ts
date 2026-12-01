@@ -1,7 +1,8 @@
 import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
 import deepCopy from 'deep-copy';
 
-import { SearchUsersQueryParams } from '../../../gen-wire';
+import { UserStatus } from '../../../enums';
+import { getUsers, SearchUsersQueryParams } from '../../../gen-wire';
 import {
 	getDefaultGetListResponse,
 	getDefaultGetParams,
@@ -66,6 +67,20 @@ const toWireListFields = (fields?: string[]) =>
 		),
 	];
 
+const mapUserStatusToWire = ({ userStatus, ...params }: ApiParams) =>
+	userStatus === UserStatus.Deactivated
+		? {
+				...params,
+				deleted: true,
+			}
+		: params;
+
+// [Claude] the backend keeps the user status in deleted_at, which it omits for an active user
+const withDeactivated = (item: ApiParams) => ({
+	...item,
+	deactivated: !!item.deletedAt,
+});
+
 const getUsersList = async (params: ApiParams) => {
 	const listFieldsToSend = getShallowFieldsToSendFromZodSchema(
 		SearchUsersQueryParams,
@@ -85,6 +100,7 @@ const getUsersList = async (params: ApiParams) => {
 			q: params.q ?? params.search,
 			fields: toWireListFields(params.fields),
 		}),
+		mapUserStatusToWire,
 		sanitizeToWire(listFieldsToSend),
 		camelToSnake(),
 		generateUrl(baseUrl),
@@ -100,6 +116,7 @@ const getUsersList = async (params: ApiParams) => {
 		return {
 			items: applyTransform(items, [
 				mergeEach(defaultObject),
+				(items: ApiParams[]) => items.map(withDeactivated),
 			]),
 			next,
 		};
@@ -145,7 +162,7 @@ const itemResponseHandler = (item: ApiParams) => {
 			},
 		];
 	}
-	return copy;
+	return withDeactivated(copy);
 };
 
 // [Claude] add/update responses echo license as `{ id }` only (see preRequestHandler) — take names from the sent item
@@ -219,6 +236,14 @@ const addUser = async ({
 		camelToSnake([
 			'profile',
 		]),
+		// [Claude] a user created as Deactivated: any non-zero deleted_at deactivates it
+		(item: ApiParams) =>
+			itemInstance.deactivated
+				? {
+						...item,
+						deleted_at: '1',
+					}
+				: item,
 	]);
 	const url = applyTransform(baseUrl, [
 		addQueryParamsToUrl(
@@ -296,6 +321,34 @@ const patchUser = async ({ changes, id }: PatchItemParams) => {
 				'profile',
 			]),
 		]);
+	} catch (err) {
+		throw applyTransform(err, [
+			notify,
+		]);
+	}
+};
+
+// [Claude] the backend keeps the user status in deleted_at: any non-zero value deactivates the user, 0 activates
+const setUserDeactivated = async ({
+	id,
+	deactivated,
+}: {
+	id: string;
+	deactivated: boolean;
+}) => {
+	try {
+		// [Claude] deleted_at is int64, so the generated ApiInputUser types it as a string
+		await getUsers().updateUser2(
+			id,
+			{
+				deleted_at: deactivated ? '1' : '0',
+			},
+			{
+				fields: [
+					'deleted_at',
+				],
+			},
+		);
 	} catch (err) {
 		throw applyTransform(err, [
 			notify,
@@ -394,6 +447,7 @@ export const UsersAPI = {
 	delete: deleteUser,
 	getLookup: getUsersLookup,
 	patchUserPresence,
+	setUserDeactivated,
 	generateTotpUrl: generateUserTotpUrl,
 	logoutUser,
 	logoutMultipleUsers,

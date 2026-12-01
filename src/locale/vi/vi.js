@@ -1,4 +1,4 @@
-import { AccessMode } from '@webitel/api-services/enums';
+import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
@@ -233,6 +233,11 @@ export default {
 		leavingAt: 'Rời lúc',
 		offeringAt: 'Đề xuất lúc',
 		startedAt: 'Bắt đầu',
+		userStatus: {
+			userStatus: 'Trạng thái người dùng',
+			[UserStatus.Active]: 'Đang hoạt động',
+			[UserStatus.Deactivated]: 'Đã vô hiệu hóa',
+		},
 		triggerJobState: {
 			[EngineTriggerJobState.Idle]: 'Nghỉ',
 			[EngineTriggerJobState.Active]: 'Hoạt động',
@@ -828,6 +833,9 @@ export default {
 			},
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
+			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
 			},
 			action: 'Hoạt động',
 			object: ({ linked }) => {
