@@ -27,7 +27,7 @@ export interface WebitelKbInputSpace {
 	/** Lifecycle state; unspecified keeps the current one, active on create. */
 	state?: WebitelKbSpaceState;
 	/**
-	 * Team ids the space is bound to as default operator visibility;
+	 * Team ids the space is bound to as default agent visibility;
 	 * the set replaces the current binding, empty removes it.
 	 */
 	teamIds?: string[];

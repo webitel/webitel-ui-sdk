@@ -4,8 +4,8 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
-import type { WfmExecuteForecastCalculationResponseForecast } from './wfmExecuteForecastCalculationResponseForecast';
+import type { ExecuteForecastCalculationResponseForecast } from './executeForecastCalculationResponseForecast';
 
 export interface WfmExecuteForecastCalculationResponse {
-	items?: WfmExecuteForecastCalculationResponseForecast[];
+	items?: ExecuteForecastCalculationResponseForecast[];
 }

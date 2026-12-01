@@ -40,4 +40,8 @@ export type ThreadManagementSearchLeftParams = {
 	 * Page number (1-based).
 	 */
 	page?: number;
+	/**
+	 * Filter by thread IDs (the real thread id, see Thread.thread_id).
+	 */
+	ids?: string[];
 };

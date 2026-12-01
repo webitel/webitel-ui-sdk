@@ -11,11 +11,14 @@ import type {
 	WfmCreateWorkingScheduleResponse,
 	WfmDeleteWorkingScheduleResponse,
 	WfmReadWorkingScheduleForecastResponse,
+	WfmReadWorkingSchedulePlannedResponse,
 	WfmReadWorkingScheduleResponse,
 	WfmSearchWorkingScheduleResponse,
 	WfmUpdateWorkingScheduleAddAgentsResponse,
+	WfmUpdateWorkingScheduleBlockOutsideActivityResponse,
 	WfmUpdateWorkingScheduleRemoveAgentResponse,
 	WfmUpdateWorkingScheduleResponse,
+	WfmUpdateWorkingScheduleStateResponse,
 } from '../_models';
 import { WfmWorkingScheduleState } from '../_models';
 
@@ -143,6 +146,15 @@ export const getWorkingScheduleServiceSearchWorkingScheduleResponseMock = (
 				undefined,
 			]),
 			end_time_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			etag: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
 						min: 10,
@@ -412,6 +424,15 @@ export const getWorkingScheduleServiceCreateWorkingScheduleResponseMock = (
 				undefined,
 			]),
 			end_time_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			etag: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
 						min: 10,
@@ -702,6 +723,15 @@ export const getWorkingScheduleServiceReadWorkingScheduleResponseMock = (
 				}),
 				undefined,
 			]),
+			etag: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
 			extra_skills: faker.helpers.arrayElement([
 				Array.from(
 					{
@@ -901,6 +931,281 @@ export const getWorkingScheduleServiceUpdateWorkingScheduleRemoveAgentResponseMo
 		...overrideResponse,
 	});
 
+export const getWorkingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityResponseMock =
+	(
+		overrideResponse: Partial<
+			Extract<WfmUpdateWorkingScheduleBlockOutsideActivityResponse, object>
+		> = {},
+	): WfmUpdateWorkingScheduleBlockOutsideActivityResponse => ({
+		item: faker.helpers.arrayElement([
+			{
+				agents: faker.helpers.arrayElement([
+					Array.from(
+						{
+							length: faker.number.int({
+								min: 1,
+								max: 10,
+							}),
+						},
+						(_, i) => i + 1,
+					).map(() => ({
+						id: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						name: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+					})),
+					undefined,
+				]),
+				block_outside_activity: faker.helpers.arrayElement([
+					faker.datatype.boolean(),
+					undefined,
+				]),
+				calendar: faker.helpers.arrayElement([
+					{
+						id: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						name: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+					},
+					undefined,
+				]),
+				created_at: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				created_by: faker.helpers.arrayElement([
+					{
+						id: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						name: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+					},
+					undefined,
+				]),
+				domain_id: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				end_date_at: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				end_time_at: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				etag: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				extra_skills: faker.helpers.arrayElement([
+					Array.from(
+						{
+							length: faker.number.int({
+								min: 1,
+								max: 10,
+							}),
+						},
+						(_, i) => i + 1,
+					).map(() => ({
+						id: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						name: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+					})),
+					undefined,
+				]),
+				id: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				name: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				start_date_at: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				start_time_at: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				state: faker.helpers.arrayElement([
+					faker.helpers.arrayElement(Object.values(WfmWorkingScheduleState)),
+					undefined,
+				]),
+				team: faker.helpers.arrayElement([
+					{
+						id: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						name: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+					},
+					undefined,
+				]),
+				total_agents: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				updated_at: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				updated_by: faker.helpers.arrayElement([
+					{
+						id: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						name: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+					},
+					undefined,
+				]),
+			},
+			undefined,
+		]),
+		...overrideResponse,
+	});
+
 export const getWorkingScheduleServiceReadWorkingScheduleForecastResponseMock =
 	(
 		overrideResponse: Partial<
@@ -908,45 +1213,380 @@ export const getWorkingScheduleServiceReadWorkingScheduleForecastResponseMock =
 		> = {},
 	): WfmReadWorkingScheduleForecastResponse => ({
 		items: faker.helpers.arrayElement([
-			{
-				[faker.string.alphanumeric(5)]: {
-					forecast: faker.helpers.arrayElement([
-						Array.from(
-							{
-								length: faker.number.int({
-									min: 1,
-									max: 10,
-								}),
-							},
-							(_, i) => i + 1,
-						).map(() => ({
-							agents: faker.helpers.arrayElement([
-								faker.string.alpha({
-									length: {
-										min: 10,
-										max: 20,
-									},
-								}),
-								undefined,
-							]),
-							hour: faker.helpers.arrayElement([
-								faker.string.alpha({
-									length: {
-										min: 10,
-										max: 20,
-									},
-								}),
-								undefined,
-							]),
-						})),
-						undefined,
-					]),
+			Array.from(
+				{
+					length: faker.number.int({
+						min: 1,
+						max: 10,
+					}),
 				},
-			},
+				(_, i) => i + 1,
+			).map(() => ({
+				agents: faker.helpers.arrayElement([
+					faker.number.int(),
+					undefined,
+				]),
+				date: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				start_at: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+			})),
 			undefined,
 		]),
 		...overrideResponse,
 	});
+
+export const getWorkingScheduleServiceReadWorkingSchedulePlannedResponseMock = (
+	overrideResponse: Partial<
+		Extract<WfmReadWorkingSchedulePlannedResponse, object>
+	> = {},
+): WfmReadWorkingSchedulePlannedResponse => ({
+	days: faker.helpers.arrayElement([
+		Array.from(
+			{
+				length: faker.number.int({
+					min: 1,
+					max: 10,
+				}),
+			},
+			(_, i) => i + 1,
+		).map(() => ({
+			agents: faker.helpers.arrayElement([
+				faker.number.int(),
+				undefined,
+			]),
+			date: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+		})),
+		undefined,
+	]),
+	slots: faker.helpers.arrayElement([
+		Array.from(
+			{
+				length: faker.number.int({
+					min: 1,
+					max: 10,
+				}),
+			},
+			(_, i) => i + 1,
+		).map(() => ({
+			agents: faker.helpers.arrayElement([
+				faker.number.int(),
+				undefined,
+			]),
+			start_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+		})),
+		undefined,
+	]),
+	...overrideResponse,
+});
+
+export const getWorkingScheduleServiceUpdateWorkingScheduleStateResponseMock = (
+	overrideResponse: Partial<
+		Extract<WfmUpdateWorkingScheduleStateResponse, object>
+	> = {},
+): WfmUpdateWorkingScheduleStateResponse => ({
+	filled_days: faker.helpers.arrayElement([
+		faker.number.int(),
+		undefined,
+	]),
+	item: faker.helpers.arrayElement([
+		{
+			agents: faker.helpers.arrayElement([
+				Array.from(
+					{
+						length: faker.number.int({
+							min: 1,
+							max: 10,
+						}),
+					},
+					(_, i) => i + 1,
+				).map(() => ({
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				})),
+				undefined,
+			]),
+			block_outside_activity: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
+				undefined,
+			]),
+			calendar: faker.helpers.arrayElement([
+				{
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
+			created_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			created_by: faker.helpers.arrayElement([
+				{
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
+			domain_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			end_date_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			end_time_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			etag: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			extra_skills: faker.helpers.arrayElement([
+				Array.from(
+					{
+						length: faker.number.int({
+							min: 1,
+							max: 10,
+						}),
+					},
+					(_, i) => i + 1,
+				).map(() => ({
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				})),
+				undefined,
+			]),
+			id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			name: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			start_date_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			start_time_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			state: faker.helpers.arrayElement([
+				faker.helpers.arrayElement(Object.values(WfmWorkingScheduleState)),
+				undefined,
+			]),
+			team: faker.helpers.arrayElement([
+				{
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
+			total_agents: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			updated_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			updated_by: faker.helpers.arrayElement([
+				{
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
+		},
+		undefined,
+	]),
+	...overrideResponse,
+});
 
 export const getWorkingScheduleServiceUpdateWorkingScheduleResponseMock = (
 	overrideResponse: Partial<
@@ -1064,6 +1704,15 @@ export const getWorkingScheduleServiceUpdateWorkingScheduleResponseMock = (
 				undefined,
 			]),
 			end_time_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			etag: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
 						min: 10,
@@ -1383,6 +2032,35 @@ export const getWorkingScheduleServiceUpdateWorkingScheduleRemoveAgentMockHandle
 		);
 	};
 
+export const getWorkingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityMockHandler =
+	(
+		overrideResponse?:
+			| WfmUpdateWorkingScheduleBlockOutsideActivityResponse
+			| ((
+					info: Parameters<Parameters<typeof http.patch>[1]>[0],
+			  ) =>
+					| Promise<WfmUpdateWorkingScheduleBlockOutsideActivityResponse>
+					| WfmUpdateWorkingScheduleBlockOutsideActivityResponse),
+		options?: RequestHandlerOptions,
+	) => {
+		return http.patch(
+			'*/wfm/lookups/working_schedules/:id/block_outside_activity',
+			async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
+				return HttpResponse.json(
+					overrideResponse !== undefined
+						? typeof overrideResponse === 'function'
+							? await overrideResponse(info)
+							: overrideResponse
+						: getWorkingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityResponseMock(),
+					{
+						status: 200,
+					},
+				);
+			},
+			options,
+		);
+	};
+
 export const getWorkingScheduleServiceReadWorkingScheduleForecastMockHandler = (
 	overrideResponse?:
 		| WfmReadWorkingScheduleForecastResponse
@@ -1402,6 +2080,62 @@ export const getWorkingScheduleServiceReadWorkingScheduleForecastMockHandler = (
 						? await overrideResponse(info)
 						: overrideResponse
 					: getWorkingScheduleServiceReadWorkingScheduleForecastResponseMock(),
+				{
+					status: 200,
+				},
+			);
+		},
+		options,
+	);
+};
+
+export const getWorkingScheduleServiceReadWorkingSchedulePlannedMockHandler = (
+	overrideResponse?:
+		| WfmReadWorkingSchedulePlannedResponse
+		| ((
+				info: Parameters<Parameters<typeof http.get>[1]>[0],
+		  ) =>
+				| Promise<WfmReadWorkingSchedulePlannedResponse>
+				| WfmReadWorkingSchedulePlannedResponse),
+	options?: RequestHandlerOptions,
+) => {
+	return http.get(
+		'*/wfm/lookups/working_schedules/:id/planned',
+		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+			return HttpResponse.json(
+				overrideResponse !== undefined
+					? typeof overrideResponse === 'function'
+						? await overrideResponse(info)
+						: overrideResponse
+					: getWorkingScheduleServiceReadWorkingSchedulePlannedResponseMock(),
+				{
+					status: 200,
+				},
+			);
+		},
+		options,
+	);
+};
+
+export const getWorkingScheduleServiceUpdateWorkingScheduleStateMockHandler = (
+	overrideResponse?:
+		| WfmUpdateWorkingScheduleStateResponse
+		| ((
+				info: Parameters<Parameters<typeof http.patch>[1]>[0],
+		  ) =>
+				| Promise<WfmUpdateWorkingScheduleStateResponse>
+				| WfmUpdateWorkingScheduleStateResponse),
+	options?: RequestHandlerOptions,
+) => {
+	return http.patch(
+		'*/wfm/lookups/working_schedules/:id/state',
+		async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
+			return HttpResponse.json(
+				overrideResponse !== undefined
+					? typeof overrideResponse === 'function'
+						? await overrideResponse(info)
+						: overrideResponse
+					: getWorkingScheduleServiceUpdateWorkingScheduleStateResponseMock(),
 				{
 					status: 200,
 				},
@@ -1445,6 +2179,9 @@ export const getWorkingScheduleServiceMock = () => [
 	getWorkingScheduleServiceReadWorkingScheduleMockHandler(),
 	getWorkingScheduleServiceUpdateWorkingScheduleAddAgentsMockHandler(),
 	getWorkingScheduleServiceUpdateWorkingScheduleRemoveAgentMockHandler(),
+	getWorkingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityMockHandler(),
 	getWorkingScheduleServiceReadWorkingScheduleForecastMockHandler(),
+	getWorkingScheduleServiceReadWorkingSchedulePlannedMockHandler(),
+	getWorkingScheduleServiceUpdateWorkingScheduleStateMockHandler(),
 	getWorkingScheduleServiceUpdateWorkingScheduleMockHandler(),
 ];

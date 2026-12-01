@@ -14,6 +14,12 @@ export interface WebitelImProviderV1ProviderSendContactRequest {
 	email?: string;
 	external_user_id?: string;
 	gate_id?: string;
+	/**
+	 * Internal message context for per-recipient delivery status tracking.
+	 *
+	 * Internal message UUID
+	 */
+	message_id?: string;
 	name?: string;
 	phone_number?: string;
 	reply_to_external_id?: string;
@@ -22,5 +28,6 @@ export interface WebitelImProviderV1ProviderSendContactRequest {
 	 * show a per-message sender. Empty means "use the gate's own name".
 	 */
 	sender_name?: string;
+	thread_id?: string;
 	type?: WebitelImProviderV1ProviderType;
 }
