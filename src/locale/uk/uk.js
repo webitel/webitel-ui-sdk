@@ -611,6 +611,9 @@ export default {
 			offline: 'Оффлайн',
 			breakOut: 'Примусова перерва',
 		},
+		actionBarNew: {
+			moreTabs: ({ named }) => `Ще вкладок: ${named('count')}`,
+		},
 		iconAction: {
 			hints: {
 				[IconAction.DELETE]: ({ linked }) => linked('reusable.delete'),
@@ -649,6 +652,9 @@ export default {
 				},
 				[IconAction.UPLOAD]: ({ linked }) => linked('reusable.upload'),
 				[IconAction.LOGOUT]: 'Завершити сеанси',
+				[IconAction.COPY]: ({ linked }) => linked('reusable.copy'),
+				[IconAction.EXPORT]: ({ linked }) => linked('reusable.export'),
+				[IconAction.RESET_MEMBERS]: 'Скинути учасників',
 			},
 		},
 		errorPages: {

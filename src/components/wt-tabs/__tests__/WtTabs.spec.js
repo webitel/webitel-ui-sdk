@@ -146,4 +146,52 @@ describe('WtTabs', () => {
 		});
 		expect(wrapper.findAll('.wt-tab').length).toBe(multiTabs.length);
 	});
+
+	it('uses md typography by default', () => {
+		const wrapper = shallowMount(WtTabs, {
+			props: {
+				tabs,
+			},
+		});
+		expect(wrapper.classes()).toContain('wt-tabs--md');
+		expect(wrapper.find('.wt-tab').classes()).toContain('typo-body-1-bold');
+	});
+
+	it('applies sm size class and typography', () => {
+		const wrapper = shallowMount(WtTabs, {
+			props: {
+				tabs,
+				size: 'sm',
+			},
+		});
+		expect(wrapper.classes()).toContain('wt-tabs--sm');
+		expect(wrapper.find('.wt-tab').classes()).toContain('typo-body-2-bold');
+	});
+
+	it('marks a tab as clipped when its text overflows', async () => {
+		const scrollWidth = vi
+			.spyOn(HTMLElement.prototype, 'scrollWidth', 'get')
+			.mockReturnValue(200);
+		const clientWidth = vi
+			.spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+			.mockReturnValue(100);
+
+		const wrapper = shallowMount(WtTabs, {
+			props: {
+				tabs,
+				size: 'sm',
+			},
+		});
+		wrapper.vm.checkClippedTabs();
+		expect(wrapper.vm.clippedTabs).toEqual({
+			tab1: true,
+		});
+
+		scrollWidth.mockReturnValue(100);
+		wrapper.vm.checkClippedTabs();
+		expect(wrapper.vm.clippedTabs).toEqual({});
+
+		scrollWidth.mockRestore();
+		clientWidth.mockRestore();
+	});
 });

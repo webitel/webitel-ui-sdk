@@ -1,3 +1,4 @@
+export { provideActionBarNew } from '../components/wt-action-bar-new/actionBarNewContext';
 export * from './useCachedInterval/useCachedInterval';
 export * from './useCachedItemInstanceName/useCachedItemInstanceName';
 export * from './useCard/useCardComponent';

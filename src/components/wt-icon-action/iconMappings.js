@@ -25,4 +25,6 @@ export const WtIconActionIconMappings = Object.freeze({
 	[IconAction.CHAT]: 'chat',
 	[IconAction.UPLOAD]: 'upload',
 	[IconAction.LOGOUT]: 'logout',
+	[IconAction.COPY]: 'copy',
+	[IconAction.EXPORT]: 'export-exel',
 });
