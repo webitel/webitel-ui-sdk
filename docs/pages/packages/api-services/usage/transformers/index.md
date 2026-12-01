@@ -17,25 +17,67 @@ const result = applyTransform(data, [
 
 ## camelToSnake
 
-Convert camelCase to snake_case.
+Convert object keys from camelCase to snake_case, at every depth. Returns a transformer.
 
 ```js
 import { camelToSnake } from '@webitel/api-services/api/transformers';
 
-// => camel_case
-camelToSnake('camelCase');
+// => { user_id: 1, fields: ['first_name'] }
+camelToSnake()({ userId: 1, fields: ['firstName'] });
 ```
+
+Takes the same options as [`snakeToCamel`](#snaketocamel), except `strictSegments`.
 
 ## snakeToCamel
 
-Convert snake_case to camelCase.
+Convert object keys from snake_case to camelCase, at every depth. Returns a transformer.
 
 ```js
 import { snakeToCamel } from '@webitel/api-services/api/transformers';
 
-// => snakeCase
-snakeToCamel('snake_case');
+// => { userId: 1, tags: ['vipCustomer'] }
+snakeToCamel()({ user_id: 1, tags: ['vip_customer'] });
 ```
+
+By default string items of arrays are converted too, and only `x_y` pairs of lowercase letters are joined, so `a_b_c` becomes `aB_c`.
+
+### Options
+
+Pass the `skipKeys` array, or an options object. Every option is opt-in: leaving one out keeps the default above.
+
+| Option | Type | Default | Effect |
+| --- | --- | --- | --- |
+| `skipKeys` | `string[]` | `[]` | Keys copied as-is, key and value, at any depth. |
+| `convertArrayValues` | `boolean \| string[]` | `true` | `false`: keys only, string items of arrays stay. A list of keys: convert string items only in arrays under those keys. |
+| `stopPaths` | `string[]` | `[]` | Dot paths of source keys whose value is copied as-is; the key itself is still converted. Array indices are left out, so `items.raw_data` matches every item. |
+| `strictSegments` | `boolean` | `false` | `snakeToCamel` only: convert every segment, so `a_b_c` becomes `aBC`. |
+
+```js
+// same as before: skip `variables`, key and value
+snakeToCamel(['variables']);
+
+// keys only; keep `variables`' contents, but convert its key
+// => { variableSetEvent: { threadId: 't-1', variables: { customer_name: 'Ann' } }, tags: ['vip_customer'] }
+snakeToCamel({
+  convertArrayValues: false,
+  stopPaths: ['variable_set_event.variables'],
+})({
+  variable_set_event: { thread_id: 't-1', variables: { customer_name: 'Ann' } },
+  tags: ['vip_customer'],
+});
+
+// convert string items only under `fields`
+// => { fields: ['first_name'], tags: ['vipCustomer'] }
+camelToSnake({ convertArrayValues: ['fields'] })({
+  fields: ['firstName'],
+  tags: ['vipCustomer'],
+});
+
+// => { aBC: 1 }
+snakeToCamel({ strictSegments: true })({ a_b_c: 1 });
+```
+
+The same options are taken by `objSnakeToCamel`, `objCamelToSnake` and `objCamelToKebab` from `@webitel/api-services/utils`. The `CaseConvertOptions` type is exported from there too.
 
 ## generateUrl
 
