@@ -383,7 +383,7 @@ export const ThreadManagementSearchResponse = zod
 													})
 													.optional()
 													.describe(
-														'DeliveryError is a provider\'s delivery failure, e.g. {code: "403", message: "bot was blocked by the user"}.',
+														'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
 													),
 												member: zod
 													.object({
@@ -1677,6 +1677,12 @@ export const ThreadManagementSearchResponse = zod
 							.string()
 							.optional()
 							.describe('Thread subject or title.'),
+						thread_id: zod
+							.string()
+							.optional()
+							.describe(
+								"Thread identifier. Set by SearchLeft only, where id is the caller's\nmembership-period id and thread_id is the thread itself. Empty elsewhere: use id.",
+							),
 						type: zod
 							.enum([
 								'UNKNOWN',
@@ -2168,7 +2174,7 @@ export const ThreadManagementCreateResponse = zod
 											})
 											.optional()
 											.describe(
-												'DeliveryError is a provider\'s delivery failure, e.g. {code: "403", message: "bot was blocked by the user"}.',
+												'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
 											),
 										member: zod
 											.object({
@@ -3441,6 +3447,12 @@ export const ThreadManagementCreateResponse = zod
 					.optional()
 					.describe('User-specific settings for this thread.'),
 				subject: zod.string().optional().describe('Thread subject or title.'),
+				thread_id: zod
+					.string()
+					.optional()
+					.describe(
+						"Thread identifier. Set by SearchLeft only, where id is the caller's\nmembership-period id and thread_id is the thread itself. Empty elsewhere: use id.",
+					),
 				type: zod
 					.enum([
 						'UNKNOWN',
@@ -3694,6 +3706,12 @@ export const ThreadManagementSearchLeftQueryParams = zod.object({
 			'Maximum number of threads to return per page.\nMust be greater than 0 and less than or equal to 100.',
 		),
 	page: zod.int().optional().describe('Page number (1-based).'),
+	ids: zod
+		.array(zod.string())
+		.optional()
+		.describe(
+			'Filter by thread IDs (the real thread id, see Thread.thread_id).',
+		),
 });
 
 export const threadManagementSearchLeftResponseItemsItemChannelTypeDefault = `THREAD_CHANNEL_TYPE_UNSPECIFIED`;
@@ -4000,7 +4018,7 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												})
 												.optional()
 												.describe(
-													'DeliveryError is a provider\'s delivery failure, e.g. {code: "403", message: "bot was blocked by the user"}.',
+													'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
 												),
 											member: zod
 												.object({
@@ -5280,6 +5298,12 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 						.optional()
 						.describe('User-specific settings for this thread.'),
 					subject: zod.string().optional().describe('Thread subject or title.'),
+					thread_id: zod
+						.string()
+						.optional()
+						.describe(
+							"Thread identifier. Set by SearchLeft only, where id is the caller's\nmembership-period id and thread_id is the thread itself. Empty elsewhere: use id.",
+						),
 					type: zod
 						.enum([
 							'UNKNOWN',
@@ -5738,7 +5762,7 @@ export const ThreadManagementGetResponse = zod
 									})
 									.optional()
 									.describe(
-										'DeliveryError is a provider\'s delivery failure, e.g. {code: "403", message: "bot was blocked by the user"}.',
+										'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
 									),
 								member: zod
 									.object({
@@ -6969,6 +6993,12 @@ export const ThreadManagementGetResponse = zod
 			.optional()
 			.describe('User-specific settings for this thread.'),
 		subject: zod.string().optional().describe('Thread subject or title.'),
+		thread_id: zod
+			.string()
+			.optional()
+			.describe(
+				"Thread identifier. Set by SearchLeft only, where id is the caller's\nmembership-period id and thread_id is the thread itself. Empty elsewhere: use id.",
+			),
 		type: zod
 			.enum([
 				'UNKNOWN',

@@ -2,16 +2,25 @@ import type { WfmShiftTemplate } from '@webitel/api-services/gen/models';
 import { z } from 'zod';
 
 import {
+	dayMinuteSchema,
 	getTimeRangeErrors,
+	refineTimeRangeEndNotEqualStart,
 	type TimeRange,
-	timeRangeSchema,
 } from '../_shared/timeRange.validations';
 import type { ZodShape } from '../types';
 
 /**
- * [Claude] each row is a part of the shift within a day: start < end, both in minutes
+ * [Claude] each row is a part of the shift, in minutes of the day; it may cross
+ * midnight (22:00–06:00), so only start = end is rejected, under `end`
  */
-const shiftTemplateTimesSchema = z.array(timeRangeSchema).min(1);
+const shiftTemplateTimeSchema = z
+	.object({
+		start: dayMinuteSchema,
+		end: dayMinuteSchema,
+	})
+	.superRefine(refineTimeRangeEndNotEqualStart);
+
+const shiftTemplateTimesSchema = z.array(shiftTemplateTimeSchema).min(1);
 
 /**
  * [Claude] row errors for `useTimeRangesValidation`: regle marks a row as a plain field,

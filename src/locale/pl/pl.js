@@ -474,6 +474,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Godziny muszą być od 00 do 23',
+		timerangeEndNotEqualStart:
+			'Czas zakończenia nie może być równy czasowi rozpoczęcia',
 		timerangeStartLessThanEnd: 'Czas "Od" nie może być późniejszy niż "Do"',
 		timerangeNotIntersect:
 			'Interwały czasowe w tym samym dniu nie mogą się nakładać',

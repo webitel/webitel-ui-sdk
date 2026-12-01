@@ -478,6 +478,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Giờ phải từ 00 đến 23',
+		timerangeEndNotEqualStart:
+			'Thời gian kết thúc không được bằng thời gian bắt đầu',
 		timerangeStartLessThanEnd: 'Thời gian "Từ" không được muộn hơn "Đến"',
 		timerangeNotIntersect:
 			'Các khoảng thời gian trong cùng một ngày không được chồng chéo',

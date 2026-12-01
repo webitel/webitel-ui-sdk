@@ -3081,6 +3081,15 @@ export const getThreadManagementSearchResponseMock = (
 				}),
 				undefined,
 			]),
+			thread_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
 			type: faker.helpers.arrayElement([
 				faker.helpers.arrayElement(
 					Object.values(WebitelImApiGatewayV1ThreadKind),
@@ -6371,6 +6380,15 @@ export const getThreadManagementCreateResponseMock = (
 				undefined,
 			]),
 			subject: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			thread_id: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
 						min: 10,
@@ -9719,6 +9737,15 @@ export const getThreadManagementSearchLeftResponseMock = (
 				}),
 				undefined,
 			]),
+			thread_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
 			type: faker.helpers.arrayElement([
 				faker.helpers.arrayElement(
 					Object.values(WebitelImApiGatewayV1ThreadKind),
@@ -13014,6 +13041,15 @@ export const getThreadManagementGetResponseMock = (
 		undefined,
 	]),
 	subject: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
+		undefined,
+	]),
+	thread_id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
 				min: 10,

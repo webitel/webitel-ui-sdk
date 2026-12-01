@@ -55,6 +55,8 @@ export const SearchSystemSettingQueryParams = zod.object({
 				'default_members_filter',
 				'self_assigned_call_sound_notification',
 				'record_all_calls',
+				'auto_deactivation_period',
+				'auto_deletion_period',
 				'max_login_attempts',
 				'block_login_time',
 			]),
@@ -112,6 +114,8 @@ export const SearchSystemSettingResponse = zod.object({
 						'default_members_filter',
 						'self_assigned_call_sound_notification',
 						'record_all_calls',
+						'auto_deactivation_period',
+						'auto_deletion_period',
 						'max_login_attempts',
 						'block_login_time',
 					])
@@ -167,6 +171,8 @@ export const CreateSystemSettingBody = zod.object({
 			'default_members_filter',
 			'self_assigned_call_sound_notification',
 			'record_all_calls',
+			'auto_deactivation_period',
+			'auto_deletion_period',
 			'max_login_attempts',
 			'block_login_time',
 		])
@@ -219,6 +225,8 @@ export const CreateSystemSettingResponse = zod.object({
 			'default_members_filter',
 			'self_assigned_call_sound_notification',
 			'record_all_calls',
+			'auto_deactivation_period',
+			'auto_deletion_period',
 			'max_login_attempts',
 			'block_login_time',
 		])
@@ -294,6 +302,8 @@ export const DeleteSystemSettingResponse = zod.object({
 			'default_members_filter',
 			'self_assigned_call_sound_notification',
 			'record_all_calls',
+			'auto_deactivation_period',
+			'auto_deletion_period',
 			'max_login_attempts',
 			'block_login_time',
 		])
@@ -350,6 +360,8 @@ export const ReadSystemSettingResponse = zod.object({
 			'default_members_filter',
 			'self_assigned_call_sound_notification',
 			'record_all_calls',
+			'auto_deactivation_period',
+			'auto_deletion_period',
 			'max_login_attempts',
 			'block_login_time',
 		])
@@ -410,6 +422,8 @@ export const PatchSystemSettingResponse = zod.object({
 			'default_members_filter',
 			'self_assigned_call_sound_notification',
 			'record_all_calls',
+			'auto_deactivation_period',
+			'auto_deletion_period',
 			'max_login_attempts',
 			'block_login_time',
 		])
@@ -468,6 +482,8 @@ export const UpdateSystemSettingResponse = zod.object({
 			'default_members_filter',
 			'self_assigned_call_sound_notification',
 			'record_all_calls',
+			'auto_deactivation_period',
+			'auto_deletion_period',
 			'max_login_attempts',
 			'block_login_time',
 		])

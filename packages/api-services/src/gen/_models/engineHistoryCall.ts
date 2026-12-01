@@ -10,7 +10,9 @@ import type { EngineCallHold } from './engineCallHold';
 import type { EngineEndpoint } from './engineEndpoint';
 import type { EngineHistoryCallBlindTransfer } from './engineHistoryCallBlindTransfer';
 import type { EngineHistoryCallCallForm } from './engineHistoryCallCallForm';
+import type { EngineHistoryCallEvaluationAgent } from './engineHistoryCallEvaluationAgent';
 import type { EngineHistoryCallQualityMetrics } from './engineHistoryCallQualityMetrics';
+import type { EngineHistoryCallRate } from './engineHistoryCallRate';
 import type { EngineHistoryCallVariables } from './engineHistoryCallVariables';
 import type { EngineHistoryFileJob } from './engineHistoryFileJob';
 import type { EngineLookup } from './engineLookup';
@@ -20,6 +22,7 @@ export interface EngineHistoryCall {
 	tags?: string[];
 	agent?: EngineLookup;
 	agentDescription?: string;
+	/** True when this leg is in the list of agents that can be scored for the call. */
 	allowEvaluation?: boolean;
 	amdAiLogs?: string[];
 	amdAiResult?: string;
@@ -42,6 +45,11 @@ export interface EngineHistoryCall {
 	direction?: string;
 	display?: string;
 	duration?: number;
+	/**
+	 * Agents that can be scored for the call, in bridge order.
+	 * Filled only on a root leg (no parent); empty on child legs.
+	 */
+	evaluationAgents?: EngineHistoryCallEvaluationAgent[];
 	extension?: string;
 	files?: EngineCallFile[];
 	filesJob?: EngineHistoryFileJob[];
@@ -70,9 +78,18 @@ export interface EngineHistoryCall {
 	queueBridgedAt?: string;
 	queueDurationSec?: number;
 	queueWaitSec?: number;
+	/**
+	 * Latest score: on a root leg (no parent) it is the latest score of the whole
+	 * call including transferred legs; on a child leg it is the score of that leg only.
+	 */
 	rateId?: string;
 	ratedBy?: EngineLookup;
 	ratedUser?: EngineLookup;
+	/**
+	 * All scores, oldest first: of the whole call on a root leg,
+	 * of this leg only on a child leg.
+	 */
+	rates?: EngineHistoryCallRate[];
 	reportingAt?: string;
 	reportingSec?: number;
 	result?: string;
