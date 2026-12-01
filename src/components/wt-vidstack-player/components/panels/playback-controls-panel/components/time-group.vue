@@ -24,6 +24,10 @@ const props = withDefaults(
 
 <style  scoped>
 .time-group {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  text-transform: none;
   display: flex;
   align-items: center;
   gap: var(--spacing-2xs);

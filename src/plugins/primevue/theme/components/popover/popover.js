@@ -15,7 +15,7 @@ const popover = {
 			word-break: break-word;
 			${generateWtTypographyCustomCss({
 				dt,
-				typo: WtTypography.Body1,
+				typo: WtTypography.Body2,
 			})}
 		}
 	`,

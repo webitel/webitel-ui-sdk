@@ -55,4 +55,11 @@ onMounted(() => {
   /* Agreed with @Evgeniy Trahtenberg */
   width: 100px;
 }
+
+.recording-indicator .recording-indicator__time {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+  text-transform: none;
+}
 </style>
