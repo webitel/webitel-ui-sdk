@@ -36,7 +36,7 @@ describe('CallTranscript', () => {
 		expect(wrapper.isVisible()).toBe(true);
 	});
 
-	it('deleteTranscript calls delete api and emits deleted transcript', async () => {
+	it('deleteTranscript calls delete api and emits delete with deleted transcript', async () => {
 		file = {
 			id: 'jest',
 		};
@@ -53,7 +53,7 @@ describe('CallTranscript', () => {
 		expect(CallTranscriptAPI.delete).toHaveBeenCalledWith({
 			fileId: 'jest',
 		});
-		expect(wrapper.emitted('deleted')).toEqual([
+		expect(wrapper.emitted('delete')).toEqual([
 			[
 				file,
 			],
