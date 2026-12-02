@@ -426,6 +426,7 @@ export default deepmerge(
 				sections: {
 					[AuditorSections.Scorecards]: 'Scorecards',
 					[AuditorSections.Interactions]: 'Interactions',
+					[AuditorSections.Plans]: 'Plans',
 				},
 			},
 			[WtApplication.Crm]: {
