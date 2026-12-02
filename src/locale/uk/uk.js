@@ -1,4 +1,4 @@
-import { AccessMode } from '@webitel/api-services/enums';
+import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
@@ -228,6 +228,11 @@ export default {
 		leavingAt: 'Покинуто',
 		offeringAt: 'Запропоновано',
 		startedAt: 'Початок',
+		userStatus: {
+			userStatus: 'Статус користувача',
+			[UserStatus.Active]: 'Активний',
+			[UserStatus.Deactivated]: 'Деактивований',
+		},
 		triggerJobState: {
 			[EngineTriggerJobState.Idle]: 'Неактивний',
 			[EngineTriggerJobState.Active]: 'Активний',
@@ -818,6 +823,9 @@ export default {
 			},
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
+			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
 			},
 			action: 'Дія',
 			object: ({ linked }) => {

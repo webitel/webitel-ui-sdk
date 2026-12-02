@@ -1,4 +1,4 @@
-import { AccessMode } from '@webitel/api-services/enums';
+import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
@@ -228,6 +228,11 @@ export default {
 		leavingAt: 'Abandonado el',
 		offeringAt: 'Ofertado el',
 		startedAt: 'Inicio',
+		userStatus: {
+			userStatus: 'Estado del usuario',
+			[UserStatus.Active]: 'Activo',
+			[UserStatus.Deactivated]: 'Desactivado',
+		},
 		triggerJobState: {
 			[EngineTriggerJobState.Idle]: 'Inactivo',
 			[EngineTriggerJobState.Active]: 'Activo',
@@ -826,6 +831,9 @@ export default {
 			},
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
+			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
 			},
 			action: 'Operación',
 			object: ({ linked }) => {
