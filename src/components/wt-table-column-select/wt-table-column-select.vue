@@ -1,5 +1,8 @@
 <template>
-  <div class="wt-table-column-select">
+  <div
+    class="wt-table-column-select"
+    data-action="columns"
+  >
     <wt-icon-btn
       v-tooltip="$t('webitelUI.tableColumnSelect.title')"
       icon="column-select"

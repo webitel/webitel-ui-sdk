@@ -2,6 +2,7 @@
   <div
     :class="{ 'wt-upload-file-icon-btn--disabled': disabled }"
     class="wt-upload-file-icon-btn"
+    data-action="upload"
   >
     <wt-loader
       v-if="loading"

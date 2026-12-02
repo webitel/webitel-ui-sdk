@@ -12,4 +12,6 @@
 	--tab-underline-border-radius: 0;
 	--wt-tabs-underline-active-color: var(--primary-color);
 	--tab-z-index: 1;
+	/* [Claude] max tab width before its name is clipped; value is not fixed in design yet (DES-804) */
+	--tab-max-width: none;
 }

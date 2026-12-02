@@ -1,0 +1,10 @@
+:root {
+	/* [Claude] Action Bar tokens from DES-804 spec (Components/Action-bar +) */
+	--wt-action-bar-new-gap: var(--spacing-xs);
+	--wt-action-bar-new-padding-x: var(--spacing-xs);
+	--wt-action-bar-new-padding-y: 0;
+	--wt-action-bar-new-border-radius: var(--border-radius);
+	--wt-action-bar-new-background: var(--content-wrapper-color);
+	/* [Claude] height of one row: tabs row and actions row are both 32 */
+	--wt-action-bar-new-row-height: 32px;
+}

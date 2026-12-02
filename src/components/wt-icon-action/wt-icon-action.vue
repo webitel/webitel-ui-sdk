@@ -1,5 +1,6 @@
 <template>
   <wt-icon-btn
+    :data-action="action"
     v-tooltip="t(iconAction.hint, iconAction.hintParams)"
     :disabled="disabled"
     :icon="iconAction.icon"

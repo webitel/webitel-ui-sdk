@@ -2,19 +2,22 @@
   <nav
     :class="{
       'wt-tabs--wide': wide,
+      [`wt-tabs--${size}`]: true,
     }"
     class="wt-tabs"
   >
     <button
       v-for="tab in tabs"
       :key="tab.value"
+      v-tooltip="clippedTabs[tab.value] ? tab.text : null"
       :class="{
         'wt-tab--highlight': tab.value === current.value,
         'wt-tab--disabled': tab.disabled,
+        [typographyClass]: true,
       }"
       :value="tab.text"
       :disabled="tab.disabled"
-      class="wt-tab typo-body-1-bold"
+      class="wt-tab"
       type="button"
       @click="open(tab)"
     >
@@ -22,7 +25,10 @@
         :name="tab.value"
         v-bind="{ tab, current }"
       >
-        <span style="display: block">{{ tab.text }}</span>
+        <span
+          :data-tab-value="tab.value"
+          class="wt-tab__text"
+        >{{ tab.text }}</span>
       </slot>
     </button>
 
@@ -39,6 +45,8 @@
 </template>
 
 <script>
+import { ComponentSize } from '../../enums';
+
 export default {
 	name: 'WtTabs',
 
@@ -59,6 +67,18 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+		/**
+		 * [Claude] `'md'` (default) | `'sm'` — `'sm'` is used inside `wt-action-bar-new`
+		 */
+		size: {
+			type: String,
+			default: ComponentSize.MD,
+			validator: (v) =>
+				[
+					ComponentSize.SM,
+					ComponentSize.MD,
+				].includes(v),
+		},
 	},
 	emits: [
 		'change',
@@ -66,9 +86,49 @@ export default {
 	data: () => ({
 		activeLineWidth: 0,
 		activeLineOffset: 0,
+		// [Claude] tab.value → true when its text is visually clipped (shows tooltip with full text)
+		clippedTabs: {},
+		resizeObserver: null,
 	}),
 
+	computed: {
+		typographyClass() {
+			return this.size === ComponentSize.SM
+				? 'typo-body-2-bold'
+				: 'typo-body-1-bold';
+		},
+	},
+
+	mounted() {
+		this.checkClippedTabs();
+		if (typeof ResizeObserver !== 'undefined') {
+			this.resizeObserver = new ResizeObserver(() => this.checkClippedTabs());
+			this.resizeObserver.observe(this.$el);
+		}
+	},
+
+	updated() {
+		this.checkClippedTabs();
+	},
+
+	beforeUnmount() {
+		this.resizeObserver?.disconnect();
+	},
+
 	methods: {
+		checkClippedTabs() {
+			const clipped = {};
+			this.$el?.querySelectorAll?.('.wt-tab__text').forEach((el) => {
+				if (el.scrollWidth > el.clientWidth) {
+					clipped[el.dataset.tabValue] = true;
+				}
+			});
+			// [Claude] avoid re-render loop: assign only when the set really changed
+			const prev = Object.keys(this.clippedTabs).sort().join();
+			const next = Object.keys(clipped).sort().join();
+			if (prev !== next) this.clippedTabs = clipped;
+		},
+
 		open(tab) {
 			if (tab.disabled) return;
 			this.$emit('change', tab);
@@ -102,6 +162,7 @@ export default {
 .wt-tab {
   display: inline-block;
   position: relative;
+  max-width: var(--tab-max-width);
   z-index: var(--tab-z-index);
   transition: var(--transition);
   cursor: pointer;
@@ -148,6 +209,17 @@ export default {
 
 .wt-tab:disabled::before {
   background: transparent;
+}
+
+.wt-tab__text {
+  display: block;
+}
+
+/* [Claude] sm: long names are clipped by the tab edge, no ellipsis (DES-804); md keeps old wrapping */
+.wt-tabs--sm .wt-tab__text {
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
 }
 
 .wt-tab::after {

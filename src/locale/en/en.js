@@ -629,6 +629,9 @@ export default deepmerge(
 				offline: 'Offline',
 				breakOut: 'Break Out',
 			},
+			actionBarNew: {
+				moreTabs: ({ named }) => `${named('count')} more tabs`,
+			},
 			iconAction: {
 				hints: {
 					[IconAction.DELETE]: ({ linked }) => linked('reusable.delete'),
@@ -671,6 +674,9 @@ export default deepmerge(
 					},
 					[IconAction.UPLOAD]: ({ linked }) => linked('reusable.upload'),
 					[IconAction.LOGOUT]: 'End sessions',
+					[IconAction.COPY]: ({ linked }) => linked('reusable.copy'),
+					[IconAction.EXPORT]: ({ linked }) => linked('reusable.export'),
+					[IconAction.RESET_MEMBERS]: 'Reset members',
 				},
 			},
 			errorPages: {
