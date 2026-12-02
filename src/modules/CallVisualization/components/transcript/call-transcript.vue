@@ -65,7 +65,7 @@ const { call, file } = defineProps<{
 
 const emit = defineEmits<{
 	refresh: [];
-	deleted: [
+	delete: [
 		transcript: CallTranscriptItem,
 	];
 }>();
@@ -104,7 +104,7 @@ watch(rows, initChannels);
 
 async function handleDeleteTranscript() {
 	const deletedTranscript = await deleteTranscript();
-	if (deletedTranscript) emit('deleted', deletedTranscript);
+	if (deletedTranscript) emit('delete', deletedTranscript);
 }
 </script>
 
