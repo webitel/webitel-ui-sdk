@@ -37,6 +37,7 @@
           :label="t('webitelUI.auditForm.allowNa.label')"
           :selected="answerModel?.score"
           value="na"
+          @update:selected="updateAnswer"
         />
       </template>
       <wt-checkbox
@@ -91,6 +92,13 @@ const criticalViolationHint = computed(() =>
 );
 
 const isYes = computed(() => answerModel.value?.score === 1);
+
+function updateAnswer(score) {
+	answerModel.value = {
+		...answerModel.value,
+		score,
+	};
+}
 
 function toggleYes(value: boolean | string[]) {
 	const boolValue = typeof value === 'boolean' ? value : value.length > 0;
