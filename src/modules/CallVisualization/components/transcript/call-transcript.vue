@@ -90,7 +90,7 @@ const {
 
 const emit = defineEmits<{
 	refresh: [];
-	deleted: [
+	delete: [
 		transcript: CallTranscriptItem,
 	];
 	'row-click': [
@@ -180,7 +180,7 @@ function handleRowClick({ data }: { data: CallTranscriptRow }) {
 
 async function handleDeleteTranscript() {
 	const deletedTranscript = await deleteTranscript();
-	if (deletedTranscript) emit('deleted', deletedTranscript);
+	if (deletedTranscript) emit('delete', deletedTranscript);
 }
 </script>
 
