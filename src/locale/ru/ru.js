@@ -419,6 +419,7 @@ export default {
 			sections: {
 				[AuditorSections.Scorecards]: 'Анкеты',
 				[AuditorSections.Interactions]: 'Взаимодействия',
+				[AuditorSections.Plans]: 'Планы',
 			},
 		},
 		[WtApplication.Crm]: {

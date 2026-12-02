@@ -419,6 +419,7 @@ export default {
 			sections: {
 				[AuditorSections.Scorecards]: 'Arkusze ocen',
 				[AuditorSections.Interactions]: 'Interakcje',
+				[AuditorSections.Plans]: 'Plany',
 			},
 		},
 		[WtApplication.Crm]: {
