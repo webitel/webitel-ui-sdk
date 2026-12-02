@@ -75,10 +75,14 @@ const mapUserStatusToWire = ({ userStatus, ...params }: ApiParams) =>
 			}
 		: params;
 
-// [Claude] the backend keeps the user status in deleted_at, which it omits for an active user
+const DeletedAt = {
+	Deactivated: '1',
+	Active: '0',
+} as const;
+
 const withDeactivated = (item: ApiParams) => ({
 	...item,
-	deactivated: !!item.deletedAt,
+	deactivated: Boolean(item.deletedAt && item.deletedAt !== DeletedAt.Active),
 });
 
 const getUsersList = async (params: ApiParams) => {
@@ -236,12 +240,11 @@ const addUser = async ({
 		camelToSnake([
 			'profile',
 		]),
-		// [Claude] a user created as Deactivated: any non-zero deleted_at deactivates it
 		(item: ApiParams) =>
 			itemInstance.deactivated
 				? {
 						...item,
-						deleted_at: '1',
+						deleted_at: DeletedAt.Deactivated,
 					}
 				: item,
 	]);
@@ -328,7 +331,6 @@ const patchUser = async ({ changes, id }: PatchItemParams) => {
 	}
 };
 
-// [Claude] the backend keeps the user status in deleted_at: any non-zero value deactivates the user, 0 activates
 const setUserDeactivated = async ({
 	id,
 	deactivated,
@@ -341,7 +343,7 @@ const setUserDeactivated = async ({
 		await getUsers().updateUser2(
 			id,
 			{
-				deleted_at: deactivated ? '1' : '0',
+				deleted_at: deactivated ? DeletedAt.Deactivated : DeletedAt.Active,
 			},
 			{
 				fields: [
