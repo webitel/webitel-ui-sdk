@@ -1,3 +1,12 @@
+/*
+  docs use the same font as the library, so components render exactly as in apps.
+  :root:root raises specificity above VitePress's own :root (vars.css),
+  which is loaded after this file and would otherwise win.
+*/
+:root:root {
+	--vp-font-family-base: "Montserrat", sans-serif;
+}
+
 a {
-  color: unset;
+	color: unset;
 }

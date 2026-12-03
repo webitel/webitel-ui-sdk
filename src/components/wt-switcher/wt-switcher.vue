@@ -123,7 +123,6 @@ flex-direction: row-reverse;
 }
 
 .wt-label {
-font-family: 'Montserrat', monospace;
   font-size: 12px;
   font-weight: 500;
   line-height: 20px;
