@@ -48,9 +48,11 @@
 </template>
 
 <script setup>
+import vTooltip from 'primevue/tooltip';
 import { computed, ref } from 'vue';
-
+import vClickaway from '../../directives/clickaway/clickaway.js';
 import { WtApplication } from '../../enums';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 import AdminDark from './assets/admin-dark.svg';
 import AdminLight from './assets/admin-light.svg';
 import AgentDark from './assets/agent-dark.svg';

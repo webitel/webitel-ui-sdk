@@ -19,6 +19,8 @@
 </template>
 
 <script setup>
+import WtIndicator from '../../wt-indicator/wt-indicator.vue';
+
 const props = defineProps({
 	/**
 	 * Object should have "online", "offline" and "pause" properties for representation

@@ -5,7 +5,6 @@
       variant="outlined"
       color="secondary"
       icon="play"
-      type="play"
       rounded
       contains-icon
       class="play-button__play-icon"
@@ -16,7 +15,6 @@
       variant="outlined"
       color="secondary"
       icon="pause"
-      type="pause"
       rounded
       contains-icon
       class="play-button__pause-icon"
@@ -25,6 +23,8 @@
 </template>
 
 <script setup lang="ts">
+import WtButton from '../../../wt-button/wt-button.vue';
+
 const { size } = useVidstackPlayerSize();
 </script>
 

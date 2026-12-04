@@ -13,7 +13,7 @@ import { computed } from 'vue';
 import { getIconFromRepository } from '../../assets/icons';
 import { ComponentSize, IconColor } from '../../enums';
 
-interface Props {
+export interface Props {
 	/**
 	 * Icon name
 	 * @example '<wt-icon icon="close"></wt-icon>'

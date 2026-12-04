@@ -5,7 +5,7 @@
       v-bind="labelProps"
       :disabled="disabled"
       :for="inputId"
-      :invalid="invalid"
+      :invalid="invalid ?? undefined"
     >
       <slot
         name="label"
@@ -27,7 +27,7 @@
         :model-value="model"
         :use-grouping="useGrouping"
         :disabled="disabled"
-        :invalid="invalid"
+        :invalid="invalid ?? undefined"
         :min="min"
         :max="max"
         :step="step"
@@ -77,6 +77,9 @@
 <script setup lang="ts">
 import type { SuperCompatibleRegleFieldStatus } from '@regle/core';
 import type { InputNumberProps } from 'primevue';
+import PInputGroup from 'primevue/inputgroup';
+import PInputGroupAddon from 'primevue/inputgroupaddon';
+import PInputNumber from 'primevue/inputnumber';
 import { computed, onMounted, toRefs, useSlots, useTemplateRef } from 'vue';
 import { ComponentSize, MessageVariant } from '../../enums';
 import { useValidation } from '../../mixins/validationMixin/useValidation';
@@ -85,6 +88,9 @@ import type {
 	VuelidateFieldLike,
 } from '../../mixins/validationMixin/vuelidate/useVuelidateValidation';
 import { useInputControl } from '../_internals/composables';
+import WtIcon from '../wt-icon/wt-icon.vue';
+import WtLabel from '../wt-label/wt-label.vue';
+import WtMessage from '../wt-message/wt-message.vue';
 
 interface WtInputNumberProps extends /* @vue-ignore */ InputNumberProps {
 	label?: string;

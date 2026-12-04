@@ -43,6 +43,7 @@ import type {
 	ScreenSharingSession,
 	ScreenshotStatus,
 } from '../../../../../modules/CallSession/types';
+import WtButton from '../../../../wt-button/wt-button.vue';
 import { useVidstackPlayerSize } from '../../../composables/useVidstackPlayerSize';
 
 interface Props {
