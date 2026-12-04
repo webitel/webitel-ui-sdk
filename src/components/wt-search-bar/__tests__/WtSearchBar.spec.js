@@ -78,7 +78,7 @@ describe('WtSearchBar', () => {
 		]);
 	});
 
-	it('emits search on Enter keyup once the debounce delay elapses', async () => {
+	it('emits search at once on Enter keyup', async () => {
 		const wrapper = mount(WtSearchBar, {
 			props: {
 				value: 'enter-value',
@@ -90,11 +90,124 @@ describe('WtSearchBar', () => {
 			key: 'Enter',
 		});
 
-		expect(wrapper.emitted().search).toBeFalsy();
+		expect(wrapper.emitted().search).toEqual([
+			[
+				'enter-value',
+			],
+		]);
+	});
+
+	it('replaces the pending debounced search with the one on Enter', async () => {
+		const wrapper = mount(WtSearchBar);
+		const nativeInput = wrapper.find('input');
+		await nativeInput.setValue('abc');
+		await nativeInput.trigger('keyup', {
+			key: 'Enter',
+		});
+		vi.advanceTimersByTime(1000);
+
+		expect(wrapper.emitted().search).toEqual([
+			[
+				'abc',
+			],
+		]);
+	});
+
+	it('clears the value and emits an empty search at once on Escape keyup', async () => {
+		const wrapper = mount(WtSearchBar);
+		const nativeInput = wrapper.find('input');
+		await nativeInput.setValue('abc');
+		await nativeInput.trigger('keyup', {
+			key: 'Escape',
+		});
+
+		expect(wrapper.emitted().input.at(-1)).toEqual([
+			'',
+		]);
+		expect(wrapper.emitted().search).toEqual([
+			[
+				'',
+			],
+		]);
 
 		vi.advanceTimersByTime(1000);
-		expect(wrapper.emitted().search[0]).toEqual([
-			'enter-value',
+		expect(wrapper.emitted().search).toHaveLength(1);
+	});
+
+	it('does not clear on Escape keyup when a parent handled the Escape keydown', async () => {
+		const wrapper = mount(WtSearchBar, {
+			props: {
+				value: 'abc',
+			},
+		});
+		wrapper.element.parentElement.addEventListener('keydown', (event) =>
+			event.preventDefault(),
+		);
+		const nativeInput = wrapper.find('input');
+		await nativeInput.trigger('keydown', {
+			key: 'Escape',
+		});
+		await nativeInput.trigger('keyup', {
+			key: 'Escape',
+		});
+		vi.advanceTimersByTime(1000);
+
+		expect(wrapper.emitted().input).toBeFalsy();
+		expect(wrapper.emitted().search).toBeFalsy();
+	});
+
+	it('ignores Enter and Escape keyup on the suffix buttons', async () => {
+		const wrapper = mount(WtSearchBar, {
+			props: {
+				value: 'abc',
+			},
+		});
+		const resetBtn = wrapper.find('.wt-search-bar__reset-icon-btn');
+		await resetBtn.trigger('keyup', {
+			key: 'Enter',
+		});
+		await resetBtn.trigger('keyup', {
+			key: 'Escape',
+		});
+		vi.advanceTimersByTime(1000);
+
+		expect(wrapper.emitted().input).toBeFalsy();
+		expect(wrapper.emitted().search).toBeFalsy();
+	});
+
+	it('emits an empty search at once on the reset button', async () => {
+		const wrapper = mount(WtSearchBar, {
+			props: {
+				value: 'something',
+			},
+		});
+		await wrapper.find('.wt-search-bar__reset-icon-btn').trigger('click');
+
+		expect(wrapper.emitted().search).toEqual([
+			[
+				'',
+			],
+		]);
+		expect(wrapper.emitted().reset).toBeTruthy();
+	});
+
+	it('clears the value and emits an empty search at once on clear()', () => {
+		const wrapper = mount(WtSearchBar, {
+			props: {
+				value: 'something',
+			},
+		});
+		wrapper.vm.clear();
+
+		expect(wrapper.emitted().input).toEqual([
+			[
+				'',
+			],
+		]);
+		expect(wrapper.emitted().search).toEqual([
+			[
+				'',
+			],
 		]);
 	});
 
