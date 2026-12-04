@@ -9,6 +9,7 @@
 		:v="v"
 		:custom-validators="customValidators"
     @update:model-value="handleInput"
+    @keydown="rememberKeydown"
     @keyup="handleKeyup"
     @focus="emit('focus', $event)"
   >
@@ -207,12 +208,40 @@ function handleInput(value: string) {
 	search(value);
 }
 
+/**
+ * Clears the value and searches at once, replacing a pending debounced search
+ */
+function clearAndSearch() {
+	handleInput('');
+	search.flush();
+}
+
+/**
+ * keyup gets an event object of its own, so whether a parent already handled
+ * the key press on keydown (as wt-collapsible-search-bar does with Escape)
+ * is read from the keydown event. The parent's keydown listener runs after
+ * this one, so its preventDefault is only seen later, on keyup.
+ */
+let lastKeydown: KeyboardEvent | null = null;
+
+function rememberKeydown(event: KeyboardEvent) {
+	lastKeydown = event;
+}
+
 function handleKeyup(event: KeyboardEvent) {
+	const keydown = lastKeydown;
+	lastKeydown = null;
+
+	/* key presses on the suffix buttons reach here too, through the root */
+	if (!(event.target instanceof HTMLInputElement)) return;
+
 	if (event.key === 'Enter') {
-		search((event.target as HTMLInputElement).value);
+		search(event.target.value);
+		search.flush();
 		event.preventDefault();
-	} else if (event.key === 'Esc') {
-		handleInput('');
+	} else if (event.key === 'Escape') {
+		if (keydown?.key === 'Escape' && keydown.defaultPrevented) return;
+		clearAndSearch();
 		event.preventDefault();
 	}
 }
@@ -223,17 +252,17 @@ function updateSearchMode({ option }: { option: SearchMode }) {
 }
 
 function reset() {
-	handleInput('');
+	clearAndSearch();
 	emit('reset');
 }
 
 defineExpose({
 	focus: () => inputText.value?.focus(),
 	/**
-	 * Clears the value the same way the reset button does, so a pending
-	 * debounced `search` is replaced by an empty one.
+	 * Clears the value the same way the reset button does: an empty `search`
+	 * is emitted at once, replacing a pending debounced one.
 	 */
-	clear: () => handleInput(''),
+	clear: clearAndSearch,
 });
 </script>
 
