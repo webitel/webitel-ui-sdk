@@ -4,11 +4,18 @@ on:
 #  https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/manually-running-a-workflow
   workflow_dispatch:
 
+# Two dispatches on the same ref would bump and publish the same patch version.
+concurrency:
+  group: publish-api-services-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+
 jobs:
   publish:
     permissions:
       id-token: write  # Required for OIDC, https://docs.npmjs.com/trusted-publishers#github-actions-configuration
-      contents: write
+      contents: read
 
     outputs:
       version: ${{ steps.publish_release.outputs.version }}
@@ -16,12 +23,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          node-version: lts/*
+          node-version: 24
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
 
@@ -32,6 +41,10 @@ jobs:
 
       - name: Publish release
         id: publish_release
+        env:
+          # main publishes as "latest"; a release branch gets its own tag, so a hotfix
+          # from v26.10 does not move "latest" back to an older version.
+          DIST_TAG: ${{ github.ref_name == 'main' && 'latest' || format('release-{0}', github.ref_name) }}
 
         run: |
           cd packages/api-services
@@ -42,14 +55,40 @@ jobs:
           # second one with "Invalid format").
           npm version patch --git-tag-version false >/dev/null
           version="$(jq -r .version package.json)"
-          echo "VERSION=v$version" >> "$GITHUB_ENV"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           (npm run build:types || true)
           (npm run format:all || true)
-          npm run publish-lib
+          npm publish --access public --tag "$DIST_TAG"
 
-      # Commit all changed files back to the repository
-      - uses: stefanzweifel/git-auto-commit-action@v7
+      # The commit happens in a separate job, so the job that can publish to npm
+      # never runs a third-party action and never holds a token that can push.
+      - name: Keep the bumped version files
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          commit_message: 'ci: publish @webitel/api-services ${{ env.VERSION }}'
+          name: version-files
+          path: |
+            package-lock.json
+            packages/api-services/package.json
+          if-no-files-found: error
+          retention-days: 1
+
+  commit-version:
+    needs: publish
+
+    permissions:
+      contents: write
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: version-files
+
+      - uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
+        with:
+          commit_message: 'ci: publish @webitel/api-services v${{ needs.publish.outputs.version }}'
           commit_options: '--no-verify'
+          file_pattern: 'package-lock.json packages/api-services/package.json'

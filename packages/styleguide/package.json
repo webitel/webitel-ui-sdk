@@ -6,7 +6,6 @@
 		"src/"
 	],
 	"scripts": {
-		"publish-styleguide": "npm run build && npm publish --access public",
 		"build": "tsc -b ./tsconfig.build.json",
 		"typecheck": "vue-tsc --noEmit -p ./tsconfig.typecheck.json",
 		"lint:fix": "npx biome check --write ./src",
