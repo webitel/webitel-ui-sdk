@@ -235,6 +235,10 @@ const applicationsAccess = (value = true): ApplicationsAccessSchema => ({
 			_enabled: false,
 			_locale: `WtApplication.${WtApplication.Audit}.sections.${AuditorSections.Interactions}`,
 		},
+		[AuditorSections.Plans]: {
+			_enabled: false,
+			_locale: `WtApplication.${WtApplication.Audit}.sections.${AuditorSections.Plans}`,
+		},
 	},
 	[WtApplication.Crm]: {
 		_enabled: value,

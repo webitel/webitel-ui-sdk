@@ -138,6 +138,9 @@ export const mapScopeClassToWtObjects: Partial<Record<ScopeClass, WtObject[]>> =
 		[ScopeClass.AuditRating]: [
 			WtObject.AuditRating,
 		],
+		[ScopeClass.AuditPlan]: [
+			WtObject.AuditPlan,
+		],
 		[ScopeClass.PauseTemplates]: [
 			WtObject.PauseTemplate,
 		],
@@ -249,6 +252,7 @@ export const mapWtObjectToUiSection: Partial<
 	// Auditor sections
 	[WtApplication.Audit]: {
 		[WtObject.AuditForm]: AuditorSections.Scorecards,
+		[WtObject.AuditPlan]: AuditorSections.Plans,
 	},
 
 	// Crm sections
