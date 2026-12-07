@@ -10,7 +10,7 @@
     />
 
     <header class="table-title">
-      <h3 class="table-title__title">
+      <h3 class="table-title__title typo-heading-4">
         {{ t('access.operations') }}
       </h3>
       <wt-action-bar

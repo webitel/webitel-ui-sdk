@@ -337,11 +337,6 @@ export default {
 }
 
 .wt-navigation-bar__nav-expansion {
-  font-family: 'Montserrat', monospace;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 24px;
-  text-transform: none;
   display: flex;
   position: relative;
   justify-content: space-between;

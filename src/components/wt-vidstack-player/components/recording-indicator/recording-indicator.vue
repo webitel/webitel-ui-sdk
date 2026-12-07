@@ -7,7 +7,7 @@
       size="md"
     />
 
-    <span class="recording-indicator__time">{{ durationTime }}</span>
+    <span class="recording-indicator__time typo-body-1">{{ durationTime }}</span>
   </div>
 </template>
 
@@ -57,7 +57,6 @@ onMounted(() => {
 }
 
 .recording-indicator .recording-indicator__time {
-  font-family: 'Montserrat', monospace;
   font-size: 14px;
   font-weight: 400;
   line-height: 24px;
