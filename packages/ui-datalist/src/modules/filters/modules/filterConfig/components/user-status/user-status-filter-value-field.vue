@@ -1,5 +1,6 @@
 <template>
   <wt-single-select
+    :show-clear="false"
     :label="labelValue"
     :options="options"
     v-model:model-value="model"
