@@ -7,6 +7,11 @@ import ExampleSearchBarWithSearchModes from './examples/example-search-bar-with-
 
 # WtSearchBar
 
+- Typing emits `search` 1s after the last input.
+- Enter in the field emits `search` at once (on `keyup`).
+- Escape in the field clears the value and emits an empty `search` at once
+  (on `keydown`, calling `preventDefault()` on it); a held Escape clears once.
+
 ## Props
 
 | Name                | Type     | Default  | Description                               |
@@ -22,18 +27,18 @@ import ExampleSearchBarWithSearchModes from './examples/example-search-bar-with-
 
 ## Events
 
-| Name     | Params            | Description                                                                                                |
-| -------- | ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| `input`  | `value`: `String` | Emitted when the value of the search bar changes (not debounced!)                                          |
-| `search` | `value`: `String` | Sends changed value, immediately, or, if "debounced" is on, debounced. Recommended for api search requests |
-| `reset`  |                   | Emitted after the reset (close) button cleared the value                                                   |
+| Name     | Params            | Description                                                                                                         |
+| -------- | ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `input`  | `value`: `String` | Emitted when the value of the search bar changes (not debounced!)                                                   |
+| `search` | `value`: `String` | The value 1s after the last input; at once on Enter, Escape, the reset button and `clear()`. For api search requests |
+| `reset`  |                   | Emitted after the reset (close) button cleared the value                                                            |
 
 ## Exposed
 
-| Name      | Description                                                                      |
-| --------- | -------------------------------------------------------------------------------- |
-| `focus()` | Focuses the input                                                                |
-| `clear()` | Clears the value as the reset button does, replacing a pending debounced search |
+| Name      | Description                                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------------- |
+| `focus()` | Focuses the input                                                                                    |
+| `clear()` | Clears the value as the reset button does: emits an empty `search` at once, replacing a pending one |
 
 ## Slots
 

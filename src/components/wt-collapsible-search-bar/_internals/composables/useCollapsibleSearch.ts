@@ -6,8 +6,9 @@ import { computed, nextTick, ref } from 'vue';
  *
  * - Blur collapses it only while it is empty; a whitespace-only value is
  *   cleared on blur, since a blank string is no search.
- * - Escape (in the input) clears the value, collapses it and moves the focus
- *   to the magnifier; so does the reset button, through `collapse`.
+ * - Escape (in the input) collapses it and moves the focus to the magnifier,
+ *   once wt-search-bar has cleared the value; so does the reset button,
+ *   through `collapse`.
  */
 export function useCollapsibleSearch({
 	getValue,
@@ -58,12 +59,11 @@ export function useCollapsibleSearch({
 		collapse();
 	}
 
+	/* wt-search-bar clears the value on Escape itself, before this runs */
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key !== 'Escape') return;
 		if (!(event.target instanceof HTMLInputElement)) return;
 
-		event.preventDefault();
-		getSearchBar()?.clear();
 		collapse({
 			focusToggle: true,
 		});

@@ -9,6 +9,7 @@
 		:v="v"
 		:custom-validators="customValidators"
     @update:model-value="handleInput"
+    @keydown="handleKeydown"
     @keyup="handleKeyup"
     @focus="emit('focus', $event)"
   >
@@ -207,14 +208,36 @@ function handleInput(value: string) {
 	search(value);
 }
 
+/**
+ * Clears the value and searches at once, replacing a pending debounced search
+ */
+function clearAndSearch() {
+	handleInput('');
+	search.flush();
+}
+
+/*
+ * The key listeners reach wt-input-text through $attrs, which puts them on both
+ * the input and its root, so they also get key presses on the suffix buttons.
+ */
+
+function handleKeydown(event: KeyboardEvent) {
+	if (event.key !== 'Escape') return;
+	if (!(event.target instanceof HTMLInputElement)) return;
+	/* the root's listener runs second for the same press; a held key repeats */
+	if (event.defaultPrevented || event.repeat) return;
+
+	clearAndSearch();
+	event.preventDefault();
+}
+
 function handleKeyup(event: KeyboardEvent) {
-	if (event.key === 'Enter') {
-		search((event.target as HTMLInputElement).value);
-		event.preventDefault();
-	} else if (event.key === 'Esc') {
-		handleInput('');
-		event.preventDefault();
-	}
+	if (event.key !== 'Enter') return;
+	if (!(event.target instanceof HTMLInputElement)) return;
+
+	search(event.target.value);
+	search.flush();
+	event.preventDefault();
 }
 
 function updateSearchMode({ option }: { option: SearchMode }) {
@@ -223,17 +246,17 @@ function updateSearchMode({ option }: { option: SearchMode }) {
 }
 
 function reset() {
-	handleInput('');
+	clearAndSearch();
 	emit('reset');
 }
 
 defineExpose({
 	focus: () => inputText.value?.focus(),
 	/**
-	 * Clears the value the same way the reset button does, so a pending
-	 * debounced `search` is replaced by an empty one.
+	 * Clears the value the same way the reset button does: an empty `search`
+	 * is emitted at once, replacing a pending debounced one.
 	 */
-	clear: () => handleInput(''),
+	clear: clearAndSearch,
 });
 </script>
 
