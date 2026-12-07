@@ -207,23 +207,16 @@ describe('WtCollapsibleSearchBar', () => {
 		]);
 	});
 
-	it('clears once when the Escape keyup also reaches the input', async () => {
+	it('clears the value only once on Escape', async () => {
 		vi.useFakeTimers();
-		/* without a v-model it stays expanded, so the focus is not moved away */
-		wrapper = mount(WtCollapsibleSearchBar, {
-			props: {
-				value: 'abc',
-			},
-			attachTo: document.body,
+		wrapper = mountControlled({
+			value: 'abc',
 		});
 
-		const input = wrapper.find('input');
-		await input.trigger('keydown', {
+		await wrapper.find('input').trigger('keydown', {
 			key: 'Escape',
 		});
-		await input.trigger('keyup', {
-			key: 'Escape',
-		});
+		await flush();
 		vi.advanceTimersByTime(1000);
 
 		expect(wrapper.emitted().input).toEqual([

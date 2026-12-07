@@ -113,16 +113,21 @@ describe('WtSearchBar', () => {
 		]);
 	});
 
-	it('clears the value and emits an empty search at once on Escape keyup', async () => {
+	it('clears the value and emits an empty search once and at once on Escape keydown', async () => {
 		const wrapper = mount(WtSearchBar);
 		const nativeInput = wrapper.find('input');
 		await nativeInput.setValue('abc');
-		await nativeInput.trigger('keyup', {
+		await nativeInput.trigger('keydown', {
 			key: 'Escape',
 		});
 
-		expect(wrapper.emitted().input.at(-1)).toEqual([
-			'',
+		expect(wrapper.emitted().input).toEqual([
+			[
+				'abc',
+			],
+			[
+				'',
+			],
 		]);
 		expect(wrapper.emitted().search).toEqual([
 			[
@@ -134,29 +139,26 @@ describe('WtSearchBar', () => {
 		expect(wrapper.emitted().search).toHaveLength(1);
 	});
 
-	it('does not clear on Escape keyup when a parent handled the Escape keydown', async () => {
+	it('does not clear again on a repeated Escape keydown of a held key', async () => {
 		const wrapper = mount(WtSearchBar, {
 			props: {
 				value: 'abc',
 			},
 		});
-		wrapper.element.parentElement.addEventListener('keydown', (event) =>
-			event.preventDefault(),
-		);
 		const nativeInput = wrapper.find('input');
 		await nativeInput.trigger('keydown', {
 			key: 'Escape',
 		});
-		await nativeInput.trigger('keyup', {
+		await nativeInput.trigger('keydown', {
 			key: 'Escape',
+			repeat: true,
 		});
-		vi.advanceTimersByTime(1000);
 
-		expect(wrapper.emitted().input).toBeFalsy();
-		expect(wrapper.emitted().search).toBeFalsy();
+		expect(wrapper.emitted().input).toHaveLength(1);
+		expect(wrapper.emitted().search).toHaveLength(1);
 	});
 
-	it('ignores Enter and Escape keyup on the suffix buttons', async () => {
+	it('ignores Enter keyup and Escape keydown on the suffix buttons', async () => {
 		const wrapper = mount(WtSearchBar, {
 			props: {
 				value: 'abc',
@@ -166,7 +168,7 @@ describe('WtSearchBar', () => {
 		await resetBtn.trigger('keyup', {
 			key: 'Enter',
 		});
-		await resetBtn.trigger('keyup', {
+		await resetBtn.trigger('keydown', {
 			key: 'Escape',
 		});
 		vi.advanceTimersByTime(1000);

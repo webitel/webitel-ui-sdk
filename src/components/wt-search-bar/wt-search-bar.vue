@@ -9,7 +9,7 @@
 		:v="v"
 		:custom-validators="customValidators"
     @update:model-value="handleInput"
-    @keydown="rememberKeydown"
+    @keydown="handleKeydown"
     @keyup="handleKeyup"
     @focus="emit('focus', $event)"
   >
@@ -216,34 +216,28 @@ function clearAndSearch() {
 	search.flush();
 }
 
-/**
- * keyup gets an event object of its own, so whether a parent already handled
- * the key press on keydown (as wt-collapsible-search-bar does with Escape)
- * is read from the keydown event. The parent's keydown listener runs after
- * this one, so its preventDefault is only seen later, on keyup.
+/*
+ * The key listeners reach wt-input-text through $attrs, which puts them on both
+ * the input and its root, so they also get key presses on the suffix buttons.
  */
-let lastKeydown: KeyboardEvent | null = null;
 
-function rememberKeydown(event: KeyboardEvent) {
-	lastKeydown = event;
+function handleKeydown(event: KeyboardEvent) {
+	if (event.key !== 'Escape') return;
+	if (!(event.target instanceof HTMLInputElement)) return;
+	/* the root's listener runs second for the same press; a held key repeats */
+	if (event.defaultPrevented || event.repeat) return;
+
+	clearAndSearch();
+	event.preventDefault();
 }
 
 function handleKeyup(event: KeyboardEvent) {
-	const keydown = lastKeydown;
-	lastKeydown = null;
-
-	/* key presses on the suffix buttons reach here too, through the root */
+	if (event.key !== 'Enter') return;
 	if (!(event.target instanceof HTMLInputElement)) return;
 
-	if (event.key === 'Enter') {
-		search(event.target.value);
-		search.flush();
-		event.preventDefault();
-	} else if (event.key === 'Escape') {
-		if (keydown?.key === 'Escape' && keydown.defaultPrevented) return;
-		clearAndSearch();
-		event.preventDefault();
-	}
+	search(event.target.value);
+	search.flush();
+	event.preventDefault();
 }
 
 function updateSearchMode({ option }: { option: SearchMode }) {

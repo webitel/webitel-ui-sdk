@@ -8,10 +8,9 @@ import ExampleSearchBarWithSearchModes from './examples/example-search-bar-with-
 # WtSearchBar
 
 - Typing emits `search` 1s after the last input.
-- Enter in the field emits `search` at once.
-- Escape in the field clears the value and emits an empty `search` at once,
-  unless a parent already handled the Escape `keydown` (called
-  `preventDefault()` on it), as `wt-collapsible-search-bar` does.
+- Enter in the field emits `search` at once (on `keyup`).
+- Escape in the field clears the value and emits an empty `search` at once
+  (on `keydown`, calling `preventDefault()` on it); a held Escape clears once.
 
 ## Props
 
