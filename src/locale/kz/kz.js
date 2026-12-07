@@ -419,6 +419,7 @@ export default {
 			sections: {
 				[AuditorSections.Scorecards]: 'Сауалнамалар',
 				[AuditorSections.Interactions]: 'Өзара әрекеттер',
+				[AuditorSections.Evaluations]: 'Бағалау',
 			},
 		},
 		[WtApplication.Crm]: {

@@ -416,6 +416,7 @@ export default {
 			sections: {
 				[AuditorSections.Scorecards]: 'Hojas de puntuación',
 				[AuditorSections.Interactions]: 'Interacciones',
+				[AuditorSections.Evaluations]: 'Evaluaciones',
 			},
 		},
 		[WtApplication.Crm]: {

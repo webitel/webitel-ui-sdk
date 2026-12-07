@@ -418,6 +418,7 @@ export default {
 			sections: {
 				[AuditorSections.Scorecards]: 'Анкети',
 				[AuditorSections.Interactions]: 'Взаємодії',
+				[AuditorSections.Evaluations]: 'Оцінювання',
 			},
 		},
 		[WtApplication.Crm]: {

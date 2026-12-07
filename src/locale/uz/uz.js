@@ -423,6 +423,7 @@ export default {
 			sections: {
 				[AuditorSections.Scorecards]: 'Baholash varaqalari',
 				[AuditorSections.Interactions]: "O'zaro aloqalar",
+				[AuditorSections.Evaluations]: 'Baholash',
 			},
 		},
 		[WtApplication.Crm]: {
