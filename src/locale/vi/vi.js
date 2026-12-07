@@ -423,6 +423,7 @@ export default {
 			sections: {
 				[AuditorSections.Scorecards]: 'Các phiếu chấm điểm',
 				[AuditorSections.Interactions]: 'Tương tác',
+				[AuditorSections.Evaluations]: 'Đánh giá',
 			},
 		},
 		[WtApplication.Crm]: {

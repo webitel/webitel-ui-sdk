@@ -423,6 +423,7 @@ export default {
 			sections: {
 				[AuditorSections.Scorecards]: 'Fișe de evaluare',
 				[AuditorSections.Interactions]: 'Interacțiuni',
+				[AuditorSections.Evaluations]: 'Evaluări',
 			},
 		},
 		[WtApplication.Crm]: {
