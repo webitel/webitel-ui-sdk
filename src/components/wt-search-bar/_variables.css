@@ -1,3 +1,5 @@
 :root {
 	--wt-search-bar-width: 270px;
+	/* [Claude] expanded width of collapsible search (Search button → Input text, DES-804) */
+	--wt-search-bar-collapsible-width: 250px;
 }

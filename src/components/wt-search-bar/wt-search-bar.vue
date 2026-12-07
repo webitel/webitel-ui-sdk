@@ -1,16 +1,35 @@
 <template>
+  <wt-button
+    v-if="isCollapsed"
+    ref="expandButton"
+    v-tooltip="placeholderText"
+    :aria-label="placeholderText"
+    :aria-expanded="false"
+    :color="ButtonColor.SECONDARY"
+    :size="ComponentSize.SM"
+    :variant="ButtonVariant.TEXT"
+    class="wt-search-bar wt-search-bar--collapsed"
+    icon="search"
+    @click="expand"
+  />
   <wt-input-text
-    ref="inputText"
+    v-else
+    ref="input"
     :model-value="value"
-    :placeholder="placeholder || $t('webitelUI.searchBar.placeholder')"
+    :placeholder="placeholderText"
     :invalid="invalid"
-    :class="['wt-search-bar', { 'wt-search-bar--full-width': fullWidth }]"
+    :size="size"
+    :class="['wt-search-bar', {
+      'wt-search-bar--full-width': fullWidth,
+      'wt-search-bar--collapsible': collapsible,
+    }]"
     type="search"
 		:v="v"
 		:custom-validators="customValidators"
     @update:model-value="handleInput"
     @keyup="handleKeyup"
     @focus="emit('focus', $event)"
+    @blur="handleBlur"
   >
     <template #prefix>
       <wt-icon
@@ -72,7 +91,18 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, type PropType, ref, toRefs } from 'vue';
+import {
+	computed,
+	nextTick,
+	type PropType,
+	ref,
+	toRefs,
+	useTemplateRef,
+} from 'vue';
+import { useI18n } from 'vue-i18n';
+
+import { ButtonColor, ButtonVariant, ComponentSize } from '../../enums';
+import WtButton from '../wt-button/wt-button.vue';
 
 export interface SearchMode {
 	value?: string;
@@ -133,6 +163,21 @@ const props = defineProps({
 		type: Boolean,
 		default: false,
 	},
+	/**
+	 * [Claude] When true, shows a search button that expands into the input on click.
+	 * Collapses back on blur / Esc while the value is empty; stays expanded while there is a value.
+	 */
+	collapsible: {
+		type: Boolean,
+		default: false,
+	},
+	/**
+	 * [Claude] Input size, passed to wt-input-text (`'sm'` = 32px height)
+	 */
+	size: {
+		type: String as PropType<ComponentSize | null>,
+		default: null,
+	},
 });
 
 const emit = defineEmits<{
@@ -179,10 +224,6 @@ const emit = defineEmits<{
 	reset: [];
 }>();
 
-const inputText = ref<{
-	focus: () => void;
-} | null>(null);
-
 const { v, customValidators } = toRefs(props);
 
 const { invalid } = useValidation({
@@ -197,6 +238,49 @@ const invalidColorProvider = computed(() =>
 const isSuffixShow = computed(
 	() => props.value || props.searchMode || props.hint,
 );
+
+const { t } = useI18n();
+
+const placeholderText = computed(
+	() => props.placeholder || t('webitelUI.searchBar.placeholder'),
+);
+
+const input = useTemplateRef<{
+	focus: () => void;
+	$el: HTMLElement;
+}>('input');
+const expandButton = useTemplateRef<{
+	$el: HTMLElement;
+}>('expandButton');
+
+// [Claude] collapsible: 32×32 search button (template root) that expands into the input (DES-804)
+const expanded = ref(false);
+// [Claude] a non-empty value always keeps the input visible, so an active search is never hidden
+const isCollapsed = computed(
+	() => props.collapsible && !expanded.value && !props.value,
+);
+
+const expand = async () => {
+	expanded.value = true;
+	await nextTick();
+	input.value?.focus();
+};
+
+const collapse = async ({ focusButton = false } = {}) => {
+	if (!props.collapsible || props.value) return;
+	expanded.value = false;
+	if (focusButton) {
+		await nextTick();
+		expandButton.value?.$el?.focus?.();
+	}
+};
+
+function handleBlur(event: FocusEvent) {
+	// [Claude] focus moved inside the search bar (reset / search mode buttons) → keep it open
+	const next = event.relatedTarget as Node | null;
+	if (next && input.value?.$el?.contains?.(next)) return;
+	collapse();
+}
 
 const search = debounce((value: string) => {
 	emit('search', value);
@@ -214,6 +298,16 @@ function handleKeyup(event: KeyboardEvent) {
 	} else if (event.key === 'Esc') {
 		handleInput('');
 		event.preventDefault();
+	} else if (props.collapsible && event.key === 'Escape') {
+		// [Claude] only collapsible mode reacts to `Escape`, so existing search bars keep their behaviour
+		handleInput('');
+		event.preventDefault();
+		// [Claude] value is cleared by the parent, so collapse after the prop updates
+		nextTick(() =>
+			collapse({
+				focusButton: true,
+			}),
+		);
 	}
 }
 
@@ -225,10 +319,11 @@ function updateSearchMode({ option }: { option: SearchMode }) {
 function reset() {
 	handleInput('');
 	emit('reset');
+	input.value?.focus();
 }
 
 defineExpose({
-	focus: () => inputText.value?.focus(),
+	focus: () => input.value?.focus(),
 	/**
 	 * Clears the value the same way the reset button does, so a pending
 	 * debounced `search` is replaced by an empty one.
@@ -254,6 +349,15 @@ defineExpose({
  */
 .wt-search-bar--full-width {
 	width: 100%;
+}
+
+.wt-search-bar--collapsible {
+	width: var(--wt-search-bar-collapsible-width);
+}
+
+/* [Claude] collapsed button keeps its own 32×32 size, not the search bar width */
+.wt-search-bar--collapsed {
+	width: auto;
 }
 
 .wt-search-bar__icon-controls {

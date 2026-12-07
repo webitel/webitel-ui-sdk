@@ -234,6 +234,16 @@ const WtEditableList = defineAsyncComponent(
 	() => import('./wt-editable-list/wt-editable-list.vue'),
 );
 
+/** @type {typeof import('./wt-action-bar-new/wt-action-bar-new-actions.vue').default} */
+const WtActionBarNewActions = defineAsyncComponent(
+	() => import('./wt-action-bar-new/wt-action-bar-new-actions.vue'),
+);
+
+/** @type {typeof import('./wt-action-bar-new/wt-action-bar-new.vue').default} */
+const WtActionBarNew = defineAsyncComponent(
+	() => import('./wt-action-bar-new/wt-action-bar-new.vue'),
+);
+
 /** @type {typeof import('./wt-inline-add-panel/wt-inline-add-panel.vue').default} */
 const WtInlineAddPanel = defineAsyncComponent(
 	() => import('./wt-inline-add-panel/wt-inline-add-panel.vue'),
@@ -294,6 +304,8 @@ const Components = {
 	WtNavigationRail,
 	WtPage,
 	WtPageWrapper,
+	WtActionBarNew,
+	WtActionBarNewActions,
 	WtDualPanel,
 	WtPagination,
 	WtPlayer,
@@ -337,6 +349,8 @@ const Components = {
 
 export {
 	WtActionBar,
+	WtActionBarNew,
+	WtActionBarNewActions,
 	WtAppHeader,
 	WtAppNavigator,
 	WtAvatar,

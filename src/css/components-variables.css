@@ -1,6 +1,7 @@
 /* Component Variables - Centralized to avoid duplication */
 /* This file imports all component-specific CSS variables once globally */
 
+@import "../components/wt-action-bar-new/_variables.css";
 @import "../components/wt-app-header/_variables.css";
 @import "../components/wt-avatar/_variables.css";
 @import "../components/wt-badge/_variables.css";
