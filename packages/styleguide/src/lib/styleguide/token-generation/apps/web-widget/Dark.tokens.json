@@ -109,6 +109,11 @@
 					"$value": "8px",
 					"$description": "alias: DS: Primitive/Sizes/Border-radius/lg"
 				},
+				"none": {
+					"$type": "dimension",
+					"$value": "0px",
+					"$description": "alias: DS: Primitive/Sizes/Border-radius/none"
+				},
 				"xl": {
 					"$type": "dimension",
 					"$value": "16px",
@@ -142,6 +147,46 @@
 					}
 				}
 			},
+			"AttachmentList": {
+				"Colors": {
+					"Row": {
+						"background": {
+							"$type": "color",
+							"$value": "#FFFFFF",
+							"$description": "alias: DS: Components/Table/Colors/Row/background"
+						},
+						"borderColor": {
+							"$type": "color",
+							"$value": "#E0E3EB",
+							"$description": "alias: DS: Components/Table/Colors/BodyCell/borderColor"
+						}
+					}
+				},
+				"Sizes": {
+					"Row": {
+						"borderRadius": {
+							"$type": "dimension",
+							"$value": "0px",
+							"$description": "alias: Widget/Semantic/Radius/none"
+						},
+						"paddingX": {
+							"$type": "dimension",
+							"$value": "8px",
+							"$description": "alias: Widget/Semantic/Padding/xs"
+						},
+						"paddingY": {
+							"$type": "dimension",
+							"$value": "8px",
+							"$description": "alias: Widget/Semantic/Padding/xs"
+						}
+					},
+					"gap": {
+						"$type": "dimension",
+						"$value": "8px",
+						"$description": "alias: Widget/Semantic/Gap/xs"
+					}
+				}
+			},
 			"Avatar": {
 				"Colors": {
 					"background": {
@@ -149,10 +194,39 @@
 						"$value": "#E8EAFC",
 						"$description": "alias: Widget/Semantic/Derived/accent-subtle"
 					},
+					"borderColor": {
+						"$type": "color",
+						"$value": "#E0E3EB",
+						"$description": "alias: DS: Semantic/Color-scheme/Content/borderColor"
+					},
 					"textColor": {
 						"$type": "color",
 						"$value": "#0F198A",
 						"$description": "alias: Widget/Semantic/Roles/accent"
+					},
+					"Bot": {
+						"background": {
+							"$type": "color",
+							"$value": "#EAF1FB",
+							"$description": "alias: DS: Components/Icon/Colors/On/Task/color"
+						},
+						"iconColor": {
+							"$type": "color",
+							"$value": "#2D74D2",
+							"$description": "alias: DS: Components/Icon/Colors/Task/color"
+						}
+					},
+					"Guest": {
+						"background": {
+							"$type": "color",
+							"$value": "#EAFBEF",
+							"$description": "alias: DS: Components/Icon/Colors/On/Success/color"
+						},
+						"iconColor": {
+							"$type": "color",
+							"$value": "#24A850",
+							"$description": "alias: DS: Components/Icon/Colors/Success/color"
+						}
 					}
 				}
 			},
@@ -171,6 +245,11 @@
 						}
 					},
 					"User": {
+						"background": {
+							"$type": "color",
+							"$value": "#F0F1F5",
+							"$description": "alias: NWS: WS/Chat window/Colors/Message Item/Chat Message/Agent/background"
+						},
 						"textColor": {
 							"$type": "color",
 							"$value": "#0A0B0F",
@@ -232,11 +311,36 @@
 				}
 			},
 			"ChatClosedNotice": {
+				"Colors": {
+					"textColor": {
+						"$type": "color",
+						"$value": "#0A0B0F",
+						"$description": "alias: Widget/Semantic/Derived/on-primary"
+					}
+				},
 				"Sizes": {
 					"borderRadius": {
 						"$type": "dimension",
 						"$value": "8px",
 						"$description": "alias: Widget/Semantic/Radius/lg"
+					}
+				}
+			},
+			"ChatMenu": {
+				"Colors": {
+					"dangerTextColor": {
+						"$type": "color",
+						"$value": "#EC7979",
+						"$description": "alias: DS: Semantic/Color-scheme/Base/Typography/text-error-color"
+					}
+				}
+			},
+			"Composer": {
+				"Colors": {
+					"activeIconColor": {
+						"$type": "color",
+						"$value": "#33394C",
+						"$description": "alias: DS: Components/Buttons/Colors/Text/Secondary/color"
 					}
 				}
 			},
@@ -247,6 +351,77 @@
 							"$type": "color",
 							"$value": "#00000066"
 						}
+					},
+					"background": {
+						"$type": "color",
+						"$value": "#FFFFFF",
+						"$description": "alias: DS: Components/Dialog/Colors/background"
+					}
+				},
+				"Sizes": {
+					"borderRadius": {
+						"$type": "dimension",
+						"$value": "8px",
+						"$description": "alias: Widget/Semantic/Radius/lg"
+					},
+					"gap": {
+						"$type": "dimension",
+						"$value": "8px",
+						"$description": "alias: Widget/Semantic/Gap/xs"
+					},
+					"padding": {
+						"$type": "dimension",
+						"$value": "16px",
+						"$description": "alias: Widget/Semantic/Padding/sm"
+					},
+					"width": {
+						"$type": "dimension",
+						"$value": "500px",
+						"$description": "alias: DS: Components/Dialog/Sizes/Md/width"
+					}
+				}
+			},
+			"EmojiPopover": {
+				"Colors": {
+					"background": {
+						"$type": "color",
+						"$value": "#FFFFFF",
+						"$description": "alias: DS: Components/Context-menu/Colors/background"
+					}
+				}
+			},
+			"ErrorState": {
+				"Colors": {
+					"Icon": {
+						"background": {
+							"$type": "color",
+							"$value": "#F9D2D2",
+							"$description": "alias: DS: Semantic/Color-scheme/Error/highlightColor"
+						},
+						"color": {
+							"$type": "color",
+							"$value": "#A92323",
+							"$description": "alias: DS: Semantic/Color-scheme/Error/onHighlightColor"
+						}
+					},
+					"descriptionColor": {
+						"$type": "color",
+						"$value": "#667399",
+						"$description": "alias: DS: Semantic/Color-scheme/Text/mutedColor"
+					},
+					"titleColor": {
+						"$type": "color",
+						"$value": "#1F222E",
+						"$description": "alias: DS: Semantic/Color-scheme/Base/Typography/text-main-color"
+					}
+				}
+			},
+			"EventMessage": {
+				"Colors": {
+					"errorTextColor": {
+						"$type": "color",
+						"$value": "#EC7979",
+						"$description": "alias: DS: Semantic/Color-scheme/Base/Typography/text-error-color"
 					}
 				}
 			},
@@ -356,6 +531,20 @@
 					"size": {
 						"$type": "dimension",
 						"$value": "60px"
+					}
+				}
+			},
+			"MessageStatus": {
+				"Colors": {
+					"sendingIconColor": {
+						"$type": "color",
+						"$value": "#667399",
+						"$description": "alias: DS: Components/Icon/Colors/Default/color"
+					},
+					"sentIconColor": {
+						"$type": "color",
+						"$value": "#0A0B0F",
+						"$description": "alias: NWS: WS/Chat queue pannel/Colors/Last Message Text/Agent/Read/color"
 					}
 				}
 			},
