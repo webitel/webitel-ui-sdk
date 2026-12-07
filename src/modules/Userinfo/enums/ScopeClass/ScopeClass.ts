@@ -45,6 +45,7 @@ export const ScopeClass = {
 	CaseComments: 'case_comments',
 	AuditForm: 'cc_audit_form',
 	AuditRating: 'rating',
+	AuditPlan: 'cc_audit_plan',
 	PauseTemplates: 'pause_templates',
 	ShiftTemplates: 'shift_templates',
 	WorkingConditions: 'working_conditions',

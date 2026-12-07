@@ -57,6 +57,7 @@ export const WtObject = {
 	CustomLookup: 'customLookup',
 	AuditForm: 'auditForm',
 	AuditRating: 'auditRating',
+	AuditPlan: 'auditPlan',
 	QuickReply: 'quickReply',
 	ListNumber: 'listNumber',
 	AgentWorkingCondition: 'agentWorkingCondition',
