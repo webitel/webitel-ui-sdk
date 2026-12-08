@@ -43,9 +43,18 @@ export const SYSTEM_NOTICES: Record<string, SystemNoticeDefinition> = {
 	},
 };
 
-/** ⚠ WS-22: the metadata key carrying the acting member's id is unconfirmed. */
+/**
+ * ⚠ WS-22: only the first four keys are confirmed — chat-web-sdk's
+ * `toMemberChange` reads them as the `member_added` / `member_removed` /
+ * `transferred` metadata im-thread-service writes (`transferred` carries the
+ * member who took the thread over as `new_member_*`; `transferred_member_*`
+ * is the one who handed it over, so it is deliberately not listed). The
+ * keys below them are guesses.
+ *
+ * The SDK sends the keys as written (snake_case) from its next release;
+ * older versions camelCased them, so both spellings are read.
+ */
 const ACTOR_METADATA_KEYS = [
-	// chat-web-sdk's memberAdded / memberLeft socket payloads use these
 	'newMemberId',
 	'new_member_id',
 	'removedMemberId',
