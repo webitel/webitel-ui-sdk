@@ -119,7 +119,8 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 
 | Що | Статус | Де змінювати |
 |---|---|---|
-| Рядки `system.type` і ключ actor'а в metadata | чекаємо [WS-22](https://webitel.atlassian.net/browse/WS-22) | `SYSTEM_NOTICES` у `src/v2/scripts/resolveSystemNotice.ts` |
+| Ключі actor'а в metadata (`new_member_id`, `removed_member_id`) | підтверджено: пише im-thread-service, читає `toMemberChange` у chat-web-sdk | `ACTOR_METADATA_KEYS` у `src/v2/scripts/resolveSystemNotice.ts` |
+| `system.type` `thread_started` / `thread_accepted` / `thread_closed` | не підтверджено: за [WS-22](https://webitel.atlassian.net/browse/WS-22) бекенд пише лише `member_added`, `member_removed`, `transferred` та кастомні флов-повідомлення (старту й кінця чату немає) | `SYSTEM_NOTICES` у `src/v2/scripts/resolveSystemNotice.ts` |
 | `contact.type === 'webitel'` = внутрішній користувач | перенесено з v1, не підтверджено | `isContactCentreSide.ts` |
 | Переклади es / kz / pl / ro / uz / vi | чернетки | `src/v2/locale/*` |
 | Статуси оновлюються лише з новим `thread.readStates` | у SDK немає socket-події про прочитання | застосунок перечитує тред |

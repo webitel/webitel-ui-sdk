@@ -58,7 +58,7 @@ describe('resolveSystemNotice', () => {
 				system: {
 					type: 'member_added',
 					metadata: {
-						memberId: colleague.id,
+						newMemberId: colleague.id,
 					},
 				},
 			}),
@@ -204,15 +204,15 @@ describe('resolveSystemNotice', () => {
 		expect(notice.actor?.id).toBe(colleague.id);
 	});
 
-	it('tries the confirmed keys before the guessed ones', () => {
+	it('ignores metadata keys the backend does not write', () => {
 		const notice = resolveSystemNotice(
 			message({
 				sender: operator,
 				system: {
 					type: 'member_added',
 					metadata: {
-						actor_id: operator.id,
-						newMemberId: colleague.id,
+						actor_id: colleague.id,
+						memberId: colleague.id,
 					},
 				},
 			}),
@@ -224,7 +224,7 @@ describe('resolveSystemNotice', () => {
 				],
 			}),
 		);
-		expect(notice.actor?.id).toBe(colleague.id);
+		expect(notice.actor?.id).toBe(operator.id);
 	});
 
 	it('falls back to the backend text for an unknown type', () => {

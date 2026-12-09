@@ -12,9 +12,13 @@ export interface SystemNoticeDefinition {
 }
 
 /**
- * ⚠ WS-22 (backend, "Need info"): only `member_added`, `member_removed` and
- * `transferred` are documented. The started / accepted / closed type strings
- * are assumed — confirm them there and change only this table.
+ * WS-22 (backend): the only system events are `member_added`, `member_removed`
+ * and `transferred`, plus custom flow messages with a free-form `type`, which
+ * fall through to the backend's own text below. A chat has no start or end
+ * (it lives on), so the backend writes no started / accepted / closed
+ * message: `thread_started`, `thread_accepted` and `thread_closed` are
+ * unconfirmed guesses that probably never arrive. They stay until the locale
+ * keys behind them (`systemNotice.started` / `accepted` / `ended`) can go.
  */
 export const SYSTEM_NOTICES: Record<string, SystemNoticeDefinition> = {
 	thread_started: {
@@ -44,35 +48,23 @@ export const SYSTEM_NOTICES: Record<string, SystemNoticeDefinition> = {
 };
 
 /**
- * Metadata keys chat-web-sdk's `toMemberChange` reads off the `member_added` /
- * `member_removed` / `transferred` system messages im-thread-service writes.
+ * Metadata keys naming the member a membership system message is about, as
+ * im-thread-service writes them for `member_added` / `member_removed` /
+ * `transferred` (the SDK's `toMemberChange` reads the same ones).
  * `transferred` carries the member who took the thread over as `new_member_*`;
  * `transferred_member_*` is the one who handed it over, so it is deliberately
  * not listed.
  *
  * Both spellings are read: chat-web-sdk camelCased `metadata` keys up to
- * 0.0.24 and keeps them as written (snake_case) after the changelog's
- * "every REST endpoint converts keys only" entry.
+ * 0.0.24 and keeps them as written (snake_case) from 0.0.25 ("every REST
+ * endpoint converts keys only").
  */
-const CONFIRMED_ACTOR_METADATA_KEYS = [
+const ACTOR_METADATA_KEYS = [
 	'newMemberId',
 	'new_member_id',
 	'removedMemberId',
 	'removed_member_id',
 ] as const;
-
-/** ⚠ WS-22: not documented by chat-web-sdk; guesses, tried after the confirmed keys. */
-const GUESSED_ACTOR_METADATA_KEYS = [
-	'memberId',
-	'member_id',
-	'actorId',
-	'actor_id',
-] as const;
-
-const ACTOR_METADATA_KEYS = [
-	...CONFIRMED_ACTOR_METADATA_KEYS,
-	...GUESSED_ACTOR_METADATA_KEYS,
-];
 
 export interface ResolvedSystemNotice {
 	/** null when `fallbackText` should be shown instead */
