@@ -44,26 +44,35 @@ export const SYSTEM_NOTICES: Record<string, SystemNoticeDefinition> = {
 };
 
 /**
- * ⚠ WS-22: only the first four keys are confirmed — chat-web-sdk's
- * `toMemberChange` reads them as the `member_added` / `member_removed` /
- * `transferred` metadata im-thread-service writes (`transferred` carries the
- * member who took the thread over as `new_member_*`; `transferred_member_*`
- * is the one who handed it over, so it is deliberately not listed). The
- * keys below them are guesses.
+ * Metadata keys chat-web-sdk's `toMemberChange` reads off the `member_added` /
+ * `member_removed` / `transferred` system messages im-thread-service writes.
+ * `transferred` carries the member who took the thread over as `new_member_*`;
+ * `transferred_member_*` is the one who handed it over, so it is deliberately
+ * not listed.
  *
- * The SDK sends the keys as written (snake_case) from its next release;
- * older versions camelCased them, so both spellings are read.
+ * Both spellings are read: chat-web-sdk camelCased `metadata` keys up to
+ * 0.0.24 and keeps them as written (snake_case) after the changelog's
+ * "every REST endpoint converts keys only" entry.
  */
-const ACTOR_METADATA_KEYS = [
+const CONFIRMED_ACTOR_METADATA_KEYS = [
 	'newMemberId',
 	'new_member_id',
 	'removedMemberId',
 	'removed_member_id',
+] as const;
+
+/** ⚠ WS-22: not documented by chat-web-sdk; guesses, tried after the confirmed keys. */
+const GUESSED_ACTOR_METADATA_KEYS = [
 	'memberId',
 	'member_id',
 	'actorId',
 	'actor_id',
 ] as const;
+
+const ACTOR_METADATA_KEYS = [
+	...CONFIRMED_ACTOR_METADATA_KEYS,
+	...GUESSED_ACTOR_METADATA_KEYS,
+];
 
 export interface ResolvedSystemNotice {
 	/** null when `fallbackText` should be shown instead */
@@ -88,6 +97,14 @@ const findActor = (
 		? members.find((member) => member.id === actorId)
 		: undefined;
 	if (byActorId) return byActorId;
+
+	// The metadata names a member who is not in `thread.members` (left, or
+	// joined after the thread was fetched). The sender is whoever did it, so
+	// naming them would credit the wrong person — except when they are that
+	// member themselves (a member who left on their own).
+	if (actorId) {
+		return message.sender?.id === actorId ? message.sender : undefined;
+	}
 
 	const senderId = message.sender?.id;
 	const bySender = senderId

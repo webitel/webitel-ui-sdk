@@ -162,6 +162,71 @@ describe('resolveSystemNotice', () => {
 		expect(notice.actor?.id).toBe(colleague.id);
 	});
 
+	it('does not credit the sender with a member the metadata names but the thread no longer lists', () => {
+		const notice = resolveSystemNotice(
+			message({
+				sender: operator,
+				system: {
+					type: 'member_removed',
+					metadata: {
+						removed_member_id: colleague.id,
+					},
+				},
+			}),
+			thread({
+				members: [
+					operator,
+					client,
+				],
+			}),
+		);
+		expect(notice.actor).toBeUndefined();
+	});
+
+	it('keeps the sender when they are the member the metadata names (left on their own)', () => {
+		const notice = resolveSystemNotice(
+			message({
+				sender: colleague,
+				system: {
+					type: 'member_removed',
+					metadata: {
+						removed_member_id: colleague.id,
+					},
+				},
+			}),
+			thread({
+				members: [
+					operator,
+					client,
+				],
+			}),
+		);
+		expect(notice.actor?.id).toBe(colleague.id);
+	});
+
+	it('tries the confirmed keys before the guessed ones', () => {
+		const notice = resolveSystemNotice(
+			message({
+				sender: operator,
+				system: {
+					type: 'member_added',
+					metadata: {
+						actor_id: operator.id,
+						newMemberId: colleague.id,
+					},
+				},
+			}),
+			thread({
+				members: [
+					operator,
+					colleague,
+					client,
+				],
+			}),
+		);
+		expect(notice.actor?.id).toBe(colleague.id);
+	});
+
 	it('falls back to the backend text for an unknown type', () => {
 		const notice = resolveSystemNotice(
 			message({

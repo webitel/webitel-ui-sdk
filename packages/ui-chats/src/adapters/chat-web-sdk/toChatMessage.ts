@@ -32,6 +32,16 @@ const toTimestamp = (value: string | undefined): number => {
 	return Number.isFinite(parsed) ? parsed : 0;
 };
 
+/**
+ * REST sends `editedAt` (the last update time) on every history message, so
+ * its presence says nothing. `revisionCount` counts every revision, a
+ * deletion included: the message was edited only when it counts more than
+ * that.
+ */
+const isEdited = (message: IMessage): boolean =>
+	!!message.editedAt &&
+	(message.revisionCount ?? 0) > (message.deleted ? 1 : 0);
+
 const mapImage = (image: SdkImage): ChatMessageFile => ({
 	id: image.id,
 	mime: image.mime,
@@ -83,6 +93,10 @@ const mapMember = (
  * `@webitel/ui-chats` presentation contract (`ChatMessageType`).
  *
  * Anti-corruption layer: keeps `ui-chats` free of any backend/SDK coupling.
+ *
+ * Takes a **history** message (`IMessage`, timestamps as strings). A live
+ * `ChatsSocketMessage.ThreadMessage` hands out an `ISocketMessage` since
+ * chat-web-sdk 0.0.24 (numeric times, peer `sender`) — not accepted here.
  */
 export const mapMessageToChatMessage = (
 	message: IMessage,
@@ -95,7 +109,7 @@ export const mapMessageToChatMessage = (
 		text: message.body,
 		createdAt,
 		date: createdAt,
-		updatedAt: message.editedAt ? toTimestamp(message.editedAt) : undefined,
+		updatedAt: isEdited(message) ? toTimestamp(message.editedAt) : undefined,
 		file: mapAttachment(message),
 		member: mapMember(message.sender, options.isSelf?.(message)),
 	};
