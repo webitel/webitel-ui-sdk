@@ -2,6 +2,7 @@ import { getUserTimeZone } from '@webitel/api-services/utils';
 import type { ChatMessage } from '../types';
 
 import { isSameDayInZone } from './formatDate';
+import { isSystemMessage } from './isSystemMessage';
 import { toTimestamp } from './toTimestamp';
 
 export type ChatHistoryItem =
@@ -53,7 +54,7 @@ export const toHistoryItems = (
 		}
 
 		items.push({
-			kind: message.type === 'system' ? 'system' : 'message',
+			kind: isSystemMessage(message) ? 'system' : 'message',
 			key: message.id,
 			message,
 		});

@@ -9,6 +9,7 @@ import type {
 } from '../types';
 import { isContactCentreSide } from './isContactCentreSide';
 import { isSelfMessage } from './isSelfMessage';
+import { isSystemMessage } from './isSystemMessage';
 
 /**
  * Every member the thread knows of, by id: its members, and those its read
@@ -45,7 +46,7 @@ export const getMessageStatus = (
 		selfMemberId: string;
 	},
 ): ChatMessageStatus | null => {
-	if (message.deleted || message.type === 'system') return null;
+	if (message.deleted || isSystemMessage(message)) return null;
 	if (!isSelfMessage(message, thread, selfMemberId)) return null;
 
 	const delivery = getMessageDelivery(

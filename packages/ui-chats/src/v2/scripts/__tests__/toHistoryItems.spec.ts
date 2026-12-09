@@ -39,6 +39,19 @@ describe('toHistoryItems', () => {
 		expect(items.at(-1)?.kind).toBe('system');
 	});
 
+	// a REST message whose numeric type is missing converts to 'unknown'
+	it('marks a message with a system part as a system row, whatever its type', () => {
+		const items = toHistoryItems([
+			message({
+				type: 'unknown',
+				system: {
+					type: 'transferred',
+				},
+			}),
+		]);
+		expect(items.at(-1)?.kind).toBe('system');
+	});
+
 	it('does not open a day for an item without createdAt', () => {
 		const items = toHistoryItems([
 			message({
