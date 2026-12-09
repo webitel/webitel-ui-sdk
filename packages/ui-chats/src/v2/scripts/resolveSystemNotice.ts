@@ -19,6 +19,9 @@ export interface SystemNoticeDefinition {
  * message: `thread_started`, `thread_accepted` and `thread_closed` are
  * unconfirmed guesses that probably never arrive. They stay until the locale
  * keys behind them (`systemNotice.started` / `accepted` / `ended`) can go.
+ *
+ * TODO(WS-218): BE confirmation pending (question 3): drop the three entries
+ * and those locale keys, or keep them.
  */
 export const SYSTEM_NOTICES: Record<string, SystemNoticeDefinition> = {
 	thread_started: {
@@ -58,6 +61,10 @@ export const SYSTEM_NOTICES: Record<string, SystemNoticeDefinition> = {
  * Both spellings are read: chat-web-sdk camelCased `metadata` keys up to
  * 0.0.24 and keeps them as written (snake_case) from 0.0.25 ("every REST
  * endpoint converts keys only").
+ *
+ * TODO(WS-218): ask BE to confirm this is the full, stable key set (question 1
+ * in the WS-218 thread) — read here and in chat-web-sdk's `toMemberChange`,
+ * not documented in Jira.
  */
 const ACTOR_METADATA_KEYS = [
 	'newMemberId',
@@ -94,6 +101,8 @@ const findActor = (
 	// joined after the thread was fetched). The sender is whoever did it, so
 	// naming them would credit the wrong person — except when they are that
 	// member themselves (a member who left on their own).
+	// TODO(WS-218): the metadata has ids only; ask BE for a name / contact id
+	// (question 2) to show "Ann left" instead of the generic "system".
 	if (actorId) {
 		return message.sender?.id === actorId ? message.sender : undefined;
 	}
