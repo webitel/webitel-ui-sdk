@@ -1188,8 +1188,7 @@ export {
 	ForecastCalculationServiceCreateForecastCalculationResponse,
 	ForecastCalculationServiceDeleteForecastCalculationParams,
 	ForecastCalculationServiceDeleteForecastCalculationResponse,
-	ForecastCalculationServiceExecuteForecastCalculationParams,
-	ForecastCalculationServiceExecuteForecastCalculationQueryParams,
+	ForecastCalculationServiceExecuteForecastCalculationBody,
 	ForecastCalculationServiceExecuteForecastCalculationResponse,
 	ForecastCalculationServiceReadForecastCalculationParams,
 	ForecastCalculationServiceReadForecastCalculationQueryParams,
@@ -1232,8 +1231,6 @@ export {
 	updateGroup2ResponseTypeDefault,
 	updateGroupResponseTypeDefault,
 } from './groups/groups.zod';
-export * from './im-service-provider-v1-telegrambotservice/im-service-provider-v1-telegrambotservice';
-export * from './im-service-provider-v1-telegrambotservice/im-service-provider-v1-telegrambotservice.zod';
 export * from './imclients/imclients';
 export {
 	DeleteIMClientParams,
@@ -2053,6 +2050,8 @@ export {
 } from './routing-variable-service/routing-variable-service.zod';
 export * from './schema-variables-service/schema-variables-service';
 export * from './schema-variables-service/schema-variables-service.zod';
+export * from './scorecard-service/scorecard-service';
+export * from './scorecard-service/scorecard-service.zod';
 export * from './services/services';
 export {
 	CreateServiceBody,
@@ -2523,6 +2522,8 @@ export {
 	OpenedWebSocketsQueryParams,
 	OpenedWebSocketsResponse,
 } from './user-helper-service/user-helper-service.zod';
+export * from './user-notification-service/user-notification-service';
+export * from './user-notification-service/user-notification-service.zod';
 export * from './users/users';
 export {
 	CreateUserBody,
@@ -2623,6 +2624,13 @@ export * from './webitel-im-api-gateway-v1-contacts/webitel-im-api-gateway-v1-co
 export * from './webitel-im-api-gateway-v1-contacts/webitel-im-api-gateway-v1-contacts.zod';
 export * from './webitel-im-api-gateway-v1-contactsettingsmanagement/webitel-im-api-gateway-v1-contactsettingsmanagement';
 export * from './webitel-im-api-gateway-v1-contactsettingsmanagement/webitel-im-api-gateway-v1-contactsettingsmanagement.zod';
+export * from './webitel-im-api-gateway-v1-conversationservice/webitel-im-api-gateway-v1-conversationservice';
+export {
+	ConversationServiceListConversationsParams,
+	ConversationServiceListConversationsQueryParams,
+	ConversationServiceListConversationsResponse,
+	conversationServiceListConversationsResponseItemsItemCloseReasonDefault,
+} from './webitel-im-api-gateway-v1-conversationservice/webitel-im-api-gateway-v1-conversationservice.zod';
 export * from './webitel-im-api-gateway-v1-message/webitel-im-api-gateway-v1-message';
 export {
 	MessageDeleteMessagesBody,
@@ -2726,7 +2734,10 @@ export {
 	ThreadManagementHandBackToBotBody,
 	ThreadManagementHandBackToBotParams,
 	ThreadManagementHandBackToBotResponse,
+	ThreadManagementListContactCandidatesParams,
+	ThreadManagementListContactCandidatesResponse,
 	ThreadManagementLocateVariablesParams,
+	ThreadManagementLocateVariablesQueryParams,
 	ThreadManagementLocateVariablesResponse,
 	ThreadManagementRemoveMemberParams,
 	ThreadManagementRemoveMemberQueryParams,
@@ -2763,6 +2774,9 @@ export {
 	threadManagementCreateResponseThreadMembersItemRoleDefault,
 	threadManagementCreateResponseThreadReadStatesItemMemberRoleDefault,
 	threadManagementCreateResponseThreadTypeDefault,
+	threadManagementCreateResponseThreadVariablesVariablesScopeDefault,
+	threadManagementFlushVariablesBodyScopeDefault,
+	threadManagementFlushVariablesResponseVariablesScopeDefault,
 	threadManagementGetResponseChannelTypeDefault,
 	threadManagementGetResponseLastMsgDeletedByRoleDefault,
 	threadManagementGetResponseLastMsgFailuresItemMemberRoleDefault,
@@ -2775,6 +2789,13 @@ export {
 	threadManagementGetResponseMembersItemRoleDefault,
 	threadManagementGetResponseReadStatesItemMemberRoleDefault,
 	threadManagementGetResponseTypeDefault,
+	threadManagementGetResponseVariablesVariablesScopeDefault,
+	threadManagementListContactCandidatesResponseCandidatesItemReasonsItemOriginDefault,
+	threadManagementListContactCandidatesResponseCandidatesItemReasonsItemTrustDefault,
+	threadManagementListContactCandidatesResponseCandidatesItemReasonsItemTypeDefault,
+	threadManagementListContactCandidatesResponseCandidatesItemTrustDefault,
+	threadManagementListContactCandidatesResponseCrmContactSourceDefault,
+	threadManagementLocateVariablesResponseVariablesScopeDefault,
 	threadManagementSearchLeftResponseItemsItemChannelTypeDefault,
 	threadManagementSearchLeftResponseItemsItemLastMsgDeletedByRoleDefault,
 	threadManagementSearchLeftResponseItemsItemLastMsgFailuresItemMemberRoleDefault,
@@ -2787,6 +2808,7 @@ export {
 	threadManagementSearchLeftResponseItemsItemMembersItemRoleDefault,
 	threadManagementSearchLeftResponseItemsItemReadStatesItemMemberRoleDefault,
 	threadManagementSearchLeftResponseItemsItemTypeDefault,
+	threadManagementSearchLeftResponseItemsItemVariablesVariablesScopeDefault,
 	threadManagementSearchResponseItemsItemChannelTypeDefault,
 	threadManagementSearchResponseItemsItemLastMsgDeletedByRoleDefault,
 	threadManagementSearchResponseItemsItemLastMsgFailuresItemMemberRoleDefault,
@@ -2799,6 +2821,11 @@ export {
 	threadManagementSearchResponseItemsItemMembersItemRoleDefault,
 	threadManagementSearchResponseItemsItemReadStatesItemMemberRoleDefault,
 	threadManagementSearchResponseItemsItemTypeDefault,
+	threadManagementSearchResponseItemsItemVariablesVariablesScopeDefault,
+	threadManagementSearchVariablesResponseItemsItemVariablesScopeDefault,
+	threadManagementSetCrmContactBodySourceDefault,
+	threadManagementSetVariablesBodyScopeDefault,
+	threadManagementSetVariablesResponseVariablesScopeDefault,
 	threadManagementTransferBodyRoleDefault,
 	threadManagementTransferResponseMemberRoleDefault,
 } from './webitel-im-api-gateway-v1-threadmanagement/webitel-im-api-gateway-v1-threadmanagement.zod';
@@ -2844,6 +2871,8 @@ export * from './webitel-im-provider-v1-metaoauthservice/webitel-im-provider-v1-
 export * from './webitel-im-provider-v1-metaoauthservice/webitel-im-provider-v1-metaoauthservice.zod';
 export * from './webitel-im-provider-v1-providermessageservice/webitel-im-provider-v1-providermessageservice';
 export * from './webitel-im-provider-v1-providermessageservice/webitel-im-provider-v1-providermessageservice.zod';
+export * from './webitel-im-provider-v1-telegrambotservice/webitel-im-provider-v1-telegrambotservice';
+export * from './webitel-im-provider-v1-telegrambotservice/webitel-im-provider-v1-telegrambotservice.zod';
 export * from './webitel-im-provider-v1-viberbmservice/webitel-im-provider-v1-viberbmservice';
 export * from './webitel-im-provider-v1-viberbmservice/webitel-im-provider-v1-viberbmservice.zod';
 export * from './webitel-im-provider-v1-viberservice/webitel-im-provider-v1-viberservice';

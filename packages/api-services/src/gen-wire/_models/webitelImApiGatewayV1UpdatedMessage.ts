@@ -24,6 +24,8 @@ import type { WebitelImApiGatewayV1UpdatedMessageMetadata } from './webitelImApi
 export interface WebitelImApiGatewayV1UpdatedMessage {
 	body?: string;
 	contact?: WebitelImApiGatewayV1MessageContact;
+	/** Conversation the message belongs to; same as HistoryMessage.conversation_id. */
+	conversation_id?: string;
 	created_at?: string;
 	documents?: WebitelImApiGatewayV1Document[];
 	/** Set when the message was edited. */

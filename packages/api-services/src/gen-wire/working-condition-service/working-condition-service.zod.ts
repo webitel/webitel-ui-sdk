@@ -54,7 +54,7 @@ export const WorkingConditionServiceSearchWorkingConditionResponse = zod.object(
 						})
 						.optional(),
 					vacation: zod.int().optional(),
-					workday_hours: zod.int().optional(),
+					workday_hours: zod.number().optional(),
 					workdays_per_month: zod.int().optional(),
 				}),
 			)
@@ -100,7 +100,7 @@ export const WorkingConditionServiceCreateWorkingConditionBody = zod.object({
 				})
 				.optional(),
 			vacation: zod.int().optional(),
-			workday_hours: zod.int().optional(),
+			workday_hours: zod.number().optional(),
 			workdays_per_month: zod.int().optional(),
 		})
 		.optional(),
@@ -144,7 +144,7 @@ export const WorkingConditionServiceCreateWorkingConditionResponse = zod.object(
 					})
 					.optional(),
 				vacation: zod.int().optional(),
-				workday_hours: zod.int().optional(),
+				workday_hours: zod.number().optional(),
 				workdays_per_month: zod.int().optional(),
 			})
 			.optional(),
@@ -207,7 +207,7 @@ export const WorkingConditionServiceReadWorkingConditionResponse = zod.object({
 				})
 				.optional(),
 			vacation: zod.int().optional(),
-			workday_hours: zod.int().optional(),
+			workday_hours: zod.number().optional(),
 			workdays_per_month: zod.int().optional(),
 		})
 		.optional(),
@@ -253,7 +253,7 @@ export const WorkingConditionServiceUpdateWorkingConditionBody = zod.object({
 				})
 				.optional(),
 			vacation: zod.int().optional(),
-			workday_hours: zod.int().optional(),
+			workday_hours: zod.number().optional(),
 			workdays_per_month: zod.int().optional(),
 		})
 		.optional(),
@@ -297,7 +297,7 @@ export const WorkingConditionServiceUpdateWorkingConditionResponse = zod.object(
 					})
 					.optional(),
 				vacation: zod.int().optional(),
-				workday_hours: zod.int().optional(),
+				workday_hours: zod.number().optional(),
 				workdays_per_month: zod.int().optional(),
 			})
 			.optional(),

@@ -12,6 +12,7 @@ import type {
 	WebitelImApiGatewayV1GetCountersResponse,
 	WebitelImApiGatewayV1GetUnreadSummaryResponse,
 	WebitelImApiGatewayV1HandBackToBotResponse,
+	WebitelImApiGatewayV1ListContactCandidatesResponse,
 	WebitelImApiGatewayV1RemoveMemberResponse,
 	WebitelImApiGatewayV1SearchLeftResponse,
 	WebitelImApiGatewayV1SearchThreadResponse,
@@ -24,12 +25,17 @@ import type {
 	WebitelImApiGatewayV1TransferResponse,
 } from '../_models';
 import {
+	WebitelImApiGatewayV1CrmContactSource,
 	WebitelImApiGatewayV1ForwardOriginKind,
+	WebitelImApiGatewayV1IdentificationCriterionType,
+	WebitelImApiGatewayV1IdentificationOrigin,
+	WebitelImApiGatewayV1IdentificationTrust,
 	WebitelImApiGatewayV1InputFieldState,
 	WebitelImApiGatewayV1MenuPlacement,
 	WebitelImApiGatewayV1ThreadChannelType,
 	WebitelImApiGatewayV1ThreadKind,
 	WebitelImApiGatewayV1ThreadRole,
+	WebitelImApiGatewayV1VariableScope,
 } from '../_models';
 
 export const getThreadManagementSearchResponseMock = (
@@ -211,6 +217,15 @@ export const getThreadManagementSearchResponseMock = (
 								undefined,
 							]),
 						},
+						undefined,
+					]),
+					conversation_id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
 						undefined,
 					]),
 					created_at: faker.helpers.arrayElement([
@@ -3120,6 +3135,15 @@ export const getThreadManagementSearchResponseMock = (
 			]),
 			variables: faker.helpers.arrayElement([
 				{
+					conversation_id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
 					thread_id: faker.helpers.arrayElement([
 						faker.string.alpha({
 							length: {
@@ -3132,6 +3156,12 @@ export const getThreadManagementSearchResponseMock = (
 					variables: faker.helpers.arrayElement([
 						{
 							[faker.string.alphanumeric(5)]: {
+								scope: faker.helpers.arrayElement([
+									faker.helpers.arrayElement(
+										Object.values(WebitelImApiGatewayV1VariableScope),
+									),
+									undefined,
+								]),
 								set_at: faker.helpers.arrayElement([
 									faker.string.alpha({
 										length: {
@@ -3335,6 +3365,29 @@ export const getThreadManagementSearchResponseMock = (
 		faker.datatype.boolean(),
 		undefined,
 	]),
+	next_cursor: faker.helpers.arrayElement([
+		{
+			id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			value: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+		},
+		undefined,
+	]),
 	updates_cursor: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -3518,6 +3571,15 @@ export const getThreadManagementCreateResponseMock = (
 								undefined,
 							]),
 						},
+						undefined,
+					]),
+					conversation_id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
 						undefined,
 					]),
 					created_at: faker.helpers.arrayElement([
@@ -6427,6 +6489,15 @@ export const getThreadManagementCreateResponseMock = (
 			]),
 			variables: faker.helpers.arrayElement([
 				{
+					conversation_id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
 					thread_id: faker.helpers.arrayElement([
 						faker.string.alpha({
 							length: {
@@ -6439,6 +6510,12 @@ export const getThreadManagementCreateResponseMock = (
 					variables: faker.helpers.arrayElement([
 						{
 							[faker.string.alphanumeric(5)]: {
+								scope: faker.helpers.arrayElement([
+									faker.helpers.arrayElement(
+										Object.values(WebitelImApiGatewayV1VariableScope),
+									),
+									undefined,
+								]),
 								set_at: faker.helpers.arrayElement([
 									faker.string.alpha({
 										length: {
@@ -6869,6 +6946,15 @@ export const getThreadManagementSearchLeftResponseMock = (
 						},
 						undefined,
 					]),
+					conversation_id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
 					created_at: faker.helpers.arrayElement([
 						faker.string.alpha({
 							length: {
@@ -9776,6 +9862,15 @@ export const getThreadManagementSearchLeftResponseMock = (
 			]),
 			variables: faker.helpers.arrayElement([
 				{
+					conversation_id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
 					thread_id: faker.helpers.arrayElement([
 						faker.string.alpha({
 							length: {
@@ -9788,6 +9883,12 @@ export const getThreadManagementSearchLeftResponseMock = (
 					variables: faker.helpers.arrayElement([
 						{
 							[faker.string.alphanumeric(5)]: {
+								scope: faker.helpers.arrayElement([
+									faker.helpers.arrayElement(
+										Object.values(WebitelImApiGatewayV1VariableScope),
+									),
+									undefined,
+								]),
 								set_at: faker.helpers.arrayElement([
 									faker.string.alpha({
 										length: {
@@ -10182,6 +10283,15 @@ export const getThreadManagementGetResponseMock = (
 						undefined,
 					]),
 				},
+				undefined,
+			]),
+			conversation_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
 				undefined,
 			]),
 			created_at: faker.helpers.arrayElement([
@@ -13086,6 +13196,15 @@ export const getThreadManagementGetResponseMock = (
 	]),
 	variables: faker.helpers.arrayElement([
 		{
+			conversation_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
 			thread_id: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -13098,6 +13217,12 @@ export const getThreadManagementGetResponseMock = (
 			variables: faker.helpers.arrayElement([
 				{
 					[faker.string.alphanumeric(5)]: {
+						scope: faker.helpers.arrayElement([
+							faker.helpers.arrayElement(
+								Object.values(WebitelImApiGatewayV1VariableScope),
+							),
+							undefined,
+						]),
 						set_at: faker.helpers.arrayElement([
 							faker.string.alpha({
 								length: {
@@ -13302,6 +13427,115 @@ export const getThreadManagementHandBackToBotResponseMock =
 
 export const getThreadManagementTakeOverFromBotResponseMock =
 	(): WebitelImApiGatewayV1TakeOverFromBotResponse => ({});
+
+export const getThreadManagementListContactCandidatesResponseMock = (
+	overrideResponse: Partial<
+		Extract<WebitelImApiGatewayV1ListContactCandidatesResponse, object>
+	> = {},
+): WebitelImApiGatewayV1ListContactCandidatesResponse => ({
+	candidates: faker.helpers.arrayElement([
+		Array.from(
+			{
+				length: faker.number.int({
+					min: 1,
+					max: 10,
+				}),
+			},
+			(_, i) => i + 1,
+		).map(() => ({
+			created_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			crm_contact_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			reasons: faker.helpers.arrayElement([
+				Array.from(
+					{
+						length: faker.number.int({
+							min: 1,
+							max: 10,
+						}),
+					},
+					(_, i) => i + 1,
+				).map(() => ({
+					key: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					origin: faker.helpers.arrayElement([
+						faker.helpers.arrayElement(
+							Object.values(WebitelImApiGatewayV1IdentificationOrigin),
+						),
+						undefined,
+					]),
+					trust: faker.helpers.arrayElement([
+						faker.helpers.arrayElement(
+							Object.values(WebitelImApiGatewayV1IdentificationTrust),
+						),
+						undefined,
+					]),
+					type: faker.helpers.arrayElement([
+						faker.helpers.arrayElement(
+							Object.values(WebitelImApiGatewayV1IdentificationCriterionType),
+						),
+						undefined,
+					]),
+				})),
+				undefined,
+			]),
+			trust: faker.helpers.arrayElement([
+				faker.helpers.arrayElement(
+					Object.values(WebitelImApiGatewayV1IdentificationTrust),
+				),
+				undefined,
+			]),
+			updated_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+		})),
+		undefined,
+	]),
+	crm_contact_id: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
+		undefined,
+	]),
+	crm_contact_source: faker.helpers.arrayElement([
+		faker.helpers.arrayElement(
+			Object.values(WebitelImApiGatewayV1CrmContactSource),
+		),
+		undefined,
+	]),
+	...overrideResponse,
+});
 
 export const getThreadManagementSetCrmContactResponseMock = (
 	overrideResponse: Partial<
@@ -13866,6 +14100,15 @@ export const getThreadManagementLocateVariablesResponseMock = (
 		Extract<WebitelImApiGatewayV1ThreadVariables, object>
 	> = {},
 ): WebitelImApiGatewayV1ThreadVariables => ({
+	conversation_id: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
+		undefined,
+	]),
 	thread_id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -13878,6 +14121,12 @@ export const getThreadManagementLocateVariablesResponseMock = (
 	variables: faker.helpers.arrayElement([
 		{
 			[faker.string.alphanumeric(5)]: {
+				scope: faker.helpers.arrayElement([
+					faker.helpers.arrayElement(
+						Object.values(WebitelImApiGatewayV1VariableScope),
+					),
+					undefined,
+				]),
 				set_at: faker.helpers.arrayElement([
 					faker.string.alpha({
 						length: {
@@ -14079,6 +14328,15 @@ export const getThreadManagementSetVariablesResponseMock = (
 		Extract<WebitelImApiGatewayV1ThreadVariables, object>
 	> = {},
 ): WebitelImApiGatewayV1ThreadVariables => ({
+	conversation_id: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
+		undefined,
+	]),
 	thread_id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -14091,6 +14349,12 @@ export const getThreadManagementSetVariablesResponseMock = (
 	variables: faker.helpers.arrayElement([
 		{
 			[faker.string.alphanumeric(5)]: {
+				scope: faker.helpers.arrayElement([
+					faker.helpers.arrayElement(
+						Object.values(WebitelImApiGatewayV1VariableScope),
+					),
+					undefined,
+				]),
 				set_at: faker.helpers.arrayElement([
 					faker.string.alpha({
 						length: {
@@ -14292,6 +14556,15 @@ export const getThreadManagementFlushVariablesResponseMock = (
 		Extract<WebitelImApiGatewayV1ThreadVariables, object>
 	> = {},
 ): WebitelImApiGatewayV1ThreadVariables => ({
+	conversation_id: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
+		undefined,
+	]),
 	thread_id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -14304,6 +14577,12 @@ export const getThreadManagementFlushVariablesResponseMock = (
 	variables: faker.helpers.arrayElement([
 		{
 			[faker.string.alphanumeric(5)]: {
+				scope: faker.helpers.arrayElement([
+					faker.helpers.arrayElement(
+						Object.values(WebitelImApiGatewayV1VariableScope),
+					),
+					undefined,
+				]),
 				set_at: faker.helpers.arrayElement([
 					faker.string.alpha({
 						length: {
@@ -14515,6 +14794,15 @@ export const getThreadManagementSearchVariablesResponseMock = (
 			},
 			(_, i) => i + 1,
 		).map(() => ({
+			conversation_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
 			thread_id: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -14527,6 +14815,12 @@ export const getThreadManagementSearchVariablesResponseMock = (
 			variables: faker.helpers.arrayElement([
 				{
 					[faker.string.alphanumeric(5)]: {
+						scope: faker.helpers.arrayElement([
+							faker.helpers.arrayElement(
+								Object.values(WebitelImApiGatewayV1VariableScope),
+							),
+							undefined,
+						]),
 						set_at: faker.helpers.arrayElement([
 							faker.string.alpha({
 								length: {
@@ -14741,7 +15035,7 @@ export const getThreadManagementSearchMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
-		'*/v1/threads',
+		'*/im/v1/threads',
 		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -14769,7 +15063,7 @@ export const getThreadManagementCreateMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/threads',
+		'*/im/v1/threads',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -14797,7 +15091,7 @@ export const getThreadManagementGetCountersMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
-		'*/v1/threads/counters',
+		'*/im/v1/threads/counters',
 		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -14825,7 +15119,7 @@ export const getThreadManagementSearchLeftMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
-		'*/v1/threads/left',
+		'*/im/v1/threads/left',
 		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -14853,7 +15147,7 @@ export const getThreadManagementGetUnreadSummaryMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
-		'*/v1/threads/unread',
+		'*/im/v1/threads/unread',
 		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -14879,7 +15173,7 @@ export const getThreadManagementGetMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
-		'*/v1/threads/:id',
+		'*/im/v1/threads/:id',
 		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -14907,7 +15201,7 @@ export const getThreadManagementHandBackToBotMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/threads/:threadId/bot/handback',
+		'*/im/v1/threads/:threadId/bot/handback',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -14935,7 +15229,7 @@ export const getThreadManagementTakeOverFromBotMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/threads/:threadId/bot/takeover',
+		'*/im/v1/threads/:threadId/bot/takeover',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -14943,6 +15237,34 @@ export const getThreadManagementTakeOverFromBotMockHandler = (
 						? await overrideResponse(info)
 						: overrideResponse
 					: getThreadManagementTakeOverFromBotResponseMock(),
+				{
+					status: 200,
+				},
+			);
+		},
+		options,
+	);
+};
+
+export const getThreadManagementListContactCandidatesMockHandler = (
+	overrideResponse?:
+		| WebitelImApiGatewayV1ListContactCandidatesResponse
+		| ((
+				info: Parameters<Parameters<typeof http.get>[1]>[0],
+		  ) =>
+				| Promise<WebitelImApiGatewayV1ListContactCandidatesResponse>
+				| WebitelImApiGatewayV1ListContactCandidatesResponse),
+	options?: RequestHandlerOptions,
+) => {
+	return http.get(
+		'*/im/v1/threads/:threadId/contact_candidates',
+		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+			return HttpResponse.json(
+				overrideResponse !== undefined
+					? typeof overrideResponse === 'function'
+						? await overrideResponse(info)
+						: overrideResponse
+					: getThreadManagementListContactCandidatesResponseMock(),
 				{
 					status: 200,
 				},
@@ -14963,7 +15285,7 @@ export const getThreadManagementSetCrmContactMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.put(
-		'*/v1/threads/:threadId/crm_contact',
+		'*/im/v1/threads/:threadId/crm_contact',
 		async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -14991,7 +15313,7 @@ export const getThreadManagementAddMemberMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/threads/:threadId/members',
+		'*/im/v1/threads/:threadId/members',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -15019,7 +15341,7 @@ export const getThreadManagementRemoveMemberMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.delete(
-		'*/v1/threads/:threadId/members/:memberId',
+		'*/im/v1/threads/:threadId/members/:memberId',
 		async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -15047,7 +15369,7 @@ export const getThreadManagementTransferMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/threads/:threadId/transfer',
+		'*/im/v1/threads/:threadId/transfer',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -15075,7 +15397,7 @@ export const getThreadManagementLocateVariablesMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
-		'*/v1/threads/:threadId/variables',
+		'*/im/v1/threads/:threadId/variables',
 		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -15103,7 +15425,7 @@ export const getThreadManagementSetVariablesMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/threads/:threadId/variables',
+		'*/im/v1/threads/:threadId/variables',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -15131,7 +15453,7 @@ export const getThreadManagementFlushVariablesMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.delete(
-		'*/v1/threads/:threadId/variables/flush',
+		'*/im/v1/threads/:threadId/variables/flush',
 		async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -15159,7 +15481,7 @@ export const getThreadManagementSearchVariablesMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
-		'*/v1/variables',
+		'*/im/v1/variables',
 		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -15184,6 +15506,7 @@ export const getWebitelImApiGatewayV1ThreadmanagementMock = () => [
 	getThreadManagementGetMockHandler(),
 	getThreadManagementHandBackToBotMockHandler(),
 	getThreadManagementTakeOverFromBotMockHandler(),
+	getThreadManagementListContactCandidatesMockHandler(),
 	getThreadManagementSetCrmContactMockHandler(),
 	getThreadManagementAddMemberMockHandler(),
 	getThreadManagementRemoveMemberMockHandler(),

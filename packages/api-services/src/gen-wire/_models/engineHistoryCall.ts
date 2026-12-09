@@ -108,6 +108,13 @@ export interface EngineHistoryCall {
 	type?: string;
 	user?: EngineLookup;
 	user_agent?: string;
+	/**
+	 * Current team of the call user's agent, resolved on read: the call
+	 * keeps no team of its own, so a later team change shows up here.
+	 * Empty when the user is not an agent. Lets a missed outbound call be
+	 * routed back to the same team.
+	 */
+	user_team?: EngineLookup;
 	variables?: EngineHistoryCallVariables;
 	wait_sec?: number;
 }

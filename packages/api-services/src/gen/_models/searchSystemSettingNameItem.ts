@@ -53,4 +53,5 @@ export const SearchSystemSettingNameItem = {
 	AutoDeletionPeriod: 'auto_deletion_period',
 	MaxLoginAttempts: 'max_login_attempts',
 	BlockLoginTime: 'block_login_time',
+	NotificationDisplayTimeout: 'notification_display_timeout',
 } as const;
