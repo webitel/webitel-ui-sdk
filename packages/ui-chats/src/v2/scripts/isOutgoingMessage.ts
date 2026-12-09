@@ -1,4 +1,4 @@
-import type { MessageModel, ThreadModel } from '../types';
+import type { ChatMessage, ThreadModel } from '../types';
 import { isContactCentreSide } from './isContactCentreSide';
 import { isSelfMessage } from './isSelfMessage';
 
@@ -17,17 +17,17 @@ export const isInternalThread = (thread: ThreadModel): boolean => {
  * Which side of the history a message sits on. With a client in the thread,
  * everyone who speaks for the contact centre (operators, bots) shares the
  * operator's side against the client. Between colleagues there is no such
- * opposition, so only the operator using the UI sits on it.
+ * opposition, so only the operator using the UI sits on it. A message this
+ * client is still sending has no sender yet, and is the operator's either way.
  */
 export const isOutgoingMessage = ({
 	message,
 	thread,
 	selfMemberId,
 }: {
-	message: MessageModel;
+	message: ChatMessage;
 	thread: ThreadModel;
 	selfMemberId: string;
 }): boolean =>
-	isInternalThread(thread)
-		? isSelfMessage(message, thread, selfMemberId)
-		: isContactCentreSide(message.sender);
+	isSelfMessage(message, thread, selfMemberId) ||
+	(!isInternalThread(thread) && isContactCentreSide(message.sender));

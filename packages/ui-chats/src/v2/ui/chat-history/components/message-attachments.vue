@@ -81,11 +81,11 @@ import {
 } from '../../../../shared/scripts/isSafeAttachmentUrl';
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import { classifyAttachments } from '../../../scripts/attachments';
-import type { ChatImage, MessageModel } from '../../../types';
+import type { ChatImage, ChatMessage } from '../../../types';
 import { ChatGalleryKey } from '../gallery';
 
 const props = defineProps<{
-	message: MessageModel;
+	message: ChatMessage;
 }>();
 
 const { t } = useChatsV2I18n();

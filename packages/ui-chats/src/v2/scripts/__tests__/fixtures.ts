@@ -1,56 +1,90 @@
-import type { ChatParticipant, MessageModel, ThreadModel } from '../../types';
+import type { ChatMessage, ChatParticipant, ThreadModel } from '../../types';
 
-export const operator: ChatParticipant = {
-	id: 'm-operator',
-	contact: {
-		name: 'Alina Timoshenko',
-		type: 'webitel',
-	},
+type Peer = NonNullable<ChatMessage['sender']>;
+
+const peer = (id: string, contact: Peer['contact']): Peer => ({
+	id,
+	contact,
+	role: 'ROLE_MEMBER',
+});
+
+export const operator = peer('m-operator', {
+	name: 'Alina Timoshenko',
+	type: 'webitel',
+});
+export const colleague = peer('m-colleague', {
+	name: 'Oleh Bondar',
+	type: 'webitel',
+});
+export const bot = peer('m-bot', {
+	name: 'Helper',
+	type: 'webchat',
+	isBot: true,
+});
+export const client = peer('m-client', {
+	name: 'Emily Johnson',
+	type: 'telegram',
+});
+
+/**
+ * What a test gives: a `ChatMessage`, but `seq` / `createdAt` may come as the
+ * REST strings they are read from, and a `system` part makes it a system
+ * message.
+ */
+export type MessageInput = Omit<
+	Partial<ChatMessage>,
+	'seq' | 'createdAt' | 'sender'
+> & {
+	seq?: number | string | null;
+	createdAt?: number | string | null;
+	sender?: ChatParticipant;
 };
-export const colleague: ChatParticipant = {
-	id: 'm-colleague',
-	contact: {
-		name: 'Oleh Bondar',
-		type: 'webitel',
-	},
-};
-export const bot: ChatParticipant = {
-	id: 'm-bot',
-	contact: {
-		name: 'Helper',
-		type: 'webchat',
-		isBot: true,
-	},
-};
-export const client: ChatParticipant = {
-	id: 'm-client',
-	contact: {
-		name: 'Emily Johnson',
-		type: 'telegram',
-	},
-};
+
+const asNumber = (value: number | string | null | undefined) =>
+	value === undefined || value === null || value === ''
+		? undefined
+		: Number(value);
 
 let seq = 0;
-export const message = (
-	overrides: Partial<MessageModel> = {},
-): MessageModel => {
+export const message = (overrides: MessageInput = {}): ChatMessage => {
 	seq += 1;
+	const { seq: givenSeq, createdAt, sender, ...rest } = overrides;
 	return {
 		id: `msg-${seq}`,
-		seq: String(seq),
-		createdAt: String(Date.UTC(2026, 8, 15, 10, 0) + seq * 60_000),
-		sender: client,
+		threadId: 'thread-1',
+		type: rest.system ? 'system' : 'text',
 		body: `text ${seq}`,
-		...overrides,
+		...rest,
+		seq: 'seq' in overrides ? asNumber(givenSeq) : seq,
+		createdAt:
+			'createdAt' in overrides
+				? (asNumber(createdAt) ?? 0)
+				: Date.UTC(2026, 8, 15, 10, 0) + seq * 60_000,
+		sender: ('sender' in overrides ? sender : client) as Peer | undefined,
 	};
 };
 
-export const thread = (overrides: Partial<ThreadModel> = {}): ThreadModel => ({
-	id: 'thread-1',
-	members: [
-		operator,
-		client,
-	],
-	readStates: [],
-	...overrides,
-});
+/** Members and read states as loose as the REST thread carries them. */
+export type ThreadInput = Omit<
+	Partial<ThreadModel>,
+	'members' | 'readStates'
+> & {
+	members?: ChatParticipant[];
+	readStates?: {
+		memberId?: string;
+		member?: ChatParticipant;
+		readUpToSeq?: string;
+		deliveredUpToSeq?: string;
+	}[];
+};
+
+export const thread = (overrides: ThreadInput = {}): ThreadModel =>
+	({
+		id: 'thread-1',
+		members: [
+			operator,
+			client,
+		],
+		readStates: [],
+		...overrides,
+	}) as ThreadModel;

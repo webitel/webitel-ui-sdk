@@ -116,3 +116,32 @@ describe('isOutgoingMessage', () => {
 		});
 	});
 });
+
+describe('a message this client is still sending', () => {
+	const unsent = message({
+		sender: undefined,
+		seq: undefined,
+		sendId: 'send-1',
+		status: 'sending',
+	});
+
+	it('sits on the operator’s side with a client in the thread', () => {
+		expect(
+			isOutgoingMessage({
+				message: unsent,
+				thread: thread(),
+				selfMemberId: operator.id,
+			}),
+		).toBe(true);
+	});
+
+	it('sits on the operator’s side between colleagues', () => {
+		expect(
+			isOutgoingMessage({
+				message: unsent,
+				thread: internalThread,
+				selfMemberId: operator.id,
+			}),
+		).toBe(true);
+	});
+});

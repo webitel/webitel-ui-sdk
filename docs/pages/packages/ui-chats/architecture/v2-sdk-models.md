@@ -1,8 +1,10 @@
 # v2: UI приймає моделі `chat-web-sdk` напряму
 
-> Design decision (ADR-стиль). Статус: **прийнято**. Частково заміщує
-> [Межу даних](./data-boundary.md) — лише для v2 (`@webitel/ui-chats/v2`);
-> v1 і далі живе за тим рішенням.
+> Design decision (ADR-стиль). Статус: **заміщено в частині повідомлень**
+> рішенням [v2: історія приймає `ChatMessage`](./v2-chat-message.md)
+> ([WS-218](https://webitel.atlassian.net/browse/WS-218)); `thread: ThreadModel`
+> лишається. Частково заміщує [Межу даних](./data-boundary.md) — лише для v2
+> (`@webitel/ui-chats/v2`); v1 і далі живе за тим рішенням.
 
 ## Контекст
 

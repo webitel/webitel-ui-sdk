@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
-import { getMessageStatus } from '../getMessageStatus';
+import type { ChatMessage, ThreadModel } from '../../types';
+import { getMessageStatus as getStatus } from '../getMessageStatus';
+import { toReadStates } from '../toReadStates';
 import { bot, client, message, operator, thread } from './fixtures';
 
-const own = (seq: string) =>
+/** the thread's read states, as a history without a timeline reads them */
+const getMessageStatus = (
+	chatMessage: ChatMessage,
+	chatThread: ThreadModel,
+	selfMemberId: string,
+) =>
+	getStatus(chatMessage, {
+		thread: chatThread,
+		readStates: toReadStates(chatThread),
+		selfMemberId,
+	});
+
+const own = (seq: string | null) =>
 	message({
 		sender: operator,
 		seq,
@@ -35,16 +49,80 @@ describe('getMessageStatus', () => {
 		).toBeNull();
 		expect(
 			getMessageStatus(
-				{
-					...own('1'),
+				message({
+					sender: operator,
 					system: {
 						type: 'transferred',
 					},
-				},
+				}),
 				thread(),
 				operator.id,
 			),
 		).toBeNull();
+	});
+
+	it('shows sending and failed while this client sends a message', () => {
+		// not on the server yet: no sender, no seq, only the echo token
+		const unsent = message({
+			sender: undefined,
+			seq: undefined,
+			sendId: 'send-1',
+		});
+		expect(
+			getMessageStatus(
+				{
+					...unsent,
+					status: 'sending',
+				},
+				thread(),
+				operator.id,
+			),
+		).toBe('sending');
+		expect(
+			getMessageStatus(
+				{
+					...unsent,
+					status: 'failed',
+				},
+				thread(),
+				operator.id,
+			),
+		).toBe('failed');
+	});
+
+	it('shows failed on a message the server could not deliver', () => {
+		expect(
+			getMessageStatus(
+				{
+					...own('4'),
+					status: 'failed',
+				},
+				thread(),
+				operator.id,
+			),
+		).toBe('failed');
+	});
+
+	it('follows the read states it is given over the thread as fetched', () => {
+		const fetched = thread({
+			readStates: [
+				{
+					memberId: client.id,
+					readUpToSeq: '2',
+				},
+			],
+		});
+		expect(
+			getStatus(own('5'), {
+				thread: fetched,
+				readStates: {
+					[client.id]: {
+						readUpToSeq: 5,
+					},
+				},
+				selfMemberId: operator.id,
+			}),
+		).toBe('read');
 	});
 
 	it('is sent without any client read state', () => {
@@ -54,17 +132,17 @@ describe('getMessageStatus', () => {
 	it('is sent when the message has no seq', () => {
 		expect(
 			getMessageStatus(
-				{
-					...own('5'),
+				message({
+					sender: operator,
 					seq: undefined,
-				},
+				}),
 				thread(),
 				operator.id,
 			),
 		).toBe('sent');
 	});
 
-	// generated types say string | undefined, but JSON can carry null; Number(null) is 0
+	// REST JSON can carry a null seq; Number(null) is 0
 	it('is sent, not read, when seq arrives as null', () => {
 		const t = thread({
 			readStates: [
@@ -74,16 +152,7 @@ describe('getMessageStatus', () => {
 				},
 			],
 		});
-		expect(
-			getMessageStatus(
-				{
-					...own('1'),
-					seq: null as never,
-				},
-				t,
-				operator.id,
-			),
-		).toBe('sent');
+		expect(getMessageStatus(own(null), t, operator.id)).toBe('sent');
 	});
 
 	it('follows the client horizons', () => {

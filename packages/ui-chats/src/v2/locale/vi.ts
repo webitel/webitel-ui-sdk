@@ -14,6 +14,7 @@ export default {
 		deletedMessage: 'Tin nhắn đã bị xóa',
 		unsupportedMessage: 'Loại tin nhắn không được hỗ trợ',
 		download: 'Tải xuống',
+		edited: 'đã chỉnh sửa',
 	},
 	systemNotice: {
 		started: 'Cuộc trò chuyện được bắt đầu bởi {actor}',
