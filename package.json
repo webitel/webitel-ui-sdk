@@ -1,6 +1,6 @@
 {
 	"name": "@webitel/ui-sdk",
-	"version": "26.12.51",
+	"version": "26.12.52",
 	"private": false,
 	"scripts": {
 		"dev": "npm run docs:dev",
