@@ -733,6 +733,10 @@ export default deepmerge(
 				option: 'Option | Options',
 				score: 'Score | Scores',
 				addQuestion: 'Add criteria',
+				addGroup: 'Add group',
+				groupName: 'Name of group',
+				dropCriteriaHint: 'Drag criteria here or click ADD CRITERIA.',
+				noCriteria: 'There are no criteria yet',
 				answerType: 'Answer type',
 				type: {
 					options: 'Options',
@@ -740,7 +744,25 @@ export default deepmerge(
 					yes: 'Select "Yes"',
 				},
 				criticalViolation: 'Critical violation',
+				allowNa: {
+					label: 'N/A',
+					hint: "Allow marking this criterion as Not Applicable. It won't count toward the score or maximum points.",
+				},
 				clearSelection: 'Clear selection',
+				validations: {
+					noNegativeMaxScore: 'The maximum score must be 0 or higher.',
+					noNegativeOptions: 'At least one option must score 0 or higher.',
+				},
+				weight: {
+					label: 'Weight',
+					hint: 'Multiplies the score in the total. Default is 1: a score of 5 counts as 5. With weight 2, the same score counts as 10, and the criterion maximum doubles as well.',
+				},
+				requireComment: {
+					label: 'Require comment',
+					scoreLabel: 'Require comment if score is ≤',
+					criticalViolationHint:
+						'A comment is required for critical violations.',
+				},
 			},
 			deleteConfirmationPopup: {
 				title: 'Confirm deletion',

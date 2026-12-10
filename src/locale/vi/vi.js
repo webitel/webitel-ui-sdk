@@ -727,6 +727,10 @@ export default {
 			option: 'Tùy chọn | Các tùy chọn',
 			score: 'Điểm | Điểm số',
 			addQuestion: 'Thêm tiêu chí',
+			addGroup: 'Thêm nhóm',
+			groupName: 'Tên nhóm',
+			dropCriteriaHint: 'Kéo tiêu chí vào đây hoặc nhấn THÊM TIÊU CHÍ.',
+			noCriteria: 'Chưa có tiêu chí nào',
 			answerType: 'Loại câu trả lời',
 			type: {
 				options: 'Tùy chọn',
@@ -734,7 +738,25 @@ export default {
 				yes: 'Chọn "Có"',
 			},
 			criticalViolation: 'Vi phạm nghiêm trọng',
+			allowNa: {
+				label: 'N/A',
+				hint: 'Cho phép đánh dấu tiêu chí này là Không áp dụng. Tiêu chí sẽ không được tính vào điểm số và điểm tối đa.',
+			},
 			clearSelection: 'Xóa lựa chọn',
+			validations: {
+				noNegativeMaxScore: 'Điểm tối đa phải từ 0 trở lên.',
+				noNegativeOptions: 'Ít nhất một tùy chọn phải có điểm từ 0 trở lên.',
+			},
+			weight: {
+				label: 'Trọng số',
+				hint: 'Nhân điểm trong tổng. Mặc định là 1: điểm 5 được tính là 5. Với trọng số 2, cùng điểm đó được tính là 10, và điểm tối đa của tiêu chí cũng tăng gấp đôi.',
+			},
+			requireComment: {
+				label: 'Bắt buộc bình luận',
+				scoreLabel: 'Bắt buộc bình luận nếu điểm ≤',
+				criticalViolationHint:
+					'Bắt buộc phải có bình luận đối với vi phạm nghiêm trọng.',
+			},
 		},
 		deleteConfirmationPopup: {
 			title: 'Xác nhận xóa',

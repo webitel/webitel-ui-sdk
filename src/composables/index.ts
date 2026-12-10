@@ -10,4 +10,5 @@ export * from './useMinDurationLoader/useMinDurationLoader';
 export * from './usePlayMedia/usePlayMedia';
 export * from './useProgressAction/useProgressAction';
 export * from './useRepresentableAgentPauseCause/useRepresentableAgentPauseCause';
+export * from './useSortable/useSortable';
 export * from './useValidate/useValidate';

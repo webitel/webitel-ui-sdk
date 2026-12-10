@@ -732,6 +732,11 @@ export default {
 			option: 'Variant | Variantlar',
 			score: 'Ball | Ballar',
 			addQuestion: "Mezon qo'shish",
+			addGroup: "Guruh qo'shish",
+			groupName: 'Guruh nomi',
+			dropCriteriaHint:
+				"Mezonlarni shu yerga torting yoki MEZON QO'SHISH tugmasini bosing.",
+			noCriteria: 'Hozircha mezonlar yo‘q',
 			answerType: 'Javob turi',
 			type: {
 				options: 'Variantlar',
@@ -739,7 +744,25 @@ export default {
 				yes: '"Ha" ni tanlash',
 			},
 			criticalViolation: 'Jiddiy buzilish',
+			allowNa: {
+				label: 'N/A',
+				hint: "Ushbu mezonni qo'llanilmaydi deb belgilashga imkon beradi. U ballga ham, maksimal ballga ham hisoblanmaydi.",
+			},
 			clearSelection: 'Tanlovni tozalash',
+			validations: {
+				noNegativeMaxScore: "Maksimal ball 0 dan kam bo'lmasligi kerak.",
+				noNegativeOptions:
+					"Kamida bitta variantning bali 0 dan kam bo'lmasligi kerak.",
+			},
+			weight: {
+				label: 'Vazn',
+				hint: "Yakuniy natijada ballni ko'paytiradi. Standart qiymat 1: 5 ball 5 sifatida hisoblanadi. Vazn 2 bo'lsa, xuddi shu ball 10 sifatida hisoblanadi va mezonning maksimumi ham ikki barobar oshadi.",
+			},
+			requireComment: {
+				label: 'Majburiy izoh',
+				scoreLabel: 'Ball ≤ bo‘lsa, majburiy izoh',
+				criticalViolationHint: 'Jiddiy qoidabuzarliklar uchun izoh majburiy.',
+			},
 		},
 		deleteConfirmationPopup: {
 			title: "O'chirishni tasdiqlang",

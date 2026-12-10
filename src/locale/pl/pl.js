@@ -726,6 +726,11 @@ export default {
 			option: 'Opcja | Opcje',
 			score: 'Wynik | Wyniki',
 			addQuestion: 'Dodaj kryterium',
+			addGroup: 'Dodaj grupę',
+			groupName: 'Nazwa grupy',
+			dropCriteriaHint:
+				'Przeciągnij kryteria tutaj lub kliknij DODAJ KRYTERIUM.',
+			noCriteria: 'Nie ma jeszcze kryteriów',
 			answerType: 'Typ odpowiedzi',
 			type: {
 				options: 'Opcje',
@@ -733,7 +738,26 @@ export default {
 				yes: 'Wybierz "Tak"',
 			},
 			criticalViolation: 'Krytyczne naruszenie',
+			allowNa: {
+				label: 'N/A',
+				hint: 'Pozwala oznaczyć to kryterium jako Nie dotyczy. Nie będzie wliczane do wyniku ani do maksymalnej liczby punktów.',
+			},
 			clearSelection: 'Wyczyść wybór',
+			validations: {
+				noNegativeMaxScore: 'Maksymalny wynik musi wynosić 0 lub więcej.',
+				noNegativeOptions:
+					'Co najmniej jedna opcja musi mieć wynik 0 lub wyższy.',
+			},
+			weight: {
+				label: 'Waga',
+				hint: 'Mnoży wynik w sumie. Domyślnie 1: wynik 5 liczy się jako 5. Przy wadze 2 ten sam wynik liczy się jako 10, a maksimum kryterium również się podwaja.',
+			},
+			requireComment: {
+				label: 'Wymagaj komentarza',
+				scoreLabel: 'Wymagaj komentarza, jeśli wynik ≤',
+				criticalViolationHint:
+					'Komentarz jest wymagany przy krytycznych naruszeniach.',
+			},
 		},
 		deleteConfirmationPopup: {
 			title: 'Potwierdź usunięcie',
