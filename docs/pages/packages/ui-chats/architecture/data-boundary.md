@@ -1,7 +1,8 @@
 # Межа даних: чому `ui-chats` не залежить від `chat-web-sdk`
 
-> Design decision (ADR-стиль). Статус: **прийнято** для v1. Для v2
-> заміщено: [v2 приймає моделі `chat-web-sdk` напряму](./v2-sdk-models.md).
+> Design decision (ADR-стиль). Статус: **прийнято**. Стосується v1
+> (`@webitel/ui-chats/ui`). v2 приймає моделі `chat-web-sdk` напряму:
+> [ADR 0004](https://github.com/webitel/webitel-ui-sdk/blob/main/docs/adr/0004-ui-chats-v2-renders-chat-web-sdk-models.md).
 
 ## Контекст
 
@@ -53,20 +54,18 @@ Plain `ChatMessageType` — тривіальні фікстури. `IMessage` в
 
 ## Наслідки
 
-- Потрібен mapper `IMessage → ChatMessageType`, що годує `the-chat-window.vue`,
-  де `:messages` наразі `[]`. Прецедент трансформації — inline-маппінг у
-  `chat-preview.vue`. **Де живе цей mapper — див. секцію нижче.**
+- Mapper `IMessage → ChatMessageType`: `@webitel/ui-chats/adapters`
+  (`src/adapters/chat-web-sdk/toChatMessage.ts`). Чому саме там — див. секцію
+  нижче.
 - Ціна: boilerplate маппінгу + два набори типів треба тримати в синку. Це
   свідома ціна за здоровий шов.
 - `ChatMessageType` трактується як **публічний API** `ui-chats`: чистимо від
   бекенд-присмаку (`channelId`, `via`, raw-string `member.type`), документуємо,
-  версіонуємо. (Дрібний борг: `chat-message.vue` читає `file.malware`, не
-  оголошене в `ChatMessageFile` — прибрати при формалізації контракту.)
+  версіонуємо.
 
 ## Де живуть адаптери
 
-> Sub-decision. Статус: **прийнято тимчасово** (варіант C) — з явним тригером
-> перегляду на користь B.
+> Sub-decision. Статус: **прийнято** (варіант C), з тригером переходу на B.
 
 Adapter за визначенням залежить від **обох** пакетів (`ui-chats` +
 `chat-web-sdk`), тож постає окреме питання: у якому пакеті йому жити. Було
@@ -77,9 +76,9 @@ Adapter за визначенням залежить від **обох** пак�
 
 | # | Розташування | Головний аргумент ПРОТИ |
 |---|---|---|
-| **C** *(обрано наразі)* | subpath export у `ui-chats`: `@webitel/ui-chats/adapters`, `chat-web-sdk` як optional `peerDependency` | Тягне backend-SDK у dependency-граф загального UI-kit; інвертує напрям стабільності (stable `ui-chats` починає посилатися на unstable `chat-web-sdk`); реліз UI-kit чіпляється за churn бекенду |
+| **C** *(обрано)* | subpath export у `ui-chats`: `@webitel/ui-chats/adapters`, `chat-web-sdk` як optional `peerDependency` | Тягне backend-SDK у dependency-граф загального UI-kit; інвертує напрям стабільності (stable `ui-chats` починає посилатися на unstable `chat-web-sdk`); реліз UI-kit чіпляється за churn бекенду |
 | A | subpath export у `chat-web-sdk` | `chat-web-sdk` потенційно публічний (для інтеграторів); не можна тягнути в нього внутрішню UI-либу, якою користується лише продуктова фронтенд-команда |
-| B | окремий glue-пакет `@webitel/chat-ui-adapter` (обидва як peerDeps) | +1 пакет і реліз-цикл на утримання зараз |
+| B | окремий glue-пакет `@webitel/chat-ui-adapter` (обидва як peerDeps) | +1 пакет і реліз-цикл на утримання |
 | D | у кожному застосунку окремо | Дублювання: обидва пакети юзатиме кілька наших фронтенд-апів |
 
 ### Конфлікт вибору
@@ -102,9 +101,9 @@ ui-chats consumers:      мало, внутрішні
 adapter потрібен:        тільки перетину (юзає обидва) ⊂ внутрішні
 ```
 
-Формально «найчистіший» — **B**. Але наразі свідомо беремо **C**.
+Формально «найчистіший» — **B**. Свідомо беремо **C**.
 
-### Чому C зараз
+### Чому C
 
 - Один UI-таргет (`ui-chats`) і жменя внутрішніх споживачів — окремий пакет (B)
   дає більше накладних (репо/реліз/версіювання), ніж економить.
@@ -116,7 +115,7 @@ adapter потрібен:        тільки перетину (юзає оби�
 
 ### Ціна C і тригер переходу на B
 
-Свідомо приймаємо: реліз `ui-chats` тепер логічно зчеплений з формами
+Свідомо приймаємо: реліз `ui-chats` логічно зчеплений з формами
 `chat-web-sdk` (breaking change SDK → апдейт adapter'а → republish).
 
 **Мігрувати на B (окремий пакет), коли справдиться будь-що з:**

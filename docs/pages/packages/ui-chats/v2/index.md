@@ -6,7 +6,7 @@
 
 Вхід — `ChatMessage` з `@webitel/chat-web-sdk` (з таймлайну треду або
 `toChatMessage`) і `ThreadModel`, без власного контракту й адаптера. Чому так —
-див. [v2: історія приймає `ChatMessage`](../architecture/v2-chat-message.md).
+див. [ADR 0004](https://github.com/webitel/webitel-ui-sdk/blob/main/docs/adr/0004-ui-chats-v2-renders-chat-web-sdk-models.md).
 v2 імпортує функції SDK, тож споживачу потрібен `@webitel/chat-web-sdk` `~0.0.25`.
 
 v2 малює лише дві речі: історію повідомлень і поле введення. Верхня панель,
@@ -133,4 +133,3 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 | `contact.type === 'webitel'` = внутрішній користувач | перенесено з v1, не підтверджено | `isContactCentreSide.ts` |
 | Переклади es / kz / pl / ro / uz / vi | чернетки | `src/v2/locale/*` |
 | Статуси `sending` / `failed` | іконки тимчасові, дизайну ще немає (DES-782) | `message-status.vue` |
-| Розміри картинок з історії | `toChatMessage` поки не передає `width` / `height`: бокс квадратний до завантаження | chat-web-sdk (`toChatMessage`) |
