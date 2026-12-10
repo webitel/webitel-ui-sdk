@@ -213,7 +213,7 @@ export const AgentAbsenceServiceCreateAgentsAbsencesResponse = zod.object({
 });
 
 /**
- * @summary Searches agent absences by filters.
+ * @summary The agent's absences a page at a time, by date; sort -absent_at gives the latest first.
  */
 export const AgentAbsenceServiceSearchAgentAbsenceParams = zod.object({
 	agent_id: zod.string(),
@@ -222,9 +222,7 @@ export const AgentAbsenceServiceSearchAgentAbsenceParams = zod.object({
 export const AgentAbsenceServiceSearchAgentAbsenceQueryParams = zod.object({
 	page: zod.int().optional(),
 	size: zod.int().optional(),
-	sort: zod.string().optional(),
-	fields: zod.array(zod.string()).optional(),
-	filters: zod.array(zod.string()).optional(),
+	sort: zod.string().optional().describe('+absent_at when absent.'),
 });
 
 export const agentAbsenceServiceSearchAgentAbsenceResponseItemsItemTypeIdDefault = `ABSENCE_TYPE_UNSPECIFIED`;

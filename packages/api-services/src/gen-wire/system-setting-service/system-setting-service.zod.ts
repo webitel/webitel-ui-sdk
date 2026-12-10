@@ -59,6 +59,7 @@ export const SearchSystemSettingQueryParams = zod.object({
 				'auto_deletion_period',
 				'max_login_attempts',
 				'block_login_time',
+				'notification_display_timeout',
 			]),
 		)
 		.optional()
@@ -118,6 +119,7 @@ export const SearchSystemSettingResponse = zod.object({
 						'auto_deletion_period',
 						'max_login_attempts',
 						'block_login_time',
+						'notification_display_timeout',
 					])
 					.default(searchSystemSettingResponseItemsItemNameDefault),
 			}),
@@ -175,6 +177,7 @@ export const CreateSystemSettingBody = zod.object({
 			'auto_deletion_period',
 			'max_login_attempts',
 			'block_login_time',
+			'notification_display_timeout',
 		])
 		.default(createSystemSettingBodyNameDefault),
 });
@@ -229,6 +232,7 @@ export const CreateSystemSettingResponse = zod.object({
 			'auto_deletion_period',
 			'max_login_attempts',
 			'block_login_time',
+			'notification_display_timeout',
 		])
 		.default(createSystemSettingResponseNameDefault),
 });
@@ -306,6 +310,7 @@ export const DeleteSystemSettingResponse = zod.object({
 			'auto_deletion_period',
 			'max_login_attempts',
 			'block_login_time',
+			'notification_display_timeout',
 		])
 		.default(deleteSystemSettingResponseNameDefault),
 });
@@ -364,6 +369,7 @@ export const ReadSystemSettingResponse = zod.object({
 			'auto_deletion_period',
 			'max_login_attempts',
 			'block_login_time',
+			'notification_display_timeout',
 		])
 		.default(readSystemSettingResponseNameDefault),
 });
@@ -426,6 +432,7 @@ export const PatchSystemSettingResponse = zod.object({
 			'auto_deletion_period',
 			'max_login_attempts',
 			'block_login_time',
+			'notification_display_timeout',
 		])
 		.default(patchSystemSettingResponseNameDefault),
 });
@@ -486,6 +493,7 @@ export const UpdateSystemSettingResponse = zod.object({
 			'auto_deletion_period',
 			'max_login_attempts',
 			'block_login_time',
+			'notification_display_timeout',
 		])
 		.default(updateSystemSettingResponseNameDefault),
 });

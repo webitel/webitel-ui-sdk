@@ -7,6 +7,13 @@
 import * as zod from 'zod';
 
 /**
+ * Matches across every thread the caller is a member of unless thread_id is set.
+ *
+ * Example request:
+ *
+ * ```
+ * GET /im/v1/messages/search?q=order%2048213&size=2
+ * ```
  * @summary Full-text search over message bodies. Scoped to a single thread when
 thread_id is set, otherwise it spans every thread the caller belongs to.
 Each hit carries its thread_id, so a client can open that dialog and jump
@@ -83,6 +90,12 @@ export const MessageHistorySearchMessagesResponse = zod
 								phone: zod.string().optional(),
 							})
 							.optional(),
+						conversation_id: zod
+							.string()
+							.optional()
+							.describe(
+								"Conversation the message belongs to. Empty for messages outside any\nconversation: internal threads, a welcome before the client's first\nmessage, messages sent before conversations were introduced.",
+							),
 						created_at: zod
 							.string()
 							.optional()
@@ -1475,6 +1488,13 @@ export const MessageHistoryGetMessageRevisionsResponse = zod.object({
 });
 
 /**
+ * Messages of the caller's closed membership periods, newest first.
+ *
+ * Example request:
+ *
+ * ```
+ * GET /im/v1/threads/0193a7c2-5b1e-7d40-9f3a-1c2e4b6d8f01/left_threads/messages?size=2
+ * ```
  * @summary Searches messages grouped by the user's closed membership periods
 within a thread. Active memberships are excluded — their
 messages are available via SearchThreadMessagesHistory.
@@ -1558,6 +1578,12 @@ export const MessageHistorySearchLeftThreadsMessagesHistoryResponse = zod
 								phone: zod.string().optional(),
 							})
 							.optional(),
+						conversation_id: zod
+							.string()
+							.optional()
+							.describe(
+								"Conversation the message belongs to. Empty for messages outside any\nconversation: internal threads, a welcome before the client's first\nmessage, messages sent before conversations were introduced.",
+							),
 						created_at: zod
 							.string()
 							.optional()
@@ -2781,6 +2807,13 @@ export const MessageHistorySearchLeftThreadsMessagesHistoryResponse = zod
 	);
 
 /**
+ * Pass conversation_id to get the messages of one conversation only; take it from HistoryMessage.conversation_id or the conversation list.
+ *
+ * Example request:
+ *
+ * ```
+ * GET /im/v1/0193a7c2-5b1e-7d40-9f3a-1c2e4b6d8f01/messages?conversation_id=0193a7d9-02c4-7b1a-8e55-6f0a2d3c4b11&size=3
+ * ```
  * @summary Searches messages within a specific thread.
 Supports cursor-based pagination and field selection.
  */
@@ -2826,6 +2859,10 @@ export const MessageHistorySearchThreadMessagesHistoryQueryParams = zod.object({
 			"Fetch a window centred on the cursor message in a single request,\nignoring `before`. The window holds `size` messages, newest first:\nthe cursor message with up to size - size/2 - 1 older ones, and up to\nsize/2 newer ones. When one side runs short the window is not refilled\nfrom the other. next_cursor / prev_cursor continue the history from the\nwindow's oldest / newest message.\n\nSupported by SearchThreadMessagesHistory only.",
 		),
 	size: zod.int().optional().describe('Maximum number of messages to return.'),
+	conversation_id: zod
+		.string()
+		.optional()
+		.describe('Only messages of this conversation.'),
 });
 
 export const messageHistorySearchThreadMessagesHistoryResponseItemsItemDeletedByRoleDefault = `ROLE_UNSPECIFIED`;
@@ -2851,6 +2888,12 @@ export const MessageHistorySearchThreadMessagesHistoryResponse = zod
 								phone: zod.string().optional(),
 							})
 							.optional(),
+						conversation_id: zod
+							.string()
+							.optional()
+							.describe(
+								"Conversation the message belongs to. Empty for messages outside any\nconversation: internal threads, a welcome before the client's first\nmessage, messages sent before conversations were introduced.",
+							),
 						created_at: zod
 							.string()
 							.optional()

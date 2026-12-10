@@ -66,7 +66,7 @@ everything is written.
 				);
 			};
 			/**
-			 * @summary Searches agent absences by filters.
+			 * @summary The agent's absences a page at a time, by date; sort -absent_at gives the latest first.
 			 */
 			const agentAbsenceServiceSearchAgentAbsence = (
 				agentId: string,

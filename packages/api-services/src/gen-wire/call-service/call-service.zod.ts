@@ -867,6 +867,15 @@ export const SearchHistoryCallResponse = zod.object({
 					})
 					.optional(),
 				user_agent: zod.string().optional(),
+				user_team: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional()
+					.describe(
+						"Current team of the call user's agent, resolved on read: the call\nkeeps no team of its own, so a later team change shows up here.\nEmpty when the user is not an agent. Lets a missed outbound call be\nrouted back to the same team.",
+					),
 				variables: zod.record(zod.string(), zod.string()).optional(),
 				wait_sec: zod.int().optional(),
 			}),
@@ -1362,6 +1371,15 @@ export const SearchHistoryCallPostResponse = zod.object({
 					})
 					.optional(),
 				user_agent: zod.string().optional(),
+				user_team: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional()
+					.describe(
+						"Current team of the call user's agent, resolved on read: the call\nkeeps no team of its own, so a later team change shows up here.\nEmpty when the user is not an agent. Lets a missed outbound call be\nrouted back to the same team.",
+					),
 				variables: zod.record(zod.string(), zod.string()).optional(),
 				wait_sec: zod.int().optional(),
 			}),
@@ -1957,6 +1975,15 @@ export const PatchHistoryCallResponse = zod.object({
 		})
 		.optional(),
 	user_agent: zod.string().optional(),
+	user_team: zod
+		.object({
+			id: zod.string().optional(),
+			name: zod.string().optional(),
+		})
+		.optional()
+		.describe(
+			"Current team of the call user's agent, resolved on read: the call\nkeeps no team of its own, so a later team change shows up here.\nEmpty when the user is not an agent. Lets a missed outbound call be\nrouted back to the same team.",
+		),
 	variables: zod.record(zod.string(), zod.string()).optional(),
 	wait_sec: zod.int().optional(),
 });

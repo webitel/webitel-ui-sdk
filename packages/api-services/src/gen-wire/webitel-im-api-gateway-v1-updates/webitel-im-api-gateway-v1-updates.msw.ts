@@ -16,6 +16,7 @@ import {
 	WebitelImApiGatewayV1ThreadKind,
 	WebitelImApiGatewayV1ThreadMemberChangeAction,
 	WebitelImApiGatewayV1ThreadRole,
+	WebitelImApiGatewayV1VariableScope,
 } from '../_models';
 
 export const getUpdatesGetUpdatesResponseMock = (
@@ -68,6 +69,10 @@ export const getUpdatesGetUpdatesResponseMock = (
 						undefined,
 					]),
 				},
+				undefined,
+			]),
+			contact_candidates_changed: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
 				undefined,
 			]),
 			deleted_message_ids: faker.helpers.arrayElement([
@@ -556,6 +561,15 @@ export const getUpdatesGetUpdatesResponseMock = (
 										undefined,
 									]),
 								},
+								undefined,
+							]),
+							conversation_id: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
 								undefined,
 							]),
 							created_at: faker.helpers.arrayElement([
@@ -3471,6 +3485,15 @@ export const getUpdatesGetUpdatesResponseMock = (
 					]),
 					variables: faker.helpers.arrayElement([
 						{
+							conversation_id: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
 							thread_id: faker.helpers.arrayElement([
 								faker.string.alpha({
 									length: {
@@ -3483,6 +3506,12 @@ export const getUpdatesGetUpdatesResponseMock = (
 							variables: faker.helpers.arrayElement([
 								{
 									[faker.string.alphanumeric(5)]: {
+										scope: faker.helpers.arrayElement([
+											faker.helpers.arrayElement(
+												Object.values(WebitelImApiGatewayV1VariableScope),
+											),
+											undefined,
+										]),
 										set_at: faker.helpers.arrayElement([
 											faker.string.alpha({
 												length: {
@@ -4276,6 +4305,15 @@ export const getUpdatesGetUpdatesResponseMock = (
 								undefined,
 							]),
 						},
+						undefined,
+					]),
+					conversation_id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
 						undefined,
 					]),
 					created_at: faker.helpers.arrayElement([
@@ -6565,6 +6603,15 @@ export const getUpdatesGetUpdatesResponseMock = (
 						},
 						undefined,
 					]),
+					conversation_id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
 					created_at: faker.helpers.arrayElement([
 						faker.string.alpha({
 							length: {
@@ -8525,7 +8572,7 @@ export const getUpdatesGetUpdatesMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/updates',
+		'*/im/v1/updates',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined

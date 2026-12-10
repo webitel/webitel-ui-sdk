@@ -189,8 +189,8 @@ only the schedule, so every edit of it changes the result.
 			/**
  * Moving to pending or active needs an answer about unplanned days: dates of the period where
  * an agent of the schedule has neither a shift nor an absence. Without fill_days_off the call
- * refuses with service.working_schedule.unplanned_days. The days off are written in the same
- * transaction, as absences.
+ * refuses with storage.working_schedule.unplanned_days and the number of days. The days off
+ * are written in the same transaction, as absences.
  *
  * Moving to active first checks the rules and refuses with
  * storage.working_schedule.activation_refused and violations:

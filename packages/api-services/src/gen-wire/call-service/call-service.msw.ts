@@ -2593,6 +2593,29 @@ export const getSearchHistoryCallResponseMock = (
 				}),
 				undefined,
 			]),
+			user_team: faker.helpers.arrayElement([
+				{
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
 			variables: faker.helpers.arrayElement([
 				{
 					[faker.string.alphanumeric(5)]: faker.string.alpha({
@@ -4157,6 +4180,29 @@ export const getSearchHistoryCallPostResponseMock = (
 						max: 20,
 					},
 				}),
+				undefined,
+			]),
+			user_team: faker.helpers.arrayElement([
+				{
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				},
 				undefined,
 			]),
 			variables: faker.helpers.arrayElement([
@@ -6098,6 +6144,29 @@ export const getPatchHistoryCallResponseMock = (
 				max: 20,
 			},
 		}),
+		undefined,
+	]),
+	user_team: faker.helpers.arrayElement([
+		{
+			id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			name: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+		},
 		undefined,
 	]),
 	variables: faker.helpers.arrayElement([
