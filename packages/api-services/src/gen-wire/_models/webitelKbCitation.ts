@@ -16,6 +16,4 @@ export interface WebitelKbCitation {
 	snippet?: string;
 	/** Source article title. */
 	title?: string;
-	/** Deep link to the source article. */
-	url?: string;
 }

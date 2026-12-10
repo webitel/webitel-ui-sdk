@@ -10,9 +10,13 @@ import axios from '../../api/axios/genClient';
 
 import type {
 	AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsBody,
+	AgentWorkingScheduleServiceDeleteAgentWorkingScheduleShiftParams,
 	AgentWorkingScheduleServiceSearchAgentsWorkingScheduleParams,
+	AgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftBody,
 	WfmCreateAgentsWorkingScheduleShiftsResponse,
+	WfmDeleteAgentWorkingScheduleShiftResponse,
 	WfmSearchAgentsWorkingScheduleResponse,
+	WfmUpdateAgentWorkingScheduleShiftResponse,
 } from '../_models';
 
 // --- header start
@@ -23,6 +27,10 @@ export const // --- title start
 		// --- title end
 		(axiosInstance: AxiosInstance = axios) => {
 			// --- header end
+			/**
+ * @summary A page of the schedule's agents with their days, and the holidays and working week of the
+schedule's calendar.
+ */
 			const agentWorkingScheduleServiceSearchAgentsWorkingSchedule = (
 				workingScheduleId: string,
 				params?: AgentWorkingScheduleServiceSearchAgentsWorkingScheduleParams,
@@ -39,6 +47,15 @@ export const // --- title start
 					},
 				);
 			};
+			/**
+ * Refusals of the whole request: storage.shift.refused with violations - a shift overlaps
+ * another shift of the agent, or the agent or the date is not of this schedule;
+ * storage.working_schedule.archived; service.request.too_large - more than the limit, sized for
+ * a team of 200 agents over a month.
+ * @summary Expands a weekly template into shifts for several agents over a range of dates. Days with
+an absence and days another active schedule locks are skipped and returned in skipped; the
+rest is written.
+ */
 			const agentWorkingScheduleServiceCreateAgentsWorkingScheduleShifts = (
 				workingScheduleId: string,
 				agentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsBody: AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsBody,
@@ -52,16 +69,65 @@ export const // --- title start
 					options,
 				);
 			};
+			/**
+ * @summary Deletes a shift with its pauses and skills. Refusals as in UpdateAgentWorkingScheduleShift,
+except the shift rules.
+ */
+			const agentWorkingScheduleServiceDeleteAgentWorkingScheduleShift = (
+				workingScheduleId: string,
+				id: string,
+				params?: AgentWorkingScheduleServiceDeleteAgentWorkingScheduleShiftParams,
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<WfmDeleteAgentWorkingScheduleShiftResponse>> => {
+				return axiosInstance.delete(
+					`/wfm/agents/working_schedules/${workingScheduleId}/shifts/${id}`,
+					{
+						...options,
+						params: {
+							...params,
+							...options?.params,
+						},
+					},
+				);
+			};
+			/**
+ * Refusals: storage.shift.version_conflict (409) - the shift changed since the read;
+ * storage.shift.refused with violations - the rules of CreateAgentsWorkingScheduleShifts, plus
+ * an absence or a locked date; storage.working_schedule.archived; dbsql.query.no_rows (404) -
+ * the shift is gone.
+ * @summary Replaces one shift whole: its time, and the pauses and skills of the request replace the
+existing ones, so a pause is deleted by sending the shift without it. Needs the etag from a
+read; the response carries the shift with the new etag. Allowed in a draft, pending or
+active schedule.
+ */
+			const agentWorkingScheduleServiceUpdateAgentWorkingScheduleShift = (
+				workingScheduleId: string,
+				shiftId: string,
+				agentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftBody: AgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftBody,
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<WfmUpdateAgentWorkingScheduleShiftResponse>> => {
+				return axiosInstance.put(
+					`/wfm/agents/working_schedules/${workingScheduleId}/shifts/${shiftId}`,
+					agentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftBody,
+					options,
+				);
+			};
 
 			// --- footer start
 			return {
 				agentWorkingScheduleServiceSearchAgentsWorkingSchedule,
 				agentWorkingScheduleServiceCreateAgentsWorkingScheduleShifts,
+				agentWorkingScheduleServiceDeleteAgentWorkingScheduleShift,
+				agentWorkingScheduleServiceUpdateAgentWorkingScheduleShift,
 			};
 		};
 export type AgentWorkingScheduleServiceSearchAgentsWorkingScheduleResult =
 	AxiosResponse<WfmSearchAgentsWorkingScheduleResponse>;
 export type AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResult =
 	AxiosResponse<WfmCreateAgentsWorkingScheduleShiftsResponse>;
+export type AgentWorkingScheduleServiceDeleteAgentWorkingScheduleShiftResult =
+	AxiosResponse<WfmDeleteAgentWorkingScheduleShiftResponse>;
+export type AgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftResult =
+	AxiosResponse<WfmUpdateAgentWorkingScheduleShiftResponse>;
 
 // --- footer end

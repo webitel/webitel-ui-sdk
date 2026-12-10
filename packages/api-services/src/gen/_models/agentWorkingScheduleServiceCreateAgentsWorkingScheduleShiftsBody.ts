@@ -4,13 +4,34 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
-import type { AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsBodyItems } from './agentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsBodyItems';
-import type { WfmFilterBetween } from './wfmFilterBetween';
+import type { AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsBodyDays } from './agentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsBodyDays';
+import type { WfmAgentScheduleShiftSkill } from './wfmAgentScheduleShiftSkill';
+import type { WfmDateRange } from './wfmDateRange';
 import type { WfmLookupEntity } from './wfmLookupEntity';
+import type { WfmShiftTemplatePause } from './wfmShiftTemplatePause';
 
+/**
+ * A weekly template the server expands into shifts over a range of dates. Hours are
+ * wall-clock minutes from midnight in the time zone of the schedule's calendar, so a shift
+ * keeps its hours across a daylight saving change.
+ */
 export type AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsBody = {
 	agents?: WfmLookupEntity[];
-	date?: WfmFilterBetween;
-	/** Map key is a day of week: 0 - Sunday, ..., 6 - Saturday. */
-	items?: AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsBodyItems;
+	/** Both ends included. */
+	date?: WfmDateRange;
+	/**
+	 * Map key is a day of week: 0 - Sunday, ..., 6 - Saturday. A day missing from the map gets
+	 * no shifts.
+	 */
+	days?: AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsBodyDays;
+	/**
+	 * Pauses of every day. Each belongs to the range that contains it; a pause outside
+	 * every range of a day refuses the request.
+	 */
+	pauses?: WfmShiftTemplatePause[];
+	/**
+	 * Skills switched on for the time of every shift the request creates. Different
+	 * skills for different ranges take separate requests.
+	 */
+	skills?: WfmAgentScheduleShiftSkill[];
 };
