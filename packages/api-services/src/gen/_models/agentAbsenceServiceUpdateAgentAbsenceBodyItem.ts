@@ -8,6 +8,7 @@ import type { WfmAbsenceType } from './wfmAbsenceType';
 import type { WfmLookupEntity } from './wfmLookupEntity';
 
 export type AgentAbsenceServiceUpdateAgentAbsenceBodyItem = {
+	/** A date as in DateRange: 00:00 UTC of the day, epoch milliseconds. */
 	absentAt?: string;
 	createdAt?: string;
 	createdBy?: WfmLookupEntity;

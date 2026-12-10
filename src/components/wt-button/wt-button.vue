@@ -25,7 +25,12 @@
       size="sm"
     />
     <div class="wt-button__contents">
-      <slot v-if="!icon"> no content provided</slot>
+      <span
+        v-if="!icon"
+        class="wt-button__label"
+      >
+        <slot> no content provided</slot>
+      </span>
 
       <wt-badge
         v-if="props.badge"
@@ -43,7 +48,11 @@
 
       <wt-icon
         v-if="icon"
-        :class="{ 'wt-button__icon--hidden': showLoader }"
+        :class="{
+          'wt-button__icon--hidden': showLoader,
+          'wt-button__icon--custom-color': iconColor,
+        }"
+        :color="iconColor"
         :icon="icon"
         :icon-prefix="iconPrefix"
         :size="iconButtonSizeMap[size]"
@@ -56,7 +65,12 @@
 import type { ButtonProps } from 'primevue';
 import { computed, inject, ref, toRef, useAttrs, watch } from 'vue';
 
-import { ButtonColor, ButtonVariant, ComponentSize } from '../../enums';
+import {
+	ButtonColor,
+	ButtonVariant,
+	ComponentSize,
+	type IconColor,
+} from '../../enums';
 import type { BadgeSeverity } from '../wt-badge-new/types/WtBadge';
 import WtBadge from '../wt-badge-new/wt-badge.vue';
 import WtIcon from '../wt-icon/wt-icon.vue';
@@ -81,6 +95,10 @@ interface WtButtonProps extends /* @vue-ignore */ ButtonProps {
 	wide?: boolean;
 	widthByContent?: boolean;
 	icon?: string;
+	/**
+	 * Overrides icon color; by default color is derived from button color/variant
+	 */
+	iconColor?: IconColor;
 	iconPrefix?: string;
 	badge?: string;
 	badgeSeverity?: BadgeSeverity;
@@ -157,12 +175,36 @@ watch(
   display: contents;
 }
 
+/* [Claude] Long text wraps to 2 lines max, the rest is cut with ellipsis */
+.wt-button__label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.wt-button__label > * {
+  vertical-align: middle;
+}
+
 /*
 	@author HlukhovYe
 	Hides the icon instantly when the loader is shown.
 */
 .wt-button__icon--hidden {
   opacity: 0;
+}
+
+/*
+	Theme sets svg fill by button color; let the explicit iconColor
+	(set on .wt-icon) win. Disabled state keeps theme color.
+*/
+.p-button:not(:disabled) .wt-button__icon--custom-color svg {
+  fill: inherit !important;
 }
 
 .wt-badge.wt-badge--absolute {

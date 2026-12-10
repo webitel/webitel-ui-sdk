@@ -62,8 +62,21 @@ export const ThreadManagementSearchQueryParams = zod.object({
 		.describe(
 			'Return only threads where the caller has at least one unread message.\nIgnored when false.',
 		),
+	tags: zod
+		.array(zod.string())
+		.optional()
+		.describe(
+			'Return only threads the caller has tagged with every one of these tags (AND semantics).\nIgnored when empty.',
+		),
+	exclude_tags: zod
+		.array(zod.string())
+		.optional()
+		.describe(
+			'Exclude threads the caller has tagged with any of these tags.\nIgnored when empty.',
+		),
 });
 
+export const threadManagementSearchResponseItemsItemChannelTypeDefault = `THREAD_CHANNEL_TYPE_UNSPECIFIED`;
 export const threadManagementSearchResponseItemsItemLastMsgDeletedByRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementSearchResponseItemsItemLastMsgFailuresItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementSearchResponseItemsItemLastMsgForwardOriginKindDefault = `FORWARD_ORIGIN_KIND_UNSPECIFIED`;
@@ -82,10 +95,74 @@ export const ThreadManagementSearchResponse = zod
 			.array(
 				zod
 					.object({
+						tags: zod
+							.array(
+								zod.object({
+									created_at: zod.string().optional(),
+									id: zod.string().optional(),
+									tag: zod.string().optional(),
+									thread_id: zod.string().optional(),
+								}),
+							)
+							.optional()
+							.describe(
+								"The caller's own tags on this thread. Empty if the caller hasn't tagged it.",
+							),
+						channel: zod
+							.object({
+								address: zod
+									.string()
+									.optional()
+									.describe(
+										'Public address of the channel: the WhatsApp business phone number, the\nFacebook page name, the Viber BM sender name. Empty for portal / widget.',
+									),
+								id: zod
+									.string()
+									.optional()
+									.describe(
+										'Source identifier: the gate id for provider channels, the application\n(client) id for portal / widget channels.',
+									),
+								name: zod
+									.string()
+									.optional()
+									.describe(
+										'Display name: the gate name or the application name.',
+									),
+								type: zod
+									.enum([
+										'THREAD_CHANNEL_TYPE_UNSPECIFIED',
+										'THREAD_CHANNEL_TYPE_WHATSAPP',
+										'THREAD_CHANNEL_TYPE_FACEBOOK',
+										'THREAD_CHANNEL_TYPE_VIBER_BM',
+										'THREAD_CHANNEL_TYPE_PORTAL',
+										'THREAD_CHANNEL_TYPE_WIDGET',
+										'THREAD_CHANNEL_TYPE_CUSTOM',
+										'THREAD_CHANNEL_TYPE_TELEGRAM_BOT',
+										'THREAD_CHANNEL_TYPE_TELEGRAM_APP',
+										'THREAD_CHANNEL_TYPE_VIBER',
+										'THREAD_CHANNEL_TYPE_INSTAGRAM',
+									])
+									.default(
+										threadManagementSearchResponseItemsItemChannelTypeDefault,
+									)
+									.describe(
+										'Channel kind; drives the logo shown to the operator.',
+									),
+							})
+							.optional()
+							.describe(
+								'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when it cannot be resolved (e.g. an internal thread).\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
+							),
 						created_at: zod
 							.string()
 							.optional()
 							.describe('Thread creation timestamp (Unix time, milliseconds).'),
+						crm_contact_id: zod
+							.string()
+							.optional()
+							.describe(
+								'Webitel CRM contact selected by an operator for this thread.\nEmpty if no CRM contact has been selected.',
+							),
 						description: zod
 							.string()
 							.optional()
@@ -135,6 +212,10 @@ export const ThreadManagementSearchResponse = zod
 													.describe(
 														'Record creation timestamp (Unix Epoch in milliseconds).',
 													),
+												id: zod
+													.string()
+													.optional()
+													.describe('Unique contact identifier.'),
 												is_bot: zod
 													.boolean()
 													.optional()
@@ -157,6 +238,12 @@ export const ThreadManagementSearchResponse = zod
 													.string()
 													.optional()
 													.describe('Display name of the contact.'),
+												phone: zod
+													.string()
+													.optional()
+													.describe(
+														'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+													),
 												sub: zod
 													.string()
 													.optional()
@@ -296,7 +383,7 @@ export const ThreadManagementSearchResponse = zod
 													})
 													.optional()
 													.describe(
-														'DeliveryError is a provider\'s delivery failure, e.g. {code: "403", message: "bot was blocked by the user"}.',
+														'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
 													),
 												member: zod
 													.object({
@@ -314,6 +401,10 @@ export const ThreadManagementSearchResponse = zod
 																	.describe(
 																		'Record creation timestamp (Unix Epoch in milliseconds).',
 																	),
+																id: zod
+																	.string()
+																	.optional()
+																	.describe('Unique contact identifier.'),
 																is_bot: zod
 																	.boolean()
 																	.optional()
@@ -336,6 +427,12 @@ export const ThreadManagementSearchResponse = zod
 																	.string()
 																	.optional()
 																	.describe('Display name of the contact.'),
+																phone: zod
+																	.string()
+																	.optional()
+																	.describe(
+																		'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+																	),
 																sub: zod
 																	.string()
 																	.optional()
@@ -835,6 +932,10 @@ export const ThreadManagementSearchResponse = zod
 															.describe(
 																'Record creation timestamp (Unix Epoch in milliseconds).',
 															),
+														id: zod
+															.string()
+															.optional()
+															.describe('Unique contact identifier.'),
 														is_bot: zod
 															.boolean()
 															.optional()
@@ -857,6 +958,12 @@ export const ThreadManagementSearchResponse = zod
 															.string()
 															.optional()
 															.describe('Display name of the contact.'),
+														phone: zod
+															.string()
+															.optional()
+															.describe(
+																'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+															),
 														sub: zod
 															.string()
 															.optional()
@@ -1000,6 +1107,10 @@ export const ThreadManagementSearchResponse = zod
 															.describe(
 																'Record creation timestamp (Unix Epoch in milliseconds).',
 															),
+														id: zod
+															.string()
+															.optional()
+															.describe('Unique contact identifier.'),
 														is_bot: zod
 															.boolean()
 															.optional()
@@ -1022,6 +1133,12 @@ export const ThreadManagementSearchResponse = zod
 															.string()
 															.optional()
 															.describe('Display name of the contact.'),
+														phone: zod
+															.string()
+															.optional()
+															.describe(
+																'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+															),
 														sub: zod
 															.string()
 															.optional()
@@ -1126,6 +1243,10 @@ export const ThreadManagementSearchResponse = zod
 													.describe(
 														'Record creation timestamp (Unix Epoch in milliseconds).',
 													),
+												id: zod
+													.string()
+													.optional()
+													.describe('Unique contact identifier.'),
 												is_bot: zod
 													.boolean()
 													.optional()
@@ -1148,6 +1269,12 @@ export const ThreadManagementSearchResponse = zod
 													.string()
 													.optional()
 													.describe('Display name of the contact.'),
+												phone: zod
+													.string()
+													.optional()
+													.describe(
+														'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+													),
 												sub: zod
 													.string()
 													.optional()
@@ -1272,6 +1399,10 @@ export const ThreadManagementSearchResponse = zod
 													.describe(
 														'Record creation timestamp (Unix Epoch in milliseconds).',
 													),
+												id: zod
+													.string()
+													.optional()
+													.describe('Unique contact identifier.'),
 												is_bot: zod
 													.boolean()
 													.optional()
@@ -1294,6 +1425,12 @@ export const ThreadManagementSearchResponse = zod
 													.string()
 													.optional()
 													.describe('Display name of the contact.'),
+												phone: zod
+													.string()
+													.optional()
+													.describe(
+														'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+													),
 												sub: zod
 													.string()
 													.optional()
@@ -1369,6 +1506,15 @@ export const ThreadManagementSearchResponse = zod
 							)
 							.optional()
 							.describe('Detailed member information.'),
+						queue: zod
+							.object({
+								id: zod.string().optional().describe('Queue id.'),
+								name: zod.string().optional().describe('Queue display name.'),
+							})
+							.optional()
+							.describe(
+								'Queue through which the calling participant received the thread. Set by Search; unset when unknown.\nSearch sorts by queue.name with the sort-only key "queue_name".',
+							),
 						read_states: zod
 							.array(
 								zod
@@ -1390,6 +1536,10 @@ export const ThreadManagementSearchResponse = zod
 															.describe(
 																'Record creation timestamp (Unix Epoch in milliseconds).',
 															),
+														id: zod
+															.string()
+															.optional()
+															.describe('Unique contact identifier.'),
 														is_bot: zod
 															.boolean()
 															.optional()
@@ -1412,6 +1562,12 @@ export const ThreadManagementSearchResponse = zod
 															.string()
 															.optional()
 															.describe('Display name of the contact.'),
+														phone: zod
+															.string()
+															.optional()
+															.describe(
+																'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+															),
 														sub: zod
 															.string()
 															.optional()
@@ -1521,6 +1677,12 @@ export const ThreadManagementSearchResponse = zod
 							.string()
 							.optional()
 							.describe('Thread subject or title.'),
+						thread_id: zod
+							.string()
+							.optional()
+							.describe(
+								"Thread identifier. Set by SearchLeft only, where id is the caller's\nmembership-period id and thread_id is the thread itself. Empty elsewhere: use id.",
+							),
 						type: zod
 							.enum([
 								'UNKNOWN',
@@ -1577,6 +1739,10 @@ export const ThreadManagementSearchResponse = zod
 															.describe(
 																'Record creation timestamp (Unix Epoch in milliseconds).',
 															),
+														id: zod
+															.string()
+															.optional()
+															.describe('Unique contact identifier.'),
 														is_bot: zod
 															.boolean()
 															.optional()
@@ -1599,6 +1765,12 @@ export const ThreadManagementSearchResponse = zod
 															.string()
 															.optional()
 															.describe('Display name of the contact.'),
+														phone: zod
+															.string()
+															.optional()
+															.describe(
+																'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+															),
 														sub: zod
 															.string()
 															.optional()
@@ -1707,6 +1879,7 @@ export const ThreadManagementCreateBody = zod
 		'ThreadManagementCreateRequest defines parameters for creating a specific thread type.',
 	);
 
+export const threadManagementCreateResponseThreadChannelTypeDefault = `THREAD_CHANNEL_TYPE_UNSPECIFIED`;
 export const threadManagementCreateResponseThreadLastMsgDeletedByRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementCreateResponseThreadLastMsgFailuresItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementCreateResponseThreadLastMsgForwardOriginKindDefault = `FORWARD_ORIGIN_KIND_UNSPECIFIED`;
@@ -1723,10 +1896,68 @@ export const ThreadManagementCreateResponse = zod
 	.object({
 		thread: zod
 			.object({
+				tags: zod
+					.array(
+						zod.object({
+							created_at: zod.string().optional(),
+							id: zod.string().optional(),
+							tag: zod.string().optional(),
+							thread_id: zod.string().optional(),
+						}),
+					)
+					.optional()
+					.describe(
+						"The caller's own tags on this thread. Empty if the caller hasn't tagged it.",
+					),
+				channel: zod
+					.object({
+						address: zod
+							.string()
+							.optional()
+							.describe(
+								'Public address of the channel: the WhatsApp business phone number, the\nFacebook page name, the Viber BM sender name. Empty for portal / widget.',
+							),
+						id: zod
+							.string()
+							.optional()
+							.describe(
+								'Source identifier: the gate id for provider channels, the application\n(client) id for portal / widget channels.',
+							),
+						name: zod
+							.string()
+							.optional()
+							.describe('Display name: the gate name or the application name.'),
+						type: zod
+							.enum([
+								'THREAD_CHANNEL_TYPE_UNSPECIFIED',
+								'THREAD_CHANNEL_TYPE_WHATSAPP',
+								'THREAD_CHANNEL_TYPE_FACEBOOK',
+								'THREAD_CHANNEL_TYPE_VIBER_BM',
+								'THREAD_CHANNEL_TYPE_PORTAL',
+								'THREAD_CHANNEL_TYPE_WIDGET',
+								'THREAD_CHANNEL_TYPE_CUSTOM',
+								'THREAD_CHANNEL_TYPE_TELEGRAM_BOT',
+								'THREAD_CHANNEL_TYPE_TELEGRAM_APP',
+								'THREAD_CHANNEL_TYPE_VIBER',
+								'THREAD_CHANNEL_TYPE_INSTAGRAM',
+							])
+							.default(threadManagementCreateResponseThreadChannelTypeDefault)
+							.describe('Channel kind; drives the logo shown to the operator.'),
+					})
+					.optional()
+					.describe(
+						'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when it cannot be resolved (e.g. an internal thread).\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
+					),
 				created_at: zod
 					.string()
 					.optional()
 					.describe('Thread creation timestamp (Unix time, milliseconds).'),
+				crm_contact_id: zod
+					.string()
+					.optional()
+					.describe(
+						'Webitel CRM contact selected by an operator for this thread.\nEmpty if no CRM contact has been selected.',
+					),
 				description: zod
 					.string()
 					.optional()
@@ -1776,6 +2007,10 @@ export const ThreadManagementCreateResponse = zod
 											.describe(
 												'Record creation timestamp (Unix Epoch in milliseconds).',
 											),
+										id: zod
+											.string()
+											.optional()
+											.describe('Unique contact identifier.'),
 										is_bot: zod
 											.boolean()
 											.optional()
@@ -1798,6 +2033,12 @@ export const ThreadManagementCreateResponse = zod
 											.string()
 											.optional()
 											.describe('Display name of the contact.'),
+										phone: zod
+											.string()
+											.optional()
+											.describe(
+												'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+											),
 										sub: zod
 											.string()
 											.optional()
@@ -1933,7 +2174,7 @@ export const ThreadManagementCreateResponse = zod
 											})
 											.optional()
 											.describe(
-												'DeliveryError is a provider\'s delivery failure, e.g. {code: "403", message: "bot was blocked by the user"}.',
+												'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
 											),
 										member: zod
 											.object({
@@ -1951,6 +2192,10 @@ export const ThreadManagementCreateResponse = zod
 															.describe(
 																'Record creation timestamp (Unix Epoch in milliseconds).',
 															),
+														id: zod
+															.string()
+															.optional()
+															.describe('Unique contact identifier.'),
 														is_bot: zod
 															.boolean()
 															.optional()
@@ -1973,6 +2218,12 @@ export const ThreadManagementCreateResponse = zod
 															.string()
 															.optional()
 															.describe('Display name of the contact.'),
+														phone: zod
+															.string()
+															.optional()
+															.describe(
+																'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+															),
 														sub: zod
 															.string()
 															.optional()
@@ -2462,6 +2713,10 @@ export const ThreadManagementCreateResponse = zod
 													.describe(
 														'Record creation timestamp (Unix Epoch in milliseconds).',
 													),
+												id: zod
+													.string()
+													.optional()
+													.describe('Unique contact identifier.'),
 												is_bot: zod
 													.boolean()
 													.optional()
@@ -2484,6 +2739,12 @@ export const ThreadManagementCreateResponse = zod
 													.string()
 													.optional()
 													.describe('Display name of the contact.'),
+												phone: zod
+													.string()
+													.optional()
+													.describe(
+														'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+													),
 												sub: zod
 													.string()
 													.optional()
@@ -2627,6 +2888,10 @@ export const ThreadManagementCreateResponse = zod
 													.describe(
 														'Record creation timestamp (Unix Epoch in milliseconds).',
 													),
+												id: zod
+													.string()
+													.optional()
+													.describe('Unique contact identifier.'),
 												is_bot: zod
 													.boolean()
 													.optional()
@@ -2649,6 +2914,12 @@ export const ThreadManagementCreateResponse = zod
 													.string()
 													.optional()
 													.describe('Display name of the contact.'),
+												phone: zod
+													.string()
+													.optional()
+													.describe(
+														'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+													),
 												sub: zod
 													.string()
 													.optional()
@@ -2753,6 +3024,10 @@ export const ThreadManagementCreateResponse = zod
 											.describe(
 												'Record creation timestamp (Unix Epoch in milliseconds).',
 											),
+										id: zod
+											.string()
+											.optional()
+											.describe('Unique contact identifier.'),
 										is_bot: zod
 											.boolean()
 											.optional()
@@ -2775,6 +3050,12 @@ export const ThreadManagementCreateResponse = zod
 											.string()
 											.optional()
 											.describe('Display name of the contact.'),
+										phone: zod
+											.string()
+											.optional()
+											.describe(
+												'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+											),
 										sub: zod
 											.string()
 											.optional()
@@ -2895,6 +3176,10 @@ export const ThreadManagementCreateResponse = zod
 											.describe(
 												'Record creation timestamp (Unix Epoch in milliseconds).',
 											),
+										id: zod
+											.string()
+											.optional()
+											.describe('Unique contact identifier.'),
 										is_bot: zod
 											.boolean()
 											.optional()
@@ -2917,6 +3202,12 @@ export const ThreadManagementCreateResponse = zod
 											.string()
 											.optional()
 											.describe('Display name of the contact.'),
+										phone: zod
+											.string()
+											.optional()
+											.describe(
+												'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+											),
 										sub: zod
 											.string()
 											.optional()
@@ -2988,6 +3279,15 @@ export const ThreadManagementCreateResponse = zod
 					)
 					.optional()
 					.describe('Detailed member information.'),
+				queue: zod
+					.object({
+						id: zod.string().optional().describe('Queue id.'),
+						name: zod.string().optional().describe('Queue display name.'),
+					})
+					.optional()
+					.describe(
+						'Queue through which the calling participant received the thread. Set by Search; unset when unknown.\nSearch sorts by queue.name with the sort-only key "queue_name".',
+					),
 				read_states: zod
 					.array(
 						zod
@@ -3009,6 +3309,10 @@ export const ThreadManagementCreateResponse = zod
 													.describe(
 														'Record creation timestamp (Unix Epoch in milliseconds).',
 													),
+												id: zod
+													.string()
+													.optional()
+													.describe('Unique contact identifier.'),
 												is_bot: zod
 													.boolean()
 													.optional()
@@ -3031,6 +3335,12 @@ export const ThreadManagementCreateResponse = zod
 													.string()
 													.optional()
 													.describe('Display name of the contact.'),
+												phone: zod
+													.string()
+													.optional()
+													.describe(
+														'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+													),
 												sub: zod
 													.string()
 													.optional()
@@ -3137,6 +3447,12 @@ export const ThreadManagementCreateResponse = zod
 					.optional()
 					.describe('User-specific settings for this thread.'),
 				subject: zod.string().optional().describe('Thread subject or title.'),
+				thread_id: zod
+					.string()
+					.optional()
+					.describe(
+						"Thread identifier. Set by SearchLeft only, where id is the caller's\nmembership-period id and thread_id is the thread itself. Empty elsewhere: use id.",
+					),
 				type: zod
 					.enum([
 						'UNKNOWN',
@@ -3193,6 +3509,10 @@ export const ThreadManagementCreateResponse = zod
 													.describe(
 														'Record creation timestamp (Unix Epoch in milliseconds).',
 													),
+												id: zod
+													.string()
+													.optional()
+													.describe('Unique contact identifier.'),
 												is_bot: zod
 													.boolean()
 													.optional()
@@ -3215,6 +3535,12 @@ export const ThreadManagementCreateResponse = zod
 													.string()
 													.optional()
 													.describe('Display name of the contact.'),
+												phone: zod
+													.string()
+													.optional()
+													.describe(
+														'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+													),
 												sub: zod
 													.string()
 													.optional()
@@ -3280,6 +3606,71 @@ export const ThreadManagementCreateResponse = zod
 	);
 
 /**
+ * @summary Returns the caller's chat counters for the chat panel tabs: every active
+chat, the active chats outside Snoozed, and the snoozed chats.
+ */
+export const ThreadManagementGetCountersQueryParams = zod.object({
+	types: zod
+		.array(
+			zod.enum([
+				'UNKNOWN',
+				'DIRECT',
+				'GROUP',
+				'CHANNEL',
+			]),
+		)
+		.optional()
+		.describe(
+			'Count only threads of these kinds. Empty counts every kind.\nUNKNOWN (0) is not allowed.\n\n - UNKNOWN: Unknown or unspecified thread type.\nMust not be used in valid requests.\n - DIRECT: One-to-one private thread between two users.\n - GROUP: Group thread with multiple members.\n - CHANNEL: Channel-style thread (broadcast or topic based communication).',
+		),
+});
+
+export const ThreadManagementGetCountersResponse = zod
+	.object({
+		active: zod
+			.object({
+				total: zod.int().optional().describe('Number of chats in the folder.'),
+				unread_chats: zod
+					.int()
+					.optional()
+					.describe(
+						'Number of chats in the folder with at least one unread message.',
+					),
+			})
+			.optional()
+			.describe('Chats the caller has not snoozed.'),
+		all: zod
+			.object({
+				total: zod.int().optional().describe('Number of chats in the folder.'),
+				unread_chats: zod
+					.int()
+					.optional()
+					.describe(
+						'Number of chats in the folder with at least one unread message.',
+					),
+			})
+			.optional()
+			.describe(
+				'Every chat the caller is an active member of: active plus snoozed.',
+			),
+		snoozed: zod
+			.object({
+				total: zod.int().optional().describe('Number of chats in the folder.'),
+				unread_chats: zod
+					.int()
+					.optional()
+					.describe(
+						'Number of chats in the folder with at least one unread message.',
+					),
+			})
+			.optional()
+			.describe('Chats the caller has snoozed.'),
+	})
+	.describe(
+		"GetCountersResponse carries the caller's counters per chat folder.",
+	);
+
+/**
  * @summary Search threads that the caller has left from
  */
 export const ThreadManagementSearchLeftQueryParams = zod.object({
@@ -3287,7 +3678,7 @@ export const ThreadManagementSearchLeftQueryParams = zod.object({
 		.array(zod.string())
 		.optional()
 		.describe(
-			'List of fields that should be returned in the response.\nIf empty, a default set of fields is returned.\nUsed for response optimization.',
+			'List of fields that should be returned in the response.\nIf empty, a default set of fields is returned.\nUsed for response optimization.\nThe default set includes "channel" and "queue".',
 		),
 	types: zod
 		.array(
@@ -3306,7 +3697,7 @@ export const ThreadManagementSearchLeftQueryParams = zod.object({
 		.string()
 		.optional()
 		.describe(
-			'Sorting field.\nOptional "+" or "-" prefix indicates ascending or descending order.\nExample: "-created_at", "subject"',
+			'Sorting field.\nOptional "+" or "-" prefix indicates ascending or descending order.\nExample: "-created_at", "subject"\nSort-only keys: "channel_name", "queue_name" (threads without a value sort last).',
 		),
 	size: zod
 		.int()
@@ -3315,8 +3706,15 @@ export const ThreadManagementSearchLeftQueryParams = zod.object({
 			'Maximum number of threads to return per page.\nMust be greater than 0 and less than or equal to 100.',
 		),
 	page: zod.int().optional().describe('Page number (1-based).'),
+	ids: zod
+		.array(zod.string())
+		.optional()
+		.describe(
+			'Filter by thread IDs (the real thread id, see Thread.thread_id).',
+		),
 });
 
+export const threadManagementSearchLeftResponseItemsItemChannelTypeDefault = `THREAD_CHANNEL_TYPE_UNSPECIFIED`;
 export const threadManagementSearchLeftResponseItemsItemLastMsgDeletedByRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementSearchLeftResponseItemsItemLastMsgFailuresItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementSearchLeftResponseItemsItemLastMsgForwardOriginKindDefault = `FORWARD_ORIGIN_KIND_UNSPECIFIED`;
@@ -3334,10 +3732,74 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 		.array(
 			zod
 				.object({
+					tags: zod
+						.array(
+							zod.object({
+								created_at: zod.string().optional(),
+								id: zod.string().optional(),
+								tag: zod.string().optional(),
+								thread_id: zod.string().optional(),
+							}),
+						)
+						.optional()
+						.describe(
+							"The caller's own tags on this thread. Empty if the caller hasn't tagged it.",
+						),
+					channel: zod
+						.object({
+							address: zod
+								.string()
+								.optional()
+								.describe(
+									'Public address of the channel: the WhatsApp business phone number, the\nFacebook page name, the Viber BM sender name. Empty for portal / widget.',
+								),
+							id: zod
+								.string()
+								.optional()
+								.describe(
+									'Source identifier: the gate id for provider channels, the application\n(client) id for portal / widget channels.',
+								),
+							name: zod
+								.string()
+								.optional()
+								.describe(
+									'Display name: the gate name or the application name.',
+								),
+							type: zod
+								.enum([
+									'THREAD_CHANNEL_TYPE_UNSPECIFIED',
+									'THREAD_CHANNEL_TYPE_WHATSAPP',
+									'THREAD_CHANNEL_TYPE_FACEBOOK',
+									'THREAD_CHANNEL_TYPE_VIBER_BM',
+									'THREAD_CHANNEL_TYPE_PORTAL',
+									'THREAD_CHANNEL_TYPE_WIDGET',
+									'THREAD_CHANNEL_TYPE_CUSTOM',
+									'THREAD_CHANNEL_TYPE_TELEGRAM_BOT',
+									'THREAD_CHANNEL_TYPE_TELEGRAM_APP',
+									'THREAD_CHANNEL_TYPE_VIBER',
+									'THREAD_CHANNEL_TYPE_INSTAGRAM',
+								])
+								.default(
+									threadManagementSearchLeftResponseItemsItemChannelTypeDefault,
+								)
+								.describe(
+									'Channel kind; drives the logo shown to the operator.',
+								),
+						})
+						.optional()
+						.describe(
+							'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when it cannot be resolved (e.g. an internal thread).\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
+						),
 					created_at: zod
 						.string()
 						.optional()
 						.describe('Thread creation timestamp (Unix time, milliseconds).'),
+					crm_contact_id: zod
+						.string()
+						.optional()
+						.describe(
+							'Webitel CRM contact selected by an operator for this thread.\nEmpty if no CRM contact has been selected.',
+						),
 					description: zod
 						.string()
 						.optional()
@@ -3387,6 +3849,10 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												.describe(
 													'Record creation timestamp (Unix Epoch in milliseconds).',
 												),
+											id: zod
+												.string()
+												.optional()
+												.describe('Unique contact identifier.'),
 											is_bot: zod
 												.boolean()
 												.optional()
@@ -3409,6 +3875,12 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												.string()
 												.optional()
 												.describe('Display name of the contact.'),
+											phone: zod
+												.string()
+												.optional()
+												.describe(
+													'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+												),
 											sub: zod
 												.string()
 												.optional()
@@ -3546,7 +4018,7 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												})
 												.optional()
 												.describe(
-													'DeliveryError is a provider\'s delivery failure, e.g. {code: "403", message: "bot was blocked by the user"}.',
+													'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
 												),
 											member: zod
 												.object({
@@ -3564,6 +4036,10 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 																.describe(
 																	'Record creation timestamp (Unix Epoch in milliseconds).',
 																),
+															id: zod
+																.string()
+																.optional()
+																.describe('Unique contact identifier.'),
 															is_bot: zod
 																.boolean()
 																.optional()
@@ -3586,6 +4062,12 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 																.string()
 																.optional()
 																.describe('Display name of the contact.'),
+															phone: zod
+																.string()
+																.optional()
+																.describe(
+																	'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+																),
 															sub: zod
 																.string()
 																.optional()
@@ -4078,6 +4560,10 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.describe(
 															'Record creation timestamp (Unix Epoch in milliseconds).',
 														),
+													id: zod
+														.string()
+														.optional()
+														.describe('Unique contact identifier.'),
 													is_bot: zod
 														.boolean()
 														.optional()
@@ -4100,6 +4586,12 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.string()
 														.optional()
 														.describe('Display name of the contact.'),
+													phone: zod
+														.string()
+														.optional()
+														.describe(
+															'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+														),
 													sub: zod
 														.string()
 														.optional()
@@ -4243,6 +4735,10 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.describe(
 															'Record creation timestamp (Unix Epoch in milliseconds).',
 														),
+													id: zod
+														.string()
+														.optional()
+														.describe('Unique contact identifier.'),
 													is_bot: zod
 														.boolean()
 														.optional()
@@ -4265,6 +4761,12 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.string()
 														.optional()
 														.describe('Display name of the contact.'),
+													phone: zod
+														.string()
+														.optional()
+														.describe(
+															'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+														),
 													sub: zod
 														.string()
 														.optional()
@@ -4369,6 +4871,10 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												.describe(
 													'Record creation timestamp (Unix Epoch in milliseconds).',
 												),
+											id: zod
+												.string()
+												.optional()
+												.describe('Unique contact identifier.'),
 											is_bot: zod
 												.boolean()
 												.optional()
@@ -4391,6 +4897,12 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												.string()
 												.optional()
 												.describe('Display name of the contact.'),
+											phone: zod
+												.string()
+												.optional()
+												.describe(
+													'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+												),
 											sub: zod
 												.string()
 												.optional()
@@ -4513,6 +5025,10 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												.describe(
 													'Record creation timestamp (Unix Epoch in milliseconds).',
 												),
+											id: zod
+												.string()
+												.optional()
+												.describe('Unique contact identifier.'),
 											is_bot: zod
 												.boolean()
 												.optional()
@@ -4535,6 +5051,12 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												.string()
 												.optional()
 												.describe('Display name of the contact.'),
+											phone: zod
+												.string()
+												.optional()
+												.describe(
+													'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+												),
 											sub: zod
 												.string()
 												.optional()
@@ -4608,6 +5130,15 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 						)
 						.optional()
 						.describe('Detailed member information.'),
+					queue: zod
+						.object({
+							id: zod.string().optional().describe('Queue id.'),
+							name: zod.string().optional().describe('Queue display name.'),
+						})
+						.optional()
+						.describe(
+							'Queue through which the calling participant received the thread. Set by Search; unset when unknown.\nSearch sorts by queue.name with the sort-only key "queue_name".',
+						),
 					read_states: zod
 						.array(
 							zod
@@ -4629,6 +5160,10 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.describe(
 															'Record creation timestamp (Unix Epoch in milliseconds).',
 														),
+													id: zod
+														.string()
+														.optional()
+														.describe('Unique contact identifier.'),
 													is_bot: zod
 														.boolean()
 														.optional()
@@ -4651,6 +5186,12 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.string()
 														.optional()
 														.describe('Display name of the contact.'),
+													phone: zod
+														.string()
+														.optional()
+														.describe(
+															'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+														),
 													sub: zod
 														.string()
 														.optional()
@@ -4757,6 +5298,12 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 						.optional()
 						.describe('User-specific settings for this thread.'),
 					subject: zod.string().optional().describe('Thread subject or title.'),
+					thread_id: zod
+						.string()
+						.optional()
+						.describe(
+							"Thread identifier. Set by SearchLeft only, where id is the caller's\nmembership-period id and thread_id is the thread itself. Empty elsewhere: use id.",
+						),
 					type: zod
 						.enum([
 							'UNKNOWN',
@@ -4813,6 +5360,10 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.describe(
 															'Record creation timestamp (Unix Epoch in milliseconds).',
 														),
+													id: zod
+														.string()
+														.optional()
+														.describe('Unique contact identifier.'),
 													is_bot: zod
 														.boolean()
 														.optional()
@@ -4835,6 +5386,12 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.string()
 														.optional()
 														.describe('Display name of the contact.'),
+													phone: zod
+														.string()
+														.optional()
+														.describe(
+															'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+														),
 													sub: zod
 														.string()
 														.optional()
@@ -4939,6 +5496,7 @@ export const ThreadManagementGetQueryParams = zod.object({
 		.describe('List of fields to include in the response.'),
 });
 
+export const threadManagementGetResponseChannelTypeDefault = `THREAD_CHANNEL_TYPE_UNSPECIFIED`;
 export const threadManagementGetResponseLastMsgDeletedByRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementGetResponseLastMsgFailuresItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementGetResponseLastMsgForwardOriginKindDefault = `FORWARD_ORIGIN_KIND_UNSPECIFIED`;
@@ -4953,10 +5511,68 @@ export const threadManagementGetResponseTypeDefault = `UNKNOWN`;
 
 export const ThreadManagementGetResponse = zod
 	.object({
+		tags: zod
+			.array(
+				zod.object({
+					created_at: zod.string().optional(),
+					id: zod.string().optional(),
+					tag: zod.string().optional(),
+					thread_id: zod.string().optional(),
+				}),
+			)
+			.optional()
+			.describe(
+				"The caller's own tags on this thread. Empty if the caller hasn't tagged it.",
+			),
+		channel: zod
+			.object({
+				address: zod
+					.string()
+					.optional()
+					.describe(
+						'Public address of the channel: the WhatsApp business phone number, the\nFacebook page name, the Viber BM sender name. Empty for portal / widget.',
+					),
+				id: zod
+					.string()
+					.optional()
+					.describe(
+						'Source identifier: the gate id for provider channels, the application\n(client) id for portal / widget channels.',
+					),
+				name: zod
+					.string()
+					.optional()
+					.describe('Display name: the gate name or the application name.'),
+				type: zod
+					.enum([
+						'THREAD_CHANNEL_TYPE_UNSPECIFIED',
+						'THREAD_CHANNEL_TYPE_WHATSAPP',
+						'THREAD_CHANNEL_TYPE_FACEBOOK',
+						'THREAD_CHANNEL_TYPE_VIBER_BM',
+						'THREAD_CHANNEL_TYPE_PORTAL',
+						'THREAD_CHANNEL_TYPE_WIDGET',
+						'THREAD_CHANNEL_TYPE_CUSTOM',
+						'THREAD_CHANNEL_TYPE_TELEGRAM_BOT',
+						'THREAD_CHANNEL_TYPE_TELEGRAM_APP',
+						'THREAD_CHANNEL_TYPE_VIBER',
+						'THREAD_CHANNEL_TYPE_INSTAGRAM',
+					])
+					.default(threadManagementGetResponseChannelTypeDefault)
+					.describe('Channel kind; drives the logo shown to the operator.'),
+			})
+			.optional()
+			.describe(
+				'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when it cannot be resolved (e.g. an internal thread).\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
+			),
 		created_at: zod
 			.string()
 			.optional()
 			.describe('Thread creation timestamp (Unix time, milliseconds).'),
+		crm_contact_id: zod
+			.string()
+			.optional()
+			.describe(
+				'Webitel CRM contact selected by an operator for this thread.\nEmpty if no CRM contact has been selected.',
+			),
 		description: zod
 			.string()
 			.optional()
@@ -5002,6 +5618,10 @@ export const ThreadManagementGetResponse = zod
 									.describe(
 										'Record creation timestamp (Unix Epoch in milliseconds).',
 									),
+								id: zod
+									.string()
+									.optional()
+									.describe('Unique contact identifier.'),
 								is_bot: zod
 									.boolean()
 									.optional()
@@ -5022,6 +5642,12 @@ export const ThreadManagementGetResponse = zod
 									.string()
 									.optional()
 									.describe('Display name of the contact.'),
+								phone: zod
+									.string()
+									.optional()
+									.describe(
+										'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+									),
 								sub: zod
 									.string()
 									.optional()
@@ -5136,7 +5762,7 @@ export const ThreadManagementGetResponse = zod
 									})
 									.optional()
 									.describe(
-										'DeliveryError is a provider\'s delivery failure, e.g. {code: "403", message: "bot was blocked by the user"}.',
+										'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
 									),
 								member: zod
 									.object({
@@ -5154,6 +5780,10 @@ export const ThreadManagementGetResponse = zod
 													.describe(
 														'Record creation timestamp (Unix Epoch in milliseconds).',
 													),
+												id: zod
+													.string()
+													.optional()
+													.describe('Unique contact identifier.'),
 												is_bot: zod
 													.boolean()
 													.optional()
@@ -5176,6 +5806,12 @@ export const ThreadManagementGetResponse = zod
 													.string()
 													.optional()
 													.describe('Display name of the contact.'),
+												phone: zod
+													.string()
+													.optional()
+													.describe(
+														'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+													),
 												sub: zod
 													.string()
 													.optional()
@@ -5655,6 +6291,10 @@ export const ThreadManagementGetResponse = zod
 											.describe(
 												'Record creation timestamp (Unix Epoch in milliseconds).',
 											),
+										id: zod
+											.string()
+											.optional()
+											.describe('Unique contact identifier.'),
 										is_bot: zod
 											.boolean()
 											.optional()
@@ -5677,6 +6317,12 @@ export const ThreadManagementGetResponse = zod
 											.string()
 											.optional()
 											.describe('Display name of the contact.'),
+										phone: zod
+											.string()
+											.optional()
+											.describe(
+												'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+											),
 										sub: zod
 											.string()
 											.optional()
@@ -5814,6 +6460,10 @@ export const ThreadManagementGetResponse = zod
 											.describe(
 												'Record creation timestamp (Unix Epoch in milliseconds).',
 											),
+										id: zod
+											.string()
+											.optional()
+											.describe('Unique contact identifier.'),
 										is_bot: zod
 											.boolean()
 											.optional()
@@ -5836,6 +6486,12 @@ export const ThreadManagementGetResponse = zod
 											.string()
 											.optional()
 											.describe('Display name of the contact.'),
+										phone: zod
+											.string()
+											.optional()
+											.describe(
+												'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+											),
 										sub: zod
 											.string()
 											.optional()
@@ -5936,6 +6592,10 @@ export const ThreadManagementGetResponse = zod
 									.describe(
 										'Record creation timestamp (Unix Epoch in milliseconds).',
 									),
+								id: zod
+									.string()
+									.optional()
+									.describe('Unique contact identifier.'),
 								is_bot: zod
 									.boolean()
 									.optional()
@@ -5956,6 +6616,12 @@ export const ThreadManagementGetResponse = zod
 									.string()
 									.optional()
 									.describe('Display name of the contact.'),
+								phone: zod
+									.string()
+									.optional()
+									.describe(
+										'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+									),
 								sub: zod
 									.string()
 									.optional()
@@ -6068,6 +6734,10 @@ export const ThreadManagementGetResponse = zod
 									.describe(
 										'Record creation timestamp (Unix Epoch in milliseconds).',
 									),
+								id: zod
+									.string()
+									.optional()
+									.describe('Unique contact identifier.'),
 								is_bot: zod
 									.boolean()
 									.optional()
@@ -6088,6 +6758,12 @@ export const ThreadManagementGetResponse = zod
 									.string()
 									.optional()
 									.describe('Display name of the contact.'),
+								phone: zod
+									.string()
+									.optional()
+									.describe(
+										'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+									),
 								sub: zod
 									.string()
 									.optional()
@@ -6153,6 +6829,15 @@ export const ThreadManagementGetResponse = zod
 			)
 			.optional()
 			.describe('Detailed member information.'),
+		queue: zod
+			.object({
+				id: zod.string().optional().describe('Queue id.'),
+				name: zod.string().optional().describe('Queue display name.'),
+			})
+			.optional()
+			.describe(
+				'Queue through which the calling participant received the thread. Set by Search; unset when unknown.\nSearch sorts by queue.name with the sort-only key "queue_name".',
+			),
 		read_states: zod
 			.array(
 				zod
@@ -6174,6 +6859,10 @@ export const ThreadManagementGetResponse = zod
 											.describe(
 												'Record creation timestamp (Unix Epoch in milliseconds).',
 											),
+										id: zod
+											.string()
+											.optional()
+											.describe('Unique contact identifier.'),
 										is_bot: zod
 											.boolean()
 											.optional()
@@ -6196,6 +6885,12 @@ export const ThreadManagementGetResponse = zod
 											.string()
 											.optional()
 											.describe('Display name of the contact.'),
+										phone: zod
+											.string()
+											.optional()
+											.describe(
+												'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+											),
 										sub: zod
 											.string()
 											.optional()
@@ -6298,6 +6993,12 @@ export const ThreadManagementGetResponse = zod
 			.optional()
 			.describe('User-specific settings for this thread.'),
 		subject: zod.string().optional().describe('Thread subject or title.'),
+		thread_id: zod
+			.string()
+			.optional()
+			.describe(
+				"Thread identifier. Set by SearchLeft only, where id is the caller's\nmembership-period id and thread_id is the thread itself. Empty elsewhere: use id.",
+			),
 		type: zod
 			.enum([
 				'UNKNOWN',
@@ -6354,6 +7055,10 @@ export const ThreadManagementGetResponse = zod
 											.describe(
 												'Record creation timestamp (Unix Epoch in milliseconds).',
 											),
+										id: zod
+											.string()
+											.optional()
+											.describe('Unique contact identifier.'),
 										is_bot: zod
 											.boolean()
 											.optional()
@@ -6376,6 +7081,12 @@ export const ThreadManagementGetResponse = zod
 											.string()
 											.optional()
 											.describe('Display name of the contact.'),
+										phone: zod
+											.string()
+											.optional()
+											.describe(
+												'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+											),
 										sub: zod
 											.string()
 											.optional()
@@ -6456,6 +7167,25 @@ export const ThreadManagementTakeOverFromBotBody = zod.looseObject({});
 export const ThreadManagementTakeOverFromBotResponse = zod.looseObject({});
 
 /**
+ * @summary Sets (or clears) the CRM contact selected by the operator for the thread.
+Linking the IM contact to the CRM contact itself is done via the CRM API.
+ */
+export const ThreadManagementSetCrmContactParams = zod.object({
+	thread_id: zod.string(),
+});
+
+export const ThreadManagementSetCrmContactBody = zod.object({
+	crm_contact_id: zod
+		.string()
+		.optional()
+		.describe('Webitel CRM contact id. Empty string clears the selection.'),
+});
+
+export const ThreadManagementSetCrmContactResponse = zod.object({
+	crm_contact_id: zod.string().optional(),
+});
+
+/**
  * @summary Add member to the thread.
  */
 export const ThreadManagementAddMemberParams = zod.object({
@@ -6506,6 +7236,7 @@ export const ThreadManagementAddMemberResponse = zod.object({
 						.describe(
 							'Record creation timestamp (Unix Epoch in milliseconds).',
 						),
+					id: zod.string().optional().describe('Unique contact identifier.'),
 					is_bot: zod
 						.boolean()
 						.optional()
@@ -6526,6 +7257,12 @@ export const ThreadManagementAddMemberResponse = zod.object({
 						.string()
 						.optional()
 						.describe('Display name of the contact.'),
+					phone: zod
+						.string()
+						.optional()
+						.describe(
+							'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+						),
 					sub: zod
 						.string()
 						.optional()
@@ -6673,6 +7410,7 @@ export const ThreadManagementTransferResponse = zod.object({
 						.describe(
 							'Record creation timestamp (Unix Epoch in milliseconds).',
 						),
+					id: zod.string().optional().describe('Unique contact identifier.'),
 					is_bot: zod
 						.boolean()
 						.optional()
@@ -6693,6 +7431,12 @@ export const ThreadManagementTransferResponse = zod.object({
 						.string()
 						.optional()
 						.describe('Display name of the contact.'),
+					phone: zod
+						.string()
+						.optional()
+						.describe(
+							'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+						),
 					sub: zod
 						.string()
 						.optional()
@@ -6796,6 +7540,10 @@ export const ThreadManagementLocateVariablesResponse = zod
 									.describe(
 										'Record creation timestamp (Unix Epoch in milliseconds).',
 									),
+								id: zod
+									.string()
+									.optional()
+									.describe('Unique contact identifier.'),
 								is_bot: zod
 									.boolean()
 									.optional()
@@ -6816,6 +7564,12 @@ export const ThreadManagementLocateVariablesResponse = zod
 									.string()
 									.optional()
 									.describe('Display name of the contact.'),
+								phone: zod
+									.string()
+									.optional()
+									.describe(
+										'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+									),
 								sub: zod
 									.string()
 									.optional()
@@ -6930,6 +7684,10 @@ export const ThreadManagementSetVariablesResponse = zod
 									.describe(
 										'Record creation timestamp (Unix Epoch in milliseconds).',
 									),
+								id: zod
+									.string()
+									.optional()
+									.describe('Unique contact identifier.'),
 								is_bot: zod
 									.boolean()
 									.optional()
@@ -6950,6 +7708,12 @@ export const ThreadManagementSetVariablesResponse = zod
 									.string()
 									.optional()
 									.describe('Display name of the contact.'),
+								phone: zod
+									.string()
+									.optional()
+									.describe(
+										'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+									),
 								sub: zod
 									.string()
 									.optional()
@@ -7053,6 +7817,10 @@ export const ThreadManagementFlushVariablesResponse = zod
 									.describe(
 										'Record creation timestamp (Unix Epoch in milliseconds).',
 									),
+								id: zod
+									.string()
+									.optional()
+									.describe('Unique contact identifier.'),
 								is_bot: zod
 									.boolean()
 									.optional()
@@ -7073,6 +7841,12 @@ export const ThreadManagementFlushVariablesResponse = zod
 									.string()
 									.optional()
 									.describe('Display name of the contact.'),
+								phone: zod
+									.string()
+									.optional()
+									.describe(
+										'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+									),
 								sub: zod
 									.string()
 									.optional()
@@ -7177,6 +7951,10 @@ export const ThreadManagementSearchVariablesResponse = zod
 													.describe(
 														'Record creation timestamp (Unix Epoch in milliseconds).',
 													),
+												id: zod
+													.string()
+													.optional()
+													.describe('Unique contact identifier.'),
 												is_bot: zod
 													.boolean()
 													.optional()
@@ -7199,6 +7977,12 @@ export const ThreadManagementSearchVariablesResponse = zod
 													.string()
 													.optional()
 													.describe('Display name of the contact.'),
+												phone: zod
+													.string()
+													.optional()
+													.describe(
+														'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+													),
 												sub: zod
 													.string()
 													.optional()

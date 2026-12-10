@@ -1,4 +1,6 @@
+import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
+import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
 import {
 	AgentStatus,
@@ -6,7 +8,6 @@ import {
 	ChannelState,
 	ChannelType,
 } from 'webitel-sdk';
-
 import {
 	AdminSections,
 	AuditorSections,
@@ -20,7 +21,6 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
-import { AccessMode } from '../../modules/ObjectPermissions/enums/AccessMode.enum';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -238,6 +238,18 @@ export default {
 		joinedAt: 'Tham gia lúc',
 		leavingAt: 'Rời lúc',
 		offeringAt: 'Đề xuất lúc',
+		startedAt: 'Bắt đầu',
+		userStatus: {
+			userStatus: 'Trạng thái người dùng',
+			[UserStatus.Active]: 'Đang hoạt động',
+			[UserStatus.Deactivated]: 'Đã vô hiệu hóa',
+		},
+		triggerJobState: {
+			[EngineTriggerJobState.Idle]: 'Nghỉ',
+			[EngineTriggerJobState.Active]: 'Hoạt động',
+			[EngineTriggerJobState.Done]: 'Hoàn thành',
+			[EngineTriggerJobState.Error]: 'Lỗi',
+		},
 		stopCause: {
 			stopCause: 'Nguyên nhân kết thúc',
 			abandoned: 'Bỏ qua',
@@ -261,6 +273,7 @@ export default {
 			timeout: 'Hết thời gian',
 			endless: 'Vô hạn',
 			transferred: 'Chuyển đổi',
+			shutdown: 'Tắt máy',
 		},
 		flow: {
 			name: 'Sơ đồ luồng | Sơ đồ luồng',
@@ -459,11 +472,12 @@ export default {
 			},
 		},
 		[WtApplication.Wfm]: {
-			name: 'WFM',
+			name: 'Quản lý nhân lực',
 			sections: {
 				[WfmSections.Agents]: 'Đại lý',
 				[WfmSections.Schedules]: 'Lịch trình',
 				[WfmSections.ForecastCalculation]: 'Tính toán dự báo',
+				[WfmSections.ShiftTemplates]: 'Mẫu ca làm việc',
 				[WfmSections.PauseTemplates]: 'Mẫu tạm dừng',
 				[WfmSections.WorkingConditions]: 'Điều kiện làm việc',
 			},
@@ -475,6 +489,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Giờ phải từ 00 đến 23',
+		timerangeEndNotEqualStart:
+			'Thời gian kết thúc không được bằng thời gian bắt đầu',
 		timerangeStartLessThanEnd: 'Thời gian "Từ" không được muộn hơn "Đến"',
 		timerangeNotIntersect:
 			'Các khoảng thời gian trong cùng một ngày không được chồng chéo',
@@ -530,8 +546,36 @@ export default {
 		sipPasswordSymbolsValidator:
 			'Mật khẩu không được chứa ký tự đặc biệt và khoảng trắng',
 		loginValidator: () => `Nhập tên đăng nhập theo định dạng tên${'@'}miền`,
+		metaApiVersion: 'Phải có định dạng vXX.X (ví dụ: v24.0)',
 	},
 	webitelUI: {
+		debugRecorder: {
+			chipTitle: 'Đang ghi lại để gỡ lỗi. Nhấp để xem tùy chọn.',
+			title: 'Ghi lại để gỡ lỗi',
+			recordingOn: 'Đang bật ghi lại.',
+			summary: '{count} sự kiện kể từ {since}.',
+			download: 'Tải xuống tệp lưu trữ',
+			stop: 'Dừng và xóa dữ liệu…',
+			confirm:
+				'Việc ghi lại sẽ dừng trong mọi ứng dụng Webitel và mọi dữ liệu đã ghi sẽ bị xóa. Không thể hoàn tác thao tác này. Nếu bộ phận hỗ trợ cần tệp lưu trữ, hãy tải xuống trước.',
+			confirmDelete: 'Xóa và dừng',
+			cancel: 'Hủy',
+			preparing: 'Đang chuẩn bị tệp lưu trữ…',
+			deleting: 'Đang xóa…',
+			failed:
+				'Thất bại. Hãy thử lại hoặc dùng webitelDebug trong bảng điều khiển.',
+			stopped: 'Đã dừng ghi lại để gỡ lỗi, dữ liệu đã ghi đã bị xóa.',
+			signInToDownload:
+				'Hãy đăng nhập bằng người dùng đã thực hiện ghi lại để tải xuống tệp lưu trữ.',
+			chipTitleArchive:
+				'Đã dừng ghi để gỡ lỗi. Nhấn để tải xuống hoặc xóa tệp lưu trữ.',
+			ended: 'Đã dừng ghi. Tệp lưu trữ được giữ cho đến khi bạn xóa.',
+			deleteData: 'Xóa dữ liệu…',
+			confirmArchive:
+				'Mọi dữ liệu đã ghi sẽ bị xóa. Không thể hoàn tác. Hãy tải tệp lưu trữ trước nếu bộ phận hỗ trợ cần.',
+			delete: 'Xóa',
+			deleted: 'Đã xóa dữ liệu đã ghi.',
+		},
 		searchBar: {
 			placeholder: 'Tìm kiếm',
 			settingsHint: 'Chế độ tìm kiếm',
@@ -643,6 +687,10 @@ export default {
 		copyAction: {
 			copy: 'Sao chép',
 			copied: 'Đã sao chép vào clipboard!',
+		},
+		password: {
+			hashHint:
+				'Nhập giá trị chỉ khi bạn muốn chỉnh sửa nó (hoặc tạo mới). Trường trống sẽ để lại giá trị không đổi',
 		},
 		auditForm: {
 			question: 'Tiêu chí',
@@ -807,6 +855,9 @@ export default {
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
 			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
+			},
 			action: 'Hoạt động',
 			object: ({ linked }) => {
 				return linked('reusable.object');
@@ -819,6 +870,12 @@ export default {
 			},
 			offeringAt: ({ linked }) => {
 				return linked('objects.offeringAt');
+			},
+			startedAt: ({ linked }) => {
+				return linked('objects.startedAt');
+			},
+			triggerJobState: ({ linked }) => {
+				return linked('objects.callReportingResult.result');
 			},
 			stopCause: ({ linked }) => {
 				return linked('objects.stopCause.stopCause');
@@ -843,6 +900,9 @@ export default {
 			},
 			tags: ({ linked }) => {
 				return linked('vocabulary.tag');
+			},
+			flowType: ({ linked }) => {
+				return linked('vocabulary.type');
 			},
 			impacted: ({ linked }) => {
 				return linked('cases.impacted');
@@ -909,6 +969,9 @@ export default {
 			user: ({ linked }) => {
 				return linked('objects.user');
 			},
+			modifiedBy: ({ linked }) => {
+				return linked('reusable.modifiedBy');
+			},
 			variable: ({ linked }) => {
 				return linked('vocabulary.variables');
 			},
@@ -969,6 +1032,16 @@ export default {
 		},
 	},
 	systemNotifications: {
+		download: {
+			inProgress: 'Đang tải xuống. Số bản ghi đã tải: {loaded}/{total}.',
+			inProgressCount: 'Đang tải xuống. Số bản ghi đã tải: {count}',
+			success: 'Tải xuống thành công',
+			successWithSkipped: 'Tải xuống hoàn tất. Số tệp bị bỏ qua: {count}.',
+		},
+		import: {
+			inProgress: 'Đang nhập. Số bản ghi đã nhập: {loaded}/{total}.',
+			success: 'Nhập thành công',
+		},
 		success: {
 			update: ({ named }) =>
 				`${named('entity').toLowerCase()} đã được cập nhật`,
@@ -983,9 +1056,16 @@ export default {
 			licenseExpirationSoonMessage:
 				'Giấy phép { license } của bạn sẽ hết hạn trong { amount } ngày',
 			licenseExpirationMessage: 'Giấy phép { license } của bạn đã hết hạn',
+			tokenExpirationSoonMessage:
+				'Mã thông báo “{name}” sẽ hết hạn sau {amount} ngày',
+			tokenExpirationLessThanDayMessage:
+				'Mã thông báo “{name}” sẽ hết hạn trong chưa đầy 1 ngày',
+			tokenExpirationMessage: 'Mã thông báo “{name}” đã hết hạn',
 		},
 	},
 	errorNotifications: {
+		downloadFailed: 'Không thể tải dữ liệu. Vui lòng thử lại.',
+		importFailed: 'Không thể nhập dữ liệu. Vui lòng thử lại.',
 		websocketDisconnect: 'Mất kết nối WebSocket. Vui lòng tải lại trang.',
 		chatHistoryApi: 'Đã xảy ra lỗi khi tải lịch sử trò chuyện',
 		markChatProcessed: 'Không thể chuyển trò chuyện sang trạng thái "Đã đóng"',

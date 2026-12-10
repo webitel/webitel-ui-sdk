@@ -52,6 +52,15 @@
         >
           {{ t('history.waitingForOperator') }}
         </div>
+
+        <!-- after the newest message and scrolled with it; not an entry, so
+             neither the scroll anchor nor the seen tracking counts it -->
+        <div
+          v-if="slots['history-end']"
+          class="chat-history__end"
+        >
+          <slot name="history-end" />
+        </div>
       </div>
     </div>
 
@@ -80,6 +89,7 @@ import { computed, provide, ref, useTemplateRef, watch } from 'vue';
 
 import { useChatScroll } from '../../../shared/composables/useChatScroll';
 import { useObserveHeightUntilStable } from '../../../shared/composables/useObserveHeightUntilStable';
+import { isSafeAttachmentUrl } from '../../../shared/scripts/isSafeAttachmentUrl';
 import { useChatsV2I18n } from '../../locale/useChatsV2I18n';
 import { collectGalleryImages } from '../../scripts/attachments';
 import { isSelfMessage } from '../../scripts/isSelfMessage';
@@ -107,6 +117,10 @@ const emit = defineEmits<{
 	seen: [
 		message: MessageModel,
 	];
+}>();
+
+const slots = defineSlots<{
+	'history-end'?: () => unknown;
 }>();
 
 const { t } = useChatsV2I18n();
@@ -198,7 +212,10 @@ provide(ChatGalleryKey, {
 
 function downloadGalleryImage(index: number) {
 	const image = galleryImages.value[index];
-	if (image) window.open(image.src, '_blank', 'noopener');
+	// collectGalleryImages already filters; re-checked on purpose
+	if (image && isSafeAttachmentUrl(image.src)) {
+		window.open(image.src, '_blank', 'noopener,noreferrer');
+	}
 }
 
 watch(
@@ -243,6 +260,11 @@ watch(
   align-items: center;
   justify-content: flex-end;
   min-height: calc(var(--spacing-lg) * 2 + var(--icon-md-size));
+}
+
+.chat-history__end {
+  display: flex;
+  justify-content: center;
 }
 
 .chat-history__awaiting {

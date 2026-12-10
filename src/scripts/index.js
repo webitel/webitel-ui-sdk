@@ -21,9 +21,11 @@ import { convertDurationWithDays } from './convertDurationWithDays';
 import debounce from './debounce';
 
 import eventBus from './eventBus';
+import { generatePassword } from './generatePassword';
 import { getConnectionQuality } from './getConnectionQuality';
 import { getEndOfDay, getStartOfDay } from './getDefaultFilterDate';
 import isEmpty from './isEmpty';
+import { isSafeUrlScheme } from './isSafeUrlScheme';
 import { wtlog } from './logger';
 import {
 	isRelativeDatetimeValue,
@@ -33,7 +35,8 @@ import prettifyFileSize from './prettifyFileSize';
 import prettifyTime from './prettifyTime';
 import preventHiddenPageCallsDecorator from './preventHiddenPageCallsDecorator';
 import { reloadOnStaleChunk } from './reloadOnStaleChunk';
-import saveAsJSON from './saveAsJSON';
+import { saveAsJSON } from './saveAsJSON';
+import { onBeforeLogout, onSessionUser } from './sessionHooks';
 import {
 	getNextSortOrder,
 	queryToSortAdapter,
@@ -50,18 +53,22 @@ export {
 	convertDurationWithDays,
 	debounce,
 	eventBus,
+	generatePassword,
 	getConnectionQuality,
 	getEndOfDay,
 	getNextSortOrder,
 	getStartOfDay,
 	isEmpty,
 	isRelativeDatetimeValue,
+	isSafeUrlScheme,
 	kebabToCamel,
 	kebabToSnake,
 	normalizeToTimestamp,
 	objCamelToKebab,
 	objCamelToSnake,
 	objSnakeToCamel,
+	onBeforeLogout,
+	onSessionUser,
 	prettifyFileSize,
 	prettifyTime,
 	preventHiddenPageCallsDecorator,

@@ -58,7 +58,7 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 |---|---|---|---|
 | `thread` | `ThreadModel` | — | з нього читаються `members` і `readStates` |
 | `messages` | `MessageModel[]` | — | від старих до нових; поточна й попередні сесії |
-| `selfMemberId` | `string` | — | id учасника треду, який зараз працює з UI |
+| `selfMemberId` | `string` | — | id учасника треду, який зараз працює з UI; від нього залежать галочки й сторона повідомлень у внутрішньому чаті |
 | `mode` | `'awaiting' \| 'active' \| 'readonly'` | `'active'` | див. «Режими» |
 | `hasMore` | `boolean` | `false` | чи є старіша історія |
 | `onLoadMore` | `() => Promise<unknown>` | — | біндиться через `@load-more` |
@@ -80,6 +80,13 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 | Слот | Props | Примітка |
 |---|---|---|
 | `actions` | `{ insertText(text), focus(), disabled }` | дії поля введення після attach / emoji |
+| `history-end` | — | вміст після найновішого повідомлення, гортається разом з історією (напр. кнопка Snooze); не рахується ні якорем скролу, ні в `seen` |
+
+### Методи (через ref)
+
+| Метод | Примітка |
+|---|---|
+| `clear()` | очищує чернетку в полі введення, фокус лишається на місці; без поля введення (режим не `active`) нічого не робить. Ctrl+Z тексту не поверне |
 
 `ChatHistory` і `ChatComposer` експортуються окремо — для read-only історії
 чи власної оболонки.
@@ -95,6 +102,15 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 
 Так само `@load-more`: спінер угорі горить, поки проміс не завершиться.
 
+## Сторона повідомлення
+
+| Тред | Праворуч | Ліворуч |
+|---|---|---|
+| з клієнтом | усі, хто говорить від контакт-центру: оператори й боти | клієнт |
+| внутрішній (усі учасники — оператори або боти) | лише оператор, що працює з UI (`selfMemberId`) | колега, бот |
+
+Тред без відомих `members` внутрішнім не вважається.
+
 ## Режими
 
 | `mode` | Історія | Поле введення |
@@ -109,7 +125,8 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 
 | Що | Статус | Де змінювати |
 |---|---|---|
-| Рядки `system.type` і ключ actor'а в metadata | чекаємо [WS-22](https://webitel.atlassian.net/browse/WS-22) | `SYSTEM_NOTICES` у `src/v2/scripts/resolveSystemNotice.ts` |
+| Ключі actor'а в metadata (`new_member_id`, `removed_member_id`) | підтверджено: пише im-thread-service, читає `toMemberChange` у chat-web-sdk | `ACTOR_METADATA_KEYS` у `src/v2/scripts/resolveSystemNotice.ts`; запитання до BE — [WS-218](https://webitel.atlassian.net/browse/WS-218) |
+| `system.type` `thread_started` / `thread_accepted` / `thread_closed` | не підтверджено: за [WS-22](https://webitel.atlassian.net/browse/WS-22) бекенд пише лише `member_added`, `member_removed`, `transferred` та кастомні флов-повідомлення (старту й кінця чату немає) | `SYSTEM_NOTICES` у `src/v2/scripts/resolveSystemNotice.ts`; запитання до BE — [WS-218](https://webitel.atlassian.net/browse/WS-218) |
 | `contact.type === 'webitel'` = внутрішній користувач | перенесено з v1, не підтверджено | `isContactCentreSide.ts` |
 | Переклади es / kz / pl / ro / uz / vi | чернетки | `src/v2/locale/*` |
 | Статуси оновлюються лише з новим `thread.readStates` | у SDK немає socket-події про прочитання | застосунок перечитує тред |

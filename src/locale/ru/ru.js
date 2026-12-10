@@ -1,4 +1,6 @@
+import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
+import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
 import {
 	AgentStatus,
@@ -6,7 +8,6 @@ import {
 	ChannelState,
 	ChannelType,
 } from 'webitel-sdk';
-
 import {
 	AdminSections,
 	AuditorSections,
@@ -20,7 +21,6 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
-import { AccessMode } from '../../modules/ObjectPermissions/enums/AccessMode.enum';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -234,6 +234,18 @@ export default {
 		joinedAt: 'Присоединено',
 		leavingAt: 'Покинуто',
 		offeringAt: 'Предложено',
+		startedAt: 'Начало',
+		userStatus: {
+			userStatus: 'Статус пользователя',
+			[UserStatus.Active]: 'Активный',
+			[UserStatus.Deactivated]: 'Деактивированный',
+		},
+		triggerJobState: {
+			[EngineTriggerJobState.Idle]: 'Неактивний',
+			[EngineTriggerJobState.Active]: 'Активний',
+			[EngineTriggerJobState.Done]: 'Завершенный',
+			[EngineTriggerJobState.Error]: 'Ошибка',
+		},
 		stopCause: {
 			stopCause: 'Причина прекращения',
 			abandoned: 'Потерянный',
@@ -257,6 +269,7 @@ export default {
 			timeout: 'Тайм-аут',
 			endless: 'Бесконечный',
 			transferred: 'Переведен',
+			shutdown: 'Выключение',
 		},
 		flow: {
 			name: 'Схема | Схемы',
@@ -454,11 +467,12 @@ export default {
 			},
 		},
 		[WtApplication.Wfm]: {
-			name: 'WFM',
+			name: 'Workforce Management',
 			sections: {
 				[WfmSections.Agents]: 'Агенты',
 				[WfmSections.Schedules]: 'Расписания',
 				[WfmSections.ForecastCalculation]: 'Расчёт прогноза',
+				[WfmSections.ShiftTemplates]: 'Шаблон смен',
 				[WfmSections.PauseTemplates]: 'Шаблон пауз',
 				[WfmSections.WorkingConditions]: 'Условия работы',
 			},
@@ -470,6 +484,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Часы должны быть от 00 до 23',
+		timerangeEndNotEqualStart:
+			'Время окончания не может совпадать со временем начала',
 		timerangeStartLessThanEnd: 'Время От не может быть больше чем До',
 		timerangeNotIntersect:
 			'Временные интервалы в один день не могут пересекаться',
@@ -526,8 +542,36 @@ export default {
 		sipPasswordSymbolsValidator:
 			'Пароль не может содержать спецсимволы и пробелы',
 		loginValidator: () => `Введите логин в формате имя${'@'}домен`,
+		metaApiVersion: 'Должно быть в формате vXX.X (например, v24.0)',
 	},
 	webitelUI: {
+		debugRecorder: {
+			chipTitle: 'Идёт запись для отладки. Нажмите, чтобы увидеть действия.',
+			title: 'Запись для отладки',
+			recordingOn: 'Запись включена.',
+			summary: 'Событий: {count}, с {since}.',
+			download: 'Скачать архив',
+			stop: 'Остановить и удалить данные…',
+			confirm:
+				'Запись остановится во всех приложениях Webitel, а всё записанное будет удалено. Это действие нельзя отменить. Если архив нужен поддержке, сначала скачайте его.',
+			confirmDelete: 'Удалить и остановить',
+			cancel: 'Отмена',
+			preparing: 'Готовим архив…',
+			deleting: 'Удаляем…',
+			failed:
+				'Не удалось. Попробуйте ещё раз или воспользуйтесь webitelDebug в консоли.',
+			stopped: 'Запись для отладки остановлена, записанные данные удалены.',
+			signInToDownload:
+				'Чтобы скачать архив, войдите как пользователь, под которым велась запись.',
+			chipTitleArchive:
+				'Запись для отладки остановлена. Нажмите, чтобы скачать или удалить архив.',
+			ended: 'Запись остановлена. Архив хранится, пока вы его не удалите.',
+			deleteData: 'Удалить данные…',
+			confirmArchive:
+				'Всё записанное будет удалено. Это нельзя отменить. Сначала скачайте архив, если он нужен поддержке.',
+			delete: 'Удалить',
+			deleted: 'Записанные данные удалены.',
+		},
 		searchBar: {
 			placeholder: 'Поиск',
 			settingsHint: 'Настройки поиска',
@@ -635,6 +679,10 @@ export default {
 		copyAction: {
 			copy: 'Копировать',
 			copied: 'Скопировано!',
+		},
+		password: {
+			hashHint:
+				'Введите значение только если хотите его перезаписать (или задать новое). Пустое поле оставит значение тем же.',
 		},
 		auditForm: {
 			question: 'Критерий',
@@ -802,6 +850,9 @@ export default {
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
 			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
+			},
 			action: 'Действие',
 			object: ({ linked }) => {
 				return linked('reusable.object');
@@ -814,6 +865,12 @@ export default {
 			},
 			offeringAt: ({ linked }) => {
 				return linked('objects.offeringAt');
+			},
+			startedAt: ({ linked }) => {
+				return linked('objects.startedAt');
+			},
+			triggerJobState: ({ linked }) => {
+				return linked('objects.callReportingResult.result');
 			},
 			stopCause: ({ linked }) => {
 				return linked('objects.stopCause.stopCause');
@@ -838,6 +895,9 @@ export default {
 			},
 			tags: ({ linked }) => {
 				return linked('vocabulary.tag');
+			},
+			flowType: ({ linked }) => {
+				return linked('vocabulary.type');
 			},
 			impacted: ({ linked }) => {
 				return linked('cases.impacted');
@@ -904,6 +964,9 @@ export default {
 			user: ({ linked }) => {
 				return linked('objects.user');
 			},
+			modifiedBy: ({ linked }) => {
+				return linked('reusable.modifiedBy');
+			},
 			variable: ({ linked }) => {
 				return linked('vocabulary.variables');
 			},
@@ -964,6 +1027,16 @@ export default {
 		},
 	},
 	systemNotifications: {
+		download: {
+			inProgress: 'Выполняется загрузка: {loaded}/{total} записей.',
+			inProgressCount: 'Выполняется загрузка. Загружено записей: {count}',
+			success: 'Загружено успешно',
+			successWithSkipped: 'Загрузка завершена. Пропущено файлов: {count}.',
+		},
+		import: {
+			inProgress: 'Выполняется импорт: {loaded}/{total} записей.',
+			success: 'Успешно импортировано',
+		},
 		success: {
 			update: ({ named }) => `${named('entity')} был обновлён`,
 			create: ({ named }) => `${named('entity')} был сохранён`,
@@ -977,9 +1050,16 @@ export default {
 			licenseExpirationSoonMessage:
 				'Ваша лицензия {name}  завершится через {amount} дней',
 			licenseExpirationMessage: 'Ваша лицензия {name} завершилась',
+			tokenExpirationSoonMessage:
+				'Срок действия токена “{name}” истечет через {amount} дн.',
+			tokenExpirationLessThanDayMessage:
+				'Срок действия токена “{name}” истечет менее чем через 1 день',
+			tokenExpirationMessage: 'Срок действия токена “{name}” истек',
 		},
 	},
 	errorNotifications: {
+		downloadFailed: 'Не удалось загрузить данные. Попробуйте ещё раз.',
+		importFailed: 'Не удалось импортировать данные. Попробуйте ещё раз.',
 		websocketDisconnect:
 			'Соединение WebSocket потеряно. Перезагрузите страницу.',
 		chatHistoryApi: 'Произошла ошибка загрузки истории чата',

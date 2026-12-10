@@ -10,11 +10,19 @@
       :on-load-more="props.onLoadMore"
       :resolve-avatar-url="props.resolveAvatarUrl"
       @seen="emit('seen', $event)"
-    />
+    >
+      <template
+        v-if="slots['history-end']"
+        #history-end
+      >
+        <slot name="history-end" />
+      </template>
+    </chat-history>
     <!-- keyed by thread: switching chats drops the draft and any pending state -->
     <chat-composer
       v-if="props.mode === ChatThreadMode.Active"
       :key="props.thread.id"
+      ref="composer"
       class="chat-thread__composer"
       :on-send="props.onSend"
       :on-attach="props.onAttach"
@@ -34,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { getCurrentInstance } from 'vue';
+import { getCurrentInstance, useTemplateRef } from 'vue';
 
 import {
 	ChatComposerAction,
@@ -68,8 +76,9 @@ const emit = defineEmits<{
 	];
 }>();
 
-defineSlots<{
+const slots = defineSlots<{
 	actions?: (props: ChatComposerSlotProps) => unknown;
+	'history-end'?: () => unknown;
 }>();
 
 const instance = getCurrentInstance();
@@ -88,6 +97,16 @@ function draftBinding() {
 			}
 		: {};
 }
+
+const composer = useTemplateRef<InstanceType<typeof ChatComposer>>('composer');
+
+defineExpose({
+	/**
+	 * Empties the composer's draft, keeping the focus where it is.
+	 * Does nothing while there is no composer (not in active mode).
+	 */
+	clear: () => composer.value?.clear(),
+});
 </script>
 
 <style scoped>
