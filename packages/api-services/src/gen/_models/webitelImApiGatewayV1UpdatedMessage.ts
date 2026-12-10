@@ -9,6 +9,7 @@ import type { WebitelImApiGatewayV1Document } from './webitelImApiGatewayV1Docum
 import type { WebitelImApiGatewayV1ForwardOrigin } from './webitelImApiGatewayV1ForwardOrigin';
 import type { WebitelImApiGatewayV1Image } from './webitelImApiGatewayV1Image';
 import type { WebitelImApiGatewayV1Interactive } from './webitelImApiGatewayV1Interactive';
+import type { WebitelImApiGatewayV1InteractiveCallback } from './webitelImApiGatewayV1InteractiveCallback';
 import type { WebitelImApiGatewayV1MessageContact } from './webitelImApiGatewayV1MessageContact';
 import type { WebitelImApiGatewayV1MessageLocation } from './webitelImApiGatewayV1MessageLocation';
 import type { WebitelImApiGatewayV1MessageReaction } from './webitelImApiGatewayV1MessageReaction';
@@ -38,6 +39,8 @@ export interface WebitelImApiGatewayV1UpdatedMessage {
 	interactive?: WebitelImApiGatewayV1Interactive;
 	location?: WebitelImApiGatewayV1MessageLocation;
 	metadata?: WebitelImApiGatewayV1UpdatedMessageMetadata;
+	/** The button press on an interactive message; unset until a button is pressed. */
+	reactedMetadata?: WebitelImApiGatewayV1InteractiveCallback;
 	reactions?: WebitelImApiGatewayV1MessageReaction[];
 	replyTo?: WebitelImApiGatewayV1ReplyToMessage;
 	sender?: WebitelImApiGatewayV1ThreadMember;

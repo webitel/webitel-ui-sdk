@@ -86,32 +86,18 @@ export const uiSdkRoutes = [
 						]),
 					},
 					{
+						text: 'Module: Debug Recorder',
+						collapsed: true,
+						items: resolveItems([
+							'modules/DebugRecorder/**/*.md',
+						]),
+					},
+					{
 						text: 'Module: System Settings',
 						collapsed: true,
 						items: resolveItems([
 							'modules/SystemSettings/**/*.md',
 						]),
-					},
-					{
-						text: 'Module: Object Permissions',
-						collapsed: true,
-						items: [
-							...resolveItems([
-								'modules/ObjectPermissions/index.md',
-							]),
-							{
-								text: 'Components',
-								items: resolveItems([
-									'modules/ObjectPermissions/components/**/*.md',
-								]),
-							},
-							{
-								text: 'Store',
-								items: resolveItems([
-									'modules/ObjectPermissions/store/**/*.md',
-								]),
-							},
-						],
 					},
 					{
 						text: 'Module: Table Component Module',

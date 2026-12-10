@@ -5,17 +5,20 @@ const sizes = {
 	paddingX: '1rem',
 	paddingY: '0.5rem',
 	iconOnlyWidth: '3rem',
+	maxWidth: '256px',
 	sm: {
 		fontSize: '{form.field.sm.font.size}',
 		paddingX: '{form.field.sm.padding.x}',
 		paddingY: '{form.field.sm.padding.y}',
 		iconOnlyWidth: '2.5rem',
+		maxWidth: '256px',
 	},
 	lg: {
 		fontSize: '{form.field.lg.font.size}',
 		paddingX: '{form.field.lg.padding.x}',
 		paddingY: '{form.field.lg.padding.y}',
 		iconOnlyWidth: '3.5rem',
+		maxWidth: '256px',
 	},
 	icon: {
 		xs: {
