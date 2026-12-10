@@ -2,6 +2,7 @@ import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
+import { WfmWorkingScheduleState } from '@webitel/api-services/gen/models/wfmWorkingScheduleState';
 import {
 	AgentStatus,
 	CallDirection,
@@ -243,6 +244,12 @@ export default {
 			[EngineTriggerJobState.Active]: 'Активті',
 			[EngineTriggerJobState.Done]: 'Аяқталды',
 			[EngineTriggerJobState.Error]: 'Ақау',
+		},
+		workingScheduleState: {
+			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Жоба',
+			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Күтуде',
+			[WfmWorkingScheduleState.WorkingScheduleStateActive]: 'Белсенді',
+			[WfmWorkingScheduleState.WorkingScheduleStateArchived]: 'Мұрағатталған',
 		},
 		stopCause: {
 			stopCause: 'Аяқталу себебі',
@@ -856,6 +863,9 @@ export default {
 			},
 			triggerJobState: ({ linked }) => {
 				return linked('objects.callReportingResult.result');
+			},
+			workingScheduleState: ({ linked }) => {
+				return linked('reusable.status');
 			},
 			stopCause: ({ linked }) => {
 				return linked('objects.stopCause.stopCause');

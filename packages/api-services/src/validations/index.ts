@@ -85,3 +85,4 @@ export * from './user/user.validations';
 export * from './userToken/userToken.validations';
 export * from './variable/variable.validations';
 export * from './workingCondition/workingCondition.validations';
+export * from './workingSchedule/workingSchedule.validations';

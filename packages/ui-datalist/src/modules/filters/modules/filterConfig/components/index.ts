@@ -149,6 +149,8 @@ import UtilizationProgressFilter from './utilization-progress/utilization-progre
 import UtilizationProgressFilterPreview from './utilization-progress/utilization-progress-filter-value-preview.vue';
 import VariableFilter from './variable/variable-filter-value-field.vue';
 import VariableFilterPreview from './variable/variable-filter-value-preview.vue';
+import WorkingScheduleStateFilter from './working-schedule-state/working-schedule-state-filter-value-field.vue';
+import WorkingScheduleStateFilterPreview from './working-schedule-state/working-schedule-state-filter-value-preview.vue';
 
 export {
 	ActionFilter,
@@ -266,6 +268,8 @@ export {
 	UtilizationProgressFilterPreview,
 	VariableFilter,
 	VariableFilterPreview,
+	WorkingScheduleStateFilter,
+	WorkingScheduleStateFilterPreview,
 };
 
 export const FilterOptionToValueComponentMap: Record<FilterOption, Component> =
@@ -315,6 +319,7 @@ export const FilterOptionToValueComponentMap: Record<FilterOption, Component> =
 		[FilterOption.MemberDestination]: StringFilterValueField,
 		[FilterOption.CallReportingResult]: CallReportingResultFilter,
 		[FilterOption.TriggerJobState]: TriggerJobStateFilter,
+		[FilterOption.WorkingScheduleState]: WorkingScheduleStateFilter,
 		[FilterOption.UserStatus]: UserStatusFilter,
 		[FilterOption.Action]: ActionFilter,
 		[FilterOption.Object]: ObjectFilter,
@@ -356,6 +361,7 @@ export const FilterOptionToPreviewComponentMap: Record<
 	[FilterOption.MemberDestination]: StringFilterValuePreview,
 	[FilterOption.CallReportingResult]: CallReportingResultFilterPreview,
 	[FilterOption.TriggerJobState]: TriggerJobStateFilterPreview,
+	[FilterOption.WorkingScheduleState]: WorkingScheduleStateFilterPreview,
 	[FilterOption.UserStatus]: UserStatusFilterPreview,
 	[FilterOption.Action]: ActionFilterPreview,
 	[FilterOption.Object]: ObjectFilterPreview,
