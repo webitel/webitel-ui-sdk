@@ -2,7 +2,9 @@ import { flushPromises } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+	bot,
 	client,
+	colleague,
 	message,
 	operator,
 	thread,
@@ -84,6 +86,33 @@ describe('ChatHistory', () => {
 		const rows = wrapper.findAll('.chat-message');
 		expect(rows[0].classes()).not.toContain('chat-message--outgoing');
 		expect(rows[1].classes()).toContain('chat-message--outgoing');
+	});
+
+	it('puts only the operator on the outgoing side between colleagues', () => {
+		const wrapper = setup({
+			thread: thread({
+				members: [
+					operator,
+					colleague,
+					bot,
+				],
+			}),
+			messages: [
+				message({
+					sender: colleague,
+				}),
+				message({
+					sender: bot,
+				}),
+				message({
+					sender: operator,
+				}),
+			],
+		});
+		const rows = wrapper.findAll('.chat-message');
+		expect(rows[0].classes()).not.toContain('chat-message--outgoing');
+		expect(rows[1].classes()).not.toContain('chat-message--outgoing');
+		expect(rows[2].classes()).toContain('chat-message--outgoing');
 	});
 
 	it('shows ticks only on the operator’s own messages', () => {
@@ -250,6 +279,37 @@ describe('ChatHistory', () => {
 
 		await wrapper.find('.message-attachments__image').trigger('click');
 		expect(wrapper.find('.galleria-stub').exists()).toBe(true);
+	});
+
+	it('opens a gallery download in a new tab with no opener or referrer', async () => {
+		const open = vi.spyOn(window, 'open').mockReturnValue(null);
+		const wrapper = setup({
+			messages: [
+				message({
+					body: undefined,
+					images: [
+						{
+							id: 'i1',
+							url: 'https://x/1.png',
+						},
+					],
+				}),
+			],
+		});
+
+		await wrapper.find('.message-attachments__image').trigger('click');
+		wrapper
+			.findComponent({
+				name: 'WtGalleria',
+			})
+			.vm.$emit('download', 0);
+
+		expect(open).toHaveBeenCalledWith(
+			'https://x/1.png',
+			'_blank',
+			'noopener,noreferrer',
+		);
+		open.mockRestore();
 	});
 
 	// the topmost entry anchors the scroll position while older items are prepended;

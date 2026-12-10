@@ -1,7 +1,19 @@
 import type { MessageContext } from 'vue-i18n';
 
 export default {
+	// [Claude] requests failed without a server response, e.g. offline (WTEL-11052)
+	requestErrors: {
+		connection: 'Eroare de conexiune',
+	},
 	backendErrors: {
+		sip: {
+			gateway: {
+				password: {
+					invalid:
+						"Parola conține caractere interzise. Simbolurile URI rezervate, spațiile și caracterele speciale precum (! * ' ( ) & $) nu sunt permise.",
+				},
+			},
+		},
 		ccOutboundResource: {
 			validatePhoneNumber: ({ linked }: MessageContext) =>
 				`Fișierul conține numere incorecte. ${linked('validation.phoneNumberSymbolsValidator')}`,
@@ -48,11 +60,30 @@ export default {
 						name: 'Există deja o fișă de evaluare cu acest nume.',
 					},
 				},
+				update: {
+					valid: {
+						name: ({ linked }: MessageContext) =>
+							linked('backendErrors.store.sqlAuditForm.save.valid.name'),
+					},
+				},
 			},
 			sqlCalendar: {
 				save: {
 					valid: {
 						name: 'Există deja un nomenclator cu acest nume.',
+					},
+				},
+				update: {
+					valid: {
+						name: ({ linked }: MessageContext) =>
+							linked('backendErrors.store.sqlCalendar.save.valid.name'),
+					},
+				},
+			},
+			sqlRoutingSchema: {
+				save: {
+					valid: {
+						name: 'Există deja o schemă cu acest nume',
 					},
 				},
 			},

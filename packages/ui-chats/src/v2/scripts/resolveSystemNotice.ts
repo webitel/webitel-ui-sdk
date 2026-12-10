@@ -12,9 +12,16 @@ export interface SystemNoticeDefinition {
 }
 
 /**
- * ⚠ WS-22 (backend, "Need info"): only `member_added`, `member_removed` and
- * `transferred` are documented. The started / accepted / closed type strings
- * are assumed — confirm them there and change only this table.
+ * WS-22 (backend): the only system events are `member_added`, `member_removed`
+ * and `transferred`, plus custom flow messages with a free-form `type`, which
+ * fall through to the backend's own text below. A chat has no start or end
+ * (it lives on), so the backend writes no started / accepted / closed
+ * message: `thread_started`, `thread_accepted` and `thread_closed` are
+ * unconfirmed guesses that probably never arrive. They stay until the locale
+ * keys behind them (`systemNotice.started` / `accepted` / `ended`) can go.
+ *
+ * TODO(WS-218): BE confirmation pending (question 3): drop the three entries
+ * and those locale keys, or keep them.
  */
 export const SYSTEM_NOTICES: Record<string, SystemNoticeDefinition> = {
 	thread_started: {
@@ -43,17 +50,27 @@ export const SYSTEM_NOTICES: Record<string, SystemNoticeDefinition> = {
 	},
 };
 
-/** ⚠ WS-22: the metadata key carrying the acting member's id is unconfirmed. */
+/**
+ * Metadata keys naming the member a membership system message is about, as
+ * im-thread-service writes them for `member_added` / `member_removed` /
+ * `transferred` (the SDK's `toMemberChange` reads the same ones).
+ * `transferred` carries the member who took the thread over as `new_member_*`;
+ * `transferred_member_*` is the one who handed it over, so it is deliberately
+ * not listed.
+ *
+ * Both spellings are read: chat-web-sdk camelCased `metadata` keys up to
+ * 0.0.24 and keeps them as written (snake_case) from 0.0.25 ("every REST
+ * endpoint converts keys only").
+ *
+ * TODO(WS-218): ask BE to confirm this is the full, stable key set (question 1
+ * in the WS-218 thread) — read here and in chat-web-sdk's `toMemberChange`,
+ * not documented in Jira.
+ */
 const ACTOR_METADATA_KEYS = [
-	// chat-web-sdk's memberAdded / memberLeft socket payloads use these
 	'newMemberId',
 	'new_member_id',
 	'removedMemberId',
 	'removed_member_id',
-	'memberId',
-	'member_id',
-	'actorId',
-	'actor_id',
 ] as const;
 
 export interface ResolvedSystemNotice {
@@ -79,6 +96,16 @@ const findActor = (
 		? members.find((member) => member.id === actorId)
 		: undefined;
 	if (byActorId) return byActorId;
+
+	// The metadata names a member who is not in `thread.members` (left, or
+	// joined after the thread was fetched). The sender is whoever did it, so
+	// naming them would credit the wrong person — except when they are that
+	// member themselves (a member who left on their own).
+	// TODO(WS-218): the metadata has ids only; ask BE for a name / contact id
+	// (question 2) to show "Ann left" instead of the generic "system".
+	if (actorId) {
+		return message.sender?.id === actorId ? message.sender : undefined;
+	}
 
 	const senderId = message.sender?.id;
 	const bySender = senderId

@@ -1,12 +1,8 @@
 # `@webitel/ui-sdk` index page
 
 ## API
-* [Axios](api/axios/Readme.md)
-* [Clients](api/clients/Readme.md)
-* [Defaults](api/defaults/Readme.md)
-* [Interceptors](api/interceptors/Readme.md)
-* [Transformers](api/transformers/Readme.md)
-* [WebSocket](api/websocket/Readme.md)
+* [Axios (`generateInstance` у api-services)](../api-services/usage/axios-instance/index.md)
+* [Transformers (у api-services)](../api-services/usage/transformers/index.md)
 
 ## Assets
 * [Icons](assets/icons/icons.md)
@@ -32,6 +28,7 @@
 * wt-cc-agent-status-timers
 * [wt-checkbox](components/wt-checkbox/Readme.md)
 * [wt-chip](components/wt-chip/Readme.md)
+* [wt-collapsible-search-bar](components/wt-collapsible-search-bar/Readme.md)
 * [wt-confirm-dialog](components/wt-confirm-dialog/Readme.md)
 * [wt-context-menu](components/wt-context-menu/Readme.md)
 * [wt-copy-action](components/wt-copy-action/Readme.md)
@@ -137,7 +134,6 @@
 * ExportFilesModule
 * [Filters](modules/Filters/Readme.md)
 * NotificationsModule
-* [ObjectPermissions](modules/ObjectPermissions/index.md)
 * [TableVariableColumnSelect](modules/TableVariableColumnSelect/Readme.md)
 * [QueryFilters](modules/query-filters/Readme.md)
 * [TableComponentModule](modules/TableComponentModule/index.md)

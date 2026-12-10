@@ -21,6 +21,24 @@
         required
         @update:model-value="updateQuestion({ path: 'max', value: $event })"
       />
+      <wt-input-number
+        :label="$t('webitelUI.auditForm.weight.label')"
+        :v="v$.question.weight"
+        :model-value="question.weight ?? 1"
+        :disabled="readonly"
+        @update:model-value="updateQuestion({ path: 'weight', value: $event ?? 1 })"
+      >
+        <template #label="{ label }">
+          {{ label }}
+          <wt-icon-btn
+            v-tooltip.right="$t('webitelUI.auditForm.weight.hint')"
+            class="audit-form-question-score__hint"
+            color="info"
+            icon="rounded-info"
+            size="sm"
+          />
+        </template>
+      </wt-input-number>
       <div class="audit-form-question-score__description">
         <wt-divider />
         <wt-textarea
@@ -66,6 +84,12 @@
           :selected="answerModel?.score"
           :value="score"
           @update:selected="updateAnswer"
+        />
+        <wt-radio
+          v-if="questionModel.allowNa"
+          :label="$t('webitelUI.auditForm.allowNa.label')"
+          :selected="answerModel?.score"
+          value="na"
         />
       </div>
     </template>
@@ -116,6 +140,11 @@ const v$ = useVuelidate(
 				required,
 				integer,
 				noNegativeMaxScore: minValue(0),
+			},
+			weight: {
+				minValue: minValue(1),
+				maxValue: maxValue(10),
+				integer,
 			},
 		},
 	})),
@@ -190,6 +219,10 @@ onMounted(() => v$.value.$touch());
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--spacing-sm);
+}
+
+.audit-form-question-score__hint {
+  margin-left: var(--spacing-2xs);
 }
 
 .audit-form-question-score__description {

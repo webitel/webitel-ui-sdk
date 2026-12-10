@@ -75,6 +75,8 @@ import ContactLabelFilterPreview from './contact-label/contact-label-filter-valu
 import { createContactOwnerFilterConfig } from './contact-owner';
 import ContactOwnerFilter from './contact-owner/contact-owner-filter-value-field.vue';
 import ContactOwnerFilterPreview from './contact-owner/contact-owner-filter-value-preview.vue';
+import FlowTypeFilter from './flow-type/flow-type-filter-value-field.vue';
+import FlowTypeFilterPreview from './flow-type/flow-type-filter-value-preview.vue';
 import { createGatewayFilterConfig } from './gateway';
 import GatewayFilter from './gateway/gateway-filter-value-field.vue';
 import GatewayFilterPreview from './gateway/gateway-filter-value-preview.vue';
@@ -93,6 +95,11 @@ import HasTranscriptionFilter from './has-transcription/has-transcription-filter
 import HasTranscriptionFilterPreview from './has-transcription/has-transcription-filter-value-preview.vue';
 import HasUserFilter from './has-user/has-user-filter-value-field.vue';
 import HasUserFilterPreview from './has-user/has-user-filter-value-preview.vue';
+import InteractionTypeFilter from './interaction-type/interaction-type-filter-value-field.vue';
+import InteractionTypeFilterPreview from './interaction-type/interaction-type-filter-value-preview.vue';
+import { createModifiedByFilterConfig } from './modified-by';
+import ModifiedByFilter from './modified-by/modified-by-filter-value-field.vue';
+import ModifiedByFilterPreview from './modified-by/modified-by-filter-value-preview.vue';
 import { createObjectFilterConfig } from './object';
 import ObjectFilter from './object/object-filter-value-field.vue';
 import ObjectFilterPreview from './object/object-filter-value-preview.vue';
@@ -133,9 +140,13 @@ import TeamFilter from './team/team-filter-value-field.vue';
 import TeamFilterPreview from './team/team-filter-value-preview.vue';
 import TotalDurationFilter from './total-duration/total-duration-filter-value-field.vue';
 import TotalDurationFilterPreview from './total-duration/total-duration-filter-value-preview.vue';
+import TriggerJobStateFilter from './trigger-job-state/trigger-job-state-filter-value-field.vue';
+import TriggerJobStateFilterPreview from './trigger-job-state/trigger-job-state-filter-value-preview.vue';
 import { createUserFilterConfig } from './user';
 import UserFilter from './user/user-filter-value-field.vue';
 import UserFilterPreview from './user/user-filter-value-preview.vue';
+import UserStatusFilter from './user-status/user-status-filter-value-field.vue';
+import UserStatusFilterPreview from './user-status/user-status-filter-value-preview.vue';
 import UtilizationProgressFilter from './utilization-progress/utilization-progress-filter-value-field.vue';
 import UtilizationProgressFilterPreview from './utilization-progress/utilization-progress-filter-value-preview.vue';
 import VariableFilter from './variable/variable-filter-value-field.vue';
@@ -195,6 +206,8 @@ export {
 	ContactOwnerFilter,
 	ContactOwnerFilterPreview,
 	DateTimeOptionsFilterValueField,
+	FlowTypeFilter,
+	FlowTypeFilterPreview,
 	GatewayFilter,
 	GatewayFilterPreview,
 	GranteeFilter,
@@ -211,6 +224,10 @@ export {
 	HasTranscriptionFilterPreview,
 	HasUserFilter,
 	HasUserFilterPreview,
+	InteractionTypeFilter,
+	InteractionTypeFilterPreview,
+	ModifiedByFilter,
+	ModifiedByFilterPreview,
 	ObjectFilter,
 	ObjectFilterPreview,
 	QueueFilter,
@@ -243,8 +260,12 @@ export {
 	TeamFilterPreview,
 	TotalDurationFilter,
 	TotalDurationFilterPreview,
+	TriggerJobStateFilter,
+	TriggerJobStateFilterPreview,
 	UserFilter,
 	UserFilterPreview,
+	UserStatusFilter,
+	UserStatusFilterPreview,
 	UtilizationProgressFilter,
 	UtilizationProgressFilterPreview,
 	VariableFilter,
@@ -269,6 +290,8 @@ export const FilterOptionToValueComponentMap: Record<FilterOption, Component> =
 		[FilterOption.HangupCause]: HangupCauseFilterValueField,
 		[FilterOption.Queue]: QueueFilter,
 		[FilterOption.QueueType]: QueueTypeFilter,
+		[FilterOption.InteractionType]: InteractionTypeFilter,
+		[FilterOption.FlowType]: FlowTypeFilter,
 		[FilterOption.QueuePeriod]: QueuePeriodFilter,
 		[FilterOption.RatedBy]: RatedByFilter,
 		[FilterOption.HasFile]: HasFileFilter,
@@ -281,11 +304,13 @@ export const FilterOptionToValueComponentMap: Record<FilterOption, Component> =
 		[FilterOption.HasTranscription]: HasTranscriptionFilter,
 		[FilterOption.HasUser]: HasUserFilter,
 		[FilterOption.User]: UserFilter,
+		[FilterOption.ModifiedBy]: ModifiedByFilter,
 		[FilterOption.Variable]: VariableFilter,
 		[FilterOption.CreatedAt]: DateTimeOptionsFilterValueField,
 		[FilterOption.JoinedAt]: DateTimeOptionsFilterValueField,
 		[FilterOption.LeavingAt]: DateTimeOptionsFilterValueField,
 		[FilterOption.OfferingAt]: DateTimeOptionsFilterValueField,
+		[FilterOption.StartedAt]: DateTimeOptionsFilterValueField,
 		[FilterOption.Bucket]: BucketFilter,
 		[FilterOption.StopCause]: StopCauseFilter,
 		[FilterOption.MemberPriority]: RatingFromToFilter,
@@ -294,6 +319,8 @@ export const FilterOptionToValueComponentMap: Record<FilterOption, Component> =
 		[FilterOption.MemberName]: StringFilterValueField,
 		[FilterOption.MemberDestination]: StringFilterValueField,
 		[FilterOption.CallReportingResult]: CallReportingResultFilter,
+		[FilterOption.TriggerJobState]: TriggerJobStateFilter,
+		[FilterOption.UserStatus]: UserStatusFilter,
 		[FilterOption.Action]: ActionFilter,
 		[FilterOption.Object]: ObjectFilter,
 		[FilterOption.CaseStatus]: CaseStatusFilterValueField,
@@ -324,6 +351,7 @@ export const FilterOptionToPreviewComponentMap: Record<
 	[FilterOption.JoinedAt]: DateTimeOptionsFilterValuePreview,
 	[FilterOption.LeavingAt]: DateTimeOptionsFilterValuePreview,
 	[FilterOption.OfferingAt]: DateTimeOptionsFilterValuePreview,
+	[FilterOption.StartedAt]: DateTimeOptionsFilterValuePreview,
 	[FilterOption.Bucket]: BucketFilterPreview,
 	[FilterOption.StopCause]: StopCauseFilterPreview,
 	[FilterOption.MemberPriority]: RatingFromToFilterPreview,
@@ -332,6 +360,8 @@ export const FilterOptionToPreviewComponentMap: Record<
 	[FilterOption.MemberName]: StringFilterValuePreview,
 	[FilterOption.MemberDestination]: StringFilterValuePreview,
 	[FilterOption.CallReportingResult]: CallReportingResultFilterPreview,
+	[FilterOption.TriggerJobState]: TriggerJobStateFilterPreview,
+	[FilterOption.UserStatus]: UserStatusFilterPreview,
 	[FilterOption.Action]: ActionFilterPreview,
 	[FilterOption.Object]: ObjectFilterPreview,
 	[FilterOption.Agent]: AgentFilterPreview,
@@ -350,6 +380,8 @@ export const FilterOptionToPreviewComponentMap: Record<
 	[FilterOption.HangupCause]: HangupCauseFilterValuePreview,
 	[FilterOption.Queue]: QueueFilterPreview,
 	[FilterOption.QueueType]: QueueTypeFilterPreview,
+	[FilterOption.InteractionType]: InteractionTypeFilterPreview,
+	[FilterOption.FlowType]: FlowTypeFilterPreview,
 	[FilterOption.QueuePeriod]: QueuePeriodFilterPreview,
 	[FilterOption.RatedBy]: RatedByFilterPreview,
 	[FilterOption.HasFile]: HasFileFilterPreview,
@@ -362,6 +394,7 @@ export const FilterOptionToPreviewComponentMap: Record<
 	[FilterOption.HasTranscription]: HasTranscriptionFilterPreview,
 	[FilterOption.HasUser]: HasUserFilterPreview,
 	[FilterOption.User]: UserFilterPreview,
+	[FilterOption.ModifiedBy]: ModifiedByFilterPreview,
 	[FilterOption.Variable]: VariableFilterPreview,
 	[FilterOption.CaseStatus]: CaseStatusFilterValuePreview,
 	[FilterOption.CaseSource]: CaseSourceFilterValuePreview,
@@ -413,4 +446,5 @@ export const FilterOptionToFilterConfigCreatorMap = {
 	[FilterOption.Supervisor]: createSupervisorFilterConfig,
 	[FilterOption.Team]: createTeamFilterConfig,
 	[FilterOption.User]: createUserFilterConfig,
+	[FilterOption.ModifiedBy]: createModifiedByFilterConfig,
 };

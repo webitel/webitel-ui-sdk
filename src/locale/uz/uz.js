@@ -1,4 +1,6 @@
+import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
+import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
 import {
 	AgentStatus,
@@ -6,7 +8,6 @@ import {
 	ChannelState,
 	ChannelType,
 } from 'webitel-sdk';
-
 import {
 	AdminSections,
 	AuditorSections,
@@ -20,7 +21,6 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
-import { AccessMode } from '../../modules/ObjectPermissions/enums/AccessMode.enum';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -171,6 +171,12 @@ export default {
 		auditor: 'Auditor | Auditorlar',
 		region: 'Viloyat | Viloyatlar',
 		communicationType: 'Aloqa turi | Aloqa turlari',
+		interactionType: {
+			interactionType: 'Muloqot turi',
+			[ChannelType.Call]: "Qo'ng'iroq",
+			[ChannelType.Chat]: 'Chat',
+			[ChannelType.Email]: 'Email',
+		},
 		grantee: 'Huquq oluvchi | Huquq oluvchilar',
 		grantor: 'Huquq beruvchi | Huquq beruvchilar',
 		role: 'Rol | Rollar',
@@ -232,6 +238,18 @@ export default {
 		joinedAt: "Qo'shilgan sana",
 		leavingAt: 'Chiqilgan sana',
 		offeringAt: 'Taklif qilingan sana',
+		startedAt: 'Boshlanish',
+		userStatus: {
+			userStatus: 'Foydalanuvchi holati',
+			[UserStatus.Active]: 'Faol',
+			[UserStatus.Deactivated]: 'Faolsizlantirilgan',
+		},
+		triggerJobState: {
+			[EngineTriggerJobState.Idle]: 'Uzilgan',
+			[EngineTriggerJobState.Active]: 'Aktiv',
+			[EngineTriggerJobState.Done]: 'Bajarildi',
+			[EngineTriggerJobState.Error]: 'Xato',
+		},
 		stopCause: {
 			stopCause: 'Tugatish sababi',
 			abandoned: 'Abandoned',
@@ -454,11 +472,12 @@ export default {
 			},
 		},
 		[WtApplication.Wfm]: {
-			name: 'WFM',
+			name: 'Ishchi kuchini boshqarish',
 			sections: {
 				[WfmSections.Agents]: 'Agentlar',
 				[WfmSections.Schedules]: 'Jadvalar',
 				[WfmSections.ForecastCalculation]: 'Prognozni hisoblash',
+				[WfmSections.ShiftTemplates]: 'Smena shablonlari',
 				[WfmSections.PauseTemplates]: 'Pauza shablonlari',
 				[WfmSections.WorkingConditions]: 'Ish sharoitlari',
 			},
@@ -470,6 +489,8 @@ export default {
 	},
 	validation: {
 		hourRange: "Soatlar 00 dan 23 gacha bo'lishi kerak",
+		timerangeEndNotEqualStart:
+			"Tugash vaqti boshlanish vaqtiga teng bo'lishi mumkin emas",
 		timerangeStartLessThanEnd:
 			'"Dan" vaqti "Gacha" vaqtidan kech bo\'lishi mumkin emas',
 		timerangeNotIntersect:
@@ -527,8 +548,39 @@ export default {
 		sipPasswordSymbolsValidator:
 			"Parol maxsus belgilar va bo'sh joylarni o'z ichiga olishi mumkin emas",
 		loginValidator: () => `Loginni ism${'@'}domen formatida kiriting`,
+		metaApiVersion: "vXX.X formatida bo'lishi kerak (masalan, v24.0)",
 	},
 	webitelUI: {
+		debugRecorder: {
+			chipTitle:
+				"Nosozliklarni tuzatish uchun yozib olish yoqilgan. Amallarni ko'rish uchun bosing.",
+			title: 'Nosozliklarni tuzatish uchun yozib olish',
+			recordingOn: 'Yozib olish yoqilgan.',
+			summary: 'Hodisalar: {count}, {since} dan beri.',
+			download: 'Arxivni yuklab olish',
+			stop: "To'xtatish va ma'lumotlarni o'chirish…",
+			confirm:
+				"Yozib olish barcha Webitel ilovalarida to'xtaydi va yozilgan hamma narsa o'chiriladi. Bu amalni bekor qilib bo'lmaydi. Agar arxiv qo'llab-quvvatlash xizmatiga kerak bo'lsa, avval uni yuklab oling.",
+			confirmDelete: "O'chirish va to'xtatish",
+			cancel: 'Bekor qilish',
+			preparing: 'Arxiv tayyorlanmoqda…',
+			deleting: "O'chirilmoqda…",
+			failed:
+				"Bajarilmadi. Qayta urinib ko'ring yoki konsoldagi webitelDebug dan foydalaning.",
+			stopped:
+				"Nosozliklarni tuzatish uchun yozib olish to'xtatildi, yozilgan ma'lumotlar o'chirildi.",
+			signInToDownload:
+				'Arxivni yuklab olish uchun yozib olish olib borilgan foydalanuvchi sifatida kiring.',
+			chipTitleArchive:
+				"Nosozliklarni tuzatish uchun yozib olish to'xtatildi. Arxivni yuklab olish yoki o'chirish uchun bosing.",
+			ended:
+				"Yozib olish to'xtatildi. Arxiv siz uni o'chirguningizcha saqlanadi.",
+			deleteData: "Ma'lumotlarni o'chirish…",
+			confirmArchive:
+				"Yozib olingan hamma narsa o'chiriladi. Buni bekor qilib bo'lmaydi. Agar qo'llab-quvvatlash xizmatiga kerak bo'lsa, avval arxivni yuklab oling.",
+			delete: "O'chirish",
+			deleted: "Yozib olingan ma'lumotlar o'chirildi.",
+		},
 		searchBar: {
 			placeholder: 'Qidirish',
 			settingsHint: 'Qidirish rejimi',
@@ -641,11 +693,19 @@ export default {
 			copy: 'Nusxa olish',
 			copied: 'Nusxa olindi!',
 		},
+		password: {
+			hashHint:
+				"Qiymatni o'zgartirmoqchi bo'lsangiz (yoki yangi qo'shmoqchi bo'lsangiz) bo'sh maydonga qo'yilsin. Bo'sh maydonga qo'yilsa, qiymat o'zgarishi qoladi",
+		},
 		auditForm: {
 			question: 'Mezon',
 			option: 'Variant | Variantlar',
 			score: 'Ball | Ballar',
 			addQuestion: "Mezon qo'shish",
+			addGroup: "Guruh qo'shish",
+			groupName: 'Guruh nomi',
+			dropCriteriaHint:
+				"Mezonlarni shu yerga torting yoki MEZON QO'SHISH tugmasini bosing.",
 			answerType: 'Javob turi',
 			type: {
 				options: 'Variantlar',
@@ -653,9 +713,19 @@ export default {
 				yes: '"Ha" ni tanlash',
 			},
 			criticalViolation: 'Jiddiy buzilish',
+			allowNa: {
+				label: 'N/A',
+				hint: "Ushbu mezonni qo'llanilmaydi deb belgilashga imkon beradi. U ballga ham, maksimal ballga ham hisoblanmaydi.",
+			},
 			clearSelection: 'Tanlovni tozalash',
 			validations: {
 				noNegativeMaxScore: "Maksimal ball 0 dan kam bo'lmasligi kerak.",
+				noNegativeOptions:
+					"Kamida bitta variantning bali 0 dan kam bo'lmasligi kerak.",
+			},
+			weight: {
+				label: 'Vazn',
+				hint: "Yakuniy natijada ballni ko'paytiradi. Standart qiymat 1: 5 ball 5 sifatida hisoblanadi. Vazn 2 bo'lsa, xuddi shu ball 10 sifatida hisoblanadi va mezonning maksimumi ham ikki barobar oshadi.",
 			},
 		},
 		deleteConfirmationPopup: {
@@ -792,6 +862,9 @@ export default {
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
 			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
+			},
 			action: 'Amal',
 			object: ({ linked }) => {
 				return linked('reusable.object');
@@ -804,6 +877,12 @@ export default {
 			},
 			offeringAt: ({ linked }) => {
 				return linked('objects.offeringAt');
+			},
+			startedAt: ({ linked }) => {
+				return linked('objects.startedAt');
+			},
+			triggerJobState: ({ linked }) => {
+				return linked('objects.callReportingResult.result');
 			},
 			stopCause: ({ linked }) => {
 				return linked('objects.stopCause.stopCause');
@@ -828,6 +907,9 @@ export default {
 			},
 			tags: ({ linked }) => {
 				return linked('vocabulary.tag');
+			},
+			flowType: ({ linked }) => {
+				return linked('vocabulary.type');
 			},
 			impacted: ({ linked }) => {
 				return linked('cases.impacted');
@@ -894,11 +976,17 @@ export default {
 			user: ({ linked }) => {
 				return linked('objects.user');
 			},
+			modifiedBy: ({ linked }) => {
+				return linked('reusable.modifiedBy');
+			},
 			variable: ({ linked }) => {
 				return linked('vocabulary.variables');
 			},
 			queueType: ({ linked }) => {
 				return linked('objects.queue.queueType');
+			},
+			interactionType: ({ linked }) => {
+				return linked('objects.interactionType.interactionType');
 			},
 			queuePeriod: ({ linked }) => {
 				return linked('vocabulary.time');
@@ -951,6 +1039,18 @@ export default {
 		},
 	},
 	systemNotifications: {
+		download: {
+			inProgress: 'Yuklab olinmoqda. Yuklangan yozuvlar: {loaded}/{total}.',
+			inProgressCount: 'Yuklab olinmoqda. Yuklangan yozuvlar: {count}',
+			success: 'Muvaffaqiyatli yuklab olindi',
+			successWithSkipped:
+				'Yuklab olish yakunlandi. O‘tkazib yuborilgan fayllar: {count}.',
+		},
+		import: {
+			inProgress:
+				'Import qilinmoqda. Import qilingan yozuvlar: {loaded}/{total}.',
+			success: 'Muvaffaqiyatli import qilindi',
+		},
 		success: {
 			update: ({ named }) => `${named('entity').toLowerCase()} yangilandi`,
 			create: ({ named }) => `${named('entity').toLowerCase()} saqlandi`,
@@ -964,9 +1064,17 @@ export default {
 			licenseExpirationSoonMessage:
 				'Litsenziyangiz {name} {amount} kundan keyin amal qilishdan chiqadi',
 			licenseExpirationMessage: 'Litsenziyangiz {name} amal qilishdan chiqdi',
+			tokenExpirationSoonMessage:
+				'“{name}” tokenining amal qilish muddati {amount} kundan keyin tugaydi',
+			tokenExpirationLessThanDayMessage:
+				'“{name}” tokenining amal qilish muddati 1 kundan kamroq vaqtda tugaydi',
+			tokenExpirationMessage: '“{name}” tokenining amal qilish muddati tugadi',
 		},
 	},
 	errorNotifications: {
+		downloadFailed: 'Ma’lumotlarni yuklab bo‘lmadi. Qaytadan urinib ko‘ring.',
+		importFailed:
+			'Ma’lumotlarni import qilib bo‘lmadi. Qaytadan urinib ko‘ring.',
 		websocketDisconnect:
 			'WebSocket ulanishi uzildi. Iltimos, sahifani qayta yuklang.',
 		chatHistoryApi: 'Chat tarixini yuklashda xatolik yuz berdi',

@@ -5,7 +5,13 @@
  * OpenAPI spec version: 24.04.0
  */
 import type { WfmAbsence } from './wfmAbsence';
+import type { WfmDeletedShift } from './wfmDeletedShift';
 
 export interface WfmCreateAgentAbsenceResponse {
+	/**
+	 * The shifts deleted. They can differ from the ones the refusal listed if the schedule
+	 * changed in between.
+	 */
+	deletedShifts?: WfmDeletedShift[];
 	item?: WfmAbsence;
 }

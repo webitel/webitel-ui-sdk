@@ -1,5 +1,6 @@
 import { flushPromises } from '@vue/test-utils';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 
 import { ChatComposerAction } from '../../../types';
 import { deferred, mountWithChats } from '../../__tests__/mountWithChats';
@@ -217,5 +218,32 @@ describe('ChatComposer', () => {
 		expect(wrapper.find('textarea').element.value).toBe('from app');
 		await type(wrapper, 'edited');
 		expect(wrapper.props('draft')).toBe('edited');
+	});
+
+	it('clears the draft on clear() and keeps the focus in the field', async () => {
+		const wrapper = setup();
+		await type(wrapper, 'half-written');
+		const field = wrapper.find('textarea').element;
+		field.focus();
+
+		wrapper.vm.clear();
+		await nextTick();
+
+		expect(field.value).toBe('');
+		expect(document.activeElement).toBe(field);
+	});
+
+	it('reports the cleared draft to a controlled v-model:draft on clear()', async () => {
+		const wrapper = setup({
+			draft: 'from app',
+			'onUpdate:draft': (value: string) =>
+				wrapper.setProps({
+					draft: value,
+				}),
+		});
+		wrapper.vm.clear();
+		await nextTick();
+		expect(wrapper.props('draft')).toBe('');
+		expect(wrapper.find('textarea').element.value).toBe('');
 	});
 });

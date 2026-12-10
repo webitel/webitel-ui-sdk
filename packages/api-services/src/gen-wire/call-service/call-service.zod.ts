@@ -489,6 +489,7 @@ export const SearchHistoryCallQueryParams = zod.object({
 			]),
 		)
 		.optional(),
+	hide_number: zod.boolean().optional(),
 });
 
 export const searchHistoryCallResponseItemsItemFilesItemTypeDefault = `file_type_empty`;
@@ -507,7 +508,12 @@ export const SearchHistoryCallResponse = zod.object({
 					})
 					.optional(),
 				agent_description: zod.string().optional(),
-				allow_evaluation: zod.boolean().optional(),
+				allow_evaluation: zod
+					.boolean()
+					.optional()
+					.describe(
+						'True when this leg is in the list of agents that can be scored for the call.',
+					),
 				amd_ai_logs: zod.array(zod.string()).optional(),
 				amd_ai_result: zod.string().optional(),
 				amd_result: zod.string().optional(),
@@ -572,6 +578,38 @@ export const SearchHistoryCallResponse = zod.object({
 				direction: zod.string().optional(),
 				display: zod.string().optional(),
 				duration: zod.int().optional(),
+				evaluation_agents: zod
+					.array(
+						zod
+							.object({
+								bridged_at: zod.string().optional(),
+								call_id: zod
+									.string()
+									.optional()
+									.describe(
+										'Leg to pass as the call id when scoring this agent.',
+									),
+								rate_id: zod
+									.string()
+									.optional()
+									.describe(
+										'Latest score of this agent in the call; 0 when not scored yet.',
+									),
+								user: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional(),
+							})
+							.describe(
+								'HistoryCallEvaluationAgent is an agent that can be scored for a call.',
+							),
+					)
+					.optional()
+					.describe(
+						'Agents that can be scored for the call, in bridge order.\nFilled only on a root leg (no parent); empty on child legs.',
+					),
 				extension: zod.string().optional(),
 				files: zod
 					.array(
@@ -667,6 +705,7 @@ export const SearchHistoryCallResponse = zod.object({
 				hangup_disposition: zod.string().optional(),
 				hangup_phrase: zod.string().optional(),
 				has_children: zod.boolean().optional(),
+				hide_number: zod.boolean().optional(),
 				hold: zod
 					.array(
 						zod.object({
@@ -723,7 +762,12 @@ export const SearchHistoryCallResponse = zod.object({
 				queue_bridged_at: zod.string().optional(),
 				queue_duration_sec: zod.int().optional(),
 				queue_wait_sec: zod.int().optional(),
-				rate_id: zod.string().optional(),
+				rate_id: zod
+					.string()
+					.optional()
+					.describe(
+						'Latest score: on a root leg (no parent) it is the latest score of the whole\ncall including transferred legs; on a child leg it is the score of that leg only.',
+					),
 				rated_by: zod
 					.object({
 						id: zod.string().optional(),
@@ -736,6 +780,37 @@ export const SearchHistoryCallResponse = zod.object({
 						name: zod.string().optional(),
 					})
 					.optional(),
+				rates: zod
+					.array(
+						zod
+							.object({
+								call_id: zod
+									.string()
+									.optional()
+									.describe('Leg that was scored.'),
+								created_at: zod.string().optional(),
+								id: zod.string().optional(),
+								rated_by: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional(),
+								rated_user: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional(),
+								score_optional: zod.number().optional(),
+								score_required: zod.number().optional(),
+							})
+							.describe('HistoryCallRate is one score of a call.'),
+					)
+					.optional()
+					.describe(
+						'All scores, oldest first: of the whole call on a root leg,\nof this leg only on a child leg.',
+					),
 				reporting_at: zod.string().optional(),
 				reporting_sec: zod.int().optional(),
 				result: zod.string().optional(),
@@ -863,6 +938,7 @@ export const SearchHistoryCallPostBody = zod.object({
 	has_file: zod.boolean().optional(),
 	has_transcript: zod.boolean().optional(),
 	has_transfer: zod.boolean().optional(),
+	hide_number: zod.boolean().optional(),
 	id: zod.array(zod.string()).optional(),
 	member_id: zod.array(zod.string()).optional(),
 	missed: zod.boolean().optional(),
@@ -927,7 +1003,12 @@ export const SearchHistoryCallPostResponse = zod.object({
 					})
 					.optional(),
 				agent_description: zod.string().optional(),
-				allow_evaluation: zod.boolean().optional(),
+				allow_evaluation: zod
+					.boolean()
+					.optional()
+					.describe(
+						'True when this leg is in the list of agents that can be scored for the call.',
+					),
 				amd_ai_logs: zod.array(zod.string()).optional(),
 				amd_ai_result: zod.string().optional(),
 				amd_result: zod.string().optional(),
@@ -992,6 +1073,38 @@ export const SearchHistoryCallPostResponse = zod.object({
 				direction: zod.string().optional(),
 				display: zod.string().optional(),
 				duration: zod.int().optional(),
+				evaluation_agents: zod
+					.array(
+						zod
+							.object({
+								bridged_at: zod.string().optional(),
+								call_id: zod
+									.string()
+									.optional()
+									.describe(
+										'Leg to pass as the call id when scoring this agent.',
+									),
+								rate_id: zod
+									.string()
+									.optional()
+									.describe(
+										'Latest score of this agent in the call; 0 when not scored yet.',
+									),
+								user: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional(),
+							})
+							.describe(
+								'HistoryCallEvaluationAgent is an agent that can be scored for a call.',
+							),
+					)
+					.optional()
+					.describe(
+						'Agents that can be scored for the call, in bridge order.\nFilled only on a root leg (no parent); empty on child legs.',
+					),
 				extension: zod.string().optional(),
 				files: zod
 					.array(
@@ -1087,6 +1200,7 @@ export const SearchHistoryCallPostResponse = zod.object({
 				hangup_disposition: zod.string().optional(),
 				hangup_phrase: zod.string().optional(),
 				has_children: zod.boolean().optional(),
+				hide_number: zod.boolean().optional(),
 				hold: zod
 					.array(
 						zod.object({
@@ -1143,7 +1257,12 @@ export const SearchHistoryCallPostResponse = zod.object({
 				queue_bridged_at: zod.string().optional(),
 				queue_duration_sec: zod.int().optional(),
 				queue_wait_sec: zod.int().optional(),
-				rate_id: zod.string().optional(),
+				rate_id: zod
+					.string()
+					.optional()
+					.describe(
+						'Latest score: on a root leg (no parent) it is the latest score of the whole\ncall including transferred legs; on a child leg it is the score of that leg only.',
+					),
 				rated_by: zod
 					.object({
 						id: zod.string().optional(),
@@ -1156,6 +1275,37 @@ export const SearchHistoryCallPostResponse = zod.object({
 						name: zod.string().optional(),
 					})
 					.optional(),
+				rates: zod
+					.array(
+						zod
+							.object({
+								call_id: zod
+									.string()
+									.optional()
+									.describe('Leg that was scored.'),
+								created_at: zod.string().optional(),
+								id: zod.string().optional(),
+								rated_by: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional(),
+								rated_user: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional(),
+								score_optional: zod.number().optional(),
+								score_required: zod.number().optional(),
+							})
+							.describe('HistoryCallRate is one score of a call.'),
+					)
+					.optional()
+					.describe(
+						'All scores, oldest first: of the whole call on a root leg,\nof this leg only on a child leg.',
+					),
 				reporting_at: zod.string().optional(),
 				reporting_sec: zod.int().optional(),
 				result: zod.string().optional(),
@@ -1459,7 +1609,12 @@ export const PatchHistoryCallResponse = zod.object({
 		})
 		.optional(),
 	agent_description: zod.string().optional(),
-	allow_evaluation: zod.boolean().optional(),
+	allow_evaluation: zod
+		.boolean()
+		.optional()
+		.describe(
+			'True when this leg is in the list of agents that can be scored for the call.',
+		),
 	amd_ai_logs: zod.array(zod.string()).optional(),
 	amd_ai_result: zod.string().optional(),
 	amd_result: zod.string().optional(),
@@ -1524,6 +1679,36 @@ export const PatchHistoryCallResponse = zod.object({
 	direction: zod.string().optional(),
 	display: zod.string().optional(),
 	duration: zod.int().optional(),
+	evaluation_agents: zod
+		.array(
+			zod
+				.object({
+					bridged_at: zod.string().optional(),
+					call_id: zod
+						.string()
+						.optional()
+						.describe('Leg to pass as the call id when scoring this agent.'),
+					rate_id: zod
+						.string()
+						.optional()
+						.describe(
+							'Latest score of this agent in the call; 0 when not scored yet.',
+						),
+					user: zod
+						.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						})
+						.optional(),
+				})
+				.describe(
+					'HistoryCallEvaluationAgent is an agent that can be scored for a call.',
+				),
+		)
+		.optional()
+		.describe(
+			'Agents that can be scored for the call, in bridge order.\nFilled only on a root leg (no parent); empty on child legs.',
+		),
 	extension: zod.string().optional(),
 	files: zod
 		.array(
@@ -1613,6 +1798,7 @@ export const PatchHistoryCallResponse = zod.object({
 	hangup_disposition: zod.string().optional(),
 	hangup_phrase: zod.string().optional(),
 	has_children: zod.boolean().optional(),
+	hide_number: zod.boolean().optional(),
 	hold: zod
 		.array(
 			zod.object({
@@ -1669,7 +1855,12 @@ export const PatchHistoryCallResponse = zod.object({
 	queue_bridged_at: zod.string().optional(),
 	queue_duration_sec: zod.int().optional(),
 	queue_wait_sec: zod.int().optional(),
-	rate_id: zod.string().optional(),
+	rate_id: zod
+		.string()
+		.optional()
+		.describe(
+			'Latest score: on a root leg (no parent) it is the latest score of the whole\ncall including transferred legs; on a child leg it is the score of that leg only.',
+		),
 	rated_by: zod
 		.object({
 			id: zod.string().optional(),
@@ -1682,6 +1873,34 @@ export const PatchHistoryCallResponse = zod.object({
 			name: zod.string().optional(),
 		})
 		.optional(),
+	rates: zod
+		.array(
+			zod
+				.object({
+					call_id: zod.string().optional().describe('Leg that was scored.'),
+					created_at: zod.string().optional(),
+					id: zod.string().optional(),
+					rated_by: zod
+						.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						})
+						.optional(),
+					rated_user: zod
+						.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						})
+						.optional(),
+					score_optional: zod.number().optional(),
+					score_required: zod.number().optional(),
+				})
+				.describe('HistoryCallRate is one score of a call.'),
+		)
+		.optional()
+		.describe(
+			'All scores, oldest first: of the whole call on a root leg,\nof this leg only on a child leg.',
+		),
 	reporting_at: zod.string().optional(),
 	reporting_sec: zod.int().optional(),
 	result: zod.string().optional(),

@@ -17,6 +17,12 @@ export const ProviderMessageServiceSendContactBody = zod
 		email: zod.string().optional(),
 		external_user_id: zod.string().optional(),
 		gate_id: zod.string().optional(),
+		message_id: zod
+			.string()
+			.optional()
+			.describe(
+				'Internal message context for per-recipient delivery status tracking.\n\nInternal message UUID',
+			),
 		name: zod.string().optional(),
 		phone_number: zod.string().optional(),
 		reply_to_external_id: zod.string().optional(),
@@ -26,6 +32,7 @@ export const ProviderMessageServiceSendContactBody = zod
 			.describe(
 				'Display name of the operator (or bot) this message is from, when the channel can\nshow a per-message sender. Empty means "use the gate\'s own name".',
 			),
+		thread_id: zod.string().optional(),
 		type: zod
 			.enum([
 				'PROVIDER_TYPE_UNSPECIFIED',
@@ -37,10 +44,11 @@ export const ProviderMessageServiceSendContactBody = zod
 				'PROVIDER_TYPE_INSTAGRAM',
 				'PROVIDER_TYPE_WHATSAPP',
 				'PROVIDER_TYPE_CUSTOM',
+				'PROVIDER_TYPE_VIBER_BM',
 			])
 			.default(providerMessageServiceSendContactBodyTypeDefault)
 			.describe(
-				'/ ProviderType defines the specific provider or protocol used for messaging.',
+				'/ ProviderType defines the specific provider or protocol used for messaging.\n\n - PROVIDER_TYPE_VIBER_BM: Viber Business Messages (Infobip).',
 			),
 	})
 	.describe('ProviderSendContactRequest sends a contact card.');
@@ -140,10 +148,11 @@ export const ProviderMessageServiceSendDocumentBody = zod
 				'PROVIDER_TYPE_INSTAGRAM',
 				'PROVIDER_TYPE_WHATSAPP',
 				'PROVIDER_TYPE_CUSTOM',
+				'PROVIDER_TYPE_VIBER_BM',
 			])
 			.default(providerMessageServiceSendDocumentBodyTypeDefault)
 			.describe(
-				'/ ProviderType defines the specific provider or protocol used for messaging.',
+				'/ ProviderType defines the specific provider or protocol used for messaging.\n\n - PROVIDER_TYPE_VIBER_BM: Viber Business Messages (Infobip).',
 			),
 	})
 	.describe(
@@ -208,10 +217,11 @@ export const ProviderMessageServiceSendImageBody = zod
 				'PROVIDER_TYPE_INSTAGRAM',
 				'PROVIDER_TYPE_WHATSAPP',
 				'PROVIDER_TYPE_CUSTOM',
+				'PROVIDER_TYPE_VIBER_BM',
 			])
 			.default(providerMessageServiceSendImageBodyTypeDefault)
 			.describe(
-				'/ ProviderType defines the specific provider or protocol used for messaging.',
+				'/ ProviderType defines the specific provider or protocol used for messaging.\n\n - PROVIDER_TYPE_VIBER_BM: Viber Business Messages (Infobip).',
 			),
 	})
 	.describe(
@@ -448,6 +458,12 @@ export const ProviderMessageServiceSendLocationBody = zod
 		gate_id: zod.string().optional(),
 		latitude: zod.number().optional(),
 		longitude: zod.number().optional(),
+		message_id: zod
+			.string()
+			.optional()
+			.describe(
+				'Internal message context for per-recipient delivery status tracking.\n\nInternal message UUID',
+			),
 		name: zod.string().optional(),
 		reply_to_external_id: zod.string().optional(),
 		sender_name: zod
@@ -456,6 +472,7 @@ export const ProviderMessageServiceSendLocationBody = zod
 			.describe(
 				'Display name of the operator (or bot) this message is from, when the channel can\nshow a per-message sender. Empty means "use the gate\'s own name".',
 			),
+		thread_id: zod.string().optional(),
 		type: zod
 			.enum([
 				'PROVIDER_TYPE_UNSPECIFIED',
@@ -467,10 +484,11 @@ export const ProviderMessageServiceSendLocationBody = zod
 				'PROVIDER_TYPE_INSTAGRAM',
 				'PROVIDER_TYPE_WHATSAPP',
 				'PROVIDER_TYPE_CUSTOM',
+				'PROVIDER_TYPE_VIBER_BM',
 			])
 			.default(providerMessageServiceSendLocationBodyTypeDefault)
 			.describe(
-				'/ ProviderType defines the specific provider or protocol used for messaging.',
+				'/ ProviderType defines the specific provider or protocol used for messaging.\n\n - PROVIDER_TYPE_VIBER_BM: Viber Business Messages (Infobip).',
 			),
 	})
 	.describe('ProviderSendLocationRequest sends a geographic location.');
@@ -529,10 +547,11 @@ export const ProviderMessageServiceSendReactionBody = zod
 				'PROVIDER_TYPE_INSTAGRAM',
 				'PROVIDER_TYPE_WHATSAPP',
 				'PROVIDER_TYPE_CUSTOM',
+				'PROVIDER_TYPE_VIBER_BM',
 			])
 			.default(providerMessageServiceSendReactionBodyTypeDefault)
 			.describe(
-				'/ ProviderType defines the specific provider or protocol used for messaging.',
+				'/ ProviderType defines the specific provider or protocol used for messaging.\n\n - PROVIDER_TYPE_VIBER_BM: Viber Business Messages (Infobip).',
 			),
 	})
 	.describe(
@@ -668,10 +687,11 @@ export const ProviderMessageServiceSendTextBody = zod
 				'PROVIDER_TYPE_INSTAGRAM',
 				'PROVIDER_TYPE_WHATSAPP',
 				'PROVIDER_TYPE_CUSTOM',
+				'PROVIDER_TYPE_VIBER_BM',
 			])
 			.default(providerMessageServiceSendTextBodyTypeDefault)
 			.describe(
-				'/ ProviderType defines the specific provider or protocol used for messaging.',
+				'/ ProviderType defines the specific provider or protocol used for messaging.\n\n - PROVIDER_TYPE_VIBER_BM: Viber Business Messages (Infobip).',
 			),
 	})
 	.describe('ProviderSendTextRequest sends a simple text message.');
@@ -710,10 +730,11 @@ export const ProviderMessageServiceSendTypingBody = zod
 				'PROVIDER_TYPE_INSTAGRAM',
 				'PROVIDER_TYPE_WHATSAPP',
 				'PROVIDER_TYPE_CUSTOM',
+				'PROVIDER_TYPE_VIBER_BM',
 			])
 			.default(providerMessageServiceSendTypingBodyTypeDefault)
 			.describe(
-				'/ ProviderType defines the specific provider or protocol used for messaging.',
+				'/ ProviderType defines the specific provider or protocol used for messaging.\n\n - PROVIDER_TYPE_VIBER_BM: Viber Business Messages (Infobip).',
 			),
 		typing_on: zod.boolean().optional(),
 	})

@@ -85,6 +85,8 @@ export function formatValue(type: TokenType, value: TokenValue): string {
 			return colorToHex(value);
 		case 'number':
 			return toPx(value as number);
+		case 'dimension':
+			return typeof value === 'number' ? toPx(value) : String(value);
 		case 'string':
 			return stripTrailingSemicolon(String(value));
 		default:
