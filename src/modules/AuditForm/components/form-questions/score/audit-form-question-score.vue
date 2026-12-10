@@ -2,7 +2,7 @@
   <article class="audit-form-question-score">
     <div
       v-if="mode === 'write'"
-      class="audit-form-question-score-write"
+      class="audit-form-question-score__write"
     >
       <wt-input-number
         :label="$t('reusable.from')"
@@ -15,7 +15,7 @@
       <wt-input-number
         :label="$t('reusable.to')"
         :v="v$.question.max"
-        :custom-validators="maxCustomValidators"
+        :custom-validators="getMaxCustomValidators()"
         :model-value="question.max"
         :disabled="readonly"
         required
@@ -32,17 +32,17 @@
           {{ label }}
           <wt-icon-btn
             v-tooltip.right="$t('webitelUI.auditForm.weight.hint')"
-            class="audit-form-question-score-write__hint"
+            class="audit-form-question-score__hint"
             color="info"
             icon="rounded-info"
             size="sm"
           />
         </template>
       </wt-input-number>
-      <div class="audit-form-question-score-write__description">
+      <div class="audit-form-question-score__description">
         <wt-divider />
         <wt-textarea
-          class="audit-form-question-score-write__textarea"
+          class="audit-form-question-score__textarea"
           :label="$t('vocabulary.description')"
           :model-value="questionModel.description"
           :disabled="readonly"
@@ -55,7 +55,7 @@
     <template v-else>
       <div
         v-if="isSliderScale"
-        class="audit-form-question-score-slider"
+        class="audit-form-question-score__slider"
       >
         <span>{{ question.min }}</span>
         <wt-slider
@@ -67,16 +67,15 @@
         />
         <span>{{ question.max }}</span>
         <wt-input-number
-          :model-value="sliderValue"
+          :model-value="answerModel?.score"
           :min="question.min"
           :max="question.max"
-          class="audit-form-question-score-slider__input"
           @update:model-value="updateAnswer"
         />
       </div>
       <div
         v-else
-        class="audit-form-question-score-read"
+        class="audit-form-question-score__read"
       >
         <wt-radio
           v-for="score of scoreRange"
@@ -112,12 +111,10 @@ import WtRadio from '../../../../../components/wt-radio/wt-radio.vue';
 import WtSlider from '../../../../../components/wt-slider/wt-slider.vue';
 import WtTextarea from '../../../../../components/wt-textarea/wt-textarea.vue';
 import updateObject from '../../../../../scripts/updateObject.js';
-import { AuditFormMode } from '../../../enums/AuditFormMode.enum';
 
 const answerModel = defineModel<EngineQuestionAnswer | null>('answer');
 const questionModel = defineModel<EngineQuestion>('question');
 const readonly = inject<boolean>('readonly', false);
-const formMode = inject<AuditFormMode>('mode');
 const { t } = useI18n();
 
 defineProps({
@@ -170,22 +167,23 @@ const scoreRange = computed(() => {
 	return result;
 });
 
-const maxCustomValidators = computed(() => [
-	{
-		name: 'noNegativeMaxScore',
-		text: t('webitelUI.auditForm.validations.noNegativeMaxScore'),
-	},
-]);
+function getMaxCustomValidators() {
+	return [
+		{
+			name: 'noNegativeMaxScore',
+			text: t('webitelUI.auditForm.validations.noNegativeMaxScore'),
+		},
+	];
+}
 
 const isSliderScale = computed(
 	() =>
-		formMode === AuditFormMode.Create &&
-		(questionModel.value.max - questionModel.value.min > 10 ||
-			questionModel.value.min < 0),
+		questionModel.value.max - questionModel.value.min > 10 ||
+		questionModel.value.min < 0,
 );
 
 const sliderValue = computed(
-	() => answerModel.value?.score ?? Math.max(questionModel.value.min, 0),
+	() => answerModel.value?.score ?? questionModel.value.min,
 );
 
 function updateAnswer(score) {
@@ -213,38 +211,34 @@ onMounted(() => v$.value.$touch());
 </script>
 
 <style lang="scss" scoped>
-.audit-form-question-score-write__textarea :deep(.wt-textarea__textarea) {
+.audit-form-question-score__textarea :deep(.wt-textarea__textarea) {
   min-height: auto;
 }
 
-.audit-form-question-score-write {
+.audit-form-question-score__write {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--spacing-sm);
-
-  &__hint {
-    margin-left: var(--spacing-2xs);
-  }
-
-  &__description {
-    display: flex;
-    flex-direction: column;
-    grid-column: 1 / -1;
-    gap: var(--spacing-sm);
-  }
 }
 
-.audit-form-question-score-slider {
+.audit-form-question-score__hint {
+  margin-left: var(--spacing-2xs);
+}
+
+.audit-form-question-score__description {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  gap: var(--spacing-sm);
+}
+
+.audit-form-question-score__slider {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-
-  &__input {
-    width: 100px;
-  }
 }
 
-.audit-form-question-score-read {
+.audit-form-question-score__read {
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-sm);
