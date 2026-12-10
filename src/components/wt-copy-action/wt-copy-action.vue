@@ -6,11 +6,19 @@ v-tooltip="copied ? copiedTooltip : copyTooltip" :icon="copied ? 'done' : 'copy'
 
 <script>
 import copy from 'clipboard-copy';
+import Tooltip from 'primevue/tooltip';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 
 let copiedIdTimeout = null;
 
 export default {
 	name: 'WtCopyAction',
+	components: {
+		WtIconBtn,
+	},
+	directives: {
+		tooltip: Tooltip,
+	},
 	/**
 	 * @emits {Event} click - Fires when copy button is clicked
 	 */
