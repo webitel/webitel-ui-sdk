@@ -1,3 +1,5 @@
+import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
+import { triggerSchema } from '@webitel/api-services/validations';
 import deepCopy from 'deep-copy';
 import { getTriggerService } from '../../../gen-wire';
 import { getDefaultGetListResponse, getDefaultGetParams } from '../../defaults';
@@ -28,29 +30,13 @@ const doNotConvertKeys = [
 	'variables',
 ];
 
-const fieldsToSend = [
-	'description',
-	'enabled',
-	'id',
-	'name',
-	'schema',
-	'timeout',
-	'timezone',
-	'type',
-	'variables',
-	'expression',
-	'event',
-	'object',
-];
+/** [Claude] the card schema's fields */
+const fieldsToSend = getShallowFieldsToSendFromZodSchema(triggerSchema);
 
-/**
- * The form binds `variables` as a `{ key, value }[]`, the API takes a map.
- * `type`, `event` and `object` are bound as lookup objects; only the value
- * goes over the wire.
- */
+/** The form binds `variables` as a `{ key, value }[]`, the API takes a map. */
 const preRequestHandler = (item: ApiParams) => {
 	const copy = deepCopy(item);
-	copy.variables = copy.variables.reduce(
+	copy.variables = (copy.variables ?? []).reduce(
 		(variables: ApiParams, variable: ApiParams) => {
 			if (!variable.key) return variables;
 			variables[variable.key] = variable.value;
@@ -58,12 +44,22 @@ const preRequestHandler = (item: ApiParams) => {
 		},
 		{},
 	);
-	return {
-		...copy,
-		type: copy?.type?.value ?? copy?.type,
-		event: copy?.event?.value ?? copy?.event,
-		object: copy?.object?.value ?? copy?.object,
-	};
+	return copy;
+};
+
+/**
+ * [Claude] The API returns `variables` as a map, the form binds a `{ key, value }[]`.
+ * Applied to every item response: the card store keeps the add/update response
+ * as the item, without a refetch.
+ */
+const itemResponseHandler = (response: ApiParams) => {
+	const copy = deepCopy(response);
+	// [Claude] a trigger without variables gets `{}` (or nothing), which the form needs as `[]` too
+	copy.variables = Object.keys(copy.variables ?? {}).map((key) => ({
+		key,
+		value: copy.variables[key],
+	}));
+	return copy;
 };
 
 const getTriggersList = async (params: ApiParams) => {
@@ -117,26 +113,10 @@ const getTriggersList = async (params: ApiParams) => {
 	}
 };
 
-/**
- * Returns `type`, `event` and `object` as raw enum values. Mapping them onto
- * localized lookup entries is the caller's job — the labels are app-side i18n
- * keys.
- */
 const getTrigger = async ({ itemId: id }: GetItemParams) => {
 	const defaultObject = {
 		timeout: 0,
 		variables: {},
-	};
-
-	const responseHandler = (response: ApiParams) => {
-		const copy = deepCopy(response);
-		if (response.variables) {
-			copy.variables = Object.keys(copy.variables).map((key) => ({
-				key,
-				value: copy.variables[key],
-			}));
-		}
-		return copy;
 	};
 
 	try {
@@ -144,7 +124,7 @@ const getTrigger = async ({ itemId: id }: GetItemParams) => {
 		return applyTransform(response.data, [
 			snakeToCamel(doNotConvertKeys),
 			merge(defaultObject),
-			responseHandler,
+			itemResponseHandler,
 		]);
 	} catch (err) {
 		throw applyTransform(err, [
@@ -163,6 +143,7 @@ const addTrigger = async ({ itemInstance }: AddItemParams) => {
 		const response = await getTriggerService().createTrigger(item);
 		return applyTransform(response.data, [
 			snakeToCamel(doNotConvertKeys),
+			itemResponseHandler,
 		]);
 	} catch (err) {
 		throw applyTransform(err, [
@@ -180,6 +161,7 @@ const patchTrigger = async ({ changes, id }: PatchItemParams) => {
 		const response = await getTriggerService().patchTrigger(Number(id), body);
 		return applyTransform(response.data, [
 			snakeToCamel(doNotConvertKeys),
+			itemResponseHandler,
 		]);
 	} catch (err) {
 		throw applyTransform(err, [
@@ -201,6 +183,7 @@ const updateTrigger = async ({
 		const response = await getTriggerService().updateTrigger(Number(id), item);
 		return applyTransform(response.data, [
 			snakeToCamel(doNotConvertKeys),
+			itemResponseHandler,
 		]);
 	} catch (err) {
 		throw applyTransform(err, [

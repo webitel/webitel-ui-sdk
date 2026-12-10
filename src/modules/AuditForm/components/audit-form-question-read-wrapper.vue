@@ -11,6 +11,11 @@
     <header class="audit-form-question-read-header">
       <div class="audit-form-question-read-text-wrapper">
         <wt-icon
+          v-if="showMoveIcon"
+          class="audit-form-question-read__drag-icon"
+          icon="move"
+        />
+        <wt-icon
           v-if="showCriticalViolationIcon"
           class="audit-form-question-read__critical-violation-icon"
           icon="violation--filled"
@@ -25,16 +30,11 @@
           {{ question.question }}
         </p>
       </div>
-      <wt-hint
-        v-if="question.description"
-        @click.stop
-      >
-        <span class="audit-form-question-read__description">{{ question.description }}</span>
-      </wt-hint>
       <wt-icon
-        v-if="showMoveIcon"
-        class="audit-form-question-read__drag-icon"
-        icon="move"
+        v-if="question.description"
+        :color="IconColor.INFO"
+        icon="rounded-info"
+        size="sm"
       />
     </header>
     <section class="audit-form-question-read-content">
@@ -78,7 +78,7 @@ import { EngineAuditQuestionType } from '@webitel/api-services/gen/models';
 import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { WtDivider, WtHint, WtIcon } from '../../../components';
+import { WtDivider, WtIcon } from '../../../components';
 import { IconColor } from '../../../enums';
 import isEmpty from '../../../scripts/isEmpty.js';
 import AuditFormAnswerEditingInfo from './form-answers/answer-editing-info/audit-form-answer-editing-info.vue';
@@ -93,7 +93,6 @@ const answerModel = defineModel<EngineQuestionAnswer | null>('answer');
 const props = defineProps<{
 	question: EngineQuestion;
 	disableDragging?: boolean;
-	first?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -123,9 +122,7 @@ const isRequiredQuestion = computed(
 const showCriticalViolationIcon = computed(() => {
 	return props.question.criticalViolation === true;
 });
-const showMoveIcon = computed(
-	() => !props.disableDragging && !props.first && !readonly.value,
-);
+const showMoveIcon = computed(() => !props.disableDragging && !readonly.value);
 
 const updateAnswer = (value: EngineQuestionAnswer) => {
 	if (readonly.value) return; // if ... then in preview mode
@@ -167,13 +164,6 @@ const resetAnswer = () => {
   }
 }
 
-.audit-form-question-read__drag-icon {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
 .audit-form-question-read-header {
   margin-bottom: var(--spacing-xs);
   display: flex;
@@ -201,13 +191,6 @@ const resetAnswer = () => {
 
 .audit-form-question-read__critical-violation-icon {
   flex-shrink: 0;
-}
-
-.audit-form-question-read__description {
-  display: block;
-  max-width: 200px;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 
 .audit-form-question-read-content {

@@ -13,6 +13,7 @@
       :v="v$.option.score"
       :model-value="option.score"
       :disabled="readonly"
+      :max-fraction-digits="2"
       @update:model-value="emit('update:option', { ...option, score: $event })"
     />
     <div class="audit-form-question-options-write-row__actions">

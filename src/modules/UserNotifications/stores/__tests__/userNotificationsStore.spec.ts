@@ -39,6 +39,28 @@ const mockLicenseWarning = {
 	},
 };
 
+const mockTokenExpiresSoonWarning = {
+	id: ApiUserWarningId.TokenExpiresSoon,
+	warningData: {
+		tokenExpiry: {
+			tokenId: 'token-1',
+			usage: 'CRM integration',
+			daysRemaining: '12',
+		},
+	},
+};
+
+const mockTokenExpiredWarning = {
+	id: ApiUserWarningId.TokenExpired,
+	warningData: {
+		tokenExpiry: {
+			tokenId: 'token-2',
+			usage: 'Old integration',
+			daysRemaining: '0',
+		},
+	},
+};
+
 describe('userNotificationsStore', () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
@@ -136,6 +158,90 @@ describe('userNotificationsStore', () => {
 			vi.runAllTimers();
 
 			expect(eventBus.$emit).toHaveBeenCalledTimes(2);
+		});
+
+		it('shows token expiry notifications with token name and days', async () => {
+			mockedGetUserWarnings.mockResolvedValue({
+				warnings: [
+					mockTokenExpiresSoonWarning,
+					mockTokenExpiredWarning,
+				],
+			});
+
+			const useStore = createUserNotificationsStore();
+			const store = useStore();
+
+			await store.showNotifications(TEST_USER_ID);
+			vi.runAllTimers();
+
+			expect(eventBus.$emit).toHaveBeenCalledWith(
+				'notification',
+				expect.objectContaining({
+					text: 'Token “CRM integration” will expire in 12 days',
+				}),
+			);
+			expect(eventBus.$emit).toHaveBeenCalledWith(
+				'notification',
+				expect.objectContaining({
+					text: 'The token “Old integration” has expired',
+				}),
+			);
+		});
+
+		it.each([
+			[
+				'en',
+				'1',
+				'Token “CRM integration” will expire in 1 day',
+			],
+			[
+				'uk',
+				'1',
+				'Термін дії токена “CRM integration” закінчиться через 1 дн.',
+			],
+			[
+				'uk',
+				'29',
+				'Термін дії токена “CRM integration” закінчиться через 29 дн.',
+			],
+			[
+				'en',
+				undefined,
+				'Token “CRM integration” will expire in less than 1 day',
+			],
+			[
+				'uk',
+				undefined,
+				'Термін дії токена “CRM integration” закінчиться менш ніж через 1 день',
+			],
+		])('shows token expiry text in %s for %s days remaining', async (lang, daysRemaining, text) => {
+			localStorage.setItem('lang', lang);
+			mockedGetUserWarnings.mockResolvedValue({
+				warnings: [
+					{
+						...mockTokenExpiresSoonWarning,
+						warningData: {
+							tokenExpiry: {
+								...mockTokenExpiresSoonWarning.warningData.tokenExpiry,
+								daysRemaining,
+							},
+						},
+					},
+				],
+			});
+
+			const useStore = createUserNotificationsStore();
+			const store = useStore();
+
+			await store.showNotifications(TEST_USER_ID);
+			vi.runAllTimers();
+
+			expect(eventBus.$emit).toHaveBeenCalledWith(
+				'notification',
+				expect.objectContaining({
+					text,
+				}),
+			);
 		});
 	});
 

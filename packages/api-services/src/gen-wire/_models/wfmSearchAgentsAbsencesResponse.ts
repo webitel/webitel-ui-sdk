@@ -7,6 +7,9 @@
 import type { WfmAgentAbsences } from './wfmAgentAbsences';
 
 export interface WfmSearchAgentsAbsencesResponse {
+	/** An agent without absences in the period comes without absences. */
 	items?: WfmAgentAbsences[];
 	next?: boolean;
+	/** Agents that match the filters, on all pages. */
+	total?: string;
 }

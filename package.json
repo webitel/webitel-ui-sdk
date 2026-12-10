@@ -1,6 +1,6 @@
 {
 	"name": "@webitel/ui-sdk",
-	"version": "26.8.147",
+	"version": "26.12.52",
 	"private": false,
 	"scripts": {
 		"dev": "npm run docs:dev",
@@ -89,8 +89,8 @@
 	"peerDependencies": {
 		"@vuelidate/core": "^2.0.3",
 		"@vuelidate/validators": "^2.0.4",
-		"@webitel/api-services": "~26.8",
-		"@webitel/styleguide": "~26.8",
+		"@webitel/api-services": "~26.12",
+		"@webitel/styleguide": "~26.12",
 		"axios": "^1.18.1",
 		"date-fns": "^4.1.0",
 		"deep-copy": "^1.4.2",
@@ -144,7 +144,7 @@
 		"@vue/tsconfig": "^0.8.1",
 		"@vuelidate/core": "^2.0.3",
 		"@vuelidate/validators": "^2.0.4",
-		"@webitel/styleguide": "~26.8",
+		"@webitel/styleguide": "~26.12",
 		"autolinker": "^4.1.5",
 		"clipboard-copy": "^4.x",
 		"globals": "^16.0.0",
@@ -296,20 +296,6 @@
 			"types": "./types/utils/index.d.ts",
 			"import": "./src/utils/index.ts"
 		},
-		"./api*": {
-			"types": [
-				"./types/api*.d.ts",
-				"./types/api*"
-			],
-			"import": "./src/api*"
-		},
-		"./src/api*": {
-			"types": [
-				"./types/api*.d.ts",
-				"./types/api*"
-			],
-			"import": "./src/api*"
-		},
 		"./locale*": {
 			"types": [
 				"./types/locale*.d.ts",
@@ -420,6 +406,14 @@
 			"types": "./types/modules/AppConfig/index.d.ts",
 			"import": "./src/modules/AppConfig/index.ts"
 		},
+		"./modules/DebugRecorder": {
+			"types": "./types/modules/DebugRecorder/index.d.ts",
+			"import": "./src/modules/DebugRecorder/index.ts"
+		},
+		"./modules/DebugRecorder/composables": {
+			"types": "./types/modules/DebugRecorder/composables/index.d.ts",
+			"import": "./src/modules/DebugRecorder/composables/index.ts"
+		},
 		"./modules/Flow": {
 			"types": "./types/modules/Flow/index.d.ts",
 			"import": "./src/modules/Flow/index.ts"
@@ -440,9 +434,9 @@
 			"types": "./types/modules/Appearance/index.d.ts",
 			"import": "./src/modules/Appearance/index.ts"
 		},
-		"./modules/ObjectPermissions": {
-			"types": "./types/modules/ObjectPermissions/index.d.ts",
-			"import": "./src/modules/ObjectPermissions/index.ts"
+		"./modules/SystemSettings": {
+			"types": "./types/modules/SystemSettings/index.d.ts",
+			"import": "./src/modules/SystemSettings/index.ts"
 		},
 		"./modules/UploadCsvPopup": {
 			"types": "./types/modules/UploadCsvPopup/index.d.ts",

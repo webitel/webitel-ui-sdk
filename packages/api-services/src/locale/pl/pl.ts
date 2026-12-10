@@ -1,7 +1,19 @@
 import type { MessageContext } from 'vue-i18n';
 
 export default {
+	// [Claude] requests failed without a server response, e.g. offline (WTEL-11052)
+	requestErrors: {
+		connection: 'Błąd połączenia',
+	},
 	backendErrors: {
+		sip: {
+			gateway: {
+				password: {
+					invalid:
+						"Hasło zawiera niedozwolone znaki. Zarezerwowane symbole URI, spacje oraz znaki specjalne takie jak (! * ' ( ) & $) są niedozwolone.",
+				},
+			},
+		},
 		ccOutboundResource: {
 			validatePhoneNumber: ({ linked }: MessageContext) =>
 				`Plik zawiera nieprawidłowe numery. ${linked('validation.phoneNumberSymbolsValidator')}`,
@@ -20,6 +32,11 @@ export default {
 					option: {
 						duplicateScore: 'Zduplikowana wartość punktacji nie jest dozwolona',
 					},
+				},
+			},
+			role: {
+				conflict: {
+					error: 'Słownik o tej nazwie już istnieje.',
 				},
 			},
 		},
@@ -41,6 +58,32 @@ export default {
 				save: {
 					valid: {
 						name: 'Arkusz ocen o tej nazwie już istnieje.',
+					},
+				},
+				update: {
+					valid: {
+						name: ({ linked }: MessageContext) =>
+							linked('backendErrors.store.sqlAuditForm.save.valid.name'),
+					},
+				},
+			},
+			sqlCalendar: {
+				save: {
+					valid: {
+						name: 'Słownik o tej nazwie już istnieje.',
+					},
+				},
+				update: {
+					valid: {
+						name: ({ linked }: MessageContext) =>
+							linked('backendErrors.store.sqlCalendar.save.valid.name'),
+					},
+				},
+			},
+			sqlRoutingSchema: {
+				save: {
+					valid: {
+						name: 'Schemat o tej nazwie już istnieje',
 					},
 				},
 			},

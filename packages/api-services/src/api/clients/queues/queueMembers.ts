@@ -13,6 +13,7 @@ import {
 	camelToSnake,
 	merge,
 	notify,
+	notifyServerError,
 	sanitizeToWire,
 	snakeToCamel,
 	starToSearch,
@@ -104,6 +105,7 @@ const itemResponseHandler = (response: ApiParams) => {
 	const communications = mapDefaultCommunications(copy);
 	return {
 		...response,
+		priority: copy.priority ?? 0,
 		variables,
 		communications,
 	};
@@ -114,6 +116,7 @@ const getMembersList = async (params: ApiParams) => {
 		const copy = deepCopy(items);
 		return copy.map((item: ApiParams) => ({
 			...item,
+			priority: item.priority ?? 0,
 			communications: applyTransform(item, [
 				mapDefaultCommunications,
 			]),
@@ -481,10 +484,16 @@ const addMembersBulk = async ({
 	parentId,
 	fileName,
 	items,
+	// [Claude] imports save in chunks and show one "imported" toast themselves, so they turn it off (WTEL-10817)
+	notifySuccess = true,
+	// [Claude] imports show their own localized error, so they turn off the toast for network errors (WTEL-11052)
+	notifyNetworkError = true,
 }: {
+	notifyNetworkError?: boolean;
 	parentId: ApiId;
 	fileName: string;
 	items: ApiParams[];
+	notifySuccess?: boolean;
 }) => {
 	const body = {
 		parentId,
@@ -496,6 +505,11 @@ const addMembersBulk = async ({
 			String(parentId),
 			body,
 		);
+		if (!notifySuccess) {
+			return applyTransform(response.data, [
+				snakeToCamel(doNotConvertKeys),
+			]);
+		}
 		return applyTransform(response.data, [
 			snakeToCamel(doNotConvertKeys),
 			notify(({ callback }: ApiParams) =>
@@ -507,7 +521,7 @@ const addMembersBulk = async ({
 		]);
 	} catch (err) {
 		throw applyTransform(err, [
-			notify,
+			notifyNetworkError ? notify : notifyServerError,
 		]);
 	}
 };

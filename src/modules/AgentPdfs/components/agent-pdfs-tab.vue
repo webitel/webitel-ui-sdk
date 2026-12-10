@@ -8,6 +8,7 @@
 			:handle-delete="handleDelete"
 			:download-archive="downloadArchive"
 			:is-downloading-archive="isDownloadingArchive"
+			:is-list-empty="!dataList?.length"
 		/>
 
 		<delete-confirmation-popup
@@ -71,7 +72,12 @@
 				</template>
 
 				<template #actions="{ item }">
+					<wt-loader
+						v-if="isPdfDownloading(item.fileId)"
+						:size="ComponentSize.SM"
+					/>
 					<wt-icon-action
+						v-else
 						action="download"
 						:disabled="isDownloadDisabled(item)"
 						@click="downloadPdf(item.fileId, item.name)"
@@ -110,6 +116,7 @@ import {
 	downloadFile,
 	FileServicesAPI,
 	getMediaUrl,
+	type MediaUrlAuth,
 	PdfServicesAPI,
 } from '@webitel/api-services/api';
 import { RelativeDatetimeValue } from '@webitel/api-services/enums';
@@ -126,10 +133,11 @@ import DeleteConfirmationPopup from '@webitel/ui-sdk/src/modules/DeleteConfirmat
 import { useDeleteConfirmationPopup } from '@webitel/ui-sdk/src/modules/DeleteConfirmationPopup/composables/useDeleteConfirmationPopup';
 import { useTableEmpty } from '@webitel/ui-sdk/src/modules/TableComponentModule/composables/useTableEmpty';
 import { storeToRefs } from 'pinia';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { DatetimeFormat } from 'vue-i18n';
 
-import { CrudAction } from '../../../enums';
+import { useDownloadAction } from '../../../composables/useDownloadAction/useDownloadAction';
+import { ComponentSize, CrudAction } from '../../../enums';
 import { FormatDateMode } from '../../../enums/FormatDateMode/FormatDateMode';
 import { formatDate } from '../../../utils/formatDate';
 import type { AskDeleteConfirmationParams } from '../../DeleteConfirmationPopup/composables/useDeleteConfirmationPopup';
@@ -143,6 +151,8 @@ const props = defineProps<{
 	isCreatedAtFilter: boolean;
 	onDeleteItem?: (item: WebitelMediaExporterExportRecord) => Promise<void>;
 	access?: Partial<Record<CrudAction, boolean>>;
+	/** [Claude] ui-sdk doesn't know the app's env, so the app supplies the API url and token for the PDF link */
+	getMediaUrlAuth: () => MediaUrlAuth;
 }>();
 
 defineSlots<{
@@ -153,6 +163,7 @@ defineSlots<{
 		handleDelete: (items: WebitelMediaExporterExportRecord[]) => Promise<void>;
 		downloadArchive: () => Promise<void>;
 		isDownloadingArchive: boolean;
+		isListEmpty: boolean;
 	}): unknown;
 }>();
 
@@ -183,14 +194,14 @@ const {
 	columnReorder,
 } = tableStore;
 
-initialize();
+/* [Claude] nested in the entity's card: the list persists to sessionStorage only, so the card can $reset it on leave without writing into the next route's query */
+initialize({
+	parentId: props.entityIdValue,
+});
 
 const initializeDefaultFilters = () => {
-	if (
-		props.entityIdKey &&
-		props.entityIdValue &&
-		!hasFilter(props.entityIdKey)
-	) {
+	/* [Claude] the store is shared by every entity, so an id left by the previous one is overwritten, not kept */
+	if (props.entityIdKey && props.entityIdValue) {
 		addFilter({
 			name: props.entityIdKey,
 			value: props.entityIdValue,
@@ -287,17 +298,22 @@ const handleDelete = async (items: WebitelMediaExporterExportRecord[]) => {
 	}
 };
 
-const downloadPdf = async (id: string, name?: string) => {
-	await downloadFile(id, name);
-};
+/* [Claude] separate instances: a row download must not spin the archive icon and vice versa */
+const { isKeyLoading: isPdfDownloading, runDownload: runPdfDownload } =
+	useDownloadAction();
+const { isLoading: isDownloadingArchive, runDownload: runArchiveDownload } =
+	useDownloadAction();
 
-const isDownloadingArchive = ref(false);
+const downloadPdf = async (id: string, name?: string) => {
+	await runPdfDownload(() => downloadFile(id, name), {
+		key: id,
+	});
+};
 
 const downloadArchive = async () => {
 	if (!props.entityIdValue) return;
 
-	isDownloadingArchive.value = true;
-	try {
+	await runArchiveDownload(async () => {
 		const fileIds = selected.value.length
 			? selected.value.map(
 					(item: WebitelMediaExporterExportRecord) => item.fileId,
@@ -314,14 +330,14 @@ const downloadArchive = async () => {
 			fileFormat: FileFormat.ZIP,
 			filename: `pdfs-${props.entityIdValue}`,
 		});
-	} finally {
-		isDownloadingArchive.value = false;
-	}
+	});
 };
 
 const openPdfInNewWindow = (fileId: string) => {
 	try {
-		const pdfUrl = getMediaUrl(fileId);
+		const pdfUrl = getMediaUrl(fileId, {
+			auth: props.getMediaUrlAuth(),
+		});
 		window.open(pdfUrl, '_blank');
 	} catch (error) {
 		console.error('Error opening PDF:', error);

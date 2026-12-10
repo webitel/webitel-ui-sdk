@@ -1,5 +1,6 @@
 import { flushPromises } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 
 import { message, operator, thread } from '../../../scripts/__tests__/fixtures';
 import { ChatThreadMode } from '../../../types';
@@ -106,6 +107,32 @@ describe('ChatThread', () => {
 		expect(onUpdateDraft).toHaveBeenLastCalledWith('per-thread');
 	});
 
+	it('clears the composer draft on clear()', async () => {
+		const wrapper = setup();
+		await wrapper.find('textarea').setValue('half-written');
+		wrapper.vm.clear();
+		await nextTick();
+		expect(wrapper.find('textarea').element.value).toBe('');
+	});
+
+	it('reports the cleared draft to a v-model:draft on clear()', async () => {
+		const onUpdateDraft = vi.fn();
+		const wrapper = setup({
+			draft: 'from app',
+			'onUpdate:draft': onUpdateDraft,
+		});
+		wrapper.vm.clear();
+		expect(onUpdateDraft).toHaveBeenLastCalledWith('');
+	});
+
+	it('does nothing on clear() without a composer', () => {
+		const wrapper = setup({
+			mode: ChatThreadMode.Readonly,
+		});
+		expect(() => wrapper.vm.clear()).not.toThrow();
+		expect(wrapper.find('.chat-composer').exists()).toBe(false);
+	});
+
 	it('forwards the actions slot to the composer', () => {
 		const wrapper = mountWithChats(ChatThread, {
 			props: {
@@ -118,5 +145,18 @@ describe('ChatThread', () => {
 			},
 		});
 		expect(wrapper.find('.chat-composer .quick-reply').exists()).toBe(true);
+	});
+	it('forwards the history-end slot to the history', () => {
+		const wrapper = mountWithChats(ChatThread, {
+			props: {
+				thread: thread(),
+				messages: [],
+				selfMemberId: operator.id,
+			},
+			slots: {
+				'history-end': '<button class="snooze" />',
+			},
+		});
+		expect(wrapper.find('.chat-history .snooze').exists()).toBe(true);
 	});
 });
