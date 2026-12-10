@@ -2,6 +2,7 @@ import {
 	AccessMode,
 	InteractionHandledBy,
 	InteractionStatus,
+	UserStatus,
 } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
@@ -267,6 +268,11 @@ export default {
 		leavingAt: 'Părăsit la',
 		offeringAt: 'Ofertat la',
 		startedAt: 'Începe',
+		userStatus: {
+			userStatus: 'Starea utilizatorului',
+			[UserStatus.Active]: 'Activ',
+			[UserStatus.Deactivated]: 'Dezactivat',
+		},
 		triggerJobState: {
 			[EngineTriggerJobState.Idle]: 'Inactiv',
 			[EngineTriggerJobState.Active]: 'Activ',
@@ -496,7 +502,7 @@ export default {
 			},
 		},
 		[WtApplication.Wfm]: {
-			name: 'WFM',
+			name: 'Managementul forței de muncă',
 			sections: {
 				[WfmSections.Agents]: 'Agenți',
 				[WfmSections.Schedules]: 'Programe',
@@ -513,6 +519,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Orele trebuie să fie între 00 și 23',
+		timerangeEndNotEqualStart:
+			'Ora de sfârșit nu poate fi egală cu ora de început',
 		timerangeStartLessThanEnd:
 			'Ora "De la" nu poate fi mai târzie decât "Până la"',
 		timerangeNotIntersect:
@@ -573,6 +581,35 @@ export default {
 		metaApiVersion: 'Trebuie să fie în formatul vXX.X (de exemplu, v24.0)',
 	},
 	webitelUI: {
+		debugRecorder: {
+			chipTitle:
+				'Înregistrarea pentru depanare este activă. Faceți clic pentru opțiuni.',
+			title: 'Înregistrare pentru depanare',
+			recordingOn: 'Înregistrarea este activă.',
+			summary: '{count} evenimente din {since}.',
+			download: 'Descarcă arhiva',
+			stop: 'Oprește și șterge datele…',
+			confirm:
+				'Înregistrarea se oprește în toate aplicațiile Webitel și tot ce s-a înregistrat este șters. Această acțiune nu poate fi anulată. Dacă echipa de suport are nevoie de arhivă, descărcați-o mai întâi.',
+			confirmDelete: 'Șterge și oprește',
+			cancel: 'Anulează',
+			preparing: 'Se pregătește arhiva…',
+			deleting: 'Se șterge…',
+			failed:
+				'Nu a reușit. Încercați din nou sau folosiți webitelDebug în consolă.',
+			stopped:
+				'Înregistrarea pentru depanare a fost oprită, datele înregistrate au fost șterse.',
+			signInToDownload:
+				'Pentru a descărca arhiva, conectați-vă ca utilizatorul care a făcut înregistrarea.',
+			chipTitleArchive:
+				'Înregistrarea pentru depanare s-a oprit. Faceți clic pentru a descărca sau șterge arhiva.',
+			ended: 'Înregistrarea s-a oprit. Arhiva se păstrează până o ștergeți.',
+			deleteData: 'Șterge datele…',
+			confirmArchive:
+				'Tot ce s-a înregistrat va fi șters. Acțiunea nu poate fi anulată. Descărcați mai întâi arhiva dacă suportul are nevoie de ea.',
+			delete: 'Șterge',
+			deleted: 'Datele înregistrate au fost șterse.',
+		},
 		searchBar: {
 			placeholder: 'Caută',
 			settingsHint: 'Mod căutare',
@@ -844,6 +881,9 @@ export default {
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
 			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
+			},
 			action: 'Operațiune',
 			object: ({ linked }) => {
 				return linked('reusable.object');
@@ -1048,6 +1088,7 @@ export default {
 				'Descărcare în curs. Înregistrări descărcate: {loaded}/{total}.',
 			inProgressCount: 'Descărcare în curs. Înregistrări descărcate: {count}',
 			success: 'Descărcat cu succes',
+			successWithSkipped: 'Descărcare finalizată. Fișiere omise: {count}.',
 		},
 		import: {
 			inProgress: 'Import în curs. Înregistrări importate: {loaded}/{total}.',
@@ -1066,12 +1107,16 @@ export default {
 			licenseExpirationSoonMessage:
 				'Licența ta {name} va expira în {amount} zile',
 			licenseExpirationMessage: 'Licența ta {name} a expirat',
-			tokenExpirationSoonMessage: 'Tokenul “{name}” va expira în {amount} zile',
+			tokenExpirationSoonMessage:
+				'Tokenul “{name}” va expira în {amount} zi | Tokenul “{name}” va expira în {amount} zile',
+			tokenExpirationLessThanDayMessage:
+				'Tokenul “{name}” va expira în mai puțin de 1 zi',
 			tokenExpirationMessage: 'Tokenul “{name}” a expirat',
 		},
 	},
 	errorNotifications: {
 		downloadFailed: 'Nu s-au putut încărca datele. Încercați din nou.',
+		importFailed: 'Nu s-au putut importa datele. Încercați din nou.',
 		websocketDisconnect:
 			'Conexiunea WebSocket a fost pierdută. Vă rugăm să reîncărcați pagina.',
 		chatHistoryApi: 'A apărut o eroare la încărcarea istoricului chat-ului',

@@ -1,0 +1,5 @@
+:root.theme--dark {
+  --wt-widget-components-launcher-colors-background: #0F198A;
+  --wt-widget-components-launcher-colors-hover-background: #0D1573;
+  --wt-widget-components-launcher-colors-icon-color: #FFFFFF;
+}

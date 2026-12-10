@@ -7,16 +7,30 @@
 import type { WfmAgentScheduleShiftPause } from './wfmAgentScheduleShiftPause';
 import type { WfmAgentScheduleShiftSkill } from './wfmAgentScheduleShiftSkill';
 import type { WfmLookupEntity } from './wfmLookupEntity';
+import type { WfmShiftSource } from './wfmShiftSource';
 
 export interface WfmAgentScheduleShift {
 	created_at?: string;
 	created_by?: WfmLookupEntity;
 	domain_id?: string;
-	end?: string;
+	end_at?: string;
+	/** Version of the shift, returned by every read. Editing and deleting a shift require it. */
+	etag?: string;
 	id?: string;
 	pauses?: WfmAgentScheduleShiftPause[];
+	/** Set by the server for a planner's shift: the planning run that wrote it. */
+	planner_run_id?: string;
 	skills?: WfmAgentScheduleShiftSkill[];
-	start?: string;
+	/** Set by the server. */
+	source?: WfmShiftSource;
+	/** Epoch milliseconds. The shift ends right before end_at, so the next one can start at end_at. */
+	start_at?: string;
 	updated_at?: string;
 	updated_by?: WfmLookupEntity;
+	/**
+	 * Set by the server. The working date, a date as in DateRange: the day the shift starts
+	 * on in the time zone of the schedule's calendar, so a night shift belongs to the day it
+	 * starts. 00:00 UTC of that day, epoch milliseconds.
+	 */
+	working_date?: string;
 }

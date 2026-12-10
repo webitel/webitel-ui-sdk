@@ -33,5 +33,6 @@ export interface EngineAgent {
 	taskCount?: number;
 	team?: EngineLookup;
 	user?: EngineLookup;
+	userDeactivated?: boolean;
 	userPresenceStatus?: EngineAgentUserPresence;
 }

@@ -98,7 +98,7 @@ export const getContactSettingsManagementGetMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
-		'*/v1/contacts/self/settings',
+		'*/im/v1/contacts/self/settings',
 		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -126,7 +126,7 @@ export const getContactSettingsManagementUpdateMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.patch(
-		'*/v1/contacts/self/settings',
+		'*/im/v1/contacts/self/settings',
 		async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined

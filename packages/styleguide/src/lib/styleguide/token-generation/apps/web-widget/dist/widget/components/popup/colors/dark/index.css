@@ -1,0 +1,6 @@
+:root.theme--dark {
+  --wt-widget-components-popup-colors-background: #FFFFFF;
+  --wt-widget-components-popup-colors-border-color: #E0E3EB;
+  --wt-widget-components-popup-colors-icon-color: #1F222E;
+  --wt-widget-components-popup-colors-text-color: #1F222E;
+}

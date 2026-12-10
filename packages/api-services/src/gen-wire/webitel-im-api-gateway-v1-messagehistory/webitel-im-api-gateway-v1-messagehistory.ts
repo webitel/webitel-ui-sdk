@@ -25,6 +25,13 @@ export const // --- title start
 		(axiosInstance: AxiosInstance = axios) => {
 			// --- header end
 			/**
+ * Matches across every thread the caller is a member of unless thread_id is set.
+ *
+ * Example request:
+ *
+ * ```
+ * GET /im/v1/messages/search?q=order%2048213&size=2
+ * ```
  * @summary Full-text search over message bodies. Scoped to a single thread when
 thread_id is set, otherwise it spans every thread the caller belongs to.
 Each hit carries its thread_id, so a client can open that dialog and jump
@@ -36,7 +43,7 @@ to the message by passing its id as the history cursor.
 			): Promise<
 				AxiosResponse<WebitelImApiGatewayV1SearchMessageHistoryResponse>
 			> => {
-				return axiosInstance.get(`/v1/messages/search`, {
+				return axiosInstance.get(`/im/v1/messages/search`, {
 					...options,
 					params: {
 						...params,
@@ -55,11 +62,18 @@ Readable by every member of the thread the message belongs to.
 				AxiosResponse<WebitelImApiGatewayV1GetMessageRevisionsResponse>
 			> => {
 				return axiosInstance.get(
-					`/v1/messages/${messageId}/revisions`,
+					`/im/v1/messages/${messageId}/revisions`,
 					options,
 				);
 			};
 			/**
+ * Messages of the caller's closed membership periods, newest first.
+ *
+ * Example request:
+ *
+ * ```
+ * GET /im/v1/threads/0193a7c2-5b1e-7d40-9f3a-1c2e4b6d8f01/left_threads/messages?size=2
+ * ```
  * @summary Searches messages grouped by the user's closed membership periods
 within a thread. Active memberships are excluded — their
 messages are available via SearchThreadMessagesHistory.
@@ -72,7 +86,7 @@ messages are available via SearchThreadMessagesHistory.
 				AxiosResponse<WebitelImApiGatewayV1SearchMessageHistoryResponse>
 			> => {
 				return axiosInstance.get(
-					`/v1/threads/${threadId}/left_threads/messages`,
+					`/im/v1/threads/${threadId}/left_threads/messages`,
 					{
 						...options,
 						params: {
@@ -83,6 +97,13 @@ messages are available via SearchThreadMessagesHistory.
 				);
 			};
 			/**
+ * Pass conversation_id to get the messages of one conversation only; take it from HistoryMessage.conversation_id or the conversation list.
+ *
+ * Example request:
+ *
+ * ```
+ * GET /im/v1/0193a7c2-5b1e-7d40-9f3a-1c2e4b6d8f01/messages?conversation_id=0193a7d9-02c4-7b1a-8e55-6f0a2d3c4b11&size=3
+ * ```
  * @summary Searches messages within a specific thread.
 Supports cursor-based pagination and field selection.
  */
@@ -93,7 +114,7 @@ Supports cursor-based pagination and field selection.
 			): Promise<
 				AxiosResponse<WebitelImApiGatewayV1SearchMessageHistoryResponse>
 			> => {
-				return axiosInstance.get(`/v1/${threadId}/messages`, {
+				return axiosInstance.get(`/im/v1/${threadId}/messages`, {
 					...options,
 					params: {
 						...params,

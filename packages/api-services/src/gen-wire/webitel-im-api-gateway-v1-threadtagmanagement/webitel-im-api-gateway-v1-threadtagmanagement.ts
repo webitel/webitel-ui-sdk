@@ -33,7 +33,7 @@ export const // --- title start
 			): Promise<
 				AxiosResponse<WebitelImApiGatewayV1SearchThreadTagsResponse>
 			> => {
-				return axiosInstance.get(`/v1/tags`, {
+				return axiosInstance.get(`/im/v1/tags`, {
 					...options,
 					params: {
 						...params,
@@ -50,7 +50,7 @@ export const // --- title start
 			): Promise<
 				AxiosResponse<WebitelImApiGatewayV1RemoveThreadTagResponse>
 			> => {
-				return axiosInstance.delete(`/v1/tags/${id}`, options);
+				return axiosInstance.delete(`/im/v1/tags/${id}`, options);
 			};
 			/**
 			 * @summary Unsnooze returns the thread to the caller's Active tab. Succeeds when it is not snoozed.
@@ -61,7 +61,10 @@ export const // --- title start
 			): Promise<
 				AxiosResponse<WebitelImApiGatewayV1RemoveThreadTagResponse>
 			> => {
-				return axiosInstance.delete(`/v1/threads/${threadId}/snooze`, options);
+				return axiosInstance.delete(
+					`/im/v1/threads/${threadId}/snooze`,
+					options,
+				);
 			};
 			/**
  * @summary Snooze moves the thread to the caller's Snoozed tab. The chat returns to Active on its own
@@ -72,7 +75,7 @@ when anyone but the caller writes to it. Succeeds when the thread is already sno
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1ChatTag>> => {
 				return axiosInstance.post(
-					`/v1/threads/${threadId}/snooze`,
+					`/im/v1/threads/${threadId}/snooze`,
 					undefined,
 					options,
 				);
@@ -86,7 +89,7 @@ when anyone but the caller writes to it. Succeeds when the thread is already sno
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1ChatTag>> => {
 				return axiosInstance.post(
-					`/v1/threads/${threadId}/tags`,
+					`/im/v1/threads/${threadId}/tags`,
 					webitelImApiGatewayV1ThreadTagManagementAddTagBody,
 					options,
 				);
@@ -102,7 +105,7 @@ when anyone but the caller writes to it. Succeeds when the thread is already sno
 				AxiosResponse<WebitelImApiGatewayV1RemoveThreadTagResponse>
 			> => {
 				return axiosInstance.delete(
-					`/v1/threads/${threadId}/tags/${tag}`,
+					`/im/v1/threads/${threadId}/tags/${tag}`,
 					options,
 				);
 			};

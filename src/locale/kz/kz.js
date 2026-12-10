@@ -2,6 +2,7 @@ import {
 	AccessMode,
 	InteractionHandledBy,
 	InteractionStatus,
+	UserStatus,
 } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
@@ -267,6 +268,11 @@ export default {
 		leavingAt: 'Шыққан күні',
 		offeringAt: 'Ұсынылған күні',
 		startedAt: 'Бастау',
+		userStatus: {
+			userStatus: 'Пайдаланушы күйі',
+			[UserStatus.Active]: 'Белсенді',
+			[UserStatus.Deactivated]: 'Өшірілген',
+		},
 		triggerJobState: {
 			[EngineTriggerJobState.Idle]: 'Қалған',
 			[EngineTriggerJobState.Active]: 'Активті',
@@ -492,7 +498,7 @@ export default {
 			},
 		},
 		[WtApplication.Wfm]: {
-			name: 'WFM',
+			name: 'Жұмыс күшін басқару',
 			sections: {
 				[WfmSections.Agents]: 'Агенттер',
 				[WfmSections.Schedules]: 'Кестелер',
@@ -509,6 +515,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Сағат 00-ден 23-ке дейін болуы керек',
+		timerangeEndNotEqualStart:
+			'Аяқталу уақыты басталу уақытына тең болмауы керек',
 		timerangeStartLessThanEnd:
 			'"Бастап" уақыты "Дейін" уақытынан кеш болмауы керек',
 		timerangeNotIntersect:
@@ -568,6 +576,35 @@ export default {
 		metaApiVersion: 'vXX.X форматында болуы керек (мысалы, v24.0)',
 	},
 	webitelUI: {
+		debugRecorder: {
+			chipTitle:
+				'Ақауларды іздеуге арналған жазба жүріп жатыр. Әрекеттерді көру үшін басыңыз.',
+			title: 'Ақауларды іздеуге арналған жазба',
+			recordingOn: 'Жазба қосулы.',
+			summary: 'Оқиғалар: {count}, {since} бастап.',
+			download: 'Мұрағатты жүктеп алу',
+			stop: 'Тоқтату және деректерді жою…',
+			confirm:
+				'Жазба Webitel-дің барлық қолданбаларында тоқтайды, ал барлық жазылған деректер жойылады. Бұл әрекетті болдырмау мүмкін емес. Егер мұрағат қолдау қызметіне қажет болса, алдымен оны жүктеп алыңыз.',
+			confirmDelete: 'Жою және тоқтату',
+			cancel: 'Болдырмау',
+			preparing: 'Мұрағат дайындалуда…',
+			deleting: 'Жойылуда…',
+			failed:
+				'Сәтсіз аяқталды. Қайталап көріңіз немесе консольдегі webitelDebug-ті пайдаланыңыз.',
+			stopped:
+				'Ақауларды іздеуге арналған жазба тоқтатылды, жазылған деректер жойылды.',
+			signInToDownload:
+				'Мұрағатты жүктеп алу үшін жазба жүргізілген пайдаланушы ретінде кіріңіз.',
+			chipTitleArchive:
+				'Ақауларды іздеуге арналған жазба тоқтатылды. Мұрағатты жүктеп алу немесе жою үшін басыңыз.',
+			ended: 'Жазба тоқтатылды. Мұрағат сіз оны жойғанша сақталады.',
+			deleteData: 'Деректерді жою…',
+			confirmArchive:
+				'Жазылғанның бәрі жойылады. Мұны болдырмау мүмкін емес. Қолдау қызметіне қажет болса, алдымен мұрағатты жүктеп алыңыз.',
+			delete: 'Жою',
+			deleted: 'Жазылған деректер жойылды.',
+		},
 		searchBar: {
 			placeholder: 'Іздеу',
 			settingsHint: 'Іздеу режимі',
@@ -840,6 +877,9 @@ export default {
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
 			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
+			},
 			action: 'Амал',
 			object: ({ linked }) => {
 				return linked('reusable.object');
@@ -1043,6 +1083,8 @@ export default {
 			inProgress: 'Жүктеу жүріп жатыр. Жүктелген жазбалар: {loaded}/{total}.',
 			inProgressCount: 'Жүктеу жүріп жатыр. Жүктелген жазбалар: {count}',
 			success: 'Сәтті жүктелді',
+			successWithSkipped:
+				'Жүктеу аяқталды. Өткізіп жіберілген файлдар: {count}.',
 		},
 		import: {
 			inProgress:
@@ -1064,11 +1106,14 @@ export default {
 			licenseExpirationMessage: 'Сіздің лицензия {name} мерзімі аяқталды',
 			tokenExpirationSoonMessage:
 				'“{name}” токенінің мерзімі {amount} күннен кейін аяқталады',
+			tokenExpirationLessThanDayMessage:
+				'“{name}” токенінің мерзімі 1 күннен аз уақытта аяқталады',
 			tokenExpirationMessage: '“{name}” токенінің мерзімі аяқталды',
 		},
 	},
 	errorNotifications: {
 		downloadFailed: 'Деректерді жүктеу мүмкін болмады. Қайталап көріңіз.',
+		importFailed: 'Деректерді импорттау мүмкін болмады. Қайталап көріңіз.',
 		websocketDisconnect: 'WebSocket қосылымы үзілді. Бетті қайта жүктеңіз.',
 		chatHistoryApi: 'Чат тарихын жүктеу кезінде қате орын алды',
 		markChatProcessed: 'Чатты "Жабылған" күйіне ауыстыру сәтсіз аяқталды',

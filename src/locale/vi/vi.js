@@ -2,6 +2,7 @@ import {
 	AccessMode,
 	InteractionHandledBy,
 	InteractionStatus,
+	UserStatus,
 } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
@@ -267,6 +268,11 @@ export default {
 		leavingAt: 'Rời lúc',
 		offeringAt: 'Đề xuất lúc',
 		startedAt: 'Bắt đầu',
+		userStatus: {
+			userStatus: 'Trạng thái người dùng',
+			[UserStatus.Active]: 'Đang hoạt động',
+			[UserStatus.Deactivated]: 'Đã vô hiệu hóa',
+		},
 		triggerJobState: {
 			[EngineTriggerJobState.Idle]: 'Nghỉ',
 			[EngineTriggerJobState.Active]: 'Hoạt động',
@@ -496,7 +502,7 @@ export default {
 			},
 		},
 		[WtApplication.Wfm]: {
-			name: 'WFM',
+			name: 'Quản lý nhân lực',
 			sections: {
 				[WfmSections.Agents]: 'Đại lý',
 				[WfmSections.Schedules]: 'Lịch trình',
@@ -513,6 +519,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Giờ phải từ 00 đến 23',
+		timerangeEndNotEqualStart:
+			'Thời gian kết thúc không được bằng thời gian bắt đầu',
 		timerangeStartLessThanEnd: 'Thời gian "Từ" không được muộn hơn "Đến"',
 		timerangeNotIntersect:
 			'Các khoảng thời gian trong cùng một ngày không được chồng chéo',
@@ -571,6 +579,33 @@ export default {
 		metaApiVersion: 'Phải có định dạng vXX.X (ví dụ: v24.0)',
 	},
 	webitelUI: {
+		debugRecorder: {
+			chipTitle: 'Đang ghi lại để gỡ lỗi. Nhấp để xem tùy chọn.',
+			title: 'Ghi lại để gỡ lỗi',
+			recordingOn: 'Đang bật ghi lại.',
+			summary: '{count} sự kiện kể từ {since}.',
+			download: 'Tải xuống tệp lưu trữ',
+			stop: 'Dừng và xóa dữ liệu…',
+			confirm:
+				'Việc ghi lại sẽ dừng trong mọi ứng dụng Webitel và mọi dữ liệu đã ghi sẽ bị xóa. Không thể hoàn tác thao tác này. Nếu bộ phận hỗ trợ cần tệp lưu trữ, hãy tải xuống trước.',
+			confirmDelete: 'Xóa và dừng',
+			cancel: 'Hủy',
+			preparing: 'Đang chuẩn bị tệp lưu trữ…',
+			deleting: 'Đang xóa…',
+			failed:
+				'Thất bại. Hãy thử lại hoặc dùng webitelDebug trong bảng điều khiển.',
+			stopped: 'Đã dừng ghi lại để gỡ lỗi, dữ liệu đã ghi đã bị xóa.',
+			signInToDownload:
+				'Hãy đăng nhập bằng người dùng đã thực hiện ghi lại để tải xuống tệp lưu trữ.',
+			chipTitleArchive:
+				'Đã dừng ghi để gỡ lỗi. Nhấn để tải xuống hoặc xóa tệp lưu trữ.',
+			ended: 'Đã dừng ghi. Tệp lưu trữ được giữ cho đến khi bạn xóa.',
+			deleteData: 'Xóa dữ liệu…',
+			confirmArchive:
+				'Mọi dữ liệu đã ghi sẽ bị xóa. Không thể hoàn tác. Hãy tải tệp lưu trữ trước nếu bộ phận hỗ trợ cần.',
+			delete: 'Xóa',
+			deleted: 'Đã xóa dữ liệu đã ghi.',
+		},
 		searchBar: {
 			placeholder: 'Tìm kiếm',
 			settingsHint: 'Chế độ tìm kiếm',
@@ -841,6 +876,9 @@ export default {
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
 			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
+			},
 			action: 'Hoạt động',
 			object: ({ linked }) => {
 				return linked('reusable.object');
@@ -1044,6 +1082,7 @@ export default {
 			inProgress: 'Đang tải xuống. Số bản ghi đã tải: {loaded}/{total}.',
 			inProgressCount: 'Đang tải xuống. Số bản ghi đã tải: {count}',
 			success: 'Tải xuống thành công',
+			successWithSkipped: 'Tải xuống hoàn tất. Số tệp bị bỏ qua: {count}.',
 		},
 		import: {
 			inProgress: 'Đang nhập. Số bản ghi đã nhập: {loaded}/{total}.',
@@ -1065,11 +1104,14 @@ export default {
 			licenseExpirationMessage: 'Giấy phép { license } của bạn đã hết hạn',
 			tokenExpirationSoonMessage:
 				'Mã thông báo “{name}” sẽ hết hạn sau {amount} ngày',
+			tokenExpirationLessThanDayMessage:
+				'Mã thông báo “{name}” sẽ hết hạn trong chưa đầy 1 ngày',
 			tokenExpirationMessage: 'Mã thông báo “{name}” đã hết hạn',
 		},
 	},
 	errorNotifications: {
 		downloadFailed: 'Không thể tải dữ liệu. Vui lòng thử lại.',
+		importFailed: 'Không thể nhập dữ liệu. Vui lòng thử lại.',
 		websocketDisconnect: 'Mất kết nối WebSocket. Vui lòng tải lại trang.',
 		chatHistoryApi: 'Đã xảy ra lỗi khi tải lịch sử trò chuyện',
 		markChatProcessed: 'Không thể chuyển trò chuyện sang trạng thái "Đã đóng"',
