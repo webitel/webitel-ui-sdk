@@ -124,6 +124,10 @@ const WtPlayer = defineAsyncComponent(
 const WtPopover = defineAsyncComponent(
 	() => import('./wt-popover/wt-popover.vue'),
 );
+/** @type {typeof import('./wt-collapsible-search-bar/wt-collapsible-search-bar.vue').default} */
+const WtCollapsibleSearchBar = defineAsyncComponent(
+	() => import('./wt-collapsible-search-bar/wt-collapsible-search-bar.vue'),
+);
 /** @type {typeof import('./wt-search-bar/wt-search-bar.vue').default} */
 const WtSearchBar = defineAsyncComponent(
 	() => import('./wt-search-bar/wt-search-bar.vue'),
@@ -225,6 +229,11 @@ const WtSendMessagePopup = defineAsyncComponent(
 	() => import('./on-demand/wt-send-message-popup/wt-send-message-popup.vue'),
 );
 
+/** @type {typeof import('./wt-editable-list/wt-editable-list.vue').default} */
+const WtEditableList = defineAsyncComponent(
+	() => import('./wt-editable-list/wt-editable-list.vue'),
+);
+
 /** @type {typeof import('./wt-inline-add-panel/wt-inline-add-panel.vue').default} */
 const WtInlineAddPanel = defineAsyncComponent(
 	() => import('./wt-inline-add-panel/wt-inline-add-panel.vue'),
@@ -243,6 +252,7 @@ const Components = {
 	WtIndicator,
 	WtButton,
 	WtChip,
+	WtCollapsibleSearchBar,
 	WtConfirmDialog,
 	WtContentWrapper,
 	WtDivider,
@@ -319,6 +329,7 @@ const Components = {
 	WtMultiSelect,
 	WtScreenRecordingsAction,
 	WtInlineAddPanel,
+	WtEditableList,
 	WtCallMediaAction,
 	WtCallMediaMetric,
 	WtSendMessagePopup,
@@ -340,6 +351,7 @@ export {
 	WtChatEmoji,
 	WtCheckbox,
 	WtChip,
+	WtCollapsibleSearchBar,
 	WtConfirmDialog,
 	WtContentWrapper,
 	WtContextMenu,
@@ -350,6 +362,7 @@ export {
 	WtDivider,
 	WtDualPanel,
 	WtDummy,
+	WtEditableList,
 	WtEmpty,
 	WtErrorPage,
 	WtExpansionCard,

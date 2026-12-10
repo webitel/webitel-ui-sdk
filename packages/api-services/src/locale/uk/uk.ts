@@ -1,7 +1,19 @@
 import type { MessageContext } from 'vue-i18n';
 
 export default {
+	// [Claude] requests failed without a server response, e.g. offline (WTEL-11052)
+	requestErrors: {
+		connection: 'Помилка з’єднання',
+	},
 	backendErrors: {
+		sip: {
+			gateway: {
+				password: {
+					invalid:
+						"Пароль містить заборонені символи. Зарезервовані символи URI, пробіли, спецсимволи !*'()&$ не підтримуються.",
+				},
+			},
+		},
 		ccOutboundResource: {
 			validatePhoneNumber: ({ linked }: MessageContext) =>
 				`Файл містить некоректні номери. ${linked('validation.phoneNumberSymbolsValidator')}`,
@@ -48,11 +60,30 @@ export default {
 						name: 'Анкета з такою назвою вже існує.',
 					},
 				},
+				update: {
+					valid: {
+						name: ({ linked }: MessageContext) =>
+							linked('backendErrors.store.sqlAuditForm.save.valid.name'),
+					},
+				},
 			},
 			sqlCalendar: {
 				save: {
 					valid: {
 						name: 'Довідник із такою назвою вже існує.',
+					},
+				},
+				update: {
+					valid: {
+						name: ({ linked }: MessageContext) =>
+							linked('backendErrors.store.sqlCalendar.save.valid.name'),
+					},
+				},
+			},
+			sqlRoutingSchema: {
+				save: {
+					valid: {
+						name: 'Схема з такою назвою вже існує',
 					},
 				},
 			},

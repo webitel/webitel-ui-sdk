@@ -11,11 +11,18 @@ import * as zod from 'zod';
  */
 export const ResolveBody = zod
 	.object({
-		ids: zod.array(zod.string()).optional().describe('Article ids to resolve.'),
+		ids: zod
+			.array(zod.string())
+			.optional()
+			.describe('Article ids to resolve, at most 5000.'),
 		space_ids: zod
 			.array(zod.string())
 			.optional()
 			.describe('Spaces the ids are expected in (RBAC scope).'),
+		team_id: zod
+			.string()
+			.optional()
+			.describe('Agent team; articles outside its binding are left out.'),
 	})
 	.describe('ResolveRequest selects articles by id within the given spaces.');
 
@@ -115,6 +122,10 @@ export const SearchRetrievalQueryParams = zod.object({
 		),
 	size: zod.int().optional().describe('Page size.'),
 	page: zod.int().optional().describe('Page number (1-based).'),
+	team_id: zod
+		.string()
+		.optional()
+		.describe('Agent team; its binding limits the spaces searched.'),
 });
 
 export const searchRetrievalResponseItemsItemStateDefault = `ARTICLE_STATE_UNSPECIFIED`;
@@ -265,10 +276,6 @@ export const SemanticSearchResponse = zod
 							.optional()
 							.describe('Quoted snippet supporting the answer.'),
 						title: zod.string().optional().describe('Source article title.'),
-						url: zod
-							.string()
-							.optional()
-							.describe('Deep link to the source article.'),
 					})
 					.describe(
 						'Citation is a structured source reference returned alongside retrieval\nresults; rendering is up to the consumer (chips, spoken, or suppressed).',
@@ -282,7 +289,7 @@ export const SemanticSearchResponse = zod
 	);
 
 /**
- * @summary Suggest runs hybrid retrieval with cross-encoder rerank for operator assist.
+ * @summary Suggest runs hybrid retrieval with cross-encoder rerank for agent assist.
  */
 export const SuggestBody = zod
 	.object({
@@ -301,9 +308,9 @@ export const SuggestBody = zod
 		team_id: zod
 			.string()
 			.optional()
-			.describe('Operator team id (team binding scope).'),
+			.describe('Agent team id (team binding scope).'),
 	})
-	.describe('SuggestRequest parameters for operator assist.');
+	.describe('SuggestRequest parameters for agent assist.');
 
 export const suggestResponseArticlesItemStateDefault = `ARTICLE_STATE_UNSPECIFIED`;
 export const suggestResponseArticlesItemTypeDefault = `ARTICLE_TYPE_UNSPECIFIED`;
@@ -424,6 +431,10 @@ export const MenuQueryParams = zod.object({
 		.int()
 		.optional()
 		.describe('Maximum hierarchy depth to return.'),
+	size: zod
+		.int()
+		.optional()
+		.describe('Maximum number of items, at most 100; 0 returns up to 100.'),
 });
 
 export const menuResponseItemsItemStateDefault = `ARTICLE_STATE_UNSPECIFIED`;
