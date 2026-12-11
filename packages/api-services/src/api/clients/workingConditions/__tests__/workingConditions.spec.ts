@@ -146,6 +146,46 @@ describe('WorkingConditionsAPI', () => {
 		});
 	});
 
+	it.each([
+		'add',
+		'update',
+	] as const)('%s sends a cleared shift template (`{}`) as null', async (method) => {
+		await WorkingConditionsAPI[method]({
+			itemId: '1',
+			itemInstance: {
+				...formItem,
+				shiftTemplate: {},
+			},
+		});
+
+		const serviceMethod =
+			method === 'add'
+				? service.workingConditionServiceCreateWorkingCondition
+				: service.workingConditionServiceUpdateWorkingCondition;
+		const body = serviceMethod.mock.calls[0].at(-1);
+		expect(body.item.shift_template).toBeNull();
+	});
+
+	it('keeps a selected shift template', async () => {
+		await WorkingConditionsAPI.update({
+			itemId: '1',
+			itemInstance: {
+				...formItem,
+				shiftTemplate: {
+					id: '3',
+					name: 'Full time',
+				},
+			},
+		});
+
+		const [, body] =
+			service.workingConditionServiceUpdateWorkingCondition.mock.calls[0];
+		expect(body.item.shift_template).toEqual({
+			id: '3',
+			name: 'Full time',
+		});
+	});
+
 	it('update sends the id separately and drops it from the item', async () => {
 		await WorkingConditionsAPI.update({
 			itemId: '1',

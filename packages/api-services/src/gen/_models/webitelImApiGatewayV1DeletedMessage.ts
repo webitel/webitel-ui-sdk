@@ -15,4 +15,9 @@ export interface WebitelImApiGatewayV1DeletedMessage {
 	/** Member who deleted the message, in the same shape as a message's sender. */
 	deletedBy?: WebitelImApiGatewayV1ThreadMember;
 	id?: string;
+	/**
+	 * Id of the message that replaced this one when it was a failed send the
+	 * sender retried. Set: drop the bubble without a "deleted" placeholder.
+	 */
+	replacedBy?: string;
 }

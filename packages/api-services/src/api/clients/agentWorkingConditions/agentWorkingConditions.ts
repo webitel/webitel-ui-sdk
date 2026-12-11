@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import { getAgentWorkingConditionsService } from '../../../gen-wire';
 import {
 	applyTransform,
@@ -24,6 +25,11 @@ const itemResponseHandler = (response: ApiParams) => ({
 	...response.item,
 });
 
+const emptyPauseTemplateHandler = (item: ApiParams) => ({
+	...item,
+	pauseTemplate: item.pauseTemplate?.id ? item.pauseTemplate : null,
+});
+
 const getAgentWorkingConditions = async ({ itemId: id }: GetItemParams) => {
 	try {
 		const response =
@@ -35,6 +41,7 @@ const getAgentWorkingConditions = async ({ itemId: id }: GetItemParams) => {
 			itemResponseHandler,
 		]);
 	} catch (err) {
+		if (isAxiosError(err) && err.response?.status === 404) return {};
 		throw applyTransform(err, [
 			notify,
 		]);
@@ -47,6 +54,7 @@ const updateAgentWorkingConditions = async ({
 }: UpdateItemParams) => {
 	const item = applyTransform(itemInstance, [
 		sanitize(fieldsToSend),
+		emptyPauseTemplateHandler,
 		camelToSnake(),
 	]);
 	try {

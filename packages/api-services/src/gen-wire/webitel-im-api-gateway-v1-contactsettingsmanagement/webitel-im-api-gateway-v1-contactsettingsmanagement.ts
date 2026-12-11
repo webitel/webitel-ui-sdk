@@ -32,7 +32,7 @@ export const // --- title start
 			): Promise<
 				AxiosResponse<WebitelImApiGatewayV1GetContactSettingsResponse>
 			> => {
-				return axiosInstance.get(`/v1/contacts/self/settings`, {
+				return axiosInstance.get(`/im/v1/contacts/self/settings`, {
 					...options,
 					params: {
 						...params,
@@ -49,7 +49,7 @@ export const // --- title start
 			): Promise<
 				AxiosResponse<WebitelImApiGatewayV1UpdateContactSettingsResponse>
 			> => {
-				return axiosInstance.patch(`/v1/contacts/self/settings`, undefined, {
+				return axiosInstance.patch(`/im/v1/contacts/self/settings`, undefined, {
 					...options,
 					params: {
 						...params,

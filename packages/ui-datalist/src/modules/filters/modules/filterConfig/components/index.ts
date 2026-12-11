@@ -155,6 +155,8 @@ import TriggerJobStateFilterPreview from './trigger-job-state/trigger-job-state-
 import { createUserFilterConfig } from './user';
 import UserFilter from './user/user-filter-value-field.vue';
 import UserFilterPreview from './user/user-filter-value-preview.vue';
+import UserStatusFilter from './user-status/user-status-filter-value-field.vue';
+import UserStatusFilterPreview from './user-status/user-status-filter-value-preview.vue';
 import UtilizationProgressFilter from './utilization-progress/utilization-progress-filter-value-field.vue';
 import UtilizationProgressFilterPreview from './utilization-progress/utilization-progress-filter-value-preview.vue';
 import VariableFilter from './variable/variable-filter-value-field.vue';
@@ -280,6 +282,8 @@ export {
 	TriggerJobStateFilterPreview,
 	UserFilter,
 	UserFilterPreview,
+	UserStatusFilter,
+	UserStatusFilterPreview,
 	UtilizationProgressFilter,
 	UtilizationProgressFilterPreview,
 	VariableFilter,
@@ -343,6 +347,7 @@ export const FilterOptionToValueComponentMap: Record<FilterOption, Component> =
 		[FilterOption.MemberDestination]: StringFilterValueField,
 		[FilterOption.CallReportingResult]: CallReportingResultFilter,
 		[FilterOption.TriggerJobState]: TriggerJobStateFilter,
+		[FilterOption.UserStatus]: UserStatusFilter,
 		[FilterOption.Action]: ActionFilter,
 		[FilterOption.Object]: ObjectFilter,
 		[FilterOption.CaseStatus]: CaseStatusFilterValueField,
@@ -383,6 +388,7 @@ export const FilterOptionToPreviewComponentMap: Record<
 	[FilterOption.MemberDestination]: StringFilterValuePreview,
 	[FilterOption.CallReportingResult]: CallReportingResultFilterPreview,
 	[FilterOption.TriggerJobState]: TriggerJobStateFilterPreview,
+	[FilterOption.UserStatus]: UserStatusFilterPreview,
 	[FilterOption.Action]: ActionFilterPreview,
 	[FilterOption.Object]: ObjectFilterPreview,
 	[FilterOption.Agent]: AgentFilterPreview,
