@@ -392,6 +392,10 @@ export const getSearchAgentResponseMock = (
 				},
 				undefined,
 			]),
+			user_deactivated: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
+				undefined,
+			]),
 			user_presence_status: faker.helpers.arrayElement([
 				{
 					status: faker.helpers.arrayElement([
@@ -770,6 +774,10 @@ export const getCreateAgentResponseMock = (
 				undefined,
 			]),
 		},
+		undefined,
+	]),
+	user_deactivated: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
 		undefined,
 	]),
 	user_presence_status: faker.helpers.arrayElement([
@@ -1248,6 +1256,10 @@ export const getSearchAgentStatusStatisticResponseMock = (
 				},
 				undefined,
 			]),
+			user_deactivated: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
+				undefined,
+			]),
 			utilization: faker.helpers.arrayElement([
 				faker.number.float({
 					fractionDigits: 2,
@@ -1520,6 +1532,10 @@ export const getSearchAgentStatusStatisticItemResponseMock = (
 				undefined,
 			]),
 		},
+		undefined,
+	]),
+	user_deactivated: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
 		undefined,
 	]),
 	...overrideResponse,
@@ -2453,6 +2469,10 @@ export const getDeleteAgentResponseMock = (
 		},
 		undefined,
 	]),
+	user_deactivated: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
+		undefined,
+	]),
 	user_presence_status: faker.helpers.arrayElement([
 		{
 			status: faker.helpers.arrayElement([
@@ -2824,6 +2844,10 @@ export const getReadAgentResponseMock = (
 				undefined,
 			]),
 		},
+		undefined,
+	]),
+	user_deactivated: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
 		undefined,
 	]),
 	user_presence_status: faker.helpers.arrayElement([
@@ -3199,6 +3223,10 @@ export const getPatchAgentResponseMock = (
 		},
 		undefined,
 	]),
+	user_deactivated: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
+		undefined,
+	]),
 	user_presence_status: faker.helpers.arrayElement([
 		{
 			status: faker.helpers.arrayElement([
@@ -3570,6 +3598,10 @@ export const getUpdateAgentResponseMock = (
 				undefined,
 			]),
 		},
+		undefined,
+	]),
+	user_deactivated: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
 		undefined,
 	]),
 	user_presence_status: faker.helpers.arrayElement([

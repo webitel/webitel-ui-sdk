@@ -1606,6 +1606,114 @@ export const getListArticlesResponseMock = (
 				faker.helpers.arrayElement(Object.values(WebitelKbIndexState)),
 				undefined,
 			]),
+			latest: faker.helpers.arrayElement([
+				{
+					article_id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					body_markdown: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					body_plain: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					body_rich_text: faker.helpers.arrayElement([
+						{},
+						undefined,
+					]),
+					created_at: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					created_by: faker.helpers.arrayElement([
+						{
+							id: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							name: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+						},
+						undefined,
+					]),
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					notes: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					restored_from: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					subject: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					version_number: faker.helpers.arrayElement([
+						faker.number.int(),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
 			parent_id: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -1808,6 +1916,15 @@ export const getListArticlesResponseMock = (
 				faker.number.int(),
 				undefined,
 			]),
+			version_count: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
 		})),
 		undefined,
 	]),
@@ -1911,6 +2028,114 @@ export const getCreateArticleResponseMock = (
 		faker.helpers.arrayElement(Object.values(WebitelKbIndexState)),
 		undefined,
 	]),
+	latest: faker.helpers.arrayElement([
+		{
+			article_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_markdown: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_plain: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_rich_text: faker.helpers.arrayElement([
+				{},
+				undefined,
+			]),
+			created_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			created_by: faker.helpers.arrayElement([
+				{
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
+			id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			notes: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			restored_from: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			subject: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			version_number: faker.helpers.arrayElement([
+				faker.number.int(),
+				undefined,
+			]),
+		},
+		undefined,
+	]),
 	parent_id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -2111,6 +2336,15 @@ export const getCreateArticleResponseMock = (
 	]),
 	ver: faker.helpers.arrayElement([
 		faker.number.int(),
+		undefined,
+	]),
+	version_count: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
 		undefined,
 	]),
 	...overrideResponse,
@@ -2209,6 +2443,114 @@ export const getDeleteArticleResponseMock = (
 		faker.helpers.arrayElement(Object.values(WebitelKbIndexState)),
 		undefined,
 	]),
+	latest: faker.helpers.arrayElement([
+		{
+			article_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_markdown: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_plain: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_rich_text: faker.helpers.arrayElement([
+				{},
+				undefined,
+			]),
+			created_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			created_by: faker.helpers.arrayElement([
+				{
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
+			id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			notes: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			restored_from: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			subject: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			version_number: faker.helpers.arrayElement([
+				faker.number.int(),
+				undefined,
+			]),
+		},
+		undefined,
+	]),
 	parent_id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -2409,6 +2751,15 @@ export const getDeleteArticleResponseMock = (
 	]),
 	ver: faker.helpers.arrayElement([
 		faker.number.int(),
+		undefined,
+	]),
+	version_count: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
 		undefined,
 	]),
 	...overrideResponse,
@@ -2507,6 +2858,114 @@ export const getLocateArticleResponseMock = (
 		faker.helpers.arrayElement(Object.values(WebitelKbIndexState)),
 		undefined,
 	]),
+	latest: faker.helpers.arrayElement([
+		{
+			article_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_markdown: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_plain: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_rich_text: faker.helpers.arrayElement([
+				{},
+				undefined,
+			]),
+			created_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			created_by: faker.helpers.arrayElement([
+				{
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
+			id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			notes: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			restored_from: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			subject: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			version_number: faker.helpers.arrayElement([
+				faker.number.int(),
+				undefined,
+			]),
+		},
+		undefined,
+	]),
 	parent_id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -2707,6 +3166,15 @@ export const getLocateArticleResponseMock = (
 	]),
 	ver: faker.helpers.arrayElement([
 		faker.number.int(),
+		undefined,
+	]),
+	version_count: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
 		undefined,
 	]),
 	...overrideResponse,
@@ -2805,6 +3273,114 @@ export const getUpdateArticle2ResponseMock = (
 		faker.helpers.arrayElement(Object.values(WebitelKbIndexState)),
 		undefined,
 	]),
+	latest: faker.helpers.arrayElement([
+		{
+			article_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_markdown: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_plain: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_rich_text: faker.helpers.arrayElement([
+				{},
+				undefined,
+			]),
+			created_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			created_by: faker.helpers.arrayElement([
+				{
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
+			id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			notes: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			restored_from: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			subject: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			version_number: faker.helpers.arrayElement([
+				faker.number.int(),
+				undefined,
+			]),
+		},
+		undefined,
+	]),
 	parent_id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -3005,6 +3581,15 @@ export const getUpdateArticle2ResponseMock = (
 	]),
 	ver: faker.helpers.arrayElement([
 		faker.number.int(),
+		undefined,
+	]),
+	version_count: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
 		undefined,
 	]),
 	...overrideResponse,
@@ -3103,6 +3688,114 @@ export const getUpdateArticleResponseMock = (
 		faker.helpers.arrayElement(Object.values(WebitelKbIndexState)),
 		undefined,
 	]),
+	latest: faker.helpers.arrayElement([
+		{
+			article_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_markdown: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_plain: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_rich_text: faker.helpers.arrayElement([
+				{},
+				undefined,
+			]),
+			created_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			created_by: faker.helpers.arrayElement([
+				{
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
+			id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			notes: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			restored_from: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			subject: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			version_number: faker.helpers.arrayElement([
+				faker.number.int(),
+				undefined,
+			]),
+		},
+		undefined,
+	]),
 	parent_id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -3303,6 +3996,15 @@ export const getUpdateArticleResponseMock = (
 	]),
 	ver: faker.helpers.arrayElement([
 		faker.number.int(),
+		undefined,
+	]),
+	version_count: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
 		undefined,
 	]),
 	...overrideResponse,
@@ -3401,6 +4103,114 @@ export const getMoveArticleResponseMock = (
 		faker.helpers.arrayElement(Object.values(WebitelKbIndexState)),
 		undefined,
 	]),
+	latest: faker.helpers.arrayElement([
+		{
+			article_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_markdown: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_plain: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_rich_text: faker.helpers.arrayElement([
+				{},
+				undefined,
+			]),
+			created_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			created_by: faker.helpers.arrayElement([
+				{
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
+			id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			notes: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			restored_from: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			subject: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			version_number: faker.helpers.arrayElement([
+				faker.number.int(),
+				undefined,
+			]),
+		},
+		undefined,
+	]),
 	parent_id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -3601,6 +4411,15 @@ export const getMoveArticleResponseMock = (
 	]),
 	ver: faker.helpers.arrayElement([
 		faker.number.int(),
+		undefined,
+	]),
+	version_count: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
 		undefined,
 	]),
 	...overrideResponse,
@@ -3699,6 +4518,114 @@ export const getReindexArticleResponseMock = (
 		faker.helpers.arrayElement(Object.values(WebitelKbIndexState)),
 		undefined,
 	]),
+	latest: faker.helpers.arrayElement([
+		{
+			article_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_markdown: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_plain: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			body_rich_text: faker.helpers.arrayElement([
+				{},
+				undefined,
+			]),
+			created_at: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			created_by: faker.helpers.arrayElement([
+				{
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
+			id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			notes: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			restored_from: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			subject: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			version_number: faker.helpers.arrayElement([
+				faker.number.int(),
+				undefined,
+			]),
+		},
+		undefined,
+	]),
 	parent_id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -3899,6 +4826,15 @@ export const getReindexArticleResponseMock = (
 	]),
 	ver: faker.helpers.arrayElement([
 		faker.number.int(),
+		undefined,
+	]),
+	version_count: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
 		undefined,
 	]),
 	...overrideResponse,
@@ -4007,6 +4943,114 @@ export const getListAncestorsResponseMock = (
 				faker.helpers.arrayElement(Object.values(WebitelKbIndexState)),
 				undefined,
 			]),
+			latest: faker.helpers.arrayElement([
+				{
+					article_id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					body_markdown: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					body_plain: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					body_rich_text: faker.helpers.arrayElement([
+						{},
+						undefined,
+					]),
+					created_at: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					created_by: faker.helpers.arrayElement([
+						{
+							id: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							name: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+						},
+						undefined,
+					]),
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					notes: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					restored_from: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					subject: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					version_number: faker.helpers.arrayElement([
+						faker.number.int(),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
 			parent_id: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -4207,6 +5251,15 @@ export const getListAncestorsResponseMock = (
 			]),
 			ver: faker.helpers.arrayElement([
 				faker.number.int(),
+				undefined,
+			]),
+			version_count: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
 				undefined,
 			]),
 		})),
@@ -4322,6 +5375,114 @@ export const getListChildrenResponseMock = (
 				faker.helpers.arrayElement(Object.values(WebitelKbIndexState)),
 				undefined,
 			]),
+			latest: faker.helpers.arrayElement([
+				{
+					article_id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					body_markdown: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					body_plain: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					body_rich_text: faker.helpers.arrayElement([
+						{},
+						undefined,
+					]),
+					created_at: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					created_by: faker.helpers.arrayElement([
+						{
+							id: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							name: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+						},
+						undefined,
+					]),
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					notes: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					restored_from: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					subject: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					version_number: faker.helpers.arrayElement([
+						faker.number.int(),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
 			parent_id: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -4522,6 +5683,15 @@ export const getListChildrenResponseMock = (
 			]),
 			ver: faker.helpers.arrayElement([
 				faker.number.int(),
+				undefined,
+			]),
+			version_count: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
 				undefined,
 			]),
 		})),

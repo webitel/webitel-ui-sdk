@@ -25,7 +25,12 @@
       size="sm"
     />
     <div class="wt-button__contents">
-      <slot v-if="!icon"> no content provided</slot>
+      <span
+        v-if="!icon"
+        class="wt-button__label"
+      >
+        <slot> no content provided</slot>
+      </span>
 
       <wt-badge
         v-if="props.badge"
@@ -168,6 +173,22 @@ watch(
 
 .wt-button__contents {
   display: contents;
+}
+
+/* [Claude] Long text wraps to 2 lines max, the rest is cut with ellipsis */
+.wt-button__label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.wt-button__label > * {
+  vertical-align: middle;
 }
 
 /*

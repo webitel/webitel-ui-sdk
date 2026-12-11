@@ -9,13 +9,13 @@ import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 import axios from '../../api/axios/genClient';
 
 import type {
-	ForecastCalculationServiceExecuteForecastCalculationParams,
 	ForecastCalculationServiceReadForecastCalculationParams,
 	ForecastCalculationServiceSearchForecastCalculationParams,
 	ForecastCalculationServiceUpdateForecastCalculationBody,
 	WfmCreateForecastCalculationRequest,
 	WfmCreateForecastCalculationResponse,
 	WfmDeleteForecastCalculationResponse,
+	WfmExecuteForecastCalculationRequest,
 	WfmExecuteForecastCalculationResponse,
 	WfmReadForecastCalculationResponse,
 	WfmSearchForecastCalculationResponse,
@@ -52,6 +52,27 @@ export const // --- title start
 					options,
 				);
 			};
+			/**
+ * @summary Runs the procedure of a form, saved or not, to check what it returns. The first argument is
+always the caller's domain id, which the form cannot set, and the procedure must filter by it.
+The form's arguments follow in their order: $__teamId() - team_id; $__timeFrom() and
+$__timeTo() - the start of the first day of date and the start of the day after the last one,
+in time_zone; $__timezone() - time_zone; any other argument as text. team_id is read as the
+caller, so a team of another domain is not found. Refusals:
+storage.forecast_calculation.procedure (404) and procedure_ambiguous - no or several such functions in schema wfm; timeout, read_only,
+too_many_rows (more than 10000 hours) - the procedure ran too long, wrote or returned too
+much; busy (503) - no free connection to the forecast database.
+ */
+			const forecastCalculationServiceExecuteForecastCalculation = (
+				wfmExecuteForecastCalculationRequest: WfmExecuteForecastCalculationRequest,
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<WfmExecuteForecastCalculationResponse>> => {
+				return axiosInstance.post(
+					`/wfm/lookups/forecast_calculation/execute`,
+					wfmExecuteForecastCalculationRequest,
+					options,
+				);
+			};
 			const forecastCalculationServiceDeleteForecastCalculation = (
 				id: string,
 				options?: AxiosRequestConfig,
@@ -74,22 +95,6 @@ export const // --- title start
 					},
 				});
 			};
-			const forecastCalculationServiceExecuteForecastCalculation = (
-				id: string,
-				params?: ForecastCalculationServiceExecuteForecastCalculationParams,
-				options?: AxiosRequestConfig,
-			): Promise<AxiosResponse<WfmExecuteForecastCalculationResponse>> => {
-				return axiosInstance.get(
-					`/wfm/lookups/forecast_calculation/${id}/execute`,
-					{
-						...options,
-						params: {
-							...params,
-							...options?.params,
-						},
-					},
-				);
-			};
 			const forecastCalculationServiceUpdateForecastCalculation = (
 				itemId: string,
 				forecastCalculationServiceUpdateForecastCalculationBody: ForecastCalculationServiceUpdateForecastCalculationBody,
@@ -106,9 +111,9 @@ export const // --- title start
 			return {
 				forecastCalculationServiceSearchForecastCalculation,
 				forecastCalculationServiceCreateForecastCalculation,
+				forecastCalculationServiceExecuteForecastCalculation,
 				forecastCalculationServiceDeleteForecastCalculation,
 				forecastCalculationServiceReadForecastCalculation,
-				forecastCalculationServiceExecuteForecastCalculation,
 				forecastCalculationServiceUpdateForecastCalculation,
 			};
 		};
@@ -116,12 +121,12 @@ export type ForecastCalculationServiceSearchForecastCalculationResult =
 	AxiosResponse<WfmSearchForecastCalculationResponse>;
 export type ForecastCalculationServiceCreateForecastCalculationResult =
 	AxiosResponse<WfmCreateForecastCalculationResponse>;
+export type ForecastCalculationServiceExecuteForecastCalculationResult =
+	AxiosResponse<WfmExecuteForecastCalculationResponse>;
 export type ForecastCalculationServiceDeleteForecastCalculationResult =
 	AxiosResponse<WfmDeleteForecastCalculationResponse>;
 export type ForecastCalculationServiceReadForecastCalculationResult =
 	AxiosResponse<WfmReadForecastCalculationResponse>;
-export type ForecastCalculationServiceExecuteForecastCalculationResult =
-	AxiosResponse<WfmExecuteForecastCalculationResponse>;
 export type ForecastCalculationServiceUpdateForecastCalculationResult =
 	AxiosResponse<WfmUpdateForecastCalculationResponse>;
 

@@ -33,7 +33,7 @@ export const // --- title start
 				AxiosResponse<WebitelImApiGatewayV1GetThreadPermissionsResponse>
 			> => {
 				return axiosInstance.get(
-					`/v1/threads/${threadId}/members/${memberId}/permissions`,
+					`/im/v1/threads/${threadId}/members/${memberId}/permissions`,
 					options,
 				);
 			};
@@ -49,7 +49,7 @@ export const // --- title start
 				AxiosResponse<WebitelImApiGatewayV1UpdateThreadPermissionsResponse>
 			> => {
 				return axiosInstance.patch(
-					`/v1/threads/${threadId}/members/${memberId}/permissions`,
+					`/im/v1/threads/${threadId}/members/${memberId}/permissions`,
 					undefined,
 					{
 						...options,

@@ -1,5 +1,5 @@
 import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
-import { FormatDateMode } from '../../../enums';
+import { FormatDateMode, UserStatus } from '../../../enums';
 import {
 	CreateAgentBody,
 	getAgentService,
@@ -63,6 +63,8 @@ const getAgentsList = async (params: ApiParams) => {
 			team_id: params.team_id ?? params.team,
 			skill_id: params.skill_id ?? params.skill,
 			not_supervisor: params.not_supervisor ?? params.is_not_supervisor,
+			user_deactivated:
+				params.user_status === UserStatus.Deactivated || undefined,
 		}),
 		sanitizeToWire(fieldsToSend),
 	]);
@@ -252,6 +254,7 @@ const getAgentStatusStatistics = async (params: ApiParams) => {
 		// the generated param is `status`; `agentStatus` is what the datalist store sends
 		agentStatus,
 		callNow,
+		userStatus,
 	} = applyTransform(params, [
 		merge(defaultParams),
 		merge(getDefaultGetParams()),
@@ -278,6 +281,7 @@ const getAgentStatusStatistics = async (params: ApiParams) => {
 			region_id: region,
 			supervisor_id: supervisor,
 			auditor_id: auditor,
+			user_deactivated: userStatus === UserStatus.Deactivated || undefined,
 		});
 		const { items, next } = applyTransform(response.data, [
 			snakeToCamel(),

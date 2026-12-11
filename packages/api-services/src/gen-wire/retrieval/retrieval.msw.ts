@@ -356,15 +356,6 @@ export const getSemanticSearchResponseMock = (
 				}),
 				undefined,
 			]),
-			url: faker.helpers.arrayElement([
-				faker.string.alpha({
-					length: {
-						min: 10,
-						max: 20,
-					},
-				}),
-				undefined,
-			]),
 		})),
 		undefined,
 	]),

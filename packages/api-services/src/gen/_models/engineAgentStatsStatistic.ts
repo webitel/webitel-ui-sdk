@@ -35,5 +35,6 @@ export interface EngineAgentStatsStatistic {
 	team?: EngineLookup;
 	transferred?: number;
 	user?: EngineLookup;
+	userDeactivated?: boolean;
 	utilization?: number;
 }

@@ -1,0 +1,9 @@
+:root {
+  --wt-widget-semantic-derived-accent-disabled: #BABFF7;
+  --wt-widget-semantic-derived-accent-hover: #0D1573;
+  --wt-widget-semantic-derived-accent-pressed: #0A115C;
+  --wt-widget-semantic-derived-accent-subtle: #E8EAFC;
+  --wt-widget-semantic-derived-on-accent: #FFFFFF;
+  --wt-widget-semantic-derived-on-primary: #0A0B0F;
+  --wt-widget-semantic-derived-on-secondary: #0A0B0F;
+}
