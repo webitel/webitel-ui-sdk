@@ -2,6 +2,7 @@ import JSZip from 'jszip';
 
 import { _wtUiLog } from '../../../scripts/logger';
 import type {
+	FilesExportResult,
 	UseFilesExportOptions,
 	UseFilesExportReturn,
 } from '../types/filesExport';
@@ -21,10 +22,16 @@ export const useFilesExport = (
 		reset: resetProgress,
 	} = useFilesExportProgress();
 
-	const fillZip = async (zip: JSZip, options: UseFilesExportOptions) => {
+	const fillZip = async (
+		zip: JSZip,
+		options: UseFilesExportOptions,
+	): Promise<FilesExportResult> => {
 		const { fetch, skipFilesWithError } = options;
 		let page = 1;
 		let hasNext = true;
+		let downloaded = 0;
+		let skipped = 0;
+		let lastError: unknown;
 		do {
 			const { items, next } = await fetch({
 				page,
@@ -35,6 +42,7 @@ export const useFilesExport = (
 					const file = await getFile(item, options);
 					const itemFilename = handleMimeType(item);
 					zip.file(itemFilename, file);
+					downloaded++;
 					updateDownloadStatus(downloadStatus.value.count + 1);
 				} catch (err) {
 					_wtUiLog.warn({
@@ -44,11 +52,21 @@ export const useFilesExport = (
 					if (!skipFilesWithError) {
 						throw err;
 					}
+					skipped++;
+					lastError = err;
 				}
 			}
 			hasNext = next;
 			page++;
 		} while (hasNext);
+
+		if (skipped && !downloaded) {
+			throw lastError;
+		}
+		return {
+			downloaded,
+			skipped,
+		};
 	};
 
 	const generateZip = (zip: JSZip): Promise<Blob> =>
@@ -68,9 +86,10 @@ export const useFilesExport = (
 		startProgress();
 		try {
 			const zip = new JSZip();
-			await fillZip(zip, options);
+			const result = await fillZip(zip, options);
 			const blob = await generateZip(zip);
-			saveZip(blob, options.filename);
+			saveZip(blob, options.filename ?? 'export');
+			return result;
 		} finally {
 			resetProgress();
 		}

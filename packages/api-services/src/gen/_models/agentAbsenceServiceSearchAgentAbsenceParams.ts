@@ -8,7 +8,8 @@
 export type AgentAbsenceServiceSearchAgentAbsenceParams = {
 	page?: number;
 	size?: number;
+	/**
+	 * +absent_at when absent.
+	 */
 	sort?: string;
-	fields?: string[];
-	filters?: string[];
 };

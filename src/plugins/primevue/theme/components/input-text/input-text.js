@@ -5,6 +5,11 @@ const inputText = {
 	colorScheme: InputTextScheme.colorScheme,
 
 	css: ({ dt }) => `
+		/* [Claude] truncate overflowing placeholder/value with ellipsis, same as select label */
+		.p-inputtext {
+				text-overflow: ellipsis;
+		}
+
 		.p-inputtext.p-invalid:enabled:hover {
       	border-color: ${dt('inputtext.invalidHoverBorderColor')};
     }

@@ -891,7 +891,7 @@ export const getMessageSendContactMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/messages/contact',
+		'*/im/v1/messages/contact',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -919,7 +919,7 @@ export const getMessageDeleteMessagesMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/messages/delete',
+		'*/im/v1/messages/delete',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -947,7 +947,7 @@ export const getMessageSendDocumentMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/messages/document',
+		'*/im/v1/messages/document',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -975,7 +975,7 @@ export const getMessageForwardMessagesMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/messages/forward',
+		'*/im/v1/messages/forward',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -1003,7 +1003,7 @@ export const getMessageSendInteractiveMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/messages/interactive',
+		'*/im/v1/messages/interactive',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -1031,7 +1031,7 @@ export const getMessageSendInteractiveCallbackMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/messages/interactive/:inReplyTo/callback',
+		'*/im/v1/messages/interactive/:inReplyTo/callback',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -1059,7 +1059,7 @@ export const getMessageSendInternalNoteMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/messages/internal',
+		'*/im/v1/messages/internal',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -1087,7 +1087,7 @@ export const getMessageSendLocationMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/messages/location',
+		'*/im/v1/messages/location',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -1115,7 +1115,7 @@ export const getMessageSendTextMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/messages/text',
+		'*/im/v1/messages/text',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -1143,7 +1143,7 @@ export const getMessageEditMessageMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.patch(
-		'*/v1/messages/:id',
+		'*/im/v1/messages/:id',
 		async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -1171,7 +1171,7 @@ export const getMessageRead2MockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/messages/:id/read',
+		'*/im/v1/messages/:id/read',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -1199,7 +1199,7 @@ export const getMessageSetReactionMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/messages/:messageId/reaction',
+		'*/im/v1/messages/:messageId/reaction',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -1227,7 +1227,7 @@ export const getMessageReadMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/threads/:threadId/read',
+		'*/im/v1/threads/:threadId/read',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -1255,7 +1255,7 @@ export const getMessageSendTypingMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/threads/:threadId/typing',
+		'*/im/v1/threads/:threadId/typing',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined

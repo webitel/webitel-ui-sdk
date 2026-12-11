@@ -12,6 +12,7 @@ import type {
 	ApiDeleteUsersResponse,
 	ApiGeneratePasswordRequest,
 	ApiGeneratePasswordResponse,
+	ApiGetPasswordSettingsRequest,
 	ApiGetPasswordSettingsResponse,
 	ApiGetUserWarningsResponse,
 	ApiInputUser,
@@ -26,7 +27,6 @@ import type {
 	CreateUserParams,
 	DeleteUsers2Params,
 	DeleteUsersParams,
-	ReadPasswordSettingsParams,
 	ReadUser2Params,
 	ReadUserParams,
 	SearchUsersParams,
@@ -125,16 +125,14 @@ export const // --- title start
 				);
 			};
 			const readPasswordSettings = (
-				params?: ReadPasswordSettingsParams,
+				apiGetPasswordSettingsRequest: ApiGetPasswordSettingsRequest,
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<ApiGetPasswordSettingsResponse>> => {
-				return axiosInstance.get(`/users/password/settings`, {
-					...options,
-					params: {
-						...params,
-						...options?.params,
-					},
-				});
+				return axiosInstance.post(
+					`/users/password/settings`,
+					apiGetPasswordSettingsRequest,
+					options,
+				);
 			};
 			const searchUsers2 = (
 				apiSearchUsersRequest: ApiSearchUsersRequest,

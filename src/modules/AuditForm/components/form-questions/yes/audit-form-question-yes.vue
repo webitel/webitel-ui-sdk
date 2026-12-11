@@ -13,12 +13,34 @@
         autoresize
         @update:model-value="updateQuestion({ path: 'description', value: $event })"
       />
+      <wt-checkbox
+        class="audit-form-question-yes-write__require-comment"
+        :label="t('webitelUI.auditForm.requireComment.label')"
+        :selected="questionModel.requireComment || false"
+        :disabled="readonly || questionModel.criticalViolation"
+        v-tooltip.bottom="criticalViolationHint"
+        @update:selected="updateQuestion({ path: 'requireComment', value: $event })"
+      />
     </div>
     <div
       v-else-if="mode === 'read'"
       class="audit-form-question-yes-read"
     >
+      <template v-if="questionModel.allowNa">
+        <wt-radio
+          :label="t('vocabulary.yes')"
+          :selected="answerModel?.score"
+          :value="1"
+          @update:selected="toggleYes(true)"
+        />
+        <wt-radio
+          :label="t('webitelUI.auditForm.allowNa.label')"
+          :selected="answerModel?.score"
+          value="na"
+        />
+      </template>
       <wt-checkbox
+        v-else
         :label="t('vocabulary.yes')"
         :selected="isYes"
         @update:selected="toggleYes"
@@ -36,6 +58,7 @@ import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import WtCheckbox from '../../../../../components/wt-checkbox/wt-checkbox.vue';
+import WtRadio from '../../../../../components/wt-radio/wt-radio.vue';
 import WtTextarea from '../../../../../components/wt-textarea/wt-textarea.vue';
 import updateObject from '../../../../../scripts/updateObject.js';
 
@@ -61,6 +84,12 @@ function updateQuestion({ path, value }: { path: string; value: unknown }) {
 	});
 }
 
+const criticalViolationHint = computed(() =>
+	questionModel.value.criticalViolation
+		? t('webitelUI.auditForm.requireComment.criticalViolationHint')
+		: null,
+);
+
 const isYes = computed(() => answerModel.value?.score === 1);
 
 function toggleYes(value: boolean | string[]) {
@@ -85,6 +114,12 @@ function toggleYes(value: boolean | string[]) {
   display: grid;
   grid-template-columns: 3fr 1fr;
   gap: var(--spacing-sm);
+
+  &__require-comment {
+    display: flex;
+    align-items: center;
+    padding-top: var(--spacing-md);
+  }
 }
 
 .audit-form-question-yes-read {

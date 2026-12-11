@@ -17,8 +17,13 @@ export type UseFilesExportOptions = {
 		items: ExportedItem[];
 		next: boolean;
 	}>;
-	filename: string;
+	filename?: string;
 	skipFilesWithError?: boolean;
+};
+
+export type FilesExportResult = {
+	downloaded: number;
+	skipped: number;
 };
 
 export type ExportedFileSource = Pick<
@@ -37,5 +42,5 @@ export type FilesExportProgressStatus = {
 };
 
 export type UseFilesExportReturn = {
-	exportFiles: (options?: UseFilesExportOptions) => Promise<void>;
+	exportFiles: (options?: UseFilesExportOptions) => Promise<FilesExportResult>;
 } & FilesExportProgressStatus;

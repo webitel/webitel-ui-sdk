@@ -21,6 +21,12 @@ export interface WebitelImApiGatewayV1SendDocumentRequest {
 	forwardOrigin?: WebitelImApiGatewayV1ForwardOriginInput;
 	replyToExternalId?: string;
 	replyToMessageId?: string;
+	/**
+	 * Id of a message of the caller that failed to reach a recipient, when this
+	 * send is its retry. The failed message is removed from the history in the
+	 * same transaction and announced deleted with replaced_by = the new id.
+	 */
+	retryOf?: string;
 	sendAs?: WebitelImApiGatewayV1PeerIdentity;
 	sendId?: string;
 	to?: WebitelImApiGatewayV1Peer;
