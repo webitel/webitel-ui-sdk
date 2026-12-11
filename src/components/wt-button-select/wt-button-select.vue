@@ -89,8 +89,14 @@ const toggleContextMenu = (toggle, e) => {
 .wt-button-select {
   display: inline-flex;
   position: relative;
-  align-items: center;
+  align-items: stretch;
   gap: var(--button-select-buttons-gap);
+}
+
+/* [Claude] Stretch the arrow button through the context-menu/popover wrappers to match the main button height */
+.wt-button-select .wt-context-menu,
+.wt-button-select .wt-context-menu > :deep(div) {
+  display: flex;
 }
 
 .wt-button-select__button {
