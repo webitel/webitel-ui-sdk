@@ -48,7 +48,9 @@ export type ThreadManagementSearchParams = {
 	 */
 	sort?: string;
 	/**
-	 * Page number (1-based).
+	 * Page number (1-based). Ignored when cursor is set.
+	 * Deprecated: offset pages skip a thread whenever an already returned one
+	 * leaves the result set (closed, transferred, read, snoozed); use cursor.
 	 */
 	page?: number;
 	/**
@@ -70,4 +72,13 @@ export type ThreadManagementSearchParams = {
 	 * Ignored when empty.
 	 */
 	exclude_tags?: string[];
+	/**
+	 * Unique identifier of the last thread of the previous page.
+	 */
+	'cursor.id'?: string;
+	/**
+	 * Sort value of that thread as returned in next_cursor. Unset when the
+	 * thread had no value for the sort field (e.g. no queue).
+	 */
+	'cursor.value'?: string;
 };

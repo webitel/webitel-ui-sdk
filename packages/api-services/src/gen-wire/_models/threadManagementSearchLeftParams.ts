@@ -28,7 +28,12 @@ export type ThreadManagementSearchLeftParams = {
 	 * Sorting field.
 	 * Optional "+" or "-" prefix indicates ascending or descending order.
 	 * Example: "-created_at", "subject"
-	 * Sort-only keys: "channel_name", "queue_name" (threads without a value sort last).
+	 * Each item is one membership period of the caller: "created_at" is when the caller
+	 * joined (Started at), "updated_at" is when they left (Ended at), "subject" is the
+	 * chat name as the caller saw it.
+	 * Sort-only keys: "channel_name", "queue_name" (threads without a value sort last),
+	 * "duration" (updated_at - created_at of the period).
+	 * Default: "-updated_at".
 	 */
 	sort?: string;
 	/**
@@ -40,4 +45,13 @@ export type ThreadManagementSearchLeftParams = {
 	 * Page number (1-based).
 	 */
 	page?: number;
+	/**
+	 * Filter by thread IDs (the real thread id, see Thread.thread_id).
+	 */
+	ids?: string[];
+	/**
+	 * Case-insensitive substring match against the chat name as the caller saw it
+	 * (Thread.subject in the response).
+	 */
+	q?: string;
 };

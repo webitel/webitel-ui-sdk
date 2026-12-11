@@ -26,6 +26,7 @@ import { getConnectionQuality } from './getConnectionQuality';
 import { getEndOfDay, getStartOfDay } from './getDefaultFilterDate';
 import { groupFilesByType } from './groupFilesByType';
 import isEmpty from './isEmpty';
+import { isSafeUrlScheme } from './isSafeUrlScheme';
 import { wtlog } from './logger';
 import {
 	isRelativeDatetimeValue,
@@ -36,6 +37,7 @@ import prettifyTime from './prettifyTime';
 import preventHiddenPageCallsDecorator from './preventHiddenPageCallsDecorator';
 import { reloadOnStaleChunk } from './reloadOnStaleChunk';
 import { saveAsJSON } from './saveAsJSON';
+import { onBeforeLogout, onSessionUser } from './sessionHooks';
 import {
 	getNextSortOrder,
 	queryToSortAdapter,
@@ -60,12 +62,15 @@ export {
 	groupFilesByType,
 	isEmpty,
 	isRelativeDatetimeValue,
+	isSafeUrlScheme,
 	kebabToCamel,
 	kebabToSnake,
 	normalizeToTimestamp,
 	objCamelToKebab,
 	objCamelToSnake,
 	objSnakeToCamel,
+	onBeforeLogout,
+	onSessionUser,
 	prettifyFileSize,
 	prettifyTime,
 	preventHiddenPageCallsDecorator,

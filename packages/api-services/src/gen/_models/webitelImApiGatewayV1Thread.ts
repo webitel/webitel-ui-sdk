@@ -57,6 +57,11 @@ export interface WebitelImApiGatewayV1Thread {
 	settings?: WebitelImApiGatewayV1ThreadSettings;
 	/** Thread subject or title. */
 	subject?: string;
+	/**
+	 * Thread identifier. Set by SearchLeft only, where id is the caller's
+	 * membership-period id and thread_id is the thread itself. Empty elsewhere: use id.
+	 */
+	threadId?: string;
 	/** Type of the thread. */
 	type?: WebitelImApiGatewayV1ThreadKind;
 	/**

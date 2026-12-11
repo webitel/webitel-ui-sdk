@@ -13,16 +13,22 @@ import type {
 	WfmCreateWorkingScheduleResponse,
 	WfmDeleteWorkingScheduleResponse,
 	WfmReadWorkingScheduleForecastResponse,
+	WfmReadWorkingSchedulePlannedResponse,
 	WfmReadWorkingScheduleResponse,
 	WfmSearchWorkingScheduleResponse,
 	WfmUpdateWorkingScheduleAddAgentsResponse,
+	WfmUpdateWorkingScheduleBlockOutsideActivityResponse,
 	WfmUpdateWorkingScheduleRemoveAgentResponse,
 	WfmUpdateWorkingScheduleResponse,
+	WfmUpdateWorkingScheduleStateResponse,
 	WorkingScheduleServiceReadWorkingScheduleForecastParams,
 	WorkingScheduleServiceReadWorkingScheduleParams,
+	WorkingScheduleServiceReadWorkingSchedulePlannedParams,
 	WorkingScheduleServiceSearchWorkingScheduleParams,
 	WorkingScheduleServiceUpdateWorkingScheduleAddAgentsBody,
+	WorkingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityBody,
 	WorkingScheduleServiceUpdateWorkingScheduleBody,
+	WorkingScheduleServiceUpdateWorkingScheduleStateBody,
 } from '../_models';
 
 // --- header start
@@ -33,6 +39,9 @@ export const // --- title start
 		// --- title end
 		(axiosInstance: AxiosInstance = axios) => {
 			// --- header end
+			/**
+			 * @summary Searches schedules, each with its number of agents.
+			 */
 			const workingScheduleServiceSearchWorkingSchedule = (
 				params?: WorkingScheduleServiceSearchWorkingScheduleParams,
 				options?: AxiosRequestConfig,
@@ -45,6 +54,10 @@ export const // --- title start
 					},
 				});
 			};
+			/**
+ * @summary A new schedule is always a draft, whatever state the request carries. It gets every agent
+of the team the user has access to; agents who join the team later are added by hand.
+ */
 			const workingScheduleServiceCreateWorkingSchedule = (
 				wfmCreateWorkingScheduleRequest: WfmCreateWorkingScheduleRequest,
 				options?: AxiosRequestConfig,
@@ -55,6 +68,10 @@ export const // --- title start
 					options,
 				);
 			};
+			/**
+ * @summary Deletes the schedule with its shifts, pauses and skills; absences stay. An active schedule
+refuses with storage.working_schedule.active until its state changes.
+ */
 			const workingScheduleServiceDeleteWorkingSchedule = (
 				id: string,
 				options?: AxiosRequestConfig,
@@ -77,6 +94,10 @@ export const // --- title start
 					},
 				});
 			};
+			/**
+ * @summary Adds agents from any team, each once: an agent already in the schedule is skipped. The
+response lists the added ones, with names.
+ */
 			const workingScheduleServiceUpdateWorkingScheduleAddAgents = (
 				id: string,
 				workingScheduleServiceUpdateWorkingScheduleAddAgentsBody: WorkingScheduleServiceUpdateWorkingScheduleAddAgentsBody,
@@ -88,6 +109,9 @@ export const // --- title start
 					options,
 				);
 			};
+			/**
+			 * @summary Removes an agent with their shifts in this schedule; absences stay.
+			 */
 			const workingScheduleServiceUpdateWorkingScheduleRemoveAgent = (
 				id: string,
 				agentId: string,
@@ -100,6 +124,32 @@ export const // --- title start
 					options,
 				);
 			};
+			/**
+ * Refusals: storage.working_schedule.archived; storage.working_schedule.version_conflict
+ * (409) - the header changed since the read.
+ * @summary Switches blocking outside a shift on or off in a draft, pending or active schedule, with the
+etag from a read; the response carries the schedule with the new etag. After creation it is
+the only way to change it. Switched on in an active schedule, it also takes agents who are
+online outside their shift offline.
+ */
+			const workingScheduleServiceUpdateWorkingScheduleBlockOutsideActivity = (
+				id: string,
+				workingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityBody: WorkingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityBody,
+				options?: AxiosRequestConfig,
+			): Promise<
+				AxiosResponse<WfmUpdateWorkingScheduleBlockOutsideActivityResponse>
+			> => {
+				return axiosInstance.patch(
+					`/wfm/lookups/working_schedules/${id}/block_outside_activity`,
+					workingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityBody,
+					options,
+				);
+			};
+			/**
+ * @summary How many agents each hour of a period needs, from the forecast procedure of the team. The
+procedure runs on every call and nothing is stored, so edits of the schedule do not change
+the result. A team without a forecast calculation gets no hours.
+ */
 			const workingScheduleServiceReadWorkingScheduleForecast = (
 				id: string,
 				params?: WorkingScheduleServiceReadWorkingScheduleForecastParams,
@@ -116,6 +166,63 @@ export const // --- title start
 					},
 				);
 			};
+			/**
+ * @summary How many agents are on a shift and not on a pause, per 15 minutes and per day. It reads
+only the schedule, so every edit of it changes the result.
+ */
+			const workingScheduleServiceReadWorkingSchedulePlanned = (
+				id: string,
+				params?: WorkingScheduleServiceReadWorkingSchedulePlannedParams,
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<WfmReadWorkingSchedulePlannedResponse>> => {
+				return axiosInstance.get(
+					`/wfm/lookups/working_schedules/${id}/planned`,
+					{
+						...options,
+						params: {
+							...params,
+							...options?.params,
+						},
+					},
+				);
+			};
+			/**
+ * Moving to pending or active needs an answer about unplanned days: dates of the period where
+ * an agent of the schedule has neither a shift nor an absence. Without fill_days_off the call
+ * refuses with storage.working_schedule.unplanned_days and the number of days. The days off
+ * are written in the same transaction, as absences.
+ *
+ * Moving to active first checks the rules and refuses with
+ * storage.working_schedule.activation_refused and violations:
+ * storage.working_schedule.team_active - the team has another active schedule on overlapping
+ * dates; storage.shift.locked_date or storage.shift.overlap - an agent works in another active
+ * schedule on the same date or at the same time. storage.working_schedule.version_conflict
+ * (409) - the header changed since the read.
+ * @summary Moves the schedule to another state, in any order but out of archived, with the etag from
+a read; the response carries the schedule with the new etag.
+ */
+			const workingScheduleServiceUpdateWorkingScheduleState = (
+				id: string,
+				workingScheduleServiceUpdateWorkingScheduleStateBody: WorkingScheduleServiceUpdateWorkingScheduleStateBody,
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<WfmUpdateWorkingScheduleStateResponse>> => {
+				return axiosInstance.patch(
+					`/wfm/lookups/working_schedules/${id}/state`,
+					workingScheduleServiceUpdateWorkingScheduleStateBody,
+					options,
+				);
+			};
+			/**
+ * Refusals: service.working_schedule.state - not a draft;
+ * storage.working_schedule.version_conflict (409) - the header changed since the read.
+ * @summary Updates the header of a draft schedule, with the etag from a read; the response carries the
+new etag. A change of the team rebuilds the schedule: every shift is deleted and the agents
+become the new team's agents the user has access to, so agents added by hand leave too. A
+change of the calendar deletes every shift; a change of the dates deletes the shifts whose
+working date falls outside the new period. The time scale, the name and Special time skills
+keep the shifts. block_outside_activity is ignored: only
+UpdateWorkingScheduleBlockOutsideActivity changes it.
+ */
 			const workingScheduleServiceUpdateWorkingSchedule = (
 				itemId: string,
 				workingScheduleServiceUpdateWorkingScheduleBody: WorkingScheduleServiceUpdateWorkingScheduleBody,
@@ -136,7 +243,10 @@ export const // --- title start
 				workingScheduleServiceReadWorkingSchedule,
 				workingScheduleServiceUpdateWorkingScheduleAddAgents,
 				workingScheduleServiceUpdateWorkingScheduleRemoveAgent,
+				workingScheduleServiceUpdateWorkingScheduleBlockOutsideActivity,
 				workingScheduleServiceReadWorkingScheduleForecast,
+				workingScheduleServiceReadWorkingSchedulePlanned,
+				workingScheduleServiceUpdateWorkingScheduleState,
 				workingScheduleServiceUpdateWorkingSchedule,
 			};
 		};
@@ -152,8 +262,14 @@ export type WorkingScheduleServiceUpdateWorkingScheduleAddAgentsResult =
 	AxiosResponse<WfmUpdateWorkingScheduleAddAgentsResponse>;
 export type WorkingScheduleServiceUpdateWorkingScheduleRemoveAgentResult =
 	AxiosResponse<WfmUpdateWorkingScheduleRemoveAgentResponse>;
+export type WorkingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityResult =
+	AxiosResponse<WfmUpdateWorkingScheduleBlockOutsideActivityResponse>;
 export type WorkingScheduleServiceReadWorkingScheduleForecastResult =
 	AxiosResponse<WfmReadWorkingScheduleForecastResponse>;
+export type WorkingScheduleServiceReadWorkingSchedulePlannedResult =
+	AxiosResponse<WfmReadWorkingSchedulePlannedResponse>;
+export type WorkingScheduleServiceUpdateWorkingScheduleStateResult =
+	AxiosResponse<WfmUpdateWorkingScheduleStateResponse>;
 export type WorkingScheduleServiceUpdateWorkingScheduleResult =
 	AxiosResponse<WfmUpdateWorkingScheduleResponse>;
 

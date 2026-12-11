@@ -6,9 +6,17 @@
  */
 import type { WfmAgentWorkingSchedule } from './wfmAgentWorkingSchedule';
 import type { WfmHoliday } from './wfmHoliday';
+import type { WfmScheduleCalendar } from './wfmScheduleCalendar';
 
 export interface WfmSearchAgentsWorkingScheduleResponse {
+	/**
+	 * The calendar of the schedule, to tell working days from days off and to show
+	 * times in its zone.
+	 */
+	calendar?: WfmScheduleCalendar;
 	holidays?: WfmHoliday[];
 	items?: WfmAgentWorkingSchedule[];
+	next?: boolean;
+	/** Agents that match the filters, on all pages; 0 on a page past the last one. */
 	total?: string;
 }

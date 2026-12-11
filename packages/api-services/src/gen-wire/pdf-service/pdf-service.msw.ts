@@ -10,6 +10,7 @@ import { HttpResponse, http } from 'msw';
 import type {
 	DownloadCallArchive200,
 	DownloadCallScreenrecordingArchive200,
+	DownloadPdfArchive200,
 	DownloadScreenrecordingArchive200,
 	DownloadScreenshotArchive200,
 	WebitelMediaExporterDeleteExportResponse,
@@ -17,6 +18,66 @@ import type {
 	WebitelMediaExporterListExportsResponse,
 } from '../_models';
 import { WebitelMediaExporterExportStatus } from '../_models';
+
+export const getDownloadPdfArchiveResponseMock = (
+	overrideResponse: Partial<Extract<DownloadPdfArchive200, object>> = {},
+): DownloadPdfArchive200 => ({
+	error: faker.helpers.arrayElement([
+		{
+			code: faker.helpers.arrayElement([
+				faker.number.int(),
+				undefined,
+			]),
+			details: faker.helpers.arrayElement([
+				Array.from(
+					{
+						length: faker.number.int({
+							min: 1,
+							max: 10,
+						}),
+					},
+					(_, i) => i + 1,
+				).map(() => ({
+					'@type': faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				})),
+				undefined,
+			]),
+			message: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+		},
+		undefined,
+	]),
+	result: faker.helpers.arrayElement([
+		{
+			data: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+		},
+		undefined,
+	]),
+	...overrideResponse,
+});
 
 export const getDownloadScreenrecordingArchiveResponseMock = (
 	overrideResponse: Partial<
@@ -589,6 +650,32 @@ export const getDeleteExportResponseMock = (
 	...overrideResponse,
 });
 
+export const getDownloadPdfArchiveMockHandler = (
+	overrideResponse?:
+		| DownloadPdfArchive200
+		| ((
+				info: Parameters<Parameters<typeof http.get>[1]>[0],
+		  ) => Promise<DownloadPdfArchive200> | DownloadPdfArchive200),
+	options?: RequestHandlerOptions,
+) => {
+	return http.get(
+		'*/agents/:agentId/exports/archive/pdfs',
+		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+			return HttpResponse.json(
+				overrideResponse !== undefined
+					? typeof overrideResponse === 'function'
+						? await overrideResponse(info)
+						: overrideResponse
+					: getDownloadPdfArchiveResponseMock(),
+				{
+					status: 200,
+				},
+			);
+		},
+		options,
+	);
+};
+
 export const getDownloadScreenrecordingArchiveMockHandler = (
 	overrideResponse?:
 		| DownloadScreenrecordingArchive200
@@ -839,6 +926,7 @@ export const getDeleteExportMockHandler = (
 	);
 };
 export const getPdfServiceMock = () => [
+	getDownloadPdfArchiveMockHandler(),
 	getDownloadScreenrecordingArchiveMockHandler(),
 	getDownloadScreenshotArchiveMockHandler(),
 	getListScreenrecordingExportsMockHandler(),
