@@ -13,7 +13,7 @@ import {
 	snakeToCamel,
 	starToSearch,
 } from '../../transformers';
-import type { ApiParams } from '../_shared/types';
+import type { ApiParams, GetItemParams } from '../_shared/types';
 
 const getScorecardsList = async (params: ApiParams) => {
 	const requestParams = applyTransform(params, [
@@ -47,6 +47,19 @@ const getScorecardsList = async (params: ApiParams) => {
 	}
 };
 
+const getScorecard = async ({ itemId: id }: GetItemParams) => {
+	try {
+		const response = await getScorecardService().readScorecard(String(id));
+		return applyTransform(response.data, [
+			snakeToCamel(),
+		]);
+	} catch (err) {
+		throw applyTransform(err, [
+			notify,
+		]);
+	}
+};
+
 const getScorecardsLookup = (params: ApiParams) =>
 	getScorecardsList({
 		...params,
@@ -58,5 +71,6 @@ const getScorecardsLookup = (params: ApiParams) =>
 
 export const ScorecardsAPI = {
 	getList: getScorecardsList,
+	get: getScorecard,
 	getLookup: getScorecardsLookup,
 };
