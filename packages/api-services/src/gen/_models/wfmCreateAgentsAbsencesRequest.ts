@@ -8,5 +8,7 @@ import type { CreateAgentsAbsencesRequestabsentType } from './createAgentsAbsenc
 
 export interface WfmCreateAgentsAbsencesRequest {
 	agentIds?: string[];
+	/** As in CreateAgentAbsenceRequest. */
+	deleteShifts?: boolean;
 	items?: CreateAgentsAbsencesRequestabsentType[];
 }

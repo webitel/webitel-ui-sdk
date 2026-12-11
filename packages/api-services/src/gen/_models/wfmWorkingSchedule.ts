@@ -9,6 +9,10 @@ import type { WfmWorkingScheduleState } from './wfmWorkingScheduleState';
 
 export interface WfmWorkingSchedule {
 	agents?: WfmLookupEntity[];
+	/**
+	 * Off by default. Set on creation; afterwards only UpdateWorkingScheduleBlockOutsideActivity
+	 * changes it.
+	 */
 	blockOutsideActivity?: boolean;
 	calendar?: WfmLookupEntity;
 	createdAt?: string;
@@ -16,11 +20,27 @@ export interface WfmWorkingSchedule {
 	domainId?: string;
 	endDateAt?: string;
 	endTimeAt?: string;
+	/**
+	 * Version of the row, returned by every read. UpdateWorkingSchedule, UpdateWorkingScheduleState
+	 * and UpdateWorkingScheduleBlockOutsideActivity require it and refuse with
+	 * storage.working_schedule.version_conflict (409) when the schedule has changed since.
+	 */
+	etag?: string;
+	/** Special time skills; the shape may change to a skill group. */
 	extraSkills?: WfmLookupEntity[];
 	id?: string;
 	name?: string;
+	/**
+	 * The first and the last day of the schedule, dates as in DateRange: 00:00 UTC of the
+	 * day, epoch milliseconds.
+	 */
 	startDateAt?: string;
+	/**
+	 * The time scale of the schedule, minutes from midnight in the zone of its calendar. Both
+	 * absent mean 24 hours; an end before the start crosses midnight. It does not limit shifts.
+	 */
 	startTimeAt?: string;
+	/** Set by the server: a new schedule is a draft, and only UpdateWorkingScheduleState changes it. */
 	state?: WfmWorkingScheduleState;
 	team?: WfmLookupEntity;
 	totalAgents?: string;

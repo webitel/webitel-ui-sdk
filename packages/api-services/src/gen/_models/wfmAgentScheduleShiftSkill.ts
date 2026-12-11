@@ -6,8 +6,11 @@
  */
 import type { WfmLookupEntity } from './wfmLookupEntity';
 
+/**
+ * AgentScheduleShiftSkill switches a skill the agent already has on or off for the time
+ * of the shift, with the agent's own capacity (WFM-114).
+ */
 export interface WfmAgentScheduleShiftSkill {
-	capacity?: string;
 	enabled?: boolean;
 	skill?: WfmLookupEntity;
 }
