@@ -1,5 +1,6 @@
 <template>
   <wt-input-text
+    ref="inputText"
     :model-value="value"
     :placeholder="placeholder || $t('webitelUI.searchBar.placeholder')"
     :invalid="invalid"
@@ -8,6 +9,7 @@
 		:v="v"
 		:custom-validators="customValidators"
     @update:model-value="handleInput"
+    @keydown="handleKeydown"
     @keyup="handleKeyup"
     @focus="emit('focus', $event)"
   >
@@ -23,9 +25,9 @@
         <wt-icon-btn
           v-if="value"
           :color="invalidColorProvider"
+          :icon="resetIcon"
           class="wt-search-bar__reset-icon-btn"
-          icon="close"
-          @click="handleInput('')"
+          @click="reset"
         />
         <wt-hint
           v-if="hint"
@@ -71,7 +73,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, type PropType, toRefs } from 'vue';
+import { computed, type PropType, ref, toRefs } from 'vue';
 
 export interface SearchMode {
 	value?: string;
@@ -107,6 +109,13 @@ const props = defineProps({
 	hint: {
 		type: String,
 		description: 'Adds hint icon + tooltip with text, passed as "hint" prop',
+	},
+	/**
+	 * icon of the reset (close) button
+	 */
+	resetIcon: {
+		type: String,
+		default: 'close',
 	},
 	searchMode: {
 		type: [
@@ -165,7 +174,15 @@ const emit = defineEmits<{
 	focus: [
 		FocusEvent,
 	];
+	/**
+	 * the reset (close) button cleared the value
+	 */
+	reset: [];
 }>();
+
+const inputText = ref<{
+	focus: () => void;
+} | null>(null);
 
 const { v, customValidators } = toRefs(props);
 
@@ -191,20 +208,56 @@ function handleInput(value: string) {
 	search(value);
 }
 
+/**
+ * Clears the value and searches at once, replacing a pending debounced search
+ */
+function clearAndSearch() {
+	handleInput('');
+	search.flush();
+}
+
+/*
+ * The key listeners reach wt-input-text through $attrs, which puts them on both
+ * the input and its root, so they also get key presses on the suffix buttons.
+ */
+
+function handleKeydown(event: KeyboardEvent) {
+	if (event.key !== 'Escape') return;
+	if (!(event.target instanceof HTMLInputElement)) return;
+	/* the root's listener runs second for the same press; a held key repeats */
+	if (event.defaultPrevented || event.repeat) return;
+
+	clearAndSearch();
+	event.preventDefault();
+}
+
 function handleKeyup(event: KeyboardEvent) {
-	if (event.key === 'Enter') {
-		search((event.target as HTMLInputElement).value);
-		event.preventDefault();
-	} else if (event.key === 'Esc') {
-		handleInput('');
-		event.preventDefault();
-	}
+	if (event.key !== 'Enter') return;
+	if (!(event.target instanceof HTMLInputElement)) return;
+
+	search(event.target.value);
+	search.flush();
+	event.preventDefault();
 }
 
 function updateSearchMode({ option }: { option: SearchMode }) {
 	emit('update:search-mode', option);
 	emit('change:search-mode', option);
 }
+
+function reset() {
+	clearAndSearch();
+	emit('reset');
+}
+
+defineExpose({
+	focus: () => inputText.value?.focus(),
+	/**
+	 * Clears the value the same way the reset button does: an empty `search`
+	 * is emitted at once, replacing a pending debounced one.
+	 */
+	clear: clearAndSearch,
+});
 </script>
 
 <style scoped>

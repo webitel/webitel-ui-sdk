@@ -1,5 +1,6 @@
 import { flushPromises } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 
 import { message, operator, thread } from '../../../scripts/__tests__/fixtures';
 import { ChatThreadMode } from '../../../types';
@@ -104,6 +105,32 @@ describe('ChatThread', () => {
 		});
 		await wrapper.find('textarea').setValue('per-thread');
 		expect(onUpdateDraft).toHaveBeenLastCalledWith('per-thread');
+	});
+
+	it('clears the composer draft on clear()', async () => {
+		const wrapper = setup();
+		await wrapper.find('textarea').setValue('half-written');
+		wrapper.vm.clear();
+		await nextTick();
+		expect(wrapper.find('textarea').element.value).toBe('');
+	});
+
+	it('reports the cleared draft to a v-model:draft on clear()', async () => {
+		const onUpdateDraft = vi.fn();
+		const wrapper = setup({
+			draft: 'from app',
+			'onUpdate:draft': onUpdateDraft,
+		});
+		wrapper.vm.clear();
+		expect(onUpdateDraft).toHaveBeenLastCalledWith('');
+	});
+
+	it('does nothing on clear() without a composer', () => {
+		const wrapper = setup({
+			mode: ChatThreadMode.Readonly,
+		});
+		expect(() => wrapper.vm.clear()).not.toThrow();
+		expect(wrapper.find('.chat-composer').exists()).toBe(false);
 	});
 
 	it('forwards the actions slot to the composer', () => {
