@@ -134,6 +134,14 @@ function insertText(text: string) {
 	insertTextAtCursor(el, text);
 }
 
+/**
+ * Empties the draft and leaves the focus where it is.
+ * Not undoable: Ctrl+Z does not bring the text back.
+ */
+function clear() {
+	draft.value = '';
+}
+
 async function send() {
 	if (!props.onSend || isLocked.value || !canSend.value) return;
 
@@ -175,6 +183,7 @@ const slotProps = computed<ChatComposerSlotProps>(() => ({
 defineExpose({
 	focus,
 	insertText,
+	clear,
 });
 </script>
 

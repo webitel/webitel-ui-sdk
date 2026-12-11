@@ -718,6 +718,10 @@ export const getSearchAuditRateResponseMock = (
 				},
 				undefined,
 			]),
+			rated_user_deactivated: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
+				undefined,
+			]),
 			score_optional: faker.helpers.arrayElement([
 				faker.number.float({
 					fractionDigits: 2,
@@ -1877,6 +1881,10 @@ export const getCreateAuditFormRateResponseMock = (
 		},
 		undefined,
 	]),
+	rated_user_deactivated: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
+		undefined,
+	]),
 	score_optional: faker.helpers.arrayElement([
 		faker.number.float({
 			fractionDigits: 2,
@@ -2187,6 +2195,10 @@ export const getDeleteAuditRateResponseMock = (
 				undefined,
 			]),
 		},
+		undefined,
+	]),
+	rated_user_deactivated: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
 		undefined,
 	]),
 	score_optional: faker.helpers.arrayElement([
@@ -2501,6 +2513,10 @@ export const getReadAuditRateResponseMock = (
 		},
 		undefined,
 	]),
+	rated_user_deactivated: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
+		undefined,
+	]),
 	score_optional: faker.helpers.arrayElement([
 		faker.number.float({
 			fractionDigits: 2,
@@ -2811,6 +2827,10 @@ export const getUpdateAuditRateResponseMock = (
 				undefined,
 			]),
 		},
+		undefined,
+	]),
+	rated_user_deactivated: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
 		undefined,
 	]),
 	score_optional: faker.helpers.arrayElement([

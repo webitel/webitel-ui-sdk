@@ -7,5 +7,8 @@
 
 export type WorkingScheduleServiceReadWorkingScheduleForecastParams = {
 	'date.from'?: string;
+	/**
+	 * The last day, included.
+	 */
 	'date.to'?: string;
 };

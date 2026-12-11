@@ -110,20 +110,21 @@ const handleSwitcherClick = () => {
 
 <style  scoped>
 .wt-switcher {
-position: relative;
+  position: relative;
   box-sizing: border-box;
   width: fit-content;
   display: flex;
   align-items: center;
   cursor: pointer;
+  gap: var(--spacing-xs);
 }
 
 .wt-switcher.wt-switcher--label-left {
-flex-direction: row-reverse;
+  flex-direction: row-reverse;
 }
 
 .wt-label {
-font-family: 'Montserrat', monospace;
+  font-family: 'Montserrat', monospace;
   font-size: 12px;
   font-weight: 500;
   line-height: 20px;
@@ -131,7 +132,7 @@ font-family: 'Montserrat', monospace;
 }
 
 .wt-switcher__label {
-user-select: none;
+  user-select: none;
   transition: var(--transition);
   .wt-switcher--label-left .wt-label {
     margin-left: 0;
