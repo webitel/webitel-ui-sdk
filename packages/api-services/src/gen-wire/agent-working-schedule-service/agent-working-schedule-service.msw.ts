@@ -9,9 +9,11 @@ import type { RequestHandlerOptions } from 'msw';
 import { HttpResponse, http } from 'msw';
 import type {
 	WfmCreateAgentsWorkingScheduleShiftsResponse,
+	WfmDeleteAgentWorkingScheduleShiftResponse,
 	WfmSearchAgentsWorkingScheduleResponse,
+	WfmUpdateAgentWorkingScheduleShiftResponse,
 } from '../_models';
-import { WfmAbsenceType } from '../_models';
+import { WfmAbsenceType, WfmShiftSource } from '../_models';
 
 export const getAgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseMock =
 	(
@@ -19,6 +21,48 @@ export const getAgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseMo
 			Extract<WfmSearchAgentsWorkingScheduleResponse, object>
 		> = {},
 	): WfmSearchAgentsWorkingScheduleResponse => ({
+		calendar: faker.helpers.arrayElement([
+			{
+				time_zone: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				week: faker.helpers.arrayElement([
+					{
+						[faker.string.alphanumeric(5)]: {
+							ranges: faker.helpers.arrayElement([
+								Array.from(
+									{
+										length: faker.number.int({
+											min: 1,
+											max: 10,
+										}),
+									},
+									(_, i) => i + 1,
+								).map(() => ({
+									end: faker.helpers.arrayElement([
+										faker.number.int(),
+										undefined,
+									]),
+									start: faker.helpers.arrayElement([
+										faker.number.int(),
+										undefined,
+									]),
+								})),
+								undefined,
+							]),
+						},
+					},
+					undefined,
+				]),
+			},
+			undefined,
+		]),
 		holidays: faker.helpers.arrayElement([
 			Array.from(
 				{
@@ -97,6 +141,15 @@ export const getAgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseMo
 							faker.helpers.arrayElement(Object.values(WfmAbsenceType)),
 							undefined,
 						]),
+						absence_id: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
 						date: faker.helpers.arrayElement([
 							faker.string.alpha({
 								length: {
@@ -110,8 +163,16 @@ export const getAgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseMo
 							faker.datatype.boolean(),
 							undefined,
 						]),
-						shift: faker.helpers.arrayElement([
-							{
+						shifts: faker.helpers.arrayElement([
+							Array.from(
+								{
+									length: faker.number.int({
+										min: 1,
+										max: 10,
+									}),
+								},
+								(_, i) => i + 1,
+							).map(() => ({
 								created_at: faker.helpers.arrayElement([
 									faker.string.alpha({
 										length: {
@@ -153,7 +214,16 @@ export const getAgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseMo
 									}),
 									undefined,
 								]),
-								end: faker.helpers.arrayElement([
+								end_at: faker.helpers.arrayElement([
+									faker.string.alpha({
+										length: {
+											min: 10,
+											max: 20,
+										},
+									}),
+									undefined,
+								]),
+								etag: faker.helpers.arrayElement([
 									faker.string.alpha({
 										length: {
 											min: 10,
@@ -245,7 +315,7 @@ export const getAgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseMo
 											}),
 											undefined,
 										]),
-										end: faker.helpers.arrayElement([
+										end_at: faker.helpers.arrayElement([
 											faker.string.alpha({
 												length: {
 													min: 10,
@@ -263,7 +333,7 @@ export const getAgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseMo
 											}),
 											undefined,
 										]),
-										start: faker.helpers.arrayElement([
+										start_at: faker.helpers.arrayElement([
 											faker.string.alpha({
 												length: {
 													min: 10,
@@ -307,6 +377,15 @@ export const getAgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseMo
 									})),
 									undefined,
 								]),
+								planner_run_id: faker.helpers.arrayElement([
+									faker.string.alpha({
+										length: {
+											min: 10,
+											max: 20,
+										},
+									}),
+									undefined,
+								]),
 								skills: faker.helpers.arrayElement([
 									Array.from(
 										{
@@ -317,15 +396,6 @@ export const getAgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseMo
 										},
 										(_, i) => i + 1,
 									).map(() => ({
-										capacity: faker.helpers.arrayElement([
-											faker.string.alpha({
-												length: {
-													min: 10,
-													max: 20,
-												},
-											}),
-											undefined,
-										]),
 										enabled: faker.helpers.arrayElement([
 											faker.datatype.boolean(),
 											undefined,
@@ -356,7 +426,11 @@ export const getAgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseMo
 									})),
 									undefined,
 								]),
-								start: faker.helpers.arrayElement([
+								source: faker.helpers.arrayElement([
+									faker.helpers.arrayElement(Object.values(WfmShiftSource)),
+									undefined,
+								]),
+								start_at: faker.helpers.arrayElement([
 									faker.string.alpha({
 										length: {
 											min: 10,
@@ -397,13 +471,26 @@ export const getAgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseMo
 									},
 									undefined,
 								]),
-							},
+								working_date: faker.helpers.arrayElement([
+									faker.string.alpha({
+										length: {
+											min: 10,
+											max: 20,
+										},
+									}),
+									undefined,
+								]),
+							})),
 							undefined,
 						]),
 					})),
 					undefined,
 				]),
 			})),
+			undefined,
+		]),
+		next: faker.helpers.arrayElement([
+			faker.datatype.boolean(),
 			undefined,
 		]),
 		total: faker.helpers.arrayElement([
@@ -471,6 +558,15 @@ export const getAgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResp
 							faker.helpers.arrayElement(Object.values(WfmAbsenceType)),
 							undefined,
 						]),
+						absence_id: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
 						date: faker.helpers.arrayElement([
 							faker.string.alpha({
 								length: {
@@ -484,8 +580,16 @@ export const getAgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResp
 							faker.datatype.boolean(),
 							undefined,
 						]),
-						shift: faker.helpers.arrayElement([
-							{
+						shifts: faker.helpers.arrayElement([
+							Array.from(
+								{
+									length: faker.number.int({
+										min: 1,
+										max: 10,
+									}),
+								},
+								(_, i) => i + 1,
+							).map(() => ({
 								created_at: faker.helpers.arrayElement([
 									faker.string.alpha({
 										length: {
@@ -527,7 +631,16 @@ export const getAgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResp
 									}),
 									undefined,
 								]),
-								end: faker.helpers.arrayElement([
+								end_at: faker.helpers.arrayElement([
+									faker.string.alpha({
+										length: {
+											min: 10,
+											max: 20,
+										},
+									}),
+									undefined,
+								]),
+								etag: faker.helpers.arrayElement([
 									faker.string.alpha({
 										length: {
 											min: 10,
@@ -619,7 +732,7 @@ export const getAgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResp
 											}),
 											undefined,
 										]),
-										end: faker.helpers.arrayElement([
+										end_at: faker.helpers.arrayElement([
 											faker.string.alpha({
 												length: {
 													min: 10,
@@ -637,7 +750,7 @@ export const getAgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResp
 											}),
 											undefined,
 										]),
-										start: faker.helpers.arrayElement([
+										start_at: faker.helpers.arrayElement([
 											faker.string.alpha({
 												length: {
 													min: 10,
@@ -681,6 +794,15 @@ export const getAgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResp
 									})),
 									undefined,
 								]),
+								planner_run_id: faker.helpers.arrayElement([
+									faker.string.alpha({
+										length: {
+											min: 10,
+											max: 20,
+										},
+									}),
+									undefined,
+								]),
 								skills: faker.helpers.arrayElement([
 									Array.from(
 										{
@@ -691,15 +813,6 @@ export const getAgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResp
 										},
 										(_, i) => i + 1,
 									).map(() => ({
-										capacity: faker.helpers.arrayElement([
-											faker.string.alpha({
-												length: {
-													min: 10,
-													max: 20,
-												},
-											}),
-											undefined,
-										]),
 										enabled: faker.helpers.arrayElement([
 											faker.datatype.boolean(),
 											undefined,
@@ -730,7 +843,11 @@ export const getAgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResp
 									})),
 									undefined,
 								]),
-								start: faker.helpers.arrayElement([
+								source: faker.helpers.arrayElement([
+									faker.helpers.arrayElement(Object.values(WfmShiftSource)),
+									undefined,
+								]),
+								start_at: faker.helpers.arrayElement([
 									faker.string.alpha({
 										length: {
 											min: 10,
@@ -771,13 +888,465 @@ export const getAgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResp
 									},
 									undefined,
 								]),
-							},
+								working_date: faker.helpers.arrayElement([
+									faker.string.alpha({
+										length: {
+											min: 10,
+											max: 20,
+										},
+									}),
+									undefined,
+								]),
+							})),
 							undefined,
 						]),
 					})),
 					undefined,
 				]),
 			})),
+			undefined,
+		]),
+		skipped: faker.helpers.arrayElement([
+			Array.from(
+				{
+					length: faker.number.int({
+						min: 1,
+						max: 10,
+					}),
+				},
+				(_, i) => i + 1,
+			).map(() => ({
+				agent: faker.helpers.arrayElement([
+					{
+						id: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						name: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+					},
+					undefined,
+				]),
+				date: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				end_at: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				reason: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				schedule: faker.helpers.arrayElement([
+					{
+						id: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						name: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+					},
+					undefined,
+				]),
+				shift_id: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				start_at: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+			})),
+			undefined,
+		]),
+		...overrideResponse,
+	});
+
+export const getAgentWorkingScheduleServiceDeleteAgentWorkingScheduleShiftResponseMock =
+	(
+		overrideResponse: Partial<
+			Extract<WfmDeleteAgentWorkingScheduleShiftResponse, object>
+		> = {},
+	): WfmDeleteAgentWorkingScheduleShiftResponse => ({
+		id: faker.helpers.arrayElement([
+			faker.string.alpha({
+				length: {
+					min: 10,
+					max: 20,
+				},
+			}),
+			undefined,
+		]),
+		...overrideResponse,
+	});
+
+export const getAgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftResponseMock =
+	(
+		overrideResponse: Partial<
+			Extract<WfmUpdateAgentWorkingScheduleShiftResponse, object>
+		> = {},
+	): WfmUpdateAgentWorkingScheduleShiftResponse => ({
+		shift: faker.helpers.arrayElement([
+			{
+				created_at: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				created_by: faker.helpers.arrayElement([
+					{
+						id: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						name: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+					},
+					undefined,
+				]),
+				domain_id: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				end_at: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				etag: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				id: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				pauses: faker.helpers.arrayElement([
+					Array.from(
+						{
+							length: faker.number.int({
+								min: 1,
+								max: 10,
+							}),
+						},
+						(_, i) => i + 1,
+					).map(() => ({
+						cause: faker.helpers.arrayElement([
+							{
+								id: faker.helpers.arrayElement([
+									faker.string.alpha({
+										length: {
+											min: 10,
+											max: 20,
+										},
+									}),
+									undefined,
+								]),
+								name: faker.helpers.arrayElement([
+									faker.string.alpha({
+										length: {
+											min: 10,
+											max: 20,
+										},
+									}),
+									undefined,
+								]),
+							},
+							undefined,
+						]),
+						created_at: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						created_by: faker.helpers.arrayElement([
+							{
+								id: faker.helpers.arrayElement([
+									faker.string.alpha({
+										length: {
+											min: 10,
+											max: 20,
+										},
+									}),
+									undefined,
+								]),
+								name: faker.helpers.arrayElement([
+									faker.string.alpha({
+										length: {
+											min: 10,
+											max: 20,
+										},
+									}),
+									undefined,
+								]),
+							},
+							undefined,
+						]),
+						domain_id: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						end_at: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						id: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						start_at: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						updated_at: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						updated_by: faker.helpers.arrayElement([
+							{
+								id: faker.helpers.arrayElement([
+									faker.string.alpha({
+										length: {
+											min: 10,
+											max: 20,
+										},
+									}),
+									undefined,
+								]),
+								name: faker.helpers.arrayElement([
+									faker.string.alpha({
+										length: {
+											min: 10,
+											max: 20,
+										},
+									}),
+									undefined,
+								]),
+							},
+							undefined,
+						]),
+					})),
+					undefined,
+				]),
+				planner_run_id: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				skills: faker.helpers.arrayElement([
+					Array.from(
+						{
+							length: faker.number.int({
+								min: 1,
+								max: 10,
+							}),
+						},
+						(_, i) => i + 1,
+					).map(() => ({
+						enabled: faker.helpers.arrayElement([
+							faker.datatype.boolean(),
+							undefined,
+						]),
+						skill: faker.helpers.arrayElement([
+							{
+								id: faker.helpers.arrayElement([
+									faker.string.alpha({
+										length: {
+											min: 10,
+											max: 20,
+										},
+									}),
+									undefined,
+								]),
+								name: faker.helpers.arrayElement([
+									faker.string.alpha({
+										length: {
+											min: 10,
+											max: 20,
+										},
+									}),
+									undefined,
+								]),
+							},
+							undefined,
+						]),
+					})),
+					undefined,
+				]),
+				source: faker.helpers.arrayElement([
+					faker.helpers.arrayElement(Object.values(WfmShiftSource)),
+					undefined,
+				]),
+				start_at: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				updated_at: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				updated_by: faker.helpers.arrayElement([
+					{
+						id: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+						name: faker.helpers.arrayElement([
+							faker.string.alpha({
+								length: {
+									min: 10,
+									max: 20,
+								},
+							}),
+							undefined,
+						]),
+					},
+					undefined,
+				]),
+				working_date: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+			},
 			undefined,
 		]),
 		...overrideResponse,
@@ -840,7 +1409,67 @@ export const getAgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsMock
 			options,
 		);
 	};
+
+export const getAgentWorkingScheduleServiceDeleteAgentWorkingScheduleShiftMockHandler =
+	(
+		overrideResponse?:
+			| WfmDeleteAgentWorkingScheduleShiftResponse
+			| ((
+					info: Parameters<Parameters<typeof http.delete>[1]>[0],
+			  ) =>
+					| Promise<WfmDeleteAgentWorkingScheduleShiftResponse>
+					| WfmDeleteAgentWorkingScheduleShiftResponse),
+		options?: RequestHandlerOptions,
+	) => {
+		return http.delete(
+			'*/wfm/agents/working_schedules/:workingScheduleId/shifts/:id',
+			async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+				return HttpResponse.json(
+					overrideResponse !== undefined
+						? typeof overrideResponse === 'function'
+							? await overrideResponse(info)
+							: overrideResponse
+						: getAgentWorkingScheduleServiceDeleteAgentWorkingScheduleShiftResponseMock(),
+					{
+						status: 200,
+					},
+				);
+			},
+			options,
+		);
+	};
+
+export const getAgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftMockHandler =
+	(
+		overrideResponse?:
+			| WfmUpdateAgentWorkingScheduleShiftResponse
+			| ((
+					info: Parameters<Parameters<typeof http.put>[1]>[0],
+			  ) =>
+					| Promise<WfmUpdateAgentWorkingScheduleShiftResponse>
+					| WfmUpdateAgentWorkingScheduleShiftResponse),
+		options?: RequestHandlerOptions,
+	) => {
+		return http.put(
+			'*/wfm/agents/working_schedules/:workingScheduleId/shifts/:shiftId',
+			async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
+				return HttpResponse.json(
+					overrideResponse !== undefined
+						? typeof overrideResponse === 'function'
+							? await overrideResponse(info)
+							: overrideResponse
+						: getAgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftResponseMock(),
+					{
+						status: 200,
+					},
+				);
+			},
+			options,
+		);
+	};
 export const getAgentWorkingScheduleServiceMock = () => [
 	getAgentWorkingScheduleServiceSearchAgentsWorkingScheduleMockHandler(),
 	getAgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsMockHandler(),
+	getAgentWorkingScheduleServiceDeleteAgentWorkingScheduleShiftMockHandler(),
+	getAgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftMockHandler(),
 ];

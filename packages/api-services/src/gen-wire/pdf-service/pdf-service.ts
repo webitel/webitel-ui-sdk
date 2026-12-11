@@ -13,6 +13,8 @@ import type {
 	DownloadCallArchiveParams,
 	DownloadCallScreenrecordingArchive200,
 	DownloadCallScreenrecordingArchiveParams,
+	DownloadPdfArchive200,
+	DownloadPdfArchiveParams,
 	DownloadScreenrecordingArchive200,
 	DownloadScreenrecordingArchiveParams,
 	DownloadScreenshotArchive200,
@@ -34,6 +36,23 @@ export const // --- title start
 		// --- title end
 		(axiosInstance: AxiosInstance = axios) => {
 			// --- header end
+			/**
+ * @summary Streams an agent's completed PDF exports packed into a ZIP archive.
+The archive is assembled on the fly without creating a temporary file.
+ */
+			const downloadPdfArchive = (
+				agentId: string,
+				params?: DownloadPdfArchiveParams,
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<DownloadPdfArchive200>> => {
+				return axiosInstance.get(`/agents/${agentId}/exports/archive/pdfs`, {
+					...options,
+					params: {
+						...params,
+						...options?.params,
+					},
+				});
+			};
 			/**
  * @summary Streams original screen recording videos packed into a ZIP archive.
 The archive is assembled on the fly without creating a temporary file.
@@ -189,6 +208,7 @@ Useful for documenting call transcripts or associated media.
 
 			// --- footer start
 			return {
+				downloadPdfArchive,
 				downloadScreenrecordingArchive,
 				downloadScreenshotArchive,
 				listScreenrecordingExports,
@@ -200,6 +220,7 @@ Useful for documenting call transcripts or associated media.
 				deleteExport,
 			};
 		};
+export type DownloadPdfArchiveResult = AxiosResponse<DownloadPdfArchive200>;
 export type DownloadScreenrecordingArchiveResult =
 	AxiosResponse<DownloadScreenrecordingArchive200>;
 export type DownloadScreenshotArchiveResult =

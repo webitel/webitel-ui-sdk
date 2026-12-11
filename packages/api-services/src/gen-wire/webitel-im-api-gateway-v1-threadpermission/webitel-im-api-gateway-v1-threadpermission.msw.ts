@@ -170,7 +170,7 @@ export const getThreadPermissionGetMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
-		'*/v1/threads/:threadId/members/:memberId/permissions',
+		'*/im/v1/threads/:threadId/members/:memberId/permissions',
 		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -198,7 +198,7 @@ export const getThreadPermissionUpdateMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.patch(
-		'*/v1/threads/:threadId/members/:memberId/permissions',
+		'*/im/v1/threads/:threadId/members/:memberId/permissions',
 		async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined

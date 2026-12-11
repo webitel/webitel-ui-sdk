@@ -4,8 +4,14 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
+import type { WebitelImApiGatewayV1CrmContactSource } from './webitelImApiGatewayV1CrmContactSource';
 
 export interface WebitelImApiGatewayV1ThreadManagementSetCrmContactBody {
-	/** Webitel CRM contact id. Empty string clears the selection. */
+	/** Webitel CRM contact id (int64). Empty string clears the selection. */
 	crmContactId?: string;
+	/**
+	 * How the operator chose the contact. UNSPECIFIED means SELECTED; AUTO is
+	 * reserved for identification and rejected here.
+	 */
+	source?: WebitelImApiGatewayV1CrmContactSource;
 }

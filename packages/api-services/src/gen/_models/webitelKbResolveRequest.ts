@@ -13,4 +13,6 @@ export interface WebitelKbResolveRequest {
 	ids?: string[];
 	/** Spaces the ids are expected in (RBAC scope). */
 	spaceIds?: string[];
+	/** Agent team; articles outside its binding are left out. */
+	teamId?: string;
 }

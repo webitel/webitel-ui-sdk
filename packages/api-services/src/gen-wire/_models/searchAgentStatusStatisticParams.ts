@@ -24,4 +24,6 @@ export type SearchAgentStatusStatisticParams = {
 	region_id?: number[];
 	supervisor_id?: number[];
 	auditor_id?: string[];
+	user_deactivated?: boolean;
+	any?: boolean;
 };

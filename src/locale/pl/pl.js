@@ -2,6 +2,7 @@ import {
 	AccessMode,
 	InteractionHandledBy,
 	InteractionStatus,
+	UserStatus,
 } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
@@ -267,6 +268,11 @@ export default {
 		leavingAt: 'Opuszczono',
 		offeringAt: 'Zaoferowano',
 		startedAt: 'Początek',
+		userStatus: {
+			userStatus: 'Status użytkownika',
+			[UserStatus.Active]: 'Aktywny',
+			[UserStatus.Deactivated]: 'Dezaktywowany',
+		},
 		triggerJobState: {
 			[EngineTriggerJobState.Idle]: 'Bezczynny',
 			[EngineTriggerJobState.Active]: 'Aktywny',
@@ -492,7 +498,7 @@ export default {
 			},
 		},
 		[WtApplication.Wfm]: {
-			name: 'WFM',
+			name: 'Zarządzanie personelem',
 			sections: {
 				[WfmSections.Agents]: 'Agenci',
 				[WfmSections.Schedules]: 'Harmonogramy',
@@ -509,6 +515,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Godziny muszą być od 00 do 23',
+		timerangeEndNotEqualStart:
+			'Czas zakończenia nie może być równy czasowi rozpoczęcia',
 		timerangeStartLessThanEnd: 'Czas "Od" nie może być późniejszy niż "Do"',
 		timerangeNotIntersect:
 			'Interwały czasowe w tym samym dniu nie mogą się nakładać',
@@ -568,6 +576,35 @@ export default {
 		metaApiVersion: 'Powinno mieć format vXX.X (np. v24.0)',
 	},
 	webitelUI: {
+		debugRecorder: {
+			chipTitle:
+				'Nagrywanie do debugowania jest włączone. Kliknij, aby zobaczyć opcje.',
+			title: 'Nagrywanie do debugowania',
+			recordingOn: 'Nagrywanie jest włączone.',
+			summary: 'Zdarzenia: {count}, od {since}.',
+			download: 'Pobierz archiwum',
+			stop: 'Zatrzymaj i usuń dane…',
+			confirm:
+				'Nagrywanie zostanie zatrzymane we wszystkich aplikacjach Webitel, a wszystkie nagrane dane zostaną usunięte. Tej operacji nie można cofnąć. Jeśli archiwum jest potrzebne pomocy technicznej, najpierw je pobierz.',
+			confirmDelete: 'Usuń i zatrzymaj',
+			cancel: 'Anuluj',
+			preparing: 'Przygotowywanie archiwum…',
+			deleting: 'Usuwanie…',
+			failed:
+				'Nie udało się. Spróbuj ponownie lub użyj webitelDebug w konsoli.',
+			stopped: 'Nagrywanie do debugowania zatrzymane, nagrane dane usunięte.',
+			signInToDownload:
+				'Aby pobrać archiwum, zaloguj się jako użytkownik, który nagrywał.',
+			chipTitleArchive:
+				'Nagrywanie do debugowania zostało zatrzymane. Kliknij, aby pobrać lub usunąć archiwum.',
+			ended:
+				'Nagrywanie zostało zatrzymane. Archiwum jest przechowywane, dopóki go nie usuniesz.',
+			deleteData: 'Usuń dane…',
+			confirmArchive:
+				'Wszystko, co nagrano, zostanie usunięte. Tego nie można cofnąć. Najpierw pobierz archiwum, jeśli potrzebuje go pomoc techniczna.',
+			delete: 'Usuń',
+			deleted: 'Nagrane dane usunięte.',
+		},
 		searchBar: {
 			placeholder: 'Szukaj',
 			settingsHint: 'Tryb wyszukiwania',
@@ -689,6 +726,11 @@ export default {
 			option: 'Opcja | Opcje',
 			score: 'Wynik | Wyniki',
 			addQuestion: 'Dodaj kryterium',
+			addGroup: 'Dodaj grupę',
+			groupName: 'Nazwa grupy',
+			dropCriteriaHint:
+				'Przeciągnij kryteria tutaj lub kliknij DODAJ KRYTERIUM.',
+			noCriteria: 'Nie ma jeszcze kryteriów',
 			answerType: 'Typ odpowiedzi',
 			type: {
 				options: 'Opcje',
@@ -696,7 +738,26 @@ export default {
 				yes: 'Wybierz "Tak"',
 			},
 			criticalViolation: 'Krytyczne naruszenie',
+			allowNa: {
+				label: 'N/A',
+				hint: 'Pozwala oznaczyć to kryterium jako Nie dotyczy. Nie będzie wliczane do wyniku ani do maksymalnej liczby punktów.',
+			},
 			clearSelection: 'Wyczyść wybór',
+			validations: {
+				noNegativeMaxScore: 'Maksymalny wynik musi wynosić 0 lub więcej.',
+				noNegativeOptions:
+					'Co najmniej jedna opcja musi mieć wynik 0 lub wyższy.',
+			},
+			weight: {
+				label: 'Waga',
+				hint: 'Mnoży wynik w sumie. Domyślnie 1: wynik 5 liczy się jako 5. Przy wadze 2 ten sam wynik liczy się jako 10, a maksimum kryterium również się podwaja.',
+			},
+			requireComment: {
+				label: 'Wymagaj komentarza',
+				scoreLabel: 'Wymagaj komentarza, jeśli wynik ≤',
+				criticalViolationHint:
+					'Komentarz jest wymagany przy krytycznych naruszeniach.',
+			},
 		},
 		deleteConfirmationPopup: {
 			title: 'Potwierdź usunięcie',
@@ -837,6 +898,9 @@ export default {
 			},
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
+			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
 			},
 			action: 'Operacja',
 			object: ({ linked }) => {
@@ -1054,6 +1118,7 @@ export default {
 			inProgress: 'Trwa pobieranie. Pobrano rekordów: {loaded}/{total}.',
 			inProgressCount: 'Trwa pobieranie. Pobrano rekordów: {count}',
 			success: 'Pobrano pomyślnie',
+			successWithSkipped: 'Pobieranie zakończone. Pominięte pliki: {count}.',
 		},
 		import: {
 			inProgress:
@@ -1073,12 +1138,16 @@ export default {
 			licenseExpirationSoonMessage:
 				'Twoja licencja {name} wygaśnie za {amount} dni',
 			licenseExpirationMessage: 'Twoja licencja {name} wygasła',
-			tokenExpirationSoonMessage: 'Token “{name}” wygaśnie za {amount} dni',
+			tokenExpirationSoonMessage:
+				'Token “{name}” wygaśnie za {amount} dzień | Token “{name}” wygaśnie za {amount} dni',
+			tokenExpirationLessThanDayMessage:
+				'Token “{name}” wygaśnie za mniej niż 1 dzień',
 			tokenExpirationMessage: 'Token “{name}” wygasł',
 		},
 	},
 	errorNotifications: {
 		downloadFailed: 'Nie udało się załadować danych. Spróbuj ponownie.',
+		importFailed: 'Nie udało się zaimportować danych. Spróbuj ponownie.',
 		websocketDisconnect:
 			'Połączenie WebSocket zostało utracone. Proszę przeładować stronę.',
 		chatHistoryApi: 'Wystąpił błąd podczas ładowania historii czatu',

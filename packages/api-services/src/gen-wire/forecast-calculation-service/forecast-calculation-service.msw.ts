@@ -313,6 +313,59 @@ export const getForecastCalculationServiceCreateForecastCalculationResponseMock 
 		...overrideResponse,
 	});
 
+export const getForecastCalculationServiceExecuteForecastCalculationResponseMock =
+	(
+		overrideResponse: Partial<
+			Extract<WfmExecuteForecastCalculationResponse, object>
+		> = {},
+	): WfmExecuteForecastCalculationResponse => ({
+		items: faker.helpers.arrayElement([
+			Array.from(
+				{
+					length: faker.number.int({
+						min: 1,
+						max: 10,
+					}),
+				},
+				(_, i) => i + 1,
+			).map(() => ({
+				agents: faker.helpers.arrayElement([
+					faker.number.int(),
+					undefined,
+				]),
+				date: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+				start_at: faker.helpers.arrayElement([
+					faker.string.alpha({
+						length: {
+							min: 10,
+							max: 20,
+						},
+					}),
+					undefined,
+				]),
+			})),
+			undefined,
+		]),
+		total: faker.helpers.arrayElement([
+			faker.string.alpha({
+				length: {
+					min: 10,
+					max: 20,
+				},
+			}),
+			undefined,
+		]),
+		...overrideResponse,
+	});
+
 export const getForecastCalculationServiceDeleteForecastCalculationResponseMock =
 	(
 		overrideResponse: Partial<
@@ -468,46 +521,6 @@ export const getForecastCalculationServiceReadForecastCalculationResponseMock =
 					undefined,
 				]),
 			},
-			undefined,
-		]),
-		...overrideResponse,
-	});
-
-export const getForecastCalculationServiceExecuteForecastCalculationResponseMock =
-	(
-		overrideResponse: Partial<
-			Extract<WfmExecuteForecastCalculationResponse, object>
-		> = {},
-	): WfmExecuteForecastCalculationResponse => ({
-		items: faker.helpers.arrayElement([
-			Array.from(
-				{
-					length: faker.number.int({
-						min: 1,
-						max: 10,
-					}),
-				},
-				(_, i) => i + 1,
-			).map(() => ({
-				agents: faker.helpers.arrayElement([
-					faker.string.alpha({
-						length: {
-							min: 10,
-							max: 20,
-						},
-					}),
-					undefined,
-				]),
-				timestamp: faker.helpers.arrayElement([
-					faker.string.alpha({
-						length: {
-							min: 10,
-							max: 20,
-						},
-					}),
-					undefined,
-				]),
-			})),
 			undefined,
 		]),
 		...overrideResponse,
@@ -713,6 +726,35 @@ export const getForecastCalculationServiceCreateForecastCalculationMockHandler =
 		);
 	};
 
+export const getForecastCalculationServiceExecuteForecastCalculationMockHandler =
+	(
+		overrideResponse?:
+			| WfmExecuteForecastCalculationResponse
+			| ((
+					info: Parameters<Parameters<typeof http.post>[1]>[0],
+			  ) =>
+					| Promise<WfmExecuteForecastCalculationResponse>
+					| WfmExecuteForecastCalculationResponse),
+		options?: RequestHandlerOptions,
+	) => {
+		return http.post(
+			'*/wfm/lookups/forecast_calculation/execute',
+			async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+				return HttpResponse.json(
+					overrideResponse !== undefined
+						? typeof overrideResponse === 'function'
+							? await overrideResponse(info)
+							: overrideResponse
+						: getForecastCalculationServiceExecuteForecastCalculationResponseMock(),
+					{
+						status: 200,
+					},
+				);
+			},
+			options,
+		);
+	};
+
 export const getForecastCalculationServiceDeleteForecastCalculationMockHandler =
 	(
 		overrideResponse?:
@@ -770,35 +812,6 @@ export const getForecastCalculationServiceReadForecastCalculationMockHandler = (
 	);
 };
 
-export const getForecastCalculationServiceExecuteForecastCalculationMockHandler =
-	(
-		overrideResponse?:
-			| WfmExecuteForecastCalculationResponse
-			| ((
-					info: Parameters<Parameters<typeof http.get>[1]>[0],
-			  ) =>
-					| Promise<WfmExecuteForecastCalculationResponse>
-					| WfmExecuteForecastCalculationResponse),
-		options?: RequestHandlerOptions,
-	) => {
-		return http.get(
-			'*/wfm/lookups/forecast_calculation/:id/execute',
-			async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
-				return HttpResponse.json(
-					overrideResponse !== undefined
-						? typeof overrideResponse === 'function'
-							? await overrideResponse(info)
-							: overrideResponse
-						: getForecastCalculationServiceExecuteForecastCalculationResponseMock(),
-					{
-						status: 200,
-					},
-				);
-			},
-			options,
-		);
-	};
-
 export const getForecastCalculationServiceUpdateForecastCalculationMockHandler =
 	(
 		overrideResponse?:
@@ -830,8 +843,8 @@ export const getForecastCalculationServiceUpdateForecastCalculationMockHandler =
 export const getForecastCalculationServiceMock = () => [
 	getForecastCalculationServiceSearchForecastCalculationMockHandler(),
 	getForecastCalculationServiceCreateForecastCalculationMockHandler(),
+	getForecastCalculationServiceExecuteForecastCalculationMockHandler(),
 	getForecastCalculationServiceDeleteForecastCalculationMockHandler(),
 	getForecastCalculationServiceReadForecastCalculationMockHandler(),
-	getForecastCalculationServiceExecuteForecastCalculationMockHandler(),
 	getForecastCalculationServiceUpdateForecastCalculationMockHandler(),
 ];
