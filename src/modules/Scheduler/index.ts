@@ -1,3 +1,3 @@
-export { default as WtScheduler } from './components/wt-scheduler.vue';
+export { default as Scheduler } from './components/scheduler.vue';
 export * from './scripts/dates';
 export * from './types/scheduler.types';

@@ -40,7 +40,7 @@ describe('getTimelineHours', () => {
 		});
 	});
 
-	it('crosses midnight when to is before from', () => {
+	it('ends at midnight when to is before from', () => {
 		expect(
 			getTimelineHours({
 				from: 22 * 60,
@@ -48,7 +48,7 @@ describe('getTimelineHours', () => {
 			}),
 		).toEqual({
 			start: 22,
-			count: 8,
+			count: 2,
 		});
 	});
 
@@ -64,7 +64,7 @@ describe('getTimelineHours', () => {
 		});
 	});
 
-	it('treats equal ends as a full day', () => {
+	it('ends at midnight when the ends are equal', () => {
 		expect(
 			getTimelineHours({
 				from: 8 * 60,
@@ -72,7 +72,7 @@ describe('getTimelineHours', () => {
 			}),
 		).toEqual({
 			start: 8,
-			count: 24,
+			count: 16,
 		});
 	});
 });

@@ -14,6 +14,7 @@
     :disabled-after="range?.to"
     :locale="locale"
     no-active-date
+    @change="onCalendarChange"
   >
     <template #head-resources="{ scope }">
       <slot
@@ -23,11 +24,11 @@
     </template>
 
     <template
-      v-if="$slots['sub-header']"
+      v-if="$slots['forecast-row']"
       #head-day-event="{ scope }"
     >
       <slot
-        name="sub-header"
+        name="forecast-row"
         v-bind="scope"
       />
     </template>
@@ -68,6 +69,25 @@ defineProps<{
 	range?: SchedulerRange;
 	locale?: string;
 }>();
+
+const emit = defineEmits<{
+	/** [Claude] The days QCalendar shows, `YYYY-MM-DD`: on mount and on every change of them. */
+	change: [
+		days: SchedulerDate[],
+	];
+}>();
+
+const onCalendarChange = ({
+	days,
+}: {
+	days: {
+		date: SchedulerDate;
+	}[];
+}) =>
+	emit(
+		'change',
+		days.map(({ date }) => date),
+	);
 
 // [Claude] Figma "Scheduler cell — Spec": a Week column is from 180 px.
 const CELL_WIDTH = 180;

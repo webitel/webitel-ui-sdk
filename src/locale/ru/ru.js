@@ -736,6 +736,12 @@ export default {
 				defaultOption: 'Обычный онлайн',
 			},
 		},
+		scheduler: {
+			forecast: {
+				title: 'Прогноз',
+				tooltip: 'Прогноз: {forecast} / Запланировано: {planned}',
+			},
+		},
 		pdfGeneration: {
 			generationStarted: 'Ваш PDF-файл генерируется…',
 		},

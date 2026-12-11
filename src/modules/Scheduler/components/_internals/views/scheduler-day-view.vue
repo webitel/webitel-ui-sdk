@@ -11,8 +11,10 @@
     :interval-count="hours.count"
     :cell-width="CELL_WIDTH"
     :resource-min-height="ROW_HEIGHT"
+    :interval-header-height="0"
     :locale="locale"
     no-active-date
+    @change="onCalendarChange"
   >
     <template #head-resources="{ scope }">
       <slot
@@ -22,12 +24,12 @@
     </template>
 
     <template #interval-label="{ scope }">
-      <div class="scheduler-day-view__interval-label">
+      <div class="scheduler-day-view__interval-label typo-body-2">
         {{ scope.label }}
       </div>
-      <!-- [Claude] Under the hour, like head-day-event of Week and Month: the place of the Forecast row. -->
+      <!-- [Claude] Under the hour, like head-day-event of Week and Month: the Forecast row (Figma "Forecast row"). -->
       <slot
-        name="sub-header"
+        name="forecast-row"
         v-bind="scope"
       />
     </template>
@@ -71,6 +73,25 @@ const props = defineProps<{
 	locale?: string;
 }>();
 
+const emit = defineEmits<{
+	/** [Claude] The days QCalendar shows, `YYYY-MM-DD`: on mount and on every change of them. */
+	change: [
+		days: SchedulerDate[],
+	];
+}>();
+
+const onCalendarChange = ({
+	days,
+}: {
+	days: {
+		date: SchedulerDate;
+	}[];
+}) =>
+	emit(
+		'change',
+		days.map(({ date }) => date),
+	);
+
 const MINUTES_IN_HOUR = 60;
 
 // [Claude] Figma "Scheduler cell — Spec": a Day column (an hour) is up to 100 px.
@@ -82,5 +103,19 @@ const hours = computed(() => getTimelineHours(props.timeline));
 <style scoped>
 .scheduler-day-view {
   height: 100%;
+}
+
+/*
+  [Claude] interval-header-height 0: QCalendarResource sets no height (0 gives no inline style,
+  "auto" fails its number validator), the label and the
+  Forecast row give it. It lays the head of an hour out in a row: the label goes above.
+*/
+.scheduler-day-view :deep(.q-calendar-resource__head--interval) {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.scheduler-day-view__interval-label {
+  padding-block: var(--spacing-3xs);
 }
 </style>
