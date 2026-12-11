@@ -9,12 +9,8 @@
       {
         'audit-form-question--answered': isAnswer,
       },
-      {
-        'audit-form-question--sort-ignore': first && mode === 'fill',
-      },
     ]"
     :disable-dragging="mode === 'fill'"
-    :first="first"
     :readonly="readonly"
     :v="v$"
     class="audit-form-question"
@@ -27,7 +23,7 @@
 
 <script lang="ts" setup>
 import { useVuelidate } from '@vuelidate/core';
-import { required } from '@vuelidate/validators';
+import { integer, maxValue, minValue, required } from '@vuelidate/validators';
 import type {
 	EngineQuestion,
 	EngineQuestionAnswer,
@@ -45,15 +41,6 @@ const readonly = inject<boolean>('readonly', false);
 
 const questionModel = defineModel<EngineQuestion>('question');
 const answerModel = defineModel<EngineQuestionAnswer | null>('answer');
-
-withDefaults(
-	defineProps<{
-		first?: boolean;
-	}>(),
-	{
-		first: false,
-	},
-);
 
 const emit = defineEmits<{
 	copy: [];
@@ -75,20 +62,27 @@ const v$ = useVuelidate(
 						question: {
 							required,
 						},
+						...(questionModel.value.type ===
+						EngineAuditQuestionType.QuestionOption
+							? {
+									weight: {
+										minValue: minValue(1),
+										maxValue: maxValue(10),
+										integer,
+									},
+								}
+							: {}),
 					},
 				}
 			: {
 					answer: {
 						required: (value) => {
 							// if not required, no need to validate
-							if (!questionModel.value.required) return true;
-
-							// For yes-type required questions, only "yes" (score === 1) is valid
 							if (
+								!questionModel.value.required ||
 								questionModel.value.type === EngineAuditQuestionType.QuestionYes
-							) {
-								return !!(value && value.score === 1);
-							}
+							)
+								return true;
 
 							// For other types, having a score is sufficient
 							if (value && value?.score != null) {

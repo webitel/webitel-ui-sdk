@@ -39,4 +39,8 @@ export type ListSpacesParams = {
 	 * any of them.
 	 */
 	languages?: string[];
+	/**
+	 * Agent team; its binding limits the spaces listed.
+	 */
+	team_id?: string;
 };
