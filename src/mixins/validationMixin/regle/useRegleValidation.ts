@@ -1,8 +1,8 @@
-import type { SuperCompatibleRegleFieldStatus } from '@regle/core';
+import type { RegleFieldValidation } from '@webitel/api-services/validations';
 import { type ComputedRef, computed, type Ref } from 'vue';
 
 export type UseFieldValidationParams = {
-	field?: Ref<SuperCompatibleRegleFieldStatus | undefined | null>;
+	field?: Ref<RegleFieldValidation | undefined | null>;
 };
 
 export type UseFieldValidationReturn = {

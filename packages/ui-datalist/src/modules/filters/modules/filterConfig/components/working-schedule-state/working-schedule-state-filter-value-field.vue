@@ -3,7 +3,7 @@
     :label="labelValue"
     :options="options"
     v-model:model-value="model"
-    :v="!disableValidation && v$.model"
+    :regle-validation="disableValidation ? undefined : r$"
     chips-view
     data-key="value"
     option-label="label"
@@ -12,16 +12,16 @@
 </template>
 
 <script lang="ts" setup>
-import { useVuelidate } from '@vuelidate/core';
-import { required } from '@vuelidate/validators';
+import { useRegleSchema } from '@regle/schemas';
 import { WfmWorkingScheduleState } from '@webitel/api-services/gen/models';
 import { WtMultiSelect } from '@webitel/ui-sdk/components';
 import { computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { z } from 'zod';
 
 import { WtSysTypeFilterConfig } from '../../classes/FilterConfig';
 
-const model = defineModel<string[]>();
+const model = defineModel<WfmWorkingScheduleState[]>();
 const { t } = useI18n();
 
 const props = defineProps<{
@@ -29,21 +29,13 @@ const props = defineProps<{
 	disableValidation?: boolean;
 }>();
 
-const v$ = useVuelidate(
-	computed(() => ({
-		model: {
-			required,
-		},
-	})),
+const { r$ } = useRegleSchema(
+	model,
+	z.array(z.enum(WfmWorkingScheduleState)).min(1),
 	{
-		model,
-	},
-	{
-		$autoDirty: true,
+		autoDirty: true,
 	},
 );
-
-v$.value.$touch();
 
 const emit = defineEmits<{
 	'update:invalid': [
@@ -74,11 +66,11 @@ const options = computed(() =>
 );
 
 onMounted(() => {
-	if (!props?.disableValidation) v$.value.$touch();
+	if (!props?.disableValidation) r$.$touch();
 });
 
 watch(
-	() => v$.value.$invalid,
+	() => r$.$invalid,
 	(invalid) => {
 		emit('update:invalid', invalid);
 	},
