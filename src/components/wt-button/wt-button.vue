@@ -183,9 +183,8 @@ watch(
   line-clamp: 2;
   overflow: hidden;
   white-space: normal;
-  /* [Claude] Never shrink below the longest word, so words break only when wider than the button */
-  overflow-wrap: break-word;
-  min-width: min(min-content, 100%);
+  /* [Claude] Never shrink below the longest word, so words are never split mid-word */
+  min-width: min-content;
   text-align: center;
 }
 
