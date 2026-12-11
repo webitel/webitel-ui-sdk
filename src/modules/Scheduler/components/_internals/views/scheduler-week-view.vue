@@ -1,0 +1,80 @@
+<template>
+  <!-- [Claude] Week: agents × 7 days (Figma "Resource timeline - Week"). Sticky comes from cell-width. -->
+  <q-calendar-scheduler
+    class="scheduler-week-view"
+    view="week"
+    :model-value="date"
+    :model-resources="resources"
+    resource-key="id"
+    resource-label="name"
+    :weekdays="WEEKDAYS"
+    :cell-width="CELL_WIDTH"
+    :resource-min-height="ROW_HEIGHT"
+    :disabled-before="range?.from"
+    :disabled-after="range?.to"
+    :locale="locale"
+    no-active-date
+  >
+    <template #head-resources="{ scope }">
+      <slot
+        name="agents-header"
+        v-bind="scope"
+      />
+    </template>
+
+    <template
+      v-if="$slots['sub-header']"
+      #head-day-event="{ scope }"
+    >
+      <slot
+        name="sub-header"
+        v-bind="scope"
+      />
+    </template>
+
+    <template #resource-label="{ scope }">
+      <slot
+        name="agent"
+        v-bind="scope"
+      >
+        {{ scope.resource.name }}
+      </slot>
+    </template>
+
+    <template #day="{ scope }">
+      <slot
+        name="cell"
+        v-bind="scope"
+      />
+    </template>
+  </q-calendar-scheduler>
+</template>
+
+<script setup lang="ts">
+import '@quasar/quasar-ui-qcalendar/dist/QCalendarScheduler.css';
+
+import { QCalendarScheduler } from '@quasar/quasar-ui-qcalendar/QCalendarScheduler';
+
+import type {
+	SchedulerDate,
+	SchedulerRange,
+	SchedulerResource,
+} from '../../../types/scheduler.types';
+import { ROW_HEIGHT, WEEKDAYS } from '../scheduler-layout';
+
+defineProps<{
+	date: SchedulerDate;
+	resources: SchedulerResource[];
+	range?: SchedulerRange;
+	locale?: string;
+}>();
+
+// [Claude] Figma "Scheduler cell — Spec": a Week column is from 180 px.
+const CELL_WIDTH = 180;
+</script>
+
+<style scoped>
+.scheduler-week-view {
+  height: 100%;
+}
+</style>
