@@ -5,12 +5,15 @@
  * OpenAPI spec version: 24.04.0
  */
 import type { WebitelImApiGatewayV1Contact } from './webitelImApiGatewayV1Contact';
+import type { WebitelImApiGatewayV1VariableScope } from './webitelImApiGatewayV1VariableScope';
 
 /**
  * VariableEntry represents a single variable value
  * along with metadata about who and when it was set.
  */
 export interface WebitelImApiGatewayV1VariableEntry {
+	/** Level the variable lives on. */
+	scope?: WebitelImApiGatewayV1VariableScope;
 	/** Timestamp when the variable was set (Unix time, milliseconds). */
 	set_at?: string;
 	/** Contact who set the variable. */

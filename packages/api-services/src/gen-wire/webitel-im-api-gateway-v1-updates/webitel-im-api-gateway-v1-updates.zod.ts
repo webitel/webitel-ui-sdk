@@ -7,6 +7,15 @@
 import * as zod from 'zod';
 
 /**
+ * Every new or changed message carries its conversation_id, the same as in the history.
+ *
+ * Example request:
+ *
+ * ```
+ * POST /im/v1/updates
+ *
+ * {"cursor":"Ab3kZ2xvYmFsOjE3NjUxOTU1MTIwMDA"}
+ * ```
  * @summary GetUpdates returns what changed across all of the caller's threads since cursor, as a
 diff per thread the client applies on top of its UI.
  */
@@ -30,6 +39,7 @@ export const updatesGetUpdatesResponseThreadsItemDialogLastMsgSenderRoleDefault 
 export const updatesGetUpdatesResponseThreadsItemDialogMembersItemRoleDefault = `ROLE_UNSPECIFIED`;
 export const updatesGetUpdatesResponseThreadsItemDialogReadStatesItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
 export const updatesGetUpdatesResponseThreadsItemDialogTypeDefault = `UNKNOWN`;
+export const updatesGetUpdatesResponseThreadsItemDialogVariablesVariablesScopeDefault = `VARIABLE_SCOPE_UNSPECIFIED`;
 export const updatesGetUpdatesResponseThreadsItemMemberChangesItemActionDefault = `THREAD_MEMBER_CHANGE_ACTION_UNSPECIFIED`;
 export const updatesGetUpdatesResponseThreadsItemMemberChangesItemByRoleDefault = `ROLE_UNSPECIFIED`;
 export const updatesGetUpdatesResponseThreadsItemMemberChangesItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
@@ -37,6 +47,7 @@ export const updatesGetUpdatesResponseThreadsItemMessagesItemFailuresItemMemberR
 export const updatesGetUpdatesResponseThreadsItemMessagesItemForwardOriginKindDefault = `FORWARD_ORIGIN_KIND_UNSPECIFIED`;
 export const updatesGetUpdatesResponseThreadsItemMessagesItemInteractiveInputFieldStateDefault = `INPUT_FIELD_STATE_UNSPECIFIED`;
 export const updatesGetUpdatesResponseThreadsItemMessagesItemInteractivePlacementDefault = `MENU_PLACEMENT_UNSPECIFIED`;
+export const updatesGetUpdatesResponseThreadsItemMessagesItemReactedMetadataReactedByRoleDefault = `ROLE_UNSPECIFIED`;
 export const updatesGetUpdatesResponseThreadsItemMessagesItemReplyToSenderRoleDefault = `ROLE_UNSPECIFIED`;
 export const updatesGetUpdatesResponseThreadsItemMessagesItemSenderRoleDefault = `ROLE_UNSPECIFIED`;
 export const updatesGetUpdatesResponseThreadsItemReadStatesItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
@@ -44,6 +55,7 @@ export const updatesGetUpdatesResponseThreadsItemTopMessageFailuresItemMemberRol
 export const updatesGetUpdatesResponseThreadsItemTopMessageForwardOriginKindDefault = `FORWARD_ORIGIN_KIND_UNSPECIFIED`;
 export const updatesGetUpdatesResponseThreadsItemTopMessageInteractiveInputFieldStateDefault = `INPUT_FIELD_STATE_UNSPECIFIED`;
 export const updatesGetUpdatesResponseThreadsItemTopMessageInteractivePlacementDefault = `MENU_PLACEMENT_UNSPECIFIED`;
+export const updatesGetUpdatesResponseThreadsItemTopMessageReactedMetadataReactedByRoleDefault = `ROLE_UNSPECIFIED`;
 export const updatesGetUpdatesResponseThreadsItemTopMessageReplyToSenderRoleDefault = `ROLE_UNSPECIFIED`;
 export const updatesGetUpdatesResponseThreadsItemTopMessageSenderRoleDefault = `ROLE_UNSPECIFIED`;
 
@@ -68,6 +80,12 @@ export const UpdatesGetUpdatesResponse = zod.object({
 					.optional()
 					.describe(
 						"The caller's current tags on the thread, set only when they changed since cursor; replace the\ncached ones. Absent means unchanged, empty items means every tag was removed.",
+					),
+				contact_candidates_changed: zod
+					.boolean()
+					.optional()
+					.describe(
+						"The thread's CRM contact candidates changed since cursor: re-read them\n(GET /im/v1/threads/{thread_id}/contact_candidates).",
 					),
 				deleted_message_ids: zod
 					.array(zod.string())
@@ -207,6 +225,12 @@ export const UpdatesGetUpdatesResponse = zod.object({
 										"Member who deleted the message, in the same shape as a message's sender.",
 									),
 								id: zod.string().optional(),
+								replaced_by: zod
+									.string()
+									.optional()
+									.describe(
+										'Id of the message that replaced this one when it was a failed send the\nsender retried. Set: drop the bubble without a "deleted" placeholder.',
+									),
 							})
 							.describe('DeletedMessage is a message deleted since cursor.'),
 					)
@@ -299,6 +323,12 @@ export const UpdatesGetUpdatesResponse = zod.object({
 										phone: zod.string().optional(),
 									})
 									.optional(),
+								conversation_id: zod
+									.string()
+									.optional()
+									.describe(
+										"Conversation the message belongs to. Empty for messages outside any\nconversation: internal threads, a welcome before the client's first\nmessage, messages sent before conversations were introduced.",
+									),
 								created_at: zod
 									.string()
 									.optional()
@@ -504,7 +534,7 @@ export const UpdatesGetUpdatesResponse = zod.object({
 													})
 													.optional()
 													.describe(
-														'DeliveryError is a provider\'s delivery failure, e.g. {code: "403", message: "bot was blocked by the user"}.',
+														'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
 													),
 												member: zod
 													.object({
@@ -1798,6 +1828,12 @@ export const UpdatesGetUpdatesResponse = zod.object({
 							.string()
 							.optional()
 							.describe('Thread subject or title.'),
+						thread_id: zod
+							.string()
+							.optional()
+							.describe(
+								"Thread identifier. Set by SearchLeft only, where id is the caller's\nmembership-period id and thread_id is the thread itself. Empty elsewhere: use id.",
+							),
 						type: zod
 							.enum([
 								'UNKNOWN',
@@ -1825,6 +1861,12 @@ export const UpdatesGetUpdatesResponse = zod.object({
 							),
 						variables: zod
 							.object({
+								conversation_id: zod
+									.string()
+									.optional()
+									.describe(
+										'Conversation whose variables are merged in: the requested one, otherwise\nthe open one. Empty when none is open and none was requested.',
+									),
 								thread_id: zod
 									.string()
 									.optional()
@@ -1834,6 +1876,16 @@ export const UpdatesGetUpdatesResponse = zod.object({
 										zod.string(),
 										zod
 											.object({
+												scope: zod
+													.enum([
+														'VARIABLE_SCOPE_UNSPECIFIED',
+														'VARIABLE_SCOPE_CONVERSATION',
+														'VARIABLE_SCOPE_THREAD',
+													])
+													.default(
+														updatesGetUpdatesResponseThreadsItemDialogVariablesVariablesScopeDefault,
+													)
+													.describe('Level the variable lives on.'),
 												set_at: zod
 													.string()
 													.optional()
@@ -1937,7 +1989,7 @@ export const UpdatesGetUpdatesResponse = zod.object({
 									)
 									.optional()
 									.describe(
-										'Key-value map of variables.\nKey is the variable name, value contains data and metadata.',
+										"Key-value map of variables: the thread's own merged with one conversation's.\nA conversation variable wins over a thread one with the same key.\nKey is the variable name, value contains data and metadata.",
 									),
 							})
 							.optional()
@@ -2214,6 +2266,12 @@ export const UpdatesGetUpdatesResponse = zod.object({
 										phone: zod.string().optional(),
 									})
 									.optional(),
+								conversation_id: zod
+									.string()
+									.optional()
+									.describe(
+										'Conversation the message belongs to; same as HistoryMessage.conversation_id.',
+									),
 								created_at: zod.string().optional(),
 								documents: zod
 									.array(
@@ -2278,7 +2336,7 @@ export const UpdatesGetUpdatesResponse = zod.object({
 													})
 													.optional()
 													.describe(
-														'DeliveryError is a provider\'s delivery failure, e.g. {code: "403", message: "bot was blocked by the user"}.',
+														'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
 													),
 												member: zod
 													.object({
@@ -2782,6 +2840,150 @@ export const UpdatesGetUpdatesResponse = zod.object({
 									})
 									.optional(),
 								metadata: zod.looseObject({}).optional(),
+								reacted_metadata: zod
+									.object({
+										button_code: zod
+											.string()
+											.optional()
+											.describe('Button identifier.'),
+										callback_data: zod
+											.string()
+											.optional()
+											.describe('Optional callback payload.'),
+										in_reply_to: zod
+											.string()
+											.optional()
+											.describe('Original message ID.'),
+										reacted_at: zod
+											.string()
+											.optional()
+											.describe(
+												'Unix time in milliseconds when callback button was clicked.',
+											),
+										reacted_by: zod
+											.object({
+												contact: zod
+													.object({
+														app_id: zod
+															.string()
+															.optional()
+															.describe(
+																'Identifier of the specific integration app or bot.',
+															),
+														created_at: zod
+															.string()
+															.optional()
+															.describe(
+																'Record creation timestamp (Unix Epoch in milliseconds).',
+															),
+														id: zod
+															.string()
+															.optional()
+															.describe('Unique contact identifier.'),
+														is_bot: zod
+															.boolean()
+															.optional()
+															.describe(
+																'Represents if usere is real person or automatic script.',
+															),
+														iss: zod
+															.string()
+															.optional()
+															.describe(
+																'Provider-specific unique identifier (Issuer ID).',
+															),
+														metadata: zod
+															.record(zod.string(), zod.string())
+															.optional()
+															.describe(
+																'Additional dynamic attributes provided by the messenger.',
+															),
+														name: zod
+															.string()
+															.optional()
+															.describe('Display name of the contact.'),
+														phone: zod
+															.string()
+															.optional()
+															.describe(
+																'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+															),
+														sub: zod
+															.string()
+															.optional()
+															.describe(
+																'Associated internal system subject/identifier.',
+															),
+														type: zod
+															.string()
+															.optional()
+															.describe(
+																"Channel type (e.g., 'webchat', 'telegram').",
+															),
+														updated_at: zod
+															.string()
+															.optional()
+															.describe(
+																'Last record update timestamp (Unix Epoch in milliseconds).',
+															),
+														username: zod
+															.string()
+															.optional()
+															.describe('Technical username or handle.'),
+														vias: zod
+															.array(
+																zod.object({
+																	contact_id: zod.string().optional(),
+																	created_at: zod.string().optional(),
+																	disable: zod.boolean().optional(),
+																	disable_reason: zod.string().optional(),
+																	metadata: zod.looseObject({}).optional(),
+																	updated_at: zod.string().optional(),
+																	via: zod.string().optional(),
+																}),
+															)
+															.optional(),
+													})
+													.optional()
+													.describe(
+														'Contact represents an external messaging identity.',
+													),
+												id: zod.string().optional(),
+												permissions: zod
+													.object({
+														can_add_members: zod.boolean().optional(),
+														can_change_members_permissions: zod
+															.boolean()
+															.optional(),
+														can_change_thread_info: zod.boolean().optional(),
+														can_delete_messages: zod.boolean().optional(),
+														can_remove_members: zod.boolean().optional(),
+														can_send_messages: zod.boolean().optional(),
+														created_at: zod.string().optional(),
+														id: zod.string().optional(),
+														member_id: zod.string().optional(),
+														updated_at: zod.string().optional(),
+													})
+													.optional(),
+												role: zod
+													.enum([
+														'ROLE_UNSPECIFIED',
+														'ROLE_MEMBER',
+														'ROLE_ADMIN',
+														'ROLE_OWNER',
+														'ROLE_SUPERVISOR',
+													])
+													.default(
+														updatesGetUpdatesResponseThreadsItemMessagesItemReactedMetadataReactedByRoleDefault,
+													),
+											})
+											.optional()
+											.describe('User who clicked the button.'),
+									})
+									.optional()
+									.describe(
+										'The button press on an interactive message; unset until a button is pressed.',
+									),
 								reactions: zod
 									.array(
 										zod
@@ -3261,6 +3463,12 @@ export const UpdatesGetUpdatesResponse = zod.object({
 								phone: zod.string().optional(),
 							})
 							.optional(),
+						conversation_id: zod
+							.string()
+							.optional()
+							.describe(
+								'Conversation the message belongs to; same as HistoryMessage.conversation_id.',
+							),
 						created_at: zod.string().optional(),
 						documents: zod
 							.array(
@@ -3325,7 +3533,7 @@ export const UpdatesGetUpdatesResponse = zod.object({
 											})
 											.optional()
 											.describe(
-												'DeliveryError is a provider\'s delivery failure, e.g. {code: "403", message: "bot was blocked by the user"}.',
+												'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
 											),
 										member: zod
 											.object({
@@ -3822,6 +4030,150 @@ export const UpdatesGetUpdatesResponse = zod.object({
 							})
 							.optional(),
 						metadata: zod.looseObject({}).optional(),
+						reacted_metadata: zod
+							.object({
+								button_code: zod
+									.string()
+									.optional()
+									.describe('Button identifier.'),
+								callback_data: zod
+									.string()
+									.optional()
+									.describe('Optional callback payload.'),
+								in_reply_to: zod
+									.string()
+									.optional()
+									.describe('Original message ID.'),
+								reacted_at: zod
+									.string()
+									.optional()
+									.describe(
+										'Unix time in milliseconds when callback button was clicked.',
+									),
+								reacted_by: zod
+									.object({
+										contact: zod
+											.object({
+												app_id: zod
+													.string()
+													.optional()
+													.describe(
+														'Identifier of the specific integration app or bot.',
+													),
+												created_at: zod
+													.string()
+													.optional()
+													.describe(
+														'Record creation timestamp (Unix Epoch in milliseconds).',
+													),
+												id: zod
+													.string()
+													.optional()
+													.describe('Unique contact identifier.'),
+												is_bot: zod
+													.boolean()
+													.optional()
+													.describe(
+														'Represents if usere is real person or automatic script.',
+													),
+												iss: zod
+													.string()
+													.optional()
+													.describe(
+														'Provider-specific unique identifier (Issuer ID).',
+													),
+												metadata: zod
+													.record(zod.string(), zod.string())
+													.optional()
+													.describe(
+														'Additional dynamic attributes provided by the messenger.',
+													),
+												name: zod
+													.string()
+													.optional()
+													.describe('Display name of the contact.'),
+												phone: zod
+													.string()
+													.optional()
+													.describe(
+														'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+													),
+												sub: zod
+													.string()
+													.optional()
+													.describe(
+														'Associated internal system subject/identifier.',
+													),
+												type: zod
+													.string()
+													.optional()
+													.describe(
+														"Channel type (e.g., 'webchat', 'telegram').",
+													),
+												updated_at: zod
+													.string()
+													.optional()
+													.describe(
+														'Last record update timestamp (Unix Epoch in milliseconds).',
+													),
+												username: zod
+													.string()
+													.optional()
+													.describe('Technical username or handle.'),
+												vias: zod
+													.array(
+														zod.object({
+															contact_id: zod.string().optional(),
+															created_at: zod.string().optional(),
+															disable: zod.boolean().optional(),
+															disable_reason: zod.string().optional(),
+															metadata: zod.looseObject({}).optional(),
+															updated_at: zod.string().optional(),
+															via: zod.string().optional(),
+														}),
+													)
+													.optional(),
+											})
+											.optional()
+											.describe(
+												'Contact represents an external messaging identity.',
+											),
+										id: zod.string().optional(),
+										permissions: zod
+											.object({
+												can_add_members: zod.boolean().optional(),
+												can_change_members_permissions: zod
+													.boolean()
+													.optional(),
+												can_change_thread_info: zod.boolean().optional(),
+												can_delete_messages: zod.boolean().optional(),
+												can_remove_members: zod.boolean().optional(),
+												can_send_messages: zod.boolean().optional(),
+												created_at: zod.string().optional(),
+												id: zod.string().optional(),
+												member_id: zod.string().optional(),
+												updated_at: zod.string().optional(),
+											})
+											.optional(),
+										role: zod
+											.enum([
+												'ROLE_UNSPECIFIED',
+												'ROLE_MEMBER',
+												'ROLE_ADMIN',
+												'ROLE_OWNER',
+												'ROLE_SUPERVISOR',
+											])
+											.default(
+												updatesGetUpdatesResponseThreadsItemTopMessageReactedMetadataReactedByRoleDefault,
+											),
+									})
+									.optional()
+									.describe('User who clicked the button.'),
+							})
+							.optional()
+							.describe(
+								'The button press on an interactive message; unset until a button is pressed.',
+							),
 						reactions: zod
 							.array(
 								zod
