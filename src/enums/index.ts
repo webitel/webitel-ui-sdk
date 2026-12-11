@@ -47,6 +47,8 @@ export { RelativeDatetimeValue } from './RelativeDatetimeValue/RelativeDatetimeV
 export { RichTextEditorPlugin } from './RichTextEditorPlugin/RichTextEditorPlugin.enum';
 export { RichTextEditorToolbarItem } from './RichTextEditorToolbarItem/RichTextEditorToolbarItem.enum';
 export { RingtoneType } from './RingtoneType/RingtoneType.js';
+export { SchedulerForecastState } from './SchedulerForecastState/SchedulerForecastState';
+export { SchedulerView } from './SchedulerView/SchedulerView';
 export { SingleSignOnProvider } from './SingleSignOnProvider/SingleSignOnProvider';
 export { SingleSignOnProviderIconMappings } from './SingleSignOnProviderIconMappings/SingleSignOnProviderIconMappings';
 export { TypesExportedSettings } from './TypesExportedSettings/TypesExportedSettings.enum';
