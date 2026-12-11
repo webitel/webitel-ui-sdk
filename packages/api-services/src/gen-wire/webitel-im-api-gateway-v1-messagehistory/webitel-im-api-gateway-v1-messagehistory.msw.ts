@@ -75,6 +75,15 @@ export const getMessageHistorySearchMessagesResponseMock = (
 				},
 				undefined,
 			]),
+			conversation_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
 			created_at: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -2699,6 +2708,15 @@ export const getMessageHistorySearchLeftThreadsMessagesHistoryResponseMock = (
 				},
 				undefined,
 			]),
+			conversation_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
 			created_at: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -5013,6 +5031,15 @@ export const getMessageHistorySearchThreadMessagesHistoryResponseMock = (
 				},
 				undefined,
 			]),
+			conversation_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
 			created_at: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -7282,7 +7309,7 @@ export const getMessageHistorySearchMessagesMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
-		'*/v1/messages/search',
+		'*/im/v1/messages/search',
 		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -7310,7 +7337,7 @@ export const getMessageHistoryGetMessageRevisionsMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
-		'*/v1/messages/:messageId/revisions',
+		'*/im/v1/messages/:messageId/revisions',
 		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -7338,7 +7365,7 @@ export const getMessageHistorySearchLeftThreadsMessagesHistoryMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
-		'*/v1/threads/:threadId/left_threads/messages',
+		'*/im/v1/threads/:threadId/left_threads/messages',
 		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -7366,7 +7393,7 @@ export const getMessageHistorySearchThreadMessagesHistoryMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
-		'*/v1/:threadId/messages',
+		'*/im/v1/:threadId/messages',
 		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined

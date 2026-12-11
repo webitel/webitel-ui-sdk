@@ -10,8 +10,8 @@ export type WfmWorkingScheduleState =
 
 export const WfmWorkingScheduleState = {
 	WorkingScheduleStateUnspecified: 'WORKING_SCHEDULE_STATE_UNSPECIFIED',
-	WorkingScheduleStateActive: 'WORKING_SCHEDULE_STATE_ACTIVE',
-	WorkingScheduleStatePending: 'WORKING_SCHEDULE_STATE_PENDING',
 	WorkingScheduleStateDraft: 'WORKING_SCHEDULE_STATE_DRAFT',
+	WorkingScheduleStatePending: 'WORKING_SCHEDULE_STATE_PENDING',
+	WorkingScheduleStateActive: 'WORKING_SCHEDULE_STATE_ACTIVE',
 	WorkingScheduleStateArchived: 'WORKING_SCHEDULE_STATE_ARCHIVED',
 } as const;

@@ -2,6 +2,7 @@ import {
 	AccessMode,
 	InteractionHandledBy,
 	InteractionStatus,
+	UserStatus,
 } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
@@ -262,6 +263,11 @@ export default {
 		leavingAt: 'Abandonado el',
 		offeringAt: 'Ofertado el',
 		startedAt: 'Inicio',
+		userStatus: {
+			userStatus: 'Estado del usuario',
+			[UserStatus.Active]: 'Activo',
+			[UserStatus.Deactivated]: 'Desactivado',
+		},
 		triggerJobState: {
 			[EngineTriggerJobState.Idle]: 'Inactivo',
 			[EngineTriggerJobState.Active]: 'Activo',
@@ -489,7 +495,7 @@ export default {
 			},
 		},
 		[WtApplication.Wfm]: {
-			name: 'WFM',
+			name: 'Gestión de la fuerza laboral',
 			sections: {
 				[WfmSections.Agents]: 'Agentes',
 				[WfmSections.Schedules]: 'Horarios',
@@ -506,6 +512,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Las horas deben estar entre 00 y 23',
+		timerangeEndNotEqualStart:
+			'La hora de fin no puede ser igual a la hora de inicio',
 		timerangeStartLessThanEnd:
 			'La hora "Desde" no puede ser posterior a "Hasta"',
 		timerangeNotIntersect:
@@ -567,6 +575,34 @@ export default {
 		metaApiVersion: 'Debe tener el formato vXX.X (por ejemplo, v24.0)',
 	},
 	webitelUI: {
+		debugRecorder: {
+			chipTitle:
+				'La grabación de depuración está activada. Haga clic para ver las opciones.',
+			title: 'Grabación de depuración',
+			recordingOn: 'La grabación está activada.',
+			summary: '{count} eventos desde {since}.',
+			download: 'Descargar archivo',
+			stop: 'Detener y eliminar datos…',
+			confirm:
+				'La grabación se detiene en todas las aplicaciones de Webitel y se elimina todo lo grabado. Esta acción no se puede deshacer. Si el soporte necesita el archivo, descárguelo primero.',
+			confirmDelete: 'Eliminar y detener',
+			cancel: 'Cancelar',
+			preparing: 'Preparando el archivo…',
+			deleting: 'Eliminando…',
+			failed: 'Error. Inténtelo de nuevo o use webitelDebug en la consola.',
+			stopped: 'Grabación de depuración detenida, datos grabados eliminados.',
+			signInToDownload:
+				'Inicie sesión con el usuario que hizo la grabación para descargar el archivo.',
+			chipTitleArchive:
+				'La grabación de depuración se ha detenido. Haga clic para descargar o eliminar el archivo.',
+			ended:
+				'La grabación se ha detenido. El archivo se conserva hasta que lo elimine.',
+			deleteData: 'Eliminar datos…',
+			confirmArchive:
+				'Se eliminará todo lo grabado. No se puede deshacer. Descargue primero el archivo si el soporte lo necesita.',
+			delete: 'Eliminar',
+			deleted: 'Datos grabados eliminados.',
+		},
 		searchBar: {
 			placeholder: 'Buscar',
 			settingsHint: 'Modo de búsqueda',
@@ -862,6 +898,9 @@ export default {
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
 			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
+			},
 			action: 'Operación',
 			object: ({ linked }) => {
 				return linked('reusable.object');
@@ -1088,6 +1127,7 @@ export default {
 			inProgress: 'Descarga en curso. Registros descargados: {loaded}/{total}.',
 			inProgressCount: 'Descarga en curso. Registros descargados: {count}',
 			success: 'Descargado correctamente',
+			successWithSkipped: 'Descarga completada. Archivos omitidos: {count}.',
 		},
 		import: {
 			inProgress:
@@ -1108,12 +1148,16 @@ export default {
 			licenseExpirationSoonMessage:
 				'Tu licencia {name} expirará en {amount} días',
 			licenseExpirationMessage: 'Tu licencia {name} ha expirado',
-			tokenExpirationSoonMessage: 'El token “{name}” expirará en {amount} días',
+			tokenExpirationSoonMessage:
+				'El token “{name}” expirará en {amount} día | El token “{name}” expirará en {amount} días',
+			tokenExpirationLessThanDayMessage:
+				'El token “{name}” expirará en menos de 1 día',
 			tokenExpirationMessage: 'El token “{name}” ha expirado',
 		},
 	},
 	errorNotifications: {
 		downloadFailed: 'No se pudieron cargar los datos. Inténtelo de nuevo.',
+		importFailed: 'No se pudieron importar los datos. Inténtelo de nuevo.',
 		websocketDisconnect:
 			'Conexión WebSocket perdida. Por favor, recargue la página.',
 		chatHistoryApi: 'Hubo un error al cargar el historial del chat',

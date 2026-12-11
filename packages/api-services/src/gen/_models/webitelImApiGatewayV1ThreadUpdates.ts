@@ -17,6 +17,11 @@ export interface WebitelImApiGatewayV1ThreadUpdates {
 	 * cached ones. Absent means unchanged, empty items means every tag was removed.
 	 */
 	tags?: WebitelImApiGatewayV1ThreadTags;
+	/**
+	 * The thread's CRM contact candidates changed since cursor: re-read them
+	 * (GET /im/v1/threads/{thread_id}/contact_candidates).
+	 */
+	contactCandidatesChanged?: boolean;
 	/** Ids of deleted_messages, kept for older clients; prefer deleted_messages. */
 	deletedMessageIds?: string[];
 	/** Messages deleted since cursor, with when and who deleted them; drop them by id. */

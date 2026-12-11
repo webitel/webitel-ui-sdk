@@ -9,6 +9,9 @@ export type WorkingScheduleServiceSearchWorkingScheduleParams = {
 	q?: string;
 	page?: number;
 	size?: number;
+	/**
+	 * States sort as active, pending, draft, archived.
+	 */
 	sort?: string;
 	fields?: string[];
 };
