@@ -6,6 +6,10 @@
  */
 import * as zod from 'zod';
 
+/**
+ * @summary A page of the schedule's agents with their days, and the holidays and working week of the
+schedule's calendar.
+ */
 export const AgentWorkingScheduleServiceSearchAgentsWorkingScheduleParams =
 	zod.object({
 		working_schedule_id: zod.string(),
@@ -14,21 +18,66 @@ export const AgentWorkingScheduleServiceSearchAgentsWorkingScheduleParams =
 export const AgentWorkingScheduleServiceSearchAgentsWorkingScheduleQueryParams =
 	zod.object({
 		'date.from': zod.string().optional(),
-		'date.to': zod.string().optional(),
+		'date.to': zod.string().optional().describe('The last day, included.'),
 		supervisor_id: zod.array(zod.string()).optional(),
 		team_id: zod.array(zod.string()).optional(),
 		skill_id: zod.array(zod.string()).optional(),
 		q: zod.string().optional(),
+		page: zod
+			.int()
+			.optional()
+			.describe(
+				'A page of agents, ordered by name and then by id; the filters apply first.',
+			),
+		size: zod.int().optional(),
 	});
 
 export const agentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseItemsItemScheduleItemAbsenceDefault = `ABSENCE_TYPE_UNSPECIFIED`;
+export const agentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseItemsItemScheduleItemShiftsItemSourceDefault = `SHIFT_SOURCE_UNSPECIFIED`;
 
 export const AgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponse =
 	zod.object({
+		calendar: zod
+			.object({
+				time_zone: zod
+					.string()
+					.optional()
+					.describe('IANA name, such as "Europe/Kyiv".'),
+				week: zod
+					.record(
+						zod.string(),
+						zod.object({
+							ranges: zod
+								.array(
+									zod.object({
+										end: zod.int().optional(),
+										start: zod.int().optional(),
+									}),
+								)
+								.optional()
+								.describe(
+									"Working hours, wall-clock minutes from midnight in the calendar's zone.",
+								),
+						}),
+					)
+					.optional()
+					.describe(
+						'Map key is a day of week as in the Add shifts template: 0 - Sunday, ..., 6 - Saturday.\nEvery day is present; a day without ranges is a day off.',
+					),
+			})
+			.optional()
+			.describe(
+				'The calendar of the schedule, to tell working days from days off and to show\ntimes in its zone.',
+			),
 		holidays: zod
 			.array(
 				zod.object({
-					date: zod.string().optional(),
+					date: zod
+						.string()
+						.optional()
+						.describe(
+							'A date as in DateRange: 00:00 UTC of the day, epoch milliseconds.',
+						),
 					name: zod.string().optional(),
 				}),
 			)
@@ -54,74 +103,132 @@ export const AgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponse =
 									])
 									.default(
 										agentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseItemsItemScheduleItemAbsenceDefault,
+									)
+									.describe('A day has an absence or shifts, not both.'),
+								absence_id: zod
+									.string()
+									.optional()
+									.describe('Id of the absence, to delete it.'),
+								date: zod
+									.string()
+									.optional()
+									.describe(
+										'The working date, a date as in DateRange: 00:00 UTC of the day, epoch milliseconds.',
 									),
-								date: zod.string().optional(),
-								locked: zod.boolean().optional(),
-								shift: zod
-									.object({
-										created_at: zod.string().optional(),
-										created_by: zod
-											.object({
-												id: zod.string().optional(),
-												name: zod.string().optional(),
-											})
-											.optional(),
-										domain_id: zod.string().optional(),
-										end: zod.string().optional(),
-										id: zod.string().optional(),
-										pauses: zod
-											.array(
-												zod.object({
-													cause: zod
-														.object({
-															id: zod.string().optional(),
-															name: zod.string().optional(),
-														})
-														.optional(),
-													created_at: zod.string().optional(),
-													created_by: zod
-														.object({
-															id: zod.string().optional(),
-															name: zod.string().optional(),
-														})
-														.optional(),
-													domain_id: zod.string().optional(),
-													end: zod.string().optional(),
+								locked: zod
+									.boolean()
+									.optional()
+									.describe(
+										'The agent has shifts in another active schedule on this date, so no shift goes here.',
+									),
+								shifts: zod
+									.array(
+										zod.object({
+											created_at: zod.string().optional(),
+											created_by: zod
+												.object({
 													id: zod.string().optional(),
-													start: zod.string().optional(),
-													updated_at: zod.string().optional(),
-													updated_by: zod
+													name: zod.string().optional(),
+												})
+												.optional(),
+											domain_id: zod.string().optional(),
+											end_at: zod.string().optional(),
+											etag: zod
+												.string()
+												.optional()
+												.describe(
+													'Version of the shift, returned by every read. Editing and deleting a shift require it.',
+												),
+											id: zod.string().optional(),
+											pauses: zod
+												.array(
+													zod.object({
+														cause: zod
+															.object({
+																id: zod.string().optional(),
+																name: zod.string().optional(),
+															})
+															.optional(),
+														created_at: zod.string().optional(),
+														created_by: zod
+															.object({
+																id: zod.string().optional(),
+																name: zod.string().optional(),
+															})
+															.optional(),
+														domain_id: zod.string().optional(),
+														end_at: zod.string().optional(),
+														id: zod.string().optional(),
+														start_at: zod
+															.string()
+															.optional()
+															.describe(
+																'Epoch milliseconds, inside the shift.',
+															),
+														updated_at: zod.string().optional(),
+														updated_by: zod
+															.object({
+																id: zod.string().optional(),
+																name: zod.string().optional(),
+															})
+															.optional(),
+													}),
+												)
+												.optional(),
+											planner_run_id: zod
+												.string()
+												.optional()
+												.describe(
+													"Set by the server for a planner's shift: the planning run that wrote it.",
+												),
+											skills: zod
+												.array(
+													zod
 														.object({
-															id: zod.string().optional(),
-															name: zod.string().optional(),
+															enabled: zod.boolean().optional(),
+															skill: zod
+																.object({
+																	id: zod.string().optional(),
+																	name: zod.string().optional(),
+																})
+																.optional(),
 														})
-														.optional(),
-												}),
-											)
-											.optional(),
-										skills: zod
-											.array(
-												zod.object({
-													capacity: zod.string().optional(),
-													enabled: zod.boolean().optional(),
-													skill: zod
-														.object({
-															id: zod.string().optional(),
-															name: zod.string().optional(),
-														})
-														.optional(),
-												}),
-											)
-											.optional(),
-										start: zod.string().optional(),
-										updated_at: zod.string().optional(),
-										updated_by: zod
-											.object({
-												id: zod.string().optional(),
-												name: zod.string().optional(),
-											})
-											.optional(),
-									})
+														.describe(
+															"AgentScheduleShiftSkill switches a skill the agent already has on or off for the time\nof the shift, with the agent's own capacity (WFM-114).",
+														),
+												)
+												.optional(),
+											source: zod
+												.enum([
+													'SHIFT_SOURCE_UNSPECIFIED',
+													'SHIFT_SOURCE_MANUAL',
+													'SHIFT_SOURCE_PLANNER',
+												])
+												.default(
+													agentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseItemsItemScheduleItemShiftsItemSourceDefault,
+												)
+												.describe('Set by the server.'),
+											start_at: zod
+												.string()
+												.optional()
+												.describe(
+													'Epoch milliseconds. The shift ends right before end_at, so the next one can start at end_at.',
+												),
+											updated_at: zod.string().optional(),
+											updated_by: zod
+												.object({
+													id: zod.string().optional(),
+													name: zod.string().optional(),
+												})
+												.optional(),
+											working_date: zod
+												.string()
+												.optional()
+												.describe(
+													"Set by the server. The working date, a date as in DateRange: the day the shift starts\non in the time zone of the schedule's calendar, so a night shift belongs to the day it\nstarts. 00:00 UTC of that day, epoch milliseconds.",
+												),
+										}),
+									)
 									.optional(),
 							}),
 						)
@@ -129,103 +236,121 @@ export const AgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponse =
 				}),
 			)
 			.optional(),
-		total: zod.string().optional(),
+		next: zod.boolean().optional(),
+		total: zod
+			.string()
+			.optional()
+			.describe(
+				'Agents that match the filters, on all pages; 0 on a page past the last one.',
+			),
 	});
 
+/**
+ * Refusals of the whole request: storage.shift.refused with violations - a shift overlaps
+ * another shift of the agent, or the agent or the date is not of this schedule;
+ * storage.working_schedule.archived; service.request.too_large - more than the limit, sized for
+ * a team of 200 agents over a month.
+ * @summary Expands a weekly template into shifts for several agents over a range of dates. Days with
+an absence and days another active schedule locks are skipped and returned in skipped; the
+rest is written.
+ */
 export const AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsParams =
 	zod.object({
 		working_schedule_id: zod.string(),
 	});
 
 export const AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsBody =
-	zod.object({
-		agents: zod
-			.array(
-				zod.object({
-					id: zod.string().optional(),
-					name: zod.string().optional(),
-				}),
-			)
-			.optional(),
-		date: zod
-			.object({
-				from: zod.string().optional(),
-				to: zod.string().optional(),
-			})
-			.optional(),
-		items: zod
-			.record(
-				zod.string(),
-				zod.object({
-					created_at: zod.string().optional(),
-					created_by: zod
+	zod
+		.object({
+			agents: zod
+				.array(
+					zod.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					}),
+				)
+				.optional(),
+			date: zod
+				.object({
+					from: zod.string().optional(),
+					to: zod.string().optional().describe('The last day, included.'),
+				})
+				.optional()
+				.describe('Both ends included.'),
+			days: zod
+				.record(
+					zod.string(),
+					zod
 						.object({
-							id: zod.string().optional(),
-							name: zod.string().optional(),
+							ranges: zod
+								.array(
+									zod
+										.object({
+											end: zod.int().optional(),
+											start: zod.int().optional(),
+										})
+										.describe(
+											'ShiftTemplateRange is one shift of a day, in minutes from midnight. An end before the\nstart crosses midnight: 1320 to 360 is 22:00 to 06:00, a shift of the day it starts on.',
+										),
+								)
+								.optional(),
 						})
-						.optional(),
-					domain_id: zod.string().optional(),
-					end: zod.string().optional(),
-					id: zod.string().optional(),
-					pauses: zod
-						.array(
-							zod.object({
-								cause: zod
-									.object({
-										id: zod.string().optional(),
-										name: zod.string().optional(),
-									})
-									.optional(),
-								created_at: zod.string().optional(),
-								created_by: zod
-									.object({
-										id: zod.string().optional(),
-										name: zod.string().optional(),
-									})
-									.optional(),
-								domain_id: zod.string().optional(),
-								end: zod.string().optional(),
-								id: zod.string().optional(),
-								start: zod.string().optional(),
-								updated_at: zod.string().optional(),
-								updated_by: zod
-									.object({
-										id: zod.string().optional(),
-										name: zod.string().optional(),
-									})
-									.optional(),
-							}),
-						)
-						.optional(),
-					skills: zod
-						.array(
-							zod.object({
-								capacity: zod.string().optional(),
-								enabled: zod.boolean().optional(),
-								skill: zod
-									.object({
-										id: zod.string().optional(),
-										name: zod.string().optional(),
-									})
-									.optional(),
-							}),
-						)
-						.optional(),
-					start: zod.string().optional(),
-					updated_at: zod.string().optional(),
-					updated_by: zod
+						.describe(
+							'ShiftTemplateDay holds the shifts of one day of week, several when the agent works\non different skills at different hours.',
+						),
+				)
+				.optional()
+				.describe(
+					'Map key is a day of week: 0 - Sunday, ..., 6 - Saturday. A day missing from the map gets\nno shifts.',
+				),
+			pauses: zod
+				.array(
+					zod
 						.object({
-							id: zod.string().optional(),
-							name: zod.string().optional(),
+							cause: zod
+								.object({
+									id: zod.string().optional(),
+									name: zod.string().optional(),
+								})
+								.optional(),
+							duration: zod.int().optional().describe('Minutes.'),
+							start: zod.int().optional().describe('Minutes from midnight.'),
 						})
-						.optional(),
-				}),
-			)
-			.optional()
-			.describe('Map key is a day of week: 0 - Sunday, ..., 6 - Saturday.'),
-	});
+						.describe(
+							'ShiftTemplatePause is a pause of every day at a wall-clock time. In a range that\ncrosses midnight, a pause after 00:00 belongs to the shift of the previous day.',
+						),
+				)
+				.optional()
+				.describe(
+					'Pauses of every day. Each belongs to the range that contains it; a pause outside\nevery range of a day refuses the request.',
+				),
+			skills: zod
+				.array(
+					zod
+						.object({
+							enabled: zod.boolean().optional(),
+							skill: zod
+								.object({
+									id: zod.string().optional(),
+									name: zod.string().optional(),
+								})
+								.optional(),
+						})
+						.describe(
+							"AgentScheduleShiftSkill switches a skill the agent already has on or off for the time\nof the shift, with the agent's own capacity (WFM-114).",
+						),
+				)
+				.optional()
+				.describe(
+					'Skills switched on for the time of every shift the request creates. Different\nskills for different ranges take separate requests.',
+				),
+		})
+		.describe(
+			"A weekly template the server expands into shifts over a range of dates. Hours are\nwall-clock minutes from midnight in the time zone of the schedule's calendar, so a shift\nkeeps its hours across a daylight saving change.",
+		);
 
 export const agentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResponseItemsItemScheduleItemAbsenceDefault = `ABSENCE_TYPE_UNSPECIFIED`;
+export const agentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResponseItemsItemScheduleItemShiftsItemSourceDefault = `SHIFT_SOURCE_UNSPECIFIED`;
 
 export const AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResponse =
 	zod.object({
@@ -250,79 +375,447 @@ export const AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsRespons
 									])
 									.default(
 										agentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResponseItemsItemScheduleItemAbsenceDefault,
+									)
+									.describe('A day has an absence or shifts, not both.'),
+								absence_id: zod
+									.string()
+									.optional()
+									.describe('Id of the absence, to delete it.'),
+								date: zod
+									.string()
+									.optional()
+									.describe(
+										'The working date, a date as in DateRange: 00:00 UTC of the day, epoch milliseconds.',
 									),
-								date: zod.string().optional(),
-								locked: zod.boolean().optional(),
-								shift: zod
-									.object({
-										created_at: zod.string().optional(),
-										created_by: zod
-											.object({
-												id: zod.string().optional(),
-												name: zod.string().optional(),
-											})
-											.optional(),
-										domain_id: zod.string().optional(),
-										end: zod.string().optional(),
-										id: zod.string().optional(),
-										pauses: zod
-											.array(
-												zod.object({
-													cause: zod
-														.object({
-															id: zod.string().optional(),
-															name: zod.string().optional(),
-														})
-														.optional(),
-													created_at: zod.string().optional(),
-													created_by: zod
-														.object({
-															id: zod.string().optional(),
-															name: zod.string().optional(),
-														})
-														.optional(),
-													domain_id: zod.string().optional(),
-													end: zod.string().optional(),
+								locked: zod
+									.boolean()
+									.optional()
+									.describe(
+										'The agent has shifts in another active schedule on this date, so no shift goes here.',
+									),
+								shifts: zod
+									.array(
+										zod.object({
+											created_at: zod.string().optional(),
+											created_by: zod
+												.object({
 													id: zod.string().optional(),
-													start: zod.string().optional(),
-													updated_at: zod.string().optional(),
-													updated_by: zod
+													name: zod.string().optional(),
+												})
+												.optional(),
+											domain_id: zod.string().optional(),
+											end_at: zod.string().optional(),
+											etag: zod
+												.string()
+												.optional()
+												.describe(
+													'Version of the shift, returned by every read. Editing and deleting a shift require it.',
+												),
+											id: zod.string().optional(),
+											pauses: zod
+												.array(
+													zod.object({
+														cause: zod
+															.object({
+																id: zod.string().optional(),
+																name: zod.string().optional(),
+															})
+															.optional(),
+														created_at: zod.string().optional(),
+														created_by: zod
+															.object({
+																id: zod.string().optional(),
+																name: zod.string().optional(),
+															})
+															.optional(),
+														domain_id: zod.string().optional(),
+														end_at: zod.string().optional(),
+														id: zod.string().optional(),
+														start_at: zod
+															.string()
+															.optional()
+															.describe(
+																'Epoch milliseconds, inside the shift.',
+															),
+														updated_at: zod.string().optional(),
+														updated_by: zod
+															.object({
+																id: zod.string().optional(),
+																name: zod.string().optional(),
+															})
+															.optional(),
+													}),
+												)
+												.optional(),
+											planner_run_id: zod
+												.string()
+												.optional()
+												.describe(
+													"Set by the server for a planner's shift: the planning run that wrote it.",
+												),
+											skills: zod
+												.array(
+													zod
 														.object({
-															id: zod.string().optional(),
-															name: zod.string().optional(),
+															enabled: zod.boolean().optional(),
+															skill: zod
+																.object({
+																	id: zod.string().optional(),
+																	name: zod.string().optional(),
+																})
+																.optional(),
 														})
-														.optional(),
-												}),
-											)
-											.optional(),
-										skills: zod
-											.array(
-												zod.object({
-													capacity: zod.string().optional(),
-													enabled: zod.boolean().optional(),
-													skill: zod
-														.object({
-															id: zod.string().optional(),
-															name: zod.string().optional(),
-														})
-														.optional(),
-												}),
-											)
-											.optional(),
-										start: zod.string().optional(),
-										updated_at: zod.string().optional(),
-										updated_by: zod
-											.object({
-												id: zod.string().optional(),
-												name: zod.string().optional(),
-											})
-											.optional(),
-									})
+														.describe(
+															"AgentScheduleShiftSkill switches a skill the agent already has on or off for the time\nof the shift, with the agent's own capacity (WFM-114).",
+														),
+												)
+												.optional(),
+											source: zod
+												.enum([
+													'SHIFT_SOURCE_UNSPECIFIED',
+													'SHIFT_SOURCE_MANUAL',
+													'SHIFT_SOURCE_PLANNER',
+												])
+												.default(
+													agentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResponseItemsItemScheduleItemShiftsItemSourceDefault,
+												)
+												.describe('Set by the server.'),
+											start_at: zod
+												.string()
+												.optional()
+												.describe(
+													'Epoch milliseconds. The shift ends right before end_at, so the next one can start at end_at.',
+												),
+											updated_at: zod.string().optional(),
+											updated_by: zod
+												.object({
+													id: zod.string().optional(),
+													name: zod.string().optional(),
+												})
+												.optional(),
+											working_date: zod
+												.string()
+												.optional()
+												.describe(
+													"Set by the server. The working date, a date as in DateRange: the day the shift starts\non in the time zone of the schedule's calendar, so a night shift belongs to the day it\nstarts. 00:00 UTC of that day, epoch milliseconds.",
+												),
+										}),
+									)
 									.optional(),
 							}),
 						)
 						.optional(),
 				}),
 			)
+			.optional(),
+		skipped: zod
+			.array(
+				zod
+					.object({
+						agent: zod
+							.object({
+								id: zod.string().optional(),
+								name: zod.string().optional(),
+							})
+							.optional()
+							.describe(
+								'Absent when the rule is about the schedule as a whole.',
+							),
+						date: zod
+							.string()
+							.optional()
+							.describe(
+								'A date as in DateRange: 00:00 UTC of the day, epoch milliseconds. Absent when the rule is\nabout the schedule as a whole.',
+							),
+						end_at: zod.string().optional(),
+						reason: zod
+							.string()
+							.optional()
+							.describe('The reason id, <layer>.<entity>.<what>.'),
+						schedule: zod
+							.object({
+								id: zod.string().optional(),
+								name: zod.string().optional(),
+							})
+							.optional()
+							.describe('The other schedule the rule is about, if any.'),
+						shift_id: zod
+							.string()
+							.optional()
+							.describe(
+								'The existing shift the rule is about, if any: the one an absence deletes, or the one a new\nshift overlaps. Absent when the overlap is between two new shifts of the same request.',
+							),
+						start_at: zod
+							.string()
+							.optional()
+							.describe('Start and end of that shift, epoch milliseconds.'),
+					})
+					.describe(
+						'A WFM error has the body {"id", "code", "status", "detail"}. Errors are told apart by id, not\nby HTTP status: 400 is both a validation error and a business refusal, 409 both a version\nconflict and a duplicate. detail is a fallback text for people; a refusal with violations\nputs JSON there instead: {"text": "...", "violations": [Violation, ...]}, with the field names\nof this API.\n\nCommon to every WFM method: interceptor.validate (400) - an invalid request;\ninterceptor.auth.license and interceptor.auth.permission (403) - no WFM license or no right on\nthe object class; service.agent.access (403) - no access to the agent, never 404;\ndbsql.query.no_rows (404) - the record is gone; storage.working_schedule.archived (400) - a\nwrite to an archived schedule, which is read-only. After a version conflict (409) the record\nhas to be read again.',
+					),
+			)
+			.optional()
+			.describe(
+				'Days the request left without shifts, and why: storage.shift.absence, or\nstorage.shift.locked_date with the schedule that holds the date.',
+			),
+	});
+
+/**
+ * @summary Deletes a shift with its pauses and skills. Refusals as in UpdateAgentWorkingScheduleShift,
+except the shift rules.
+ */
+export const AgentWorkingScheduleServiceDeleteAgentWorkingScheduleShiftParams =
+	zod.object({
+		working_schedule_id: zod.string(),
+		id: zod.string(),
+	});
+
+export const AgentWorkingScheduleServiceDeleteAgentWorkingScheduleShiftQueryParams =
+	zod.object({
+		etag: zod.string().optional().describe('The etag from a read.'),
+	});
+
+export const AgentWorkingScheduleServiceDeleteAgentWorkingScheduleShiftResponse =
+	zod.object({
+		id: zod.string().optional(),
+	});
+
+/**
+ * Refusals: storage.shift.version_conflict (409) - the shift changed since the read;
+ * storage.shift.refused with violations - the rules of CreateAgentsWorkingScheduleShifts, plus
+ * an absence or a locked date; storage.working_schedule.archived; dbsql.query.no_rows (404) -
+ * the shift is gone.
+ * @summary Replaces one shift whole: its time, and the pauses and skills of the request replace the
+existing ones, so a pause is deleted by sending the shift without it. Needs the etag from a
+read; the response carries the shift with the new etag. Allowed in a draft, pending or
+active schedule.
+ */
+export const AgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftParams =
+	zod.object({
+		working_schedule_id: zod.string(),
+		'shift.id': zod.string(),
+	});
+
+export const agentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftBodyShiftSourceDefault = `SHIFT_SOURCE_UNSPECIFIED`;
+
+export const AgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftBody =
+	zod.object({
+		shift: zod
+			.object({
+				created_at: zod.string().optional(),
+				created_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				domain_id: zod.string().optional(),
+				end_at: zod.string().optional(),
+				etag: zod
+					.string()
+					.optional()
+					.describe(
+						'Version of the shift, returned by every read. Editing and deleting a shift require it.',
+					),
+				pauses: zod
+					.array(
+						zod.object({
+							cause: zod
+								.object({
+									id: zod.string().optional(),
+									name: zod.string().optional(),
+								})
+								.optional(),
+							created_at: zod.string().optional(),
+							created_by: zod
+								.object({
+									id: zod.string().optional(),
+									name: zod.string().optional(),
+								})
+								.optional(),
+							domain_id: zod.string().optional(),
+							end_at: zod.string().optional(),
+							id: zod.string().optional(),
+							start_at: zod
+								.string()
+								.optional()
+								.describe('Epoch milliseconds, inside the shift.'),
+							updated_at: zod.string().optional(),
+							updated_by: zod
+								.object({
+									id: zod.string().optional(),
+									name: zod.string().optional(),
+								})
+								.optional(),
+						}),
+					)
+					.optional(),
+				planner_run_id: zod
+					.string()
+					.optional()
+					.describe(
+						"Set by the server for a planner's shift: the planning run that wrote it.",
+					),
+				skills: zod
+					.array(
+						zod
+							.object({
+								enabled: zod.boolean().optional(),
+								skill: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional(),
+							})
+							.describe(
+								"AgentScheduleShiftSkill switches a skill the agent already has on or off for the time\nof the shift, with the agent's own capacity (WFM-114).",
+							),
+					)
+					.optional(),
+				source: zod
+					.enum([
+						'SHIFT_SOURCE_UNSPECIFIED',
+						'SHIFT_SOURCE_MANUAL',
+						'SHIFT_SOURCE_PLANNER',
+					])
+					.default(
+						agentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftBodyShiftSourceDefault,
+					)
+					.describe('Set by the server.'),
+				start_at: zod
+					.string()
+					.optional()
+					.describe(
+						'Epoch milliseconds. The shift ends right before end_at, so the next one can start at end_at.',
+					),
+				updated_at: zod.string().optional(),
+				updated_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				working_date: zod
+					.string()
+					.optional()
+					.describe(
+						"Set by the server. The working date, a date as in DateRange: the day the shift starts\non in the time zone of the schedule's calendar, so a night shift belongs to the day it\nstarts. 00:00 UTC of that day, epoch milliseconds.",
+					),
+			})
+			.optional()
+			.describe(
+				'The shift with its id and the etag from a read. start_at, end_at, pauses and skills are\nwritten; the server sets the rest.',
+			),
+	});
+
+export const agentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftResponseShiftSourceDefault = `SHIFT_SOURCE_UNSPECIFIED`;
+
+export const AgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftResponse =
+	zod.object({
+		shift: zod
+			.object({
+				created_at: zod.string().optional(),
+				created_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				domain_id: zod.string().optional(),
+				end_at: zod.string().optional(),
+				etag: zod
+					.string()
+					.optional()
+					.describe(
+						'Version of the shift, returned by every read. Editing and deleting a shift require it.',
+					),
+				id: zod.string().optional(),
+				pauses: zod
+					.array(
+						zod.object({
+							cause: zod
+								.object({
+									id: zod.string().optional(),
+									name: zod.string().optional(),
+								})
+								.optional(),
+							created_at: zod.string().optional(),
+							created_by: zod
+								.object({
+									id: zod.string().optional(),
+									name: zod.string().optional(),
+								})
+								.optional(),
+							domain_id: zod.string().optional(),
+							end_at: zod.string().optional(),
+							id: zod.string().optional(),
+							start_at: zod
+								.string()
+								.optional()
+								.describe('Epoch milliseconds, inside the shift.'),
+							updated_at: zod.string().optional(),
+							updated_by: zod
+								.object({
+									id: zod.string().optional(),
+									name: zod.string().optional(),
+								})
+								.optional(),
+						}),
+					)
+					.optional(),
+				planner_run_id: zod
+					.string()
+					.optional()
+					.describe(
+						"Set by the server for a planner's shift: the planning run that wrote it.",
+					),
+				skills: zod
+					.array(
+						zod
+							.object({
+								enabled: zod.boolean().optional(),
+								skill: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional(),
+							})
+							.describe(
+								"AgentScheduleShiftSkill switches a skill the agent already has on or off for the time\nof the shift, with the agent's own capacity (WFM-114).",
+							),
+					)
+					.optional(),
+				source: zod
+					.enum([
+						'SHIFT_SOURCE_UNSPECIFIED',
+						'SHIFT_SOURCE_MANUAL',
+						'SHIFT_SOURCE_PLANNER',
+					])
+					.default(
+						agentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftResponseShiftSourceDefault,
+					)
+					.describe('Set by the server.'),
+				start_at: zod
+					.string()
+					.optional()
+					.describe(
+						'Epoch milliseconds. The shift ends right before end_at, so the next one can start at end_at.',
+					),
+				updated_at: zod.string().optional(),
+				updated_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				working_date: zod
+					.string()
+					.optional()
+					.describe(
+						"Set by the server. The working date, a date as in DateRange: the day the shift starts\non in the time zone of the schedule's calendar, so a night shift belongs to the day it\nstarts. 00:00 UTC of that day, epoch milliseconds.",
+					),
+			})
 			.optional(),
 	});

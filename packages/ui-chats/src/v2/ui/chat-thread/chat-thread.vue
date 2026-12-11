@@ -22,6 +22,7 @@
     <chat-composer
       v-if="props.mode === ChatThreadMode.Active"
       :key="props.thread.id"
+      ref="composer"
       class="chat-thread__composer"
       :on-send="props.onSend"
       :on-attach="props.onAttach"
@@ -41,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { getCurrentInstance } from 'vue';
+import { getCurrentInstance, useTemplateRef } from 'vue';
 
 import {
 	ChatComposerAction,
@@ -96,6 +97,16 @@ function draftBinding() {
 			}
 		: {};
 }
+
+const composer = useTemplateRef<InstanceType<typeof ChatComposer>>('composer');
+
+defineExpose({
+	/**
+	 * Empties the composer's draft, keeping the focus where it is.
+	 * Does nothing while there is no composer (not in active mode).
+	 */
+	clear: () => composer.value?.clear(),
+});
 </script>
 
 <style scoped>

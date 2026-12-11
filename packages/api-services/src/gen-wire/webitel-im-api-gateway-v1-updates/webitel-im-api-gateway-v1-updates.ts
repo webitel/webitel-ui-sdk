@@ -22,6 +22,15 @@ export const // --- title start
 		(axiosInstance: AxiosInstance = axios) => {
 			// --- header end
 			/**
+ * Every new or changed message carries its conversation_id, the same as in the history.
+ *
+ * Example request:
+ *
+ * ```
+ * POST /im/v1/updates
+ *
+ * {"cursor":"Ab3kZ2xvYmFsOjE3NjUxOTU1MTIwMDA"}
+ * ```
  * @summary GetUpdates returns what changed across all of the caller's threads since cursor, as a
 diff per thread the client applies on top of its UI.
  */
@@ -30,7 +39,7 @@ diff per thread the client applies on top of its UI.
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1GetUpdatesResponse>> => {
 				return axiosInstance.post(
-					`/v1/updates`,
+					`/im/v1/updates`,
 					webitelImApiGatewayV1GetUpdatesRequest,
 					options,
 				);

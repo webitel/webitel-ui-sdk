@@ -22,6 +22,6 @@ export interface WebitelImApiGatewayV1SendInteractiveMessageRequest {
 	send_as?: WebitelImApiGatewayV1PeerIdentity;
 	/** Optional idempotency key for deduplication. */
 	send_id?: string;
-	/** Recipient of the message. */
+	/** Recipient of the message. OPTIONAL: when empty, the Application's default contact (allow_contacts) is used. */
 	to?: WebitelImApiGatewayV1Peer;
 }

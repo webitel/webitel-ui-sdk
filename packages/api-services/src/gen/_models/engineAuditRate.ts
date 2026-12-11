@@ -19,6 +19,7 @@ export interface EngineAuditRate {
 	id?: string;
 	questions?: EngineQuestion[];
 	ratedUser?: EngineLookup;
+	ratedUserDeactivated?: boolean;
 	scoreOptional?: number;
 	scoreRequired?: number;
 	selectYesCount?: string;

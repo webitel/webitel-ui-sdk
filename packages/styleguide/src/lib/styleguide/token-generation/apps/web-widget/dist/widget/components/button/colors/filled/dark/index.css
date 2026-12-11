@@ -1,0 +1,7 @@
+:root.theme--dark {
+  --wt-widget-components-button-colors-filled-active-background: #0A115C;
+  --wt-widget-components-button-colors-filled-background: #0F198A;
+  --wt-widget-components-button-colors-filled-disabled-background: #BABFF7;
+  --wt-widget-components-button-colors-filled-hover-background: #0D1573;
+  --wt-widget-components-button-colors-filled-text-color: #FFFFFF;
+}

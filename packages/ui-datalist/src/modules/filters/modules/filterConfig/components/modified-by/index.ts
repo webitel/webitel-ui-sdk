@@ -6,6 +6,7 @@ import {
 	WtSysTypeFilterConfig,
 } from '../../classes/FilterConfig';
 import { gateFilterSearch } from '../../composables/useFilterReadAccess';
+import { withAnyUserStatus } from '../../composables/withAnyUserStatus';
 import { FilterOption } from '../../enums/FilterOption';
 import ModifiedByFilterValueField from './modified-by-filter-value-field.vue';
 import ModifiedByFilterValuePreview from './modified-by-filter-value-preview.vue';
@@ -15,7 +16,10 @@ class ModifiedByFilterConfig extends WtSysTypeFilterConfig {
 	valueInputComponent = ModifiedByFilterValueField;
 	valuePreviewComponent = ModifiedByFilterValuePreview;
 
-	searchRecords = gateFilterSearch(WtObject.User, UsersAPI.getLookup);
+	searchRecords = gateFilterSearch(
+		WtObject.User,
+		withAnyUserStatus(UsersAPI.getLookup),
+	);
 }
 
 export const createModifiedByFilterConfig = (params?: FilterConfigBaseParams) =>

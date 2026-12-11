@@ -7,6 +7,7 @@
 import type { WfmAbsenceType } from './wfmAbsenceType';
 
 export interface CreateAgentsAbsencesRequestabsentType {
+	/** Dates as in DateRange: 00:00 UTC of the day, epoch milliseconds; date_to is included. */
 	date_from?: string;
 	date_to?: string;
 	type_id?: WfmAbsenceType;
