@@ -40,4 +40,35 @@ describe('WtDarkModeSwitcher', () => {
 		).toBe(true);
 		expect(localStorage.getItem('theme')).toBe('dark');
 	});
+
+	it('switches theme inside a view transition when supported', async () => {
+		let finish;
+		const finished = new Promise((resolve) => {
+			finish = resolve;
+		});
+		document.startViewTransition = vi.fn((update) => {
+			update();
+			return {
+				finished,
+			};
+		});
+
+		wrapper
+			.findComponent({
+				name: 'wt-switcher',
+			})
+			.vm.$emit('update:model-value');
+
+		const root = window.document.documentElement;
+		expect(document.startViewTransition).toHaveBeenCalledTimes(1);
+		expect(root.classList.contains('theme--dark')).toBe(true);
+		expect(root.classList.contains('theme--switching')).toBe(true);
+
+		finish();
+		await finished;
+		await Promise.resolve();
+		expect(root.classList.contains('theme--switching')).toBe(false);
+
+		delete document.startViewTransition;
+	});
 });
