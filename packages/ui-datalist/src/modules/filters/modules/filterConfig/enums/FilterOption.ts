@@ -65,6 +65,7 @@ export const FilterOption = {
 	MemberDestination: 'destination',
 	CallReportingResult: 'result' /** queue attempt CallReportingStatus */,
 	TriggerJobState: 'triggerJobState',
+	WorkingScheduleState: 'workingScheduleState',
 	UserStatus: 'userStatus',
 	Action: 'action',
 	Object: 'object',

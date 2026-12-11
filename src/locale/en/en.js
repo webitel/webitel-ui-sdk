@@ -2,6 +2,7 @@ import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
+import { WfmWorkingScheduleState } from '@webitel/api-services/gen/models/wfmWorkingScheduleState';
 import deepmerge from 'deepmerge';
 import {
 	AgentStatus,
@@ -247,6 +248,12 @@ export default deepmerge(
 				[EngineTriggerJobState.Active]: 'Active',
 				[EngineTriggerJobState.Done]: 'Done',
 				[EngineTriggerJobState.Error]: 'Error',
+			},
+			workingScheduleState: {
+				[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Draft',
+				[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Pending',
+				[WfmWorkingScheduleState.WorkingScheduleStateActive]: 'Active',
+				[WfmWorkingScheduleState.WorkingScheduleStateArchived]: 'Archived',
 			},
 			stopCause: {
 				stopCause: 'End cause',
@@ -862,6 +869,9 @@ export default deepmerge(
 				},
 				triggerJobState: ({ linked }) => {
 					return linked('objects.callReportingResult.result');
+				},
+				workingScheduleState: ({ linked }) => {
+					return linked('reusable.status');
 				},
 				stopCause: ({ linked }) => {
 					return linked('objects.stopCause.stopCause');
