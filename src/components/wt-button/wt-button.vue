@@ -183,7 +183,9 @@ watch(
   line-clamp: 2;
   overflow: hidden;
   white-space: normal;
-  overflow-wrap: anywhere;
+  /* [Claude] Never shrink below the longest word, so words break only when wider than the button */
+  overflow-wrap: break-word;
+  min-width: min(min-content, 100%);
   text-align: center;
 }
 
