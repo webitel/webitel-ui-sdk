@@ -580,6 +580,10 @@ export const ListSpacesQueryParams = zod.object({
 		.describe(
 			'Optional language filter, at most 50 tags; matches the base language of\nany of them.',
 		),
+	team_id: zod
+		.string()
+		.optional()
+		.describe('Agent team; its binding limits the spaces listed.'),
 });
 
 export const listSpacesResponseItemsItemStateDefault = `SPACE_STATE_UNSPECIFIED`;
@@ -614,6 +618,12 @@ export const ListSpacesResponse = zod
 							.string()
 							.optional()
 							.describe('Active embedding model id (type=embedding).'),
+						failed_index_count: zod
+							.string()
+							.optional()
+							.describe(
+								'Number of articles whose indexing failed, only when requested in fields.',
+							),
 						home_article_id: zod
 							.string()
 							.optional()
@@ -662,7 +672,7 @@ export const ListSpacesResponse = zod
 							)
 							.optional()
 							.describe(
-								'Teams the space is bound to as default operator visibility;\nempty when no binding is configured.',
+								'Teams the space is bound to as default agent visibility;\nempty when no binding is configured.',
 							),
 						updated_at: zod
 							.string()
@@ -733,7 +743,7 @@ export const CreateSpaceBody = zod
 			.array(zod.string())
 			.optional()
 			.describe(
-				'Team ids the space is bound to as default operator visibility;\nthe set replaces the current binding, empty removes it.',
+				'Team ids the space is bound to as default agent visibility;\nthe set replaces the current binding, empty removes it.',
 			),
 		vector_search_enabled: zod
 			.boolean()
@@ -769,6 +779,12 @@ export const CreateSpaceResponse = zod
 			.string()
 			.optional()
 			.describe('Active embedding model id (type=embedding).'),
+		failed_index_count: zod
+			.string()
+			.optional()
+			.describe(
+				'Number of articles whose indexing failed, only when requested in fields.',
+			),
 		home_article_id: zod
 			.string()
 			.optional()
@@ -810,7 +826,7 @@ export const CreateSpaceResponse = zod
 			)
 			.optional()
 			.describe(
-				'Teams the space is bound to as default operator visibility;\nempty when no binding is configured.',
+				'Teams the space is bound to as default agent visibility;\nempty when no binding is configured.',
 			),
 		updated_at: zod
 			.string()
@@ -864,6 +880,12 @@ export const DeleteSpaceResponse = zod
 			.string()
 			.optional()
 			.describe('Active embedding model id (type=embedding).'),
+		failed_index_count: zod
+			.string()
+			.optional()
+			.describe(
+				'Number of articles whose indexing failed, only when requested in fields.',
+			),
 		home_article_id: zod
 			.string()
 			.optional()
@@ -905,7 +927,7 @@ export const DeleteSpaceResponse = zod
 			)
 			.optional()
 			.describe(
-				'Teams the space is bound to as default operator visibility;\nempty when no binding is configured.',
+				'Teams the space is bound to as default agent visibility;\nempty when no binding is configured.',
 			),
 		updated_at: zod
 			.string()
@@ -959,6 +981,12 @@ export const LocateSpaceResponse = zod
 			.string()
 			.optional()
 			.describe('Active embedding model id (type=embedding).'),
+		failed_index_count: zod
+			.string()
+			.optional()
+			.describe(
+				'Number of articles whose indexing failed, only when requested in fields.',
+			),
 		home_article_id: zod
 			.string()
 			.optional()
@@ -1000,7 +1028,7 @@ export const LocateSpaceResponse = zod
 			)
 			.optional()
 			.describe(
-				'Teams the space is bound to as default operator visibility;\nempty when no binding is configured.',
+				'Teams the space is bound to as default agent visibility;\nempty when no binding is configured.',
 			),
 		updated_at: zod
 			.string()
@@ -1078,7 +1106,7 @@ export const UpdateSpace2Body = zod
 			.array(zod.string())
 			.optional()
 			.describe(
-				'Team ids the space is bound to as default operator visibility;\nthe set replaces the current binding, empty removes it.',
+				'Team ids the space is bound to as default agent visibility;\nthe set replaces the current binding, empty removes it.',
 			),
 		vector_search_enabled: zod
 			.boolean()
@@ -1114,6 +1142,12 @@ export const UpdateSpace2Response = zod
 			.string()
 			.optional()
 			.describe('Active embedding model id (type=embedding).'),
+		failed_index_count: zod
+			.string()
+			.optional()
+			.describe(
+				'Number of articles whose indexing failed, only when requested in fields.',
+			),
 		home_article_id: zod
 			.string()
 			.optional()
@@ -1155,7 +1189,7 @@ export const UpdateSpace2Response = zod
 			)
 			.optional()
 			.describe(
-				'Teams the space is bound to as default operator visibility;\nempty when no binding is configured.',
+				'Teams the space is bound to as default agent visibility;\nempty when no binding is configured.',
 			),
 		updated_at: zod
 			.string()
@@ -1233,7 +1267,7 @@ export const UpdateSpaceBody = zod
 			.array(zod.string())
 			.optional()
 			.describe(
-				'Team ids the space is bound to as default operator visibility;\nthe set replaces the current binding, empty removes it.',
+				'Team ids the space is bound to as default agent visibility;\nthe set replaces the current binding, empty removes it.',
 			),
 		vector_search_enabled: zod
 			.boolean()
@@ -1269,6 +1303,12 @@ export const UpdateSpaceResponse = zod
 			.string()
 			.optional()
 			.describe('Active embedding model id (type=embedding).'),
+		failed_index_count: zod
+			.string()
+			.optional()
+			.describe(
+				'Number of articles whose indexing failed, only when requested in fields.',
+			),
 		home_article_id: zod
 			.string()
 			.optional()
@@ -1310,7 +1350,7 @@ export const UpdateSpaceResponse = zod
 			)
 			.optional()
 			.describe(
-				'Teams the space is bound to as default operator visibility;\nempty when no binding is configured.',
+				'Teams the space is bound to as default agent visibility;\nempty when no binding is configured.',
 			),
 		updated_at: zod
 			.string()

@@ -1,3 +1,4 @@
+import { minutesInDay } from 'date-fns/constants';
 import { z } from 'zod';
 
 import { i18nIssue } from './i18nIssue';
@@ -5,7 +6,10 @@ import { i18nIssue } from './i18nIssue';
 export const dayMinuteSchema = z
 	.number()
 	.int()
-	.refine((value) => value >= 0 && value < 24 * 60, i18nIssue('hourRange'));
+	.refine(
+		(value) => value >= 0 && value < minutesInDay,
+		i18nIssue('hourRange'),
+	);
 
 export type TimeRange = {
 	start: number;
@@ -47,12 +51,44 @@ export const refineTimeRangeStartLessThanEnd = (
 	if (item.start >= item.end) addRangeIssue(ctx, 'timerangeStartLessThanEnd');
 };
 
+/** [Claude] an empty range (start = end) is reported once, on `end` */
+export const refineTimeRangeEndNotEqualStart = (
+	item: TimeRange,
+	ctx: z.RefinementCtx,
+) => {
+	if (item.start !== item.end) return;
+	ctx.addIssue({
+		code: 'custom',
+		path: [
+			'end',
+		],
+		...i18nIssue('timerangeEndNotEqualStart'),
+	});
+};
+
 export const timeRangeSchema = z
 	.object({
 		start: dayMinuteSchema,
 		end: dayMinuteSchema,
 	})
 	.superRefine(refineTimeRangeStartLessThanEnd);
+
+/**
+ * [Claude] range length in minutes, crossing midnight when `end` is before `start`
+ * (22:00–06:00 → 8h); an unset bound counts as 0
+ */
+export const getTimeRangeDuration = (range: Partial<TimeRange>) =>
+	((range.end ?? 0) - (range.start ?? 0) + minutesInDay) % minutesInDay;
+
+/**
+ * [Claude] sets the length by moving `end`, wrapping past midnight; `start` stays
+ */
+export const setTimeRangeDuration = (
+	range: Partial<TimeRange>,
+	minutes: number,
+) => {
+	range.end = ((range.start ?? 0) + minutes) % minutesInDay;
+};
 
 const isIntersecting = (a: TimeRange, b: TimeRange) =>
 	a.start <= b.end && b.start <= a.end;

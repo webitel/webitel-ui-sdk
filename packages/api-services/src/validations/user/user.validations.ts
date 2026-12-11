@@ -26,6 +26,7 @@ export const userSchemaBase = z.object({
 	device: flexibleLookupSchema.nullish().default({}),
 	forcePasswordChange: z.boolean().optional().default(false),
 	generateDevice: z.boolean().optional().default(false),
+	deactivated: z.boolean().optional().default(false),
 	variables: z.array(variablePairSchema).optional().default([]),
 });
 

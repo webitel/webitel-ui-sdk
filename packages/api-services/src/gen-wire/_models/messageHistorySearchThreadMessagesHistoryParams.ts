@@ -51,4 +51,8 @@ export type MessageHistorySearchThreadMessagesHistoryParams = {
 	 * Maximum number of messages to return.
 	 */
 	size?: number;
+	/**
+	 * Only messages of this conversation.
+	 */
+	conversation_id?: string;
 };

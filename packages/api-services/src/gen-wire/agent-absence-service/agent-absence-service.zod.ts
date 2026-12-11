@@ -7,15 +7,20 @@
 import * as zod from 'zod';
 
 /**
- * @summary Searches absences by filters.
+ * @summary Every agent the user has access to, with or without absences, and their absences over a
+period. Ordered by name, then by id.
  */
 export const AgentAbsenceServiceSearchAgentsAbsencesQueryParams = zod.object({
+	'date.from': zod.string().optional(),
+	'date.to': zod.string().optional().describe('The last day, included.'),
+	team_id: zod.array(zod.string()).optional(),
+	supervisor_id: zod.array(zod.string()).optional(),
+	skill_id: zod.array(zod.string()).optional(),
 	q: zod.string().optional().describe('Searches by agent name.'),
 	page: zod.int().optional(),
 	size: zod.int().optional(),
-	sort: zod.string().optional(),
+	sort: zod.string().optional().describe('+name when absent.'),
 	fields: zod.array(zod.string()).optional(),
-	filters: zod.array(zod.string()).optional(),
 });
 
 export const agentAbsenceServiceSearchAgentsAbsencesResponseItemsItemAbsencesItemTypeIdDefault = `ABSENCE_TYPE_UNSPECIFIED`;
@@ -27,7 +32,12 @@ export const AgentAbsenceServiceSearchAgentsAbsencesResponse = zod.object({
 				absences: zod
 					.array(
 						zod.object({
-							absent_at: zod.string().optional(),
+							absent_at: zod
+								.string()
+								.optional()
+								.describe(
+									'A date as in DateRange: 00:00 UTC of the day, epoch milliseconds.',
+								),
 							created_at: zod.string().optional(),
 							created_by: zod
 								.object({
@@ -65,21 +75,42 @@ export const AgentAbsenceServiceSearchAgentsAbsencesResponse = zod.object({
 					.optional(),
 			}),
 		)
-		.optional(),
+		.optional()
+		.describe(
+			'An agent without absences in the period comes without absences.',
+		),
 	next: zod.boolean().optional(),
+	total: zod
+		.string()
+		.optional()
+		.describe('Agents that match the filters, on all pages.'),
 });
 
 /**
- * @summary Creates absences for multiple specified agents.
+ * Refusals: service.request.too_large - more than the limit, sized for a team of 200 agents
+ * over a month; service.agent.access (403) - no access to an agent.
+ * @summary Sets absences of several types over ranges of dates for several agents; each day replaces
+the absence it had. Shifts on those days are deleted as in CreateAgentAbsence: without
+delete_shifts nothing is written and the refusal lists the shifts of every agent, with it
+everything is written.
  */
 export const agentAbsenceServiceCreateAgentsAbsencesBodyItemsItemTypeIdDefault = `ABSENCE_TYPE_UNSPECIFIED`;
 
 export const AgentAbsenceServiceCreateAgentsAbsencesBody = zod.object({
 	agent_ids: zod.array(zod.string()).optional(),
+	delete_shifts: zod
+		.boolean()
+		.optional()
+		.describe('As in CreateAgentAbsenceRequest.'),
 	items: zod
 		.array(
 			zod.object({
-				date_from: zod.string().optional(),
+				date_from: zod
+					.string()
+					.optional()
+					.describe(
+						'Dates as in DateRange: 00:00 UTC of the day, epoch milliseconds; date_to is included.',
+					),
 				date_to: zod.string().optional(),
 				type_id: zod
 					.enum([
@@ -99,13 +130,48 @@ export const AgentAbsenceServiceCreateAgentsAbsencesBody = zod.object({
 export const agentAbsenceServiceCreateAgentsAbsencesResponseItemsItemAbsencesItemTypeIdDefault = `ABSENCE_TYPE_UNSPECIFIED`;
 
 export const AgentAbsenceServiceCreateAgentsAbsencesResponse = zod.object({
+	deleted_shifts: zod
+		.array(
+			zod
+				.object({
+					agent: zod
+						.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						})
+						.optional(),
+					date: zod
+						.string()
+						.optional()
+						.describe(
+							'The working date, a date as in DateRange: 00:00 UTC of the day, epoch milliseconds.',
+						),
+					end_at: zod.string().optional(),
+					id: zod.string().optional(),
+					schedule: zod
+						.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						})
+						.optional(),
+					start_at: zod.string().optional().describe('Epoch milliseconds.'),
+				})
+				.describe('DeletedShift is a shift an absence deleted.'),
+		)
+		.optional()
+		.describe('As in CreateAgentAbsenceResponse.'),
 	items: zod
 		.array(
 			zod.object({
 				absences: zod
 					.array(
 						zod.object({
-							absent_at: zod.string().optional(),
+							absent_at: zod
+								.string()
+								.optional()
+								.describe(
+									'A date as in DateRange: 00:00 UTC of the day, epoch milliseconds.',
+								),
 							created_at: zod.string().optional(),
 							created_by: zod
 								.object({
@@ -147,7 +213,7 @@ export const AgentAbsenceServiceCreateAgentsAbsencesResponse = zod.object({
 });
 
 /**
- * @summary Searches agent absences by filters.
+ * @summary The agent's absences a page at a time, by date; sort -absent_at gives the latest first.
  */
 export const AgentAbsenceServiceSearchAgentAbsenceParams = zod.object({
 	agent_id: zod.string(),
@@ -156,9 +222,7 @@ export const AgentAbsenceServiceSearchAgentAbsenceParams = zod.object({
 export const AgentAbsenceServiceSearchAgentAbsenceQueryParams = zod.object({
 	page: zod.int().optional(),
 	size: zod.int().optional(),
-	sort: zod.string().optional(),
-	fields: zod.array(zod.string()).optional(),
-	filters: zod.array(zod.string()).optional(),
+	sort: zod.string().optional().describe('+absent_at when absent.'),
 });
 
 export const agentAbsenceServiceSearchAgentAbsenceResponseItemsItemTypeIdDefault = `ABSENCE_TYPE_UNSPECIFIED`;
@@ -167,7 +231,12 @@ export const AgentAbsenceServiceSearchAgentAbsenceResponse = zod.object({
 	items: zod
 		.array(
 			zod.object({
-				absent_at: zod.string().optional(),
+				absent_at: zod
+					.string()
+					.optional()
+					.describe(
+						'A date as in DateRange: 00:00 UTC of the day, epoch milliseconds.',
+					),
 				created_at: zod.string().optional(),
 				created_by: zod
 					.object({
@@ -200,7 +269,15 @@ export const AgentAbsenceServiceSearchAgentAbsenceResponse = zod.object({
 });
 
 /**
- * @summary Creates one-day-absence for one agent.
+ * The agent's shifts on that day in a draft, pending or active schedule are deleted only on
+ * confirmation. Without delete_shifts the call writes nothing and refuses with
+ * storage.absence.shifts_to_delete, listing those shifts as storage.absence.shift violations.
+ * With delete_shifts the shifts, their pauses and skills are deleted in the same transaction
+ * and returned in deleted_shifts. Shifts of an archived schedule stay, next to the absence.
+ *
+ * Refusals: service.agent.access (403) - no access to the agent.
+ * @summary Sets an absence for one day. An agent has one absence a day and a new one replaces the old
+one of any type, so adding and changing the type is the same call. Past days are allowed.
  */
 export const AgentAbsenceServiceCreateAgentAbsenceParams = zod.object({
 	agent_id: zod.string(),
@@ -209,9 +286,20 @@ export const AgentAbsenceServiceCreateAgentAbsenceParams = zod.object({
 export const agentAbsenceServiceCreateAgentAbsenceBodyItemTypeIdDefault = `ABSENCE_TYPE_UNSPECIFIED`;
 
 export const AgentAbsenceServiceCreateAgentAbsenceBody = zod.object({
+	delete_shifts: zod
+		.boolean()
+		.optional()
+		.describe(
+			"Deletes the agent's shifts on that day, the ones storage.absence.shifts_to_delete listed.",
+		),
 	item: zod
 		.object({
-			absent_at: zod.string().optional(),
+			absent_at: zod
+				.string()
+				.optional()
+				.describe(
+					'A date as in DateRange: 00:00 UTC of the day, epoch milliseconds.',
+				),
 			created_at: zod.string().optional(),
 			created_by: zod
 				.object({
@@ -243,9 +331,46 @@ export const AgentAbsenceServiceCreateAgentAbsenceBody = zod.object({
 export const agentAbsenceServiceCreateAgentAbsenceResponseItemTypeIdDefault = `ABSENCE_TYPE_UNSPECIFIED`;
 
 export const AgentAbsenceServiceCreateAgentAbsenceResponse = zod.object({
+	deleted_shifts: zod
+		.array(
+			zod
+				.object({
+					agent: zod
+						.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						})
+						.optional(),
+					date: zod
+						.string()
+						.optional()
+						.describe(
+							'The working date, a date as in DateRange: 00:00 UTC of the day, epoch milliseconds.',
+						),
+					end_at: zod.string().optional(),
+					id: zod.string().optional(),
+					schedule: zod
+						.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						})
+						.optional(),
+					start_at: zod.string().optional().describe('Epoch milliseconds.'),
+				})
+				.describe('DeletedShift is a shift an absence deleted.'),
+		)
+		.optional()
+		.describe(
+			'The shifts deleted. They can differ from the ones the refusal listed if the schedule\nchanged in between.',
+		),
 	item: zod
 		.object({
-			absent_at: zod.string().optional(),
+			absent_at: zod
+				.string()
+				.optional()
+				.describe(
+					'A date as in DateRange: 00:00 UTC of the day, epoch milliseconds.',
+				),
 			created_at: zod.string().optional(),
 			created_by: zod
 				.object({
@@ -277,7 +402,7 @@ export const AgentAbsenceServiceCreateAgentAbsenceResponse = zod.object({
 });
 
 /**
- * @summary Deletes agent concrete absence by its id.
+ * @summary Deletes an absence by its id; dbsql.query.no_rows (404) if there is none.
  */
 export const AgentAbsenceServiceDeleteAgentAbsenceParams = zod.object({
 	agent_id: zod.string(),
@@ -301,7 +426,12 @@ export const agentAbsenceServiceReadAgentAbsenceResponseItemTypeIdDefault = `ABS
 export const AgentAbsenceServiceReadAgentAbsenceResponse = zod.object({
 	item: zod
 		.object({
-			absent_at: zod.string().optional(),
+			absent_at: zod
+				.string()
+				.optional()
+				.describe(
+					'A date as in DateRange: 00:00 UTC of the day, epoch milliseconds.',
+				),
 			created_at: zod.string().optional(),
 			created_by: zod
 				.object({
@@ -331,7 +461,8 @@ export const AgentAbsenceServiceReadAgentAbsenceResponse = zod.object({
 });
 
 /**
- * @summary Updates agent concrete absence by its id.
+ * @summary Updates an absence by its id, with the result of CreateAgentAbsence. On a day with shifts it
+refuses with storage.absence.shifts_to_delete and has no confirmation.
  */
 export const AgentAbsenceServiceUpdateAgentAbsenceParams = zod.object({
 	agent_id: zod.string(),
@@ -343,7 +474,12 @@ export const agentAbsenceServiceUpdateAgentAbsenceBodyItemTypeIdDefault = `ABSEN
 export const AgentAbsenceServiceUpdateAgentAbsenceBody = zod.object({
 	item: zod
 		.object({
-			absent_at: zod.string().optional(),
+			absent_at: zod
+				.string()
+				.optional()
+				.describe(
+					'A date as in DateRange: 00:00 UTC of the day, epoch milliseconds.',
+				),
 			created_at: zod.string().optional(),
 			created_by: zod
 				.object({
@@ -376,7 +512,12 @@ export const agentAbsenceServiceUpdateAgentAbsenceResponseItemTypeIdDefault = `A
 export const AgentAbsenceServiceUpdateAgentAbsenceResponse = zod.object({
 	item: zod
 		.object({
-			absent_at: zod.string().optional(),
+			absent_at: zod
+				.string()
+				.optional()
+				.describe(
+					'A date as in DateRange: 00:00 UTC of the day, epoch milliseconds.',
+				),
 			created_at: zod.string().optional(),
 			created_by: zod
 				.object({

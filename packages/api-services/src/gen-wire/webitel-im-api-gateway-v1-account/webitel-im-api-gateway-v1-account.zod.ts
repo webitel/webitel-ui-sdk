@@ -7,8 +7,187 @@
 import * as zod from 'zod';
 
 /**
+ * @summary Deletes a device by its token, stops sending PUSH-notifications to it.
+ */
+export const AccountUnregisterDevice2Body = zod.object({
+	push: zod
+		.object({
+			apn: zod.string().optional(),
+			fcm: zod.string().optional(),
+			secret: zod.string().optional(),
+			web: zod
+				.object({
+					endpoint: zod.string().optional(),
+					key: zod
+						.object({
+							auth: zod.string().optional(),
+							p256dh: zod.string().optional(),
+						})
+						.optional(),
+				})
+				.optional(),
+		})
+		.optional()
+		.describe('PUSH Notification subscription to cancel.'),
+	voip: zod
+		.object({
+			apn: zod.string().optional(),
+			fcm: zod.string().optional(),
+			secret: zod.string().optional(),
+			web: zod
+				.object({
+					endpoint: zod.string().optional(),
+					key: zod
+						.object({
+							auth: zod.string().optional(),
+							p256dh: zod.string().optional(),
+						})
+						.optional(),
+				})
+				.optional(),
+		})
+		.optional()
+		.describe('VoIP PUSH (incoming calls) subscription to cancel.'),
+});
+
+export const AccountUnregisterDevice2Response = zod.looseObject({});
+
+/**
  * @summary Register device to receive PUSH notifications
  */
+export const AccountRegisterDevice2Body = zod.object({
+	push: zod
+		.object({
+			apn: zod.string().optional(),
+			fcm: zod.string().optional(),
+			secret: zod.string().optional(),
+			web: zod
+				.object({
+					endpoint: zod.string().optional(),
+					key: zod
+						.object({
+							auth: zod.string().optional(),
+							p256dh: zod.string().optional(),
+						})
+						.optional(),
+				})
+				.optional(),
+		})
+		.optional()
+		.describe(
+			'PUSH Notification subscription.\nOPTIONAL. Unset - keep the current registration.',
+		),
+	voip: zod
+		.object({
+			apn: zod.string().optional(),
+			fcm: zod.string().optional(),
+			secret: zod.string().optional(),
+			web: zod
+				.object({
+					endpoint: zod.string().optional(),
+					key: zod
+						.object({
+							auth: zod.string().optional(),
+							p256dh: zod.string().optional(),
+						})
+						.optional(),
+				})
+				.optional(),
+		})
+		.optional()
+		.describe(
+			'VoIP PUSH (incoming calls) subscription.\nOPTIONAL. Unset - keep the current registration.\n- fcm ; the same FCM token as [push] is allowed.\n- apn ; PushKit VoIP device token.\n- web ; NOT supported.',
+		),
+});
+
+export const AccountRegisterDevice2Response = zod.looseObject({});
+
+/**
+ * @summary Deletes a device by its token, stops sending PUSH-notifications to it.
+ */
+export const AccountUnregisterDevice3Body = zod.object({
+	push: zod
+		.object({
+			apn: zod.string().optional(),
+			fcm: zod.string().optional(),
+			secret: zod.string().optional(),
+			web: zod
+				.object({
+					endpoint: zod.string().optional(),
+					key: zod
+						.object({
+							auth: zod.string().optional(),
+							p256dh: zod.string().optional(),
+						})
+						.optional(),
+				})
+				.optional(),
+		})
+		.optional()
+		.describe('PUSH Notification subscription to cancel.'),
+	voip: zod
+		.object({
+			apn: zod.string().optional(),
+			fcm: zod.string().optional(),
+			secret: zod.string().optional(),
+			web: zod
+				.object({
+					endpoint: zod.string().optional(),
+					key: zod
+						.object({
+							auth: zod.string().optional(),
+							p256dh: zod.string().optional(),
+						})
+						.optional(),
+				})
+				.optional(),
+		})
+		.optional()
+		.describe('VoIP PUSH (incoming calls) subscription to cancel.'),
+});
+
+export const AccountUnregisterDevice3Response = zod.looseObject({});
+
+/**
+ * @summary Register device to receive PUSH notifications
+ */
+export const AccountRegisterDeviceQueryParams = zod.object({
+	'voip.fcm': zod
+		.string()
+		.optional()
+		.describe(
+			'[F]irebase [C]loud [M]essaging Service (firebase token for google firebase)',
+		),
+	'voip.apn': zod
+		.string()
+		.optional()
+		.describe(
+			'[A]pple [P]ush [N]otification Service (device token for apple push)',
+		),
+	'voip.web.endpoint': zod
+		.string()
+		.optional()
+		.describe(
+			'endpoint: Absolute URL exposed by the push service where the application server can send push messages',
+		),
+	'voip.web.key.auth': zod
+		.string()
+		.optional()
+		.describe('auth: Base64url-encoded authentication secret'),
+	'voip.web.key.p256dh': zod
+		.string()
+		.optional()
+		.describe(
+			'p256dh: Base64url-encoded P-256 elliptic curve Diffie-Hellman public key',
+		),
+	'voip.secret': zod
+		.string()
+		.optional()
+		.describe(
+			'For FCM and APNS VoIP, optional encryption key used to encrypt push notifications',
+		),
+});
+
 export const AccountRegisterDeviceBody = zod.object({
 	apn: zod.string().optional(),
 	fcm: zod.string().optional(),
@@ -31,6 +210,43 @@ export const AccountRegisterDeviceResponse = zod.looseObject({});
 /**
  * @summary Deletes a device by its token, stops sending PUSH-notifications to it.
  */
+export const AccountUnregisterDeviceQueryParams = zod.object({
+	'voip.fcm': zod
+		.string()
+		.optional()
+		.describe(
+			'[F]irebase [C]loud [M]essaging Service (firebase token for google firebase)',
+		),
+	'voip.apn': zod
+		.string()
+		.optional()
+		.describe(
+			'[A]pple [P]ush [N]otification Service (device token for apple push)',
+		),
+	'voip.web.endpoint': zod
+		.string()
+		.optional()
+		.describe(
+			'endpoint: Absolute URL exposed by the push service where the application server can send push messages',
+		),
+	'voip.web.key.auth': zod
+		.string()
+		.optional()
+		.describe('auth: Base64url-encoded authentication secret'),
+	'voip.web.key.p256dh': zod
+		.string()
+		.optional()
+		.describe(
+			'p256dh: Base64url-encoded P-256 elliptic curve Diffie-Hellman public key',
+		),
+	'voip.secret': zod
+		.string()
+		.optional()
+		.describe(
+			'For FCM and APNS VoIP, optional encryption key used to encrypt push notifications',
+		),
+});
+
 export const AccountUnregisterDeviceBody = zod.object({
 	apn: zod.string().optional(),
 	fcm: zod.string().optional(),
@@ -58,6 +274,9 @@ export const AccountLogoutResponse = zod.looseObject({});
 /**
  * @summary Inspect current Authorization credentials
  */
+export const accountInspectResponseVoipMediaKeyingItemDefault = `SRTP_KEYING_UNSPECIFIED`;
+export const accountInspectResponseVoipMediaSrtpDefault = `SRTP_MODE_UNSPECIFIED`;
+
 export const AccountInspectResponse = zod.object({
 	app_id: zod.string().optional(),
 	contact: zod
@@ -203,7 +422,14 @@ export const AccountInspectResponse = zod.object({
 				})
 				.optional(),
 			ip: zod.string().optional(),
-			push: zod.string().optional(),
+			push: zod
+				.string()
+				.optional()
+				.describe('PUSH token (notifications) registration.'),
+			voip: zod
+				.string()
+				.optional()
+				.describe('VoIP PUSH (incoming calls) registration.'),
 		})
 		.optional(),
 	name: zod.string().optional().describe('Session (device) display name.'),
@@ -245,6 +471,108 @@ export const AccountInspectResponse = zod.object({
 				),
 		})
 		.optional(),
+	voip: zod
+		.object({
+			auth_id: zod
+				.string()
+				.optional()
+				.describe(
+					'SIP authorization username ; device (session) identifier [X-Webitel-Device].',
+				),
+			display_name: zod
+				.string()
+				.optional()
+				.describe('OPTIONAL. Display name for the SIP identity (From) header.'),
+			expires: zod
+				.int()
+				.optional()
+				.describe(
+					'OPTIONAL. Registration expiration (seconds) requested by the client.',
+				),
+			ice_servers: zod
+				.array(
+					zod.object({
+						credential: zod
+							.string()
+							.optional()
+							.describe(
+								'TURN password ; temporary (TURN REST API) credentials.',
+							),
+						expires_at: zod
+							.string()
+							.optional()
+							.describe(
+								'OPTIONAL. Unix timestamp (seconds) when the credentials expire.',
+							),
+						urls: zod.array(zod.string()).optional(),
+						username: zod
+							.string()
+							.optional()
+							.describe(
+								'TURN username ; temporary (TURN REST API) credentials.',
+							),
+					}),
+				)
+				.optional()
+				.describe('ICE (STUN/TURN) servers to be used for NAT traversal.'),
+			media: zod
+				.object({
+					codecs: zod.array(zod.string()).optional(),
+					keying: zod
+						.array(
+							zod
+								.enum([
+									'SRTP_KEYING_UNSPECIFIED',
+									'SRTP_KEYING_SDES',
+									'SRTP_KEYING_DTLS',
+								])
+								.default(accountInspectResponseVoipMediaKeyingItemDefault)
+								.describe(
+									'SRTP keying method.\n\n - SRTP_KEYING_UNSPECIFIED: Not specified ; client default.\n - SRTP_KEYING_SDES: SDP Security Descriptions (RFC 4568) ; requires TLS signaling.\n - SRTP_KEYING_DTLS: DTLS-SRTP (RFC 5764).',
+								),
+						)
+						.optional()
+						.describe('SRTP keying method(s), in the order of preference.'),
+					srtp: zod
+						.enum([
+							'SRTP_MODE_UNSPECIFIED',
+							'SRTP_MODE_DISABLED',
+							'SRTP_MODE_OPTIONAL',
+							'SRTP_MODE_MANDATORY',
+						])
+						.default(accountInspectResponseVoipMediaSrtpDefault)
+						.describe('SRTP usage policy.'),
+				})
+				.optional()
+				.describe('OPTIONAL. Media (RTP) settings.'),
+			proxy: zod.array(zod.string()).optional(),
+			realm: zod
+				.string()
+				.optional()
+				.describe('SIP realm (domain) ; lowercased.'),
+			registrar: zod.string().optional(),
+			secret: zod
+				.string()
+				.optional()
+				.describe(
+					'SIP authorization password of the device (session) ; NOT the [access_token].\nGenerated by the service and rotated periodically (by default, daily),\nreplacing the previous one, so the client MUST use the latest one received\n(on each Authorization fetch) for the next REGISTER / INVITE.',
+				),
+			user_id: zod
+				.string()
+				.optional()
+				.describe('SIP user (AOR) part ; base64url(contact.id).'),
+			video: zod.boolean().optional().describe('Video calls enabled.'),
+			ws_uri: zod
+				.string()
+				.optional()
+				.describe(
+					'SIP over WebSocket URI, e.g.: "wss://sip.example.org/ws".\nOPTIONAL. For WebRTC clients only.',
+				),
+		})
+		.optional()
+		.describe(
+			'OPTIONAL. VoIP / SIP account of this session (device).\nIssued only for the external Contact session ([access_token] with the "voip"\nscope, or Application JWT), while calls are enabled for the Application.',
+		),
 });
 
 /**
@@ -386,6 +714,9 @@ export const AccountTokenBody = zod.object({
 	scope: zod.array(zod.string()).optional(),
 	state: zod.string().optional(),
 });
+
+export const accountTokenResponseVoipMediaKeyingItemDefault = `SRTP_KEYING_UNSPECIFIED`;
+export const accountTokenResponseVoipMediaSrtpDefault = `SRTP_MODE_UNSPECIFIED`;
 
 export const AccountTokenResponse = zod.object({
 	app_id: zod.string().optional(),
@@ -532,7 +863,14 @@ export const AccountTokenResponse = zod.object({
 				})
 				.optional(),
 			ip: zod.string().optional(),
-			push: zod.string().optional(),
+			push: zod
+				.string()
+				.optional()
+				.describe('PUSH token (notifications) registration.'),
+			voip: zod
+				.string()
+				.optional()
+				.describe('VoIP PUSH (incoming calls) registration.'),
 		})
 		.optional(),
 	name: zod.string().optional().describe('Session (device) display name.'),
@@ -574,4 +912,106 @@ export const AccountTokenResponse = zod.object({
 				),
 		})
 		.optional(),
+	voip: zod
+		.object({
+			auth_id: zod
+				.string()
+				.optional()
+				.describe(
+					'SIP authorization username ; device (session) identifier [X-Webitel-Device].',
+				),
+			display_name: zod
+				.string()
+				.optional()
+				.describe('OPTIONAL. Display name for the SIP identity (From) header.'),
+			expires: zod
+				.int()
+				.optional()
+				.describe(
+					'OPTIONAL. Registration expiration (seconds) requested by the client.',
+				),
+			ice_servers: zod
+				.array(
+					zod.object({
+						credential: zod
+							.string()
+							.optional()
+							.describe(
+								'TURN password ; temporary (TURN REST API) credentials.',
+							),
+						expires_at: zod
+							.string()
+							.optional()
+							.describe(
+								'OPTIONAL. Unix timestamp (seconds) when the credentials expire.',
+							),
+						urls: zod.array(zod.string()).optional(),
+						username: zod
+							.string()
+							.optional()
+							.describe(
+								'TURN username ; temporary (TURN REST API) credentials.',
+							),
+					}),
+				)
+				.optional()
+				.describe('ICE (STUN/TURN) servers to be used for NAT traversal.'),
+			media: zod
+				.object({
+					codecs: zod.array(zod.string()).optional(),
+					keying: zod
+						.array(
+							zod
+								.enum([
+									'SRTP_KEYING_UNSPECIFIED',
+									'SRTP_KEYING_SDES',
+									'SRTP_KEYING_DTLS',
+								])
+								.default(accountTokenResponseVoipMediaKeyingItemDefault)
+								.describe(
+									'SRTP keying method.\n\n - SRTP_KEYING_UNSPECIFIED: Not specified ; client default.\n - SRTP_KEYING_SDES: SDP Security Descriptions (RFC 4568) ; requires TLS signaling.\n - SRTP_KEYING_DTLS: DTLS-SRTP (RFC 5764).',
+								),
+						)
+						.optional()
+						.describe('SRTP keying method(s), in the order of preference.'),
+					srtp: zod
+						.enum([
+							'SRTP_MODE_UNSPECIFIED',
+							'SRTP_MODE_DISABLED',
+							'SRTP_MODE_OPTIONAL',
+							'SRTP_MODE_MANDATORY',
+						])
+						.default(accountTokenResponseVoipMediaSrtpDefault)
+						.describe('SRTP usage policy.'),
+				})
+				.optional()
+				.describe('OPTIONAL. Media (RTP) settings.'),
+			proxy: zod.array(zod.string()).optional(),
+			realm: zod
+				.string()
+				.optional()
+				.describe('SIP realm (domain) ; lowercased.'),
+			registrar: zod.string().optional(),
+			secret: zod
+				.string()
+				.optional()
+				.describe(
+					'SIP authorization password of the device (session) ; NOT the [access_token].\nGenerated by the service and rotated periodically (by default, daily),\nreplacing the previous one, so the client MUST use the latest one received\n(on each Authorization fetch) for the next REGISTER / INVITE.',
+				),
+			user_id: zod
+				.string()
+				.optional()
+				.describe('SIP user (AOR) part ; base64url(contact.id).'),
+			video: zod.boolean().optional().describe('Video calls enabled.'),
+			ws_uri: zod
+				.string()
+				.optional()
+				.describe(
+					'SIP over WebSocket URI, e.g.: "wss://sip.example.org/ws".\nOPTIONAL. For WebRTC clients only.',
+				),
+		})
+		.optional()
+		.describe(
+			'OPTIONAL. VoIP / SIP account of this session (device).\nIssued only for the external Contact session ([access_token] with the "voip"\nscope, or Application JWT), while calls are enabled for the Application.',
+		),
 });
