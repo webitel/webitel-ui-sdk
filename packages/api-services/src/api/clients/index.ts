@@ -86,6 +86,7 @@ export * from './regions/regions';
 export * from './ringtones/ringtones';
 export * from './roles/roles';
 export * from './schemaVariables/schemaVariables';
+export * from './scorecards/scorecards';
 export * from './shiftTemplates/shiftTemplates';
 export * from './skills/skillAgents';
 export * from './skills/skills';
