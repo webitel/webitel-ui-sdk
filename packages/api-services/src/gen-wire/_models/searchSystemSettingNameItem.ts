@@ -49,6 +49,9 @@ export const SearchSystemSettingNameItem = {
 	DefaultMembersFilter: 'default_members_filter',
 	SelfAssignedCallSoundNotification: 'self_assigned_call_sound_notification',
 	RecordAllCalls: 'record_all_calls',
+	AutoDeactivationPeriod: 'auto_deactivation_period',
+	AutoDeletionPeriod: 'auto_deletion_period',
 	MaxLoginAttempts: 'max_login_attempts',
 	BlockLoginTime: 'block_login_time',
+	NotificationDisplayTimeout: 'notification_display_timeout',
 } as const;

@@ -9,11 +9,15 @@ import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 import axios from '../../api/axios/genClient';
 
 import type {
+	AccountRegisterDeviceParams,
+	AccountUnregisterDeviceParams,
 	WebitelImApiGatewayV1Authorization,
 	WebitelImApiGatewayV1LogoutResponse,
-	WebitelImApiGatewayV1PUSHSubscriptionBody,
+	WebitelImApiGatewayV1PUSHSubscription,
+	WebitelImApiGatewayV1RegisterDeviceRequest,
 	WebitelImApiGatewayV1RegisterDeviceResponse,
 	WebitelImApiGatewayV1TokenRequest,
+	WebitelImApiGatewayV1UnregisterDeviceRequestBody,
 	WebitelImApiGatewayV1UnregisterDeviceResponse,
 } from '../_models';
 
@@ -26,33 +30,91 @@ export const // --- title start
 		(axiosInstance: AxiosInstance = axios) => {
 			// --- header end
 			/**
+			 * @summary Deletes a device by its token, stops sending PUSH-notifications to it.
+			 */
+			const accountUnregisterDevice2 = (
+				webitelImApiGatewayV1UnregisterDeviceRequestBody: WebitelImApiGatewayV1UnregisterDeviceRequestBody,
+				options?: AxiosRequestConfig,
+			): Promise<
+				AxiosResponse<WebitelImApiGatewayV1UnregisterDeviceResponse>
+			> => {
+				return axiosInstance.delete(`/im/v1/auth/device`, {
+					data: webitelImApiGatewayV1UnregisterDeviceRequestBody,
+					...options,
+				});
+			};
+			/**
 			 * @summary Register device to receive PUSH notifications
 			 */
-			const accountRegisterDevice = (
-				webitelImApiGatewayV1PUSHSubscriptionBody: WebitelImApiGatewayV1PUSHSubscriptionBody,
+			const accountRegisterDevice2 = (
+				webitelImApiGatewayV1RegisterDeviceRequest: WebitelImApiGatewayV1RegisterDeviceRequest,
 				options?: AxiosRequestConfig,
 			): Promise<
 				AxiosResponse<WebitelImApiGatewayV1RegisterDeviceResponse>
 			> => {
 				return axiosInstance.post(
-					`/v1/auth/devices`,
-					webitelImApiGatewayV1PUSHSubscriptionBody,
+					`/im/v1/auth/device`,
+					webitelImApiGatewayV1RegisterDeviceRequest,
 					options,
 				);
 			};
 			/**
 			 * @summary Deletes a device by its token, stops sending PUSH-notifications to it.
 			 */
-			const accountUnregisterDevice = (
-				webitelImApiGatewayV1PUSHSubscriptionBody: WebitelImApiGatewayV1PUSHSubscriptionBody,
+			const accountUnregisterDevice3 = (
+				webitelImApiGatewayV1UnregisterDeviceRequestBody: WebitelImApiGatewayV1UnregisterDeviceRequestBody,
 				options?: AxiosRequestConfig,
 			): Promise<
 				AxiosResponse<WebitelImApiGatewayV1UnregisterDeviceResponse>
 			> => {
 				return axiosInstance.post(
-					`/v1/auth/devices/unregister`,
-					webitelImApiGatewayV1PUSHSubscriptionBody,
+					`/im/v1/auth/device/unregister`,
+					webitelImApiGatewayV1UnregisterDeviceRequestBody,
 					options,
+				);
+			};
+			/**
+			 * @summary Register device to receive PUSH notifications
+			 */
+			const accountRegisterDevice = (
+				webitelImApiGatewayV1PUSHSubscription: WebitelImApiGatewayV1PUSHSubscription,
+				params?: AccountRegisterDeviceParams,
+				options?: AxiosRequestConfig,
+			): Promise<
+				AxiosResponse<WebitelImApiGatewayV1RegisterDeviceResponse>
+			> => {
+				return axiosInstance.post(
+					`/im/v1/auth/devices`,
+					webitelImApiGatewayV1PUSHSubscription,
+					{
+						...options,
+						params: {
+							...params,
+							...options?.params,
+						},
+					},
+				);
+			};
+			/**
+			 * @summary Deletes a device by its token, stops sending PUSH-notifications to it.
+			 */
+			const accountUnregisterDevice = (
+				webitelImApiGatewayV1PUSHSubscription: WebitelImApiGatewayV1PUSHSubscription,
+				params?: AccountUnregisterDeviceParams,
+				options?: AxiosRequestConfig,
+			): Promise<
+				AxiosResponse<WebitelImApiGatewayV1UnregisterDeviceResponse>
+			> => {
+				return axiosInstance.post(
+					`/im/v1/auth/devices/unregister`,
+					webitelImApiGatewayV1PUSHSubscription,
+					{
+						...options,
+						params: {
+							...params,
+							...options?.params,
+						},
+					},
 				);
 			};
 			/**
@@ -61,7 +123,7 @@ export const // --- title start
 			const accountLogout = (
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1LogoutResponse>> => {
-				return axiosInstance.post(`/v1/auth/logout`, undefined, options);
+				return axiosInstance.post(`/im/v1/auth/logout`, undefined, options);
 			};
 			/**
 			 * @summary Inspect current Authorization credentials
@@ -69,7 +131,7 @@ export const // --- title start
 			const accountInspect = (
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1Authorization>> => {
-				return axiosInstance.get(`/v1/auth/token`, options);
+				return axiosInstance.get(`/im/v1/auth/token`, options);
 			};
 			/**
  * @summary // Authorization Request. Part of OAuth flow
@@ -80,7 +142,7 @@ rpc Auth(AuthRequest) returns (AuthResponse);
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1Authorization>> => {
 				return axiosInstance.post(
-					`/v1/auth/token`,
+					`/im/v1/auth/token`,
 					webitelImApiGatewayV1TokenRequest,
 					options,
 				);
@@ -88,6 +150,9 @@ rpc Auth(AuthRequest) returns (AuthResponse);
 
 			// --- footer start
 			return {
+				accountUnregisterDevice2,
+				accountRegisterDevice2,
+				accountUnregisterDevice3,
 				accountRegisterDevice,
 				accountUnregisterDevice,
 				accountLogout,
@@ -95,6 +160,12 @@ rpc Auth(AuthRequest) returns (AuthResponse);
 				accountToken,
 			};
 		};
+export type AccountUnregisterDevice2Result =
+	AxiosResponse<WebitelImApiGatewayV1UnregisterDeviceResponse>;
+export type AccountRegisterDevice2Result =
+	AxiosResponse<WebitelImApiGatewayV1RegisterDeviceResponse>;
+export type AccountUnregisterDevice3Result =
+	AxiosResponse<WebitelImApiGatewayV1UnregisterDeviceResponse>;
 export type AccountRegisterDeviceResult =
 	AxiosResponse<WebitelImApiGatewayV1RegisterDeviceResponse>;
 export type AccountUnregisterDeviceResult =

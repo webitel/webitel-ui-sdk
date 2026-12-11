@@ -2,8 +2,14 @@
   <article class="audit-form-question-write">
     <header class="audit-form-question-write-header">
       <div class="audit-form-question-write-header__switchers">
+        <wt-icon
+          v-if="!readonly"
+          class="audit-form-question-read__drag-icon"
+          icon="move"
+        />
         <wt-switcher
-          :disabled="isQuestionActionDisabled"
+          v-if="!isYesQuestion"
+          :disabled="readonly"
           :label="t('reusable.required')"
           :model-value="question.required"
           @update:model-value="updateQuestion({ path: 'required', value: $event })"
@@ -13,7 +19,14 @@
           :disabled="readonly"
           :label="t('webitelUI.auditForm.criticalViolation')"
           :model-value="question.criticalViolation || false"
-          @update:model-value="updateQuestion({ path: 'criticalViolation', value: $event })"
+          @update:model-value="handleCriticalViolationChange"
+        />
+        <wt-switcher
+          v-tooltip="t('webitelUI.auditForm.allowNa.hint')"
+          :disabled="readonly"
+          :label="t('webitelUI.auditForm.allowNa.label')"
+          :model-value="question.allowNa"
+          @update:model-value="updateQuestion({ path: 'allowNa', value: $event })"
         />
       </div>
       <div class="audit-form-question-write-header__actions">
@@ -26,14 +39,17 @@
 
         <wt-icon-btn
           v-tooltip="t('reusable.delete')"
-          :disabled="isQuestionActionDisabled"
+          :disabled="readonly"
           icon="bucket"
           @click="emit('delete')"
         />
       </div>
     </header>
     <section class="audit-form-question-write-content">
-      <div class="audit-form-question-write-content-question">
+      <div
+        class="audit-form-question-write-content-question"
+        :class="{ 'audit-form-question-write-content-question--options': isOptionType }"
+      >
         <wt-input-text
           :label="t('webitelUI.auditForm.question')"
           :v="v.question.question"
@@ -52,6 +68,25 @@
           data-key="value"
           @update:model-value="handleQuestionTypeChange($event.value)"
         />
+        <wt-input-number
+          v-if="isOptionType"
+          :label="t('webitelUI.auditForm.weight.label')"
+          :v="v.question.weight"
+          :model-value="question.weight ?? 1"
+          :disabled="readonly"
+          @update:model-value="updateQuestion({ path: 'weight', value: $event ?? 1 })"
+        >
+          <template #label="{ label }">
+            {{ label }}
+            <wt-icon-btn
+              v-tooltip.right="t('webitelUI.auditForm.weight.hint')"
+              class="audit-form-question-write-content-question__hint"
+              color="info"
+              icon="rounded-info"
+              size="sm"
+            />
+          </template>
+        </wt-input-number>
       </div>
       <component
         :is="QuestionTypeComponent"
@@ -69,6 +104,7 @@ import { EngineAuditQuestionType } from '@webitel/api-services/gen/models';
 import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import WtIcon from '../../../components/wt-icon/wt-icon.vue';
 import WtIconBtn from '../../../components/wt-icon-btn/wt-icon-btn.vue';
 import WtSingleSelect from '../../../components/wt-single-select/wt-single-select.vue';
 import WtSwitcher from '../../../components/wt-switcher/wt-switcher.vue';
@@ -84,11 +120,7 @@ import AuditFormQuestionYes from './form-questions/yes/audit-form-question-yes.v
 const questionModel = defineModel<EngineQuestion>('question');
 const readonly = inject<boolean>('readonly', false);
 
-const props = defineProps({
-	first: {
-		type: Boolean,
-		default: false,
-	},
+defineProps({
 	v: {
 		type: Object,
 	},
@@ -120,7 +152,12 @@ const QuestionType = [
 const prettifiedQuestionType = computed(() =>
 	QuestionType.find(({ value }) => value === questionModel.value.type),
 );
-const isQuestionActionDisabled = computed(() => props.first || readonly);
+const isOptionType = computed(
+	() => questionModel.value.type === EngineAuditQuestionType.QuestionOption,
+);
+const isYesQuestion = computed(
+	() => questionModel.value.type === EngineAuditQuestionType.QuestionYes,
+);
 
 const QuestionTypeComponent = computed(() => {
 	if (questionModel.value.type === EngineAuditQuestionType.QuestionOption)
@@ -141,29 +178,41 @@ function updateQuestion({ path, value }) {
 	});
 }
 
+function handleCriticalViolationChange(criticalViolation: boolean) {
+	if (readonly) return;
+	questionModel.value = {
+		...questionModel.value,
+		criticalViolation,
+		requireComment: criticalViolation || questionModel.value.requireComment,
+	};
+}
+
 function handleQuestionTypeChange(type) {
 	if (readonly) return;
 	emit('answer-type:change');
 	const commonFields = {
+		id: questionModel.value.id,
 		question: questionModel.value.question,
 		required: questionModel.value.required,
 		description: questionModel.value.description,
+		allowNa: questionModel.value.allowNa,
+		weight: questionModel.value.weight ?? 1,
 	};
 
 	if (type === EngineAuditQuestionType.QuestionOption) {
 		questionModel.value = {
-			...commonFields,
 			...generateQuestionOptionsSchema(),
+			...commonFields,
 		};
 	} else if (type === EngineAuditQuestionType.QuestionScore) {
 		questionModel.value = {
-			...commonFields,
 			...generateQuestionScoreSchema(),
+			...commonFields,
 		};
 	} else if (type === EngineAuditQuestionType.QuestionYes) {
 		questionModel.value = {
-			...commonFields,
 			...generateQuestionYesSchema(),
+			...commonFields,
 		};
 	}
 }
@@ -184,7 +233,7 @@ function handleQuestionTypeChange(type) {
 
   &__switchers {
     display: flex;
-    gap: var(--spacing-md);
+    gap: var(--spacing-sm);
   }
 
   &__actions {
@@ -198,5 +247,13 @@ function handleQuestionTypeChange(type) {
   grid-template-columns: 3fr 1fr;
   gap: var(--spacing-sm);
   margin-bottom: var(--spacing-sm);
+
+  &--options {
+    grid-template-columns: 3fr 1fr 1fr;
+  }
+
+  &__hint {
+    margin-left: var(--spacing-2xs);
+  }
 }
 </style>

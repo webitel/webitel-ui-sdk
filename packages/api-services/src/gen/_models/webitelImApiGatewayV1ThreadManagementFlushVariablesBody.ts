@@ -4,6 +4,7 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
+import type { WebitelImApiGatewayV1VariableScope } from './webitelImApiGatewayV1VariableScope';
 
 /**
  * FlushVariablesRequest defines parameters
@@ -12,4 +13,6 @@
 export interface WebitelImApiGatewayV1ThreadManagementFlushVariablesBody {
 	/** List of variable keys to flush. */
 	keys?: string[];
+	/** Level to remove the keys from; the conversation is the current open one. */
+	scope?: WebitelImApiGatewayV1VariableScope;
 }

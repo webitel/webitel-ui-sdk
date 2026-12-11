@@ -1,6 +1,6 @@
 {
 	"name": "@webitel/styleguide",
-	"version": "26.12.8",
+	"version": "26.12.10",
 	"main": "",
 	"files": [
 		"src/"
@@ -52,6 +52,10 @@
 		"./crm": {
 			"style": "./src/lib/styleguide/token-generation/apps/crm/dist/index.css",
 			"import": "./src/lib/styleguide/token-generation/apps/crm/dist/index.css"
+		},
+		"./web-widget": {
+			"style": "./src/lib/styleguide/token-generation/apps/web-widget/dist/index.css",
+			"import": "./src/lib/styleguide/token-generation/apps/web-widget/dist/index.css"
 		},
 		"./applications/auditor": "./src/applications/auditor/main.scss",
 		"./applications/client": "./src/applications/client/main.scss",

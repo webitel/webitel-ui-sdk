@@ -7,7 +7,8 @@
 import type { WebitelImApiGatewayV1VariableEntry } from './webitelImApiGatewayV1VariableEntry';
 
 /**
- * Key-value map of variables.
+ * Key-value map of variables: the thread's own merged with one conversation's.
+ * A conversation variable wins over a thread one with the same key.
  * Key is the variable name, value contains data and metadata.
  */
 export type WebitelImApiGatewayV1ThreadVariablesVariables = {

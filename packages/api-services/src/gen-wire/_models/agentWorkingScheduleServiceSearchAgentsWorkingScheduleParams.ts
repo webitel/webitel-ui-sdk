@@ -7,9 +7,17 @@
 
 export type AgentWorkingScheduleServiceSearchAgentsWorkingScheduleParams = {
 	'date.from'?: string;
+	/**
+	 * The last day, included.
+	 */
 	'date.to'?: string;
 	supervisor_id?: string[];
 	team_id?: string[];
 	skill_id?: string[];
 	q?: string;
+	/**
+	 * A page of agents, ordered by name and then by id; the filters apply first.
+	 */
+	page?: number;
+	size?: number;
 };
