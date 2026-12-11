@@ -54,6 +54,31 @@ describe('WtInputText', () => {
 		]);
 	});
 
+	it('does not emit an unchanged value on blur after the parent changed it', async () => {
+		const wrapper = mount(WtInputText, {
+			props: {
+				modelValue: '',
+			},
+		});
+		const input = wrapper.findComponent({
+			name: 'InputText',
+		});
+		await input.vm.$emit('update:model-value', 'abc');
+		await wrapper.setProps({
+			modelValue: 'abc',
+		});
+		await wrapper.setProps({
+			modelValue: '',
+		});
+		await input.vm.$emit('blur', new Event('blur'));
+
+		expect(wrapper.emitted()['update:modelValue']).toEqual([
+			[
+				'abc',
+			],
+		]);
+	});
+
 	it('does not trim the value on blur when preventTrim is true', async () => {
 		const wrapper = mount(WtInputText, {
 			props: {

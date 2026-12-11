@@ -7,6 +7,13 @@
 import * as zod from 'zod';
 
 /**
+ * Thread.variables are the thread's own variables merged with the variables of the open conversation; with none open, only the thread's own. LocateVariables returns the variables of a given conversation.
+ *
+ * Example request:
+ *
+ * ```
+ * GET /im/v1/threads?ids=0193a7c2-5b1e-7d40-9f3a-1c2e4b6d8f01&fields=id,type,members,last_msg,variables,unread_count,channel
+ * ```
  * @summary Search threads with filters
  */
 export const ThreadManagementSearchQueryParams = zod.object({
@@ -51,7 +58,12 @@ export const ThreadManagementSearchQueryParams = zod.object({
 		.describe(
 			'Sorting field.\nOptional "+" or "-" prefix indicates ascending or descending order.\nExample: "-created_at", "subject"',
 		),
-	page: zod.int().optional().describe('Page number (1-based).'),
+	page: zod
+		.int()
+		.optional()
+		.describe(
+			'Page number (1-based). Ignored when cursor is set.\nDeprecated: offset pages skip a thread whenever an already returned one\nleaves the result set (closed, transferred, read, snoozed); use cursor.',
+		),
 	contact_ids: zod
 		.array(zod.string())
 		.optional()
@@ -74,6 +86,16 @@ export const ThreadManagementSearchQueryParams = zod.object({
 		.describe(
 			'Exclude threads the caller has tagged with any of these tags.\nIgnored when empty.',
 		),
+	'cursor.id': zod
+		.string()
+		.optional()
+		.describe('Unique identifier of the last thread of the previous page.'),
+	'cursor.value': zod
+		.string()
+		.optional()
+		.describe(
+			'Sort value of that thread as returned in next_cursor. Unset when the\nthread had no value for the sort field (e.g. no queue).',
+		),
 });
 
 export const threadManagementSearchResponseItemsItemChannelTypeDefault = `THREAD_CHANNEL_TYPE_UNSPECIFIED`;
@@ -88,6 +110,7 @@ export const threadManagementSearchResponseItemsItemLastMsgSenderRoleDefault = `
 export const threadManagementSearchResponseItemsItemMembersItemRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementSearchResponseItemsItemReadStatesItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementSearchResponseItemsItemTypeDefault = `UNKNOWN`;
+export const threadManagementSearchResponseItemsItemVariablesVariablesScopeDefault = `VARIABLE_SCOPE_UNSPECIFIED`;
 
 export const ThreadManagementSearchResponse = zod
 	.object({
@@ -178,6 +201,12 @@ export const ThreadManagementSearchResponse = zod
 										phone: zod.string().optional(),
 									})
 									.optional(),
+								conversation_id: zod
+									.string()
+									.optional()
+									.describe(
+										"Conversation the message belongs to. Empty for messages outside any\nconversation: internal threads, a welcome before the client's first\nmessage, messages sent before conversations were introduced.",
+									),
 								created_at: zod
 									.string()
 									.optional()
@@ -383,7 +412,7 @@ export const ThreadManagementSearchResponse = zod
 													})
 													.optional()
 													.describe(
-														'DeliveryError is a provider\'s delivery failure, e.g. {code: "403", message: "bot was blocked by the user"}.',
+														'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
 													),
 												member: zod
 													.object({
@@ -1677,6 +1706,12 @@ export const ThreadManagementSearchResponse = zod
 							.string()
 							.optional()
 							.describe('Thread subject or title.'),
+						thread_id: zod
+							.string()
+							.optional()
+							.describe(
+								"Thread identifier. Set by SearchLeft only, where id is the caller's\nmembership-period id and thread_id is the thread itself. Empty elsewhere: use id.",
+							),
 						type: zod
 							.enum([
 								'UNKNOWN',
@@ -1704,6 +1739,12 @@ export const ThreadManagementSearchResponse = zod
 							),
 						variables: zod
 							.object({
+								conversation_id: zod
+									.string()
+									.optional()
+									.describe(
+										'Conversation whose variables are merged in: the requested one, otherwise\nthe open one. Empty when none is open and none was requested.',
+									),
 								thread_id: zod
 									.string()
 									.optional()
@@ -1713,6 +1754,16 @@ export const ThreadManagementSearchResponse = zod
 										zod.string(),
 										zod
 											.object({
+												scope: zod
+													.enum([
+														'VARIABLE_SCOPE_UNSPECIFIED',
+														'VARIABLE_SCOPE_CONVERSATION',
+														'VARIABLE_SCOPE_THREAD',
+													])
+													.default(
+														threadManagementSearchResponseItemsItemVariablesVariablesScopeDefault,
+													)
+													.describe('Level the variable lives on.'),
 												set_at: zod
 													.string()
 													.optional()
@@ -1816,7 +1867,7 @@ export const ThreadManagementSearchResponse = zod
 									)
 									.optional()
 									.describe(
-										'Key-value map of variables.\nKey is the variable name, value contains data and metadata.',
+										"Key-value map of variables: the thread's own merged with one conversation's.\nA conversation variable wins over a thread one with the same key.\nKey is the variable name, value contains data and metadata.",
 									),
 							})
 							.optional()
@@ -1832,6 +1883,23 @@ export const ThreadManagementSearchResponse = zod
 			.boolean()
 			.optional()
 			.describe('Indicates whether there is a next page available.'),
+		next_cursor: zod
+			.object({
+				id: zod
+					.string()
+					.optional()
+					.describe('Unique identifier of the last returned thread.'),
+				value: zod
+					.string()
+					.optional()
+					.describe(
+						'Sort value of the last returned thread as text. Unset when the thread has\nno value for the sort field (e.g. no queue).',
+					),
+			})
+			.optional()
+			.describe(
+				'Pass as cursor to get the next page. Unset when next is false.',
+			),
 		updates_cursor: zod
 			.string()
 			.optional()
@@ -1885,6 +1953,7 @@ export const threadManagementCreateResponseThreadLastMsgSenderRoleDefault = `ROL
 export const threadManagementCreateResponseThreadMembersItemRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementCreateResponseThreadReadStatesItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementCreateResponseThreadTypeDefault = `UNKNOWN`;
+export const threadManagementCreateResponseThreadVariablesVariablesScopeDefault = `VARIABLE_SCOPE_UNSPECIFIED`;
 
 export const ThreadManagementCreateResponse = zod
 	.object({
@@ -1967,6 +2036,12 @@ export const ThreadManagementCreateResponse = zod
 								phone: zod.string().optional(),
 							})
 							.optional(),
+						conversation_id: zod
+							.string()
+							.optional()
+							.describe(
+								"Conversation the message belongs to. Empty for messages outside any\nconversation: internal threads, a welcome before the client's first\nmessage, messages sent before conversations were introduced.",
+							),
 						created_at: zod
 							.string()
 							.optional()
@@ -2168,7 +2243,7 @@ export const ThreadManagementCreateResponse = zod
 											})
 											.optional()
 											.describe(
-												'DeliveryError is a provider\'s delivery failure, e.g. {code: "403", message: "bot was blocked by the user"}.',
+												'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
 											),
 										member: zod
 											.object({
@@ -3441,6 +3516,12 @@ export const ThreadManagementCreateResponse = zod
 					.optional()
 					.describe('User-specific settings for this thread.'),
 				subject: zod.string().optional().describe('Thread subject or title.'),
+				thread_id: zod
+					.string()
+					.optional()
+					.describe(
+						"Thread identifier. Set by SearchLeft only, where id is the caller's\nmembership-period id and thread_id is the thread itself. Empty elsewhere: use id.",
+					),
 				type: zod
 					.enum([
 						'UNKNOWN',
@@ -3468,6 +3549,12 @@ export const ThreadManagementCreateResponse = zod
 					),
 				variables: zod
 					.object({
+						conversation_id: zod
+							.string()
+							.optional()
+							.describe(
+								'Conversation whose variables are merged in: the requested one, otherwise\nthe open one. Empty when none is open and none was requested.',
+							),
 						thread_id: zod
 							.string()
 							.optional()
@@ -3477,6 +3564,16 @@ export const ThreadManagementCreateResponse = zod
 								zod.string(),
 								zod
 									.object({
+										scope: zod
+											.enum([
+												'VARIABLE_SCOPE_UNSPECIFIED',
+												'VARIABLE_SCOPE_CONVERSATION',
+												'VARIABLE_SCOPE_THREAD',
+											])
+											.default(
+												threadManagementCreateResponseThreadVariablesVariablesScopeDefault,
+											)
+											.describe('Level the variable lives on.'),
 										set_at: zod
 											.string()
 											.optional()
@@ -3580,7 +3677,7 @@ export const ThreadManagementCreateResponse = zod
 							)
 							.optional()
 							.describe(
-								'Key-value map of variables.\nKey is the variable name, value contains data and metadata.',
+								"Key-value map of variables: the thread's own merged with one conversation's.\nA conversation variable wins over a thread one with the same key.\nKey is the variable name, value contains data and metadata.",
 							),
 					})
 					.optional()
@@ -3685,7 +3782,7 @@ export const ThreadManagementSearchLeftQueryParams = zod.object({
 		.string()
 		.optional()
 		.describe(
-			'Sorting field.\nOptional "+" or "-" prefix indicates ascending or descending order.\nExample: "-created_at", "subject"\nSort-only keys: "channel_name", "queue_name" (threads without a value sort last).',
+			'Sorting field.\nOptional "+" or "-" prefix indicates ascending or descending order.\nExample: "-created_at", "subject"\nEach item is one membership period of the caller: "created_at" is when the caller\njoined (Started at), "updated_at" is when they left (Ended at), "subject" is the\nchat name as the caller saw it.\nSort-only keys: "channel_name", "queue_name" (threads without a value sort last),\n"duration" (updated_at - created_at of the period).\nDefault: "-updated_at".',
 		),
 	size: zod
 		.int()
@@ -3694,6 +3791,18 @@ export const ThreadManagementSearchLeftQueryParams = zod.object({
 			'Maximum number of threads to return per page.\nMust be greater than 0 and less than or equal to 100.',
 		),
 	page: zod.int().optional().describe('Page number (1-based).'),
+	ids: zod
+		.array(zod.string())
+		.optional()
+		.describe(
+			'Filter by thread IDs (the real thread id, see Thread.thread_id).',
+		),
+	q: zod
+		.string()
+		.optional()
+		.describe(
+			'Case-insensitive substring match against the chat name as the caller saw it\n(Thread.subject in the response).',
+		),
 });
 
 export const threadManagementSearchLeftResponseItemsItemChannelTypeDefault = `THREAD_CHANNEL_TYPE_UNSPECIFIED`;
@@ -3708,6 +3817,7 @@ export const threadManagementSearchLeftResponseItemsItemLastMsgSenderRoleDefault
 export const threadManagementSearchLeftResponseItemsItemMembersItemRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementSearchLeftResponseItemsItemReadStatesItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementSearchLeftResponseItemsItemTypeDefault = `UNKNOWN`;
+export const threadManagementSearchLeftResponseItemsItemVariablesVariablesScopeDefault = `VARIABLE_SCOPE_UNSPECIFIED`;
 
 export const ThreadManagementSearchLeftResponse = zod.object({
 	items: zod
@@ -3797,6 +3907,12 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 									phone: zod.string().optional(),
 								})
 								.optional(),
+							conversation_id: zod
+								.string()
+								.optional()
+								.describe(
+									"Conversation the message belongs to. Empty for messages outside any\nconversation: internal threads, a welcome before the client's first\nmessage, messages sent before conversations were introduced.",
+								),
 							created_at: zod
 								.string()
 								.optional()
@@ -4000,7 +4116,7 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												})
 												.optional()
 												.describe(
-													'DeliveryError is a provider\'s delivery failure, e.g. {code: "403", message: "bot was blocked by the user"}.',
+													'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
 												),
 											member: zod
 												.object({
@@ -5280,6 +5396,12 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 						.optional()
 						.describe('User-specific settings for this thread.'),
 					subject: zod.string().optional().describe('Thread subject or title.'),
+					thread_id: zod
+						.string()
+						.optional()
+						.describe(
+							"Thread identifier. Set by SearchLeft only, where id is the caller's\nmembership-period id and thread_id is the thread itself. Empty elsewhere: use id.",
+						),
 					type: zod
 						.enum([
 							'UNKNOWN',
@@ -5307,6 +5429,12 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 						),
 					variables: zod
 						.object({
+							conversation_id: zod
+								.string()
+								.optional()
+								.describe(
+									'Conversation whose variables are merged in: the requested one, otherwise\nthe open one. Empty when none is open and none was requested.',
+								),
 							thread_id: zod
 								.string()
 								.optional()
@@ -5316,6 +5444,16 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 									zod.string(),
 									zod
 										.object({
+											scope: zod
+												.enum([
+													'VARIABLE_SCOPE_UNSPECIFIED',
+													'VARIABLE_SCOPE_CONVERSATION',
+													'VARIABLE_SCOPE_THREAD',
+												])
+												.default(
+													threadManagementSearchLeftResponseItemsItemVariablesVariablesScopeDefault,
+												)
+												.describe('Level the variable lives on.'),
 											set_at: zod
 												.string()
 												.optional()
@@ -5419,7 +5557,7 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 								)
 								.optional()
 								.describe(
-									'Key-value map of variables.\nKey is the variable name, value contains data and metadata.',
+									"Key-value map of variables: the thread's own merged with one conversation's.\nA conversation variable wins over a thread one with the same key.\nKey is the variable name, value contains data and metadata.",
 								),
 						})
 						.optional()
@@ -5459,6 +5597,11 @@ export const ThreadManagementGetUnreadSummaryResponse = zod
 	.describe("GetUnreadSummaryResponse carries the caller's unread totals.");
 
 /**
+ * Example request:
+ *
+ * ```
+ * GET /im/v1/threads/0193a7c2-5b1e-7d40-9f3a-1c2e4b6d8f01
+ * ```
  * @summary Returns a single thread by its identifier.
  */
 export const ThreadManagementGetParams = zod.object({
@@ -5484,6 +5627,7 @@ export const threadManagementGetResponseLastMsgSenderRoleDefault = `ROLE_UNSPECI
 export const threadManagementGetResponseMembersItemRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementGetResponseReadStatesItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementGetResponseTypeDefault = `UNKNOWN`;
+export const threadManagementGetResponseVariablesVariablesScopeDefault = `VARIABLE_SCOPE_UNSPECIFIED`;
 
 export const ThreadManagementGetResponse = zod
 	.object({
@@ -5564,6 +5708,12 @@ export const ThreadManagementGetResponse = zod
 						phone: zod.string().optional(),
 					})
 					.optional(),
+				conversation_id: zod
+					.string()
+					.optional()
+					.describe(
+						"Conversation the message belongs to. Empty for messages outside any\nconversation: internal threads, a welcome before the client's first\nmessage, messages sent before conversations were introduced.",
+					),
 				created_at: zod
 					.string()
 					.optional()
@@ -5738,7 +5888,7 @@ export const ThreadManagementGetResponse = zod
 									})
 									.optional()
 									.describe(
-										'DeliveryError is a provider\'s delivery failure, e.g. {code: "403", message: "bot was blocked by the user"}.',
+										'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
 									),
 								member: zod
 									.object({
@@ -6969,6 +7119,12 @@ export const ThreadManagementGetResponse = zod
 			.optional()
 			.describe('User-specific settings for this thread.'),
 		subject: zod.string().optional().describe('Thread subject or title.'),
+		thread_id: zod
+			.string()
+			.optional()
+			.describe(
+				"Thread identifier. Set by SearchLeft only, where id is the caller's\nmembership-period id and thread_id is the thread itself. Empty elsewhere: use id.",
+			),
 		type: zod
 			.enum([
 				'UNKNOWN',
@@ -6996,6 +7152,12 @@ export const ThreadManagementGetResponse = zod
 			),
 		variables: zod
 			.object({
+				conversation_id: zod
+					.string()
+					.optional()
+					.describe(
+						'Conversation whose variables are merged in: the requested one, otherwise\nthe open one. Empty when none is open and none was requested.',
+					),
 				thread_id: zod
 					.string()
 					.optional()
@@ -7005,6 +7167,16 @@ export const ThreadManagementGetResponse = zod
 						zod.string(),
 						zod
 							.object({
+								scope: zod
+									.enum([
+										'VARIABLE_SCOPE_UNSPECIFIED',
+										'VARIABLE_SCOPE_CONVERSATION',
+										'VARIABLE_SCOPE_THREAD',
+									])
+									.default(
+										threadManagementGetResponseVariablesVariablesScopeDefault,
+									)
+									.describe('Level the variable lives on.'),
 								set_at: zod
 									.string()
 									.optional()
@@ -7106,7 +7278,7 @@ export const ThreadManagementGetResponse = zod
 					)
 					.optional()
 					.describe(
-						'Key-value map of variables.\nKey is the variable name, value contains data and metadata.',
+						"Key-value map of variables: the thread's own merged with one conversation's.\nA conversation variable wins over a thread one with the same key.\nKey is the variable name, value contains data and metadata.",
 					),
 			})
 			.optional()
@@ -7137,18 +7309,146 @@ export const ThreadManagementTakeOverFromBotBody = zod.looseObject({});
 export const ThreadManagementTakeOverFromBotResponse = zod.looseObject({});
 
 /**
+ * @summary Lists the CRM contact candidates identified for the thread, verified
+first, filtered by the caller's access to CRM contacts.
+ */
+export const ThreadManagementListContactCandidatesParams = zod.object({
+	thread_id: zod.string(),
+});
+
+export const threadManagementListContactCandidatesResponseCandidatesItemReasonsItemOriginDefault = `IDENTIFICATION_ORIGIN_UNSPECIFIED`;
+export const threadManagementListContactCandidatesResponseCandidatesItemReasonsItemTrustDefault = `IDENTIFICATION_TRUST_UNSPECIFIED`;
+export const threadManagementListContactCandidatesResponseCandidatesItemReasonsItemTypeDefault = `IDENTIFICATION_CRITERION_TYPE_UNSPECIFIED`;
+export const threadManagementListContactCandidatesResponseCandidatesItemTrustDefault = `IDENTIFICATION_TRUST_UNSPECIFIED`;
+export const threadManagementListContactCandidatesResponseCrmContactSourceDefault = `CRM_CONTACT_SOURCE_UNSPECIFIED`;
+
+export const ThreadManagementListContactCandidatesResponse = zod.object({
+	candidates: zod
+		.array(
+			zod.object({
+				created_at: zod
+					.string()
+					.optional()
+					.describe('Unix time, milliseconds.'),
+				crm_contact_id: zod.string().optional(),
+				reasons: zod
+					.array(
+						zod.object({
+							key: zod
+								.string()
+								.optional()
+								.describe('Variable key for ATTRIBUTE matches.'),
+							origin: zod
+								.enum([
+									'IDENTIFICATION_ORIGIN_UNSPECIFIED',
+									'IDENTIFICATION_ORIGIN_CHANNEL',
+									'IDENTIFICATION_ORIGIN_FLOW',
+								])
+								.default(
+									threadManagementListContactCandidatesResponseCandidatesItemReasonsItemOriginDefault,
+								)
+								.describe(
+									'IdentificationOrigin is which step produced a match.\n\n - IDENTIFICATION_ORIGIN_CHANNEL: Channel identifiers of the thread.\n - IDENTIFICATION_ORIGIN_FLOW: Criteria from a Flow schema (Contact identification node).',
+								),
+							trust: zod
+								.enum([
+									'IDENTIFICATION_TRUST_UNSPECIFIED',
+									'IDENTIFICATION_TRUST_UNVERIFIED',
+									'IDENTIFICATION_TRUST_VERIFIED',
+								])
+								.default(
+									threadManagementListContactCandidatesResponseCandidatesItemReasonsItemTrustDefault,
+								)
+								.describe(
+									'IdentificationTrust is how reliable a candidate match is.\n\n - IDENTIFICATION_TRUST_UNVERIFIED: The value was entered by the client: show as "Possible match".\n - IDENTIFICATION_TRUST_VERIFIED: The value came from the channel platform.',
+								),
+							type: zod
+								.enum([
+									'IDENTIFICATION_CRITERION_TYPE_UNSPECIFIED',
+									'IDENTIFICATION_CRITERION_TYPE_PHONE',
+									'IDENTIFICATION_CRITERION_TYPE_EMAIL',
+									'IDENTIFICATION_CRITERION_TYPE_ATTRIBUTE',
+									'IDENTIFICATION_CRITERION_TYPE_MESSENGER_ID',
+								])
+								.default(
+									threadManagementListContactCandidatesResponseCandidatesItemReasonsItemTypeDefault,
+								)
+								.describe(
+									'IdentificationCriterionType is what the candidate was matched by.',
+								),
+						}),
+					)
+					.optional(),
+				trust: zod
+					.enum([
+						'IDENTIFICATION_TRUST_UNSPECIFIED',
+						'IDENTIFICATION_TRUST_UNVERIFIED',
+						'IDENTIFICATION_TRUST_VERIFIED',
+					])
+					.default(
+						threadManagementListContactCandidatesResponseCandidatesItemTrustDefault,
+					)
+					.describe(
+						'IdentificationTrust is how reliable a candidate match is.\n\n - IDENTIFICATION_TRUST_UNVERIFIED: The value was entered by the client: show as "Possible match".\n - IDENTIFICATION_TRUST_VERIFIED: The value came from the channel platform.',
+					),
+				updated_at: zod
+					.string()
+					.optional()
+					.describe('Unix time, milliseconds.'),
+			}),
+		)
+		.optional()
+		.describe('Candidates the caller may read, verified first.'),
+	crm_contact_id: zod
+		.string()
+		.optional()
+		.describe('CRM contact bound to the thread; empty if none.'),
+	crm_contact_source: zod
+		.enum([
+			'CRM_CONTACT_SOURCE_UNSPECIFIED',
+			'CRM_CONTACT_SOURCE_AUTO',
+			'CRM_CONTACT_SOURCE_SELECTED',
+			'CRM_CONTACT_SOURCE_CREATED',
+			'CRM_CONTACT_SOURCE_SEARCHED',
+		])
+		.default(
+			threadManagementListContactCandidatesResponseCrmContactSourceDefault,
+		)
+		.describe(
+			"CrmContactSource is how the thread's CRM contact was bound.\n\n - CRM_CONTACT_SOURCE_UNSPECIFIED: No contact was ever chosen for the thread.\n - CRM_CONTACT_SOURCE_AUTO: Bound by identification (single verified candidate).\n - CRM_CONTACT_SOURCE_SELECTED: The operator selected a candidate. With an empty crm_contact_id: the\noperator cleared the contact; it is not bound automatically again.\n - CRM_CONTACT_SOURCE_CREATED: The operator created a new contact.\n - CRM_CONTACT_SOURCE_SEARCHED: The operator found the contact by a manual search.",
+		),
+});
+
+/**
  * @summary Sets (or clears) the CRM contact selected by the operator for the thread.
-Linking the IM contact to the CRM contact itself is done via the CRM API.
+Needs read access to the contact. With write access, the thread's IM
+contact is also linked to it, unless another CRM contact holds it.
  */
 export const ThreadManagementSetCrmContactParams = zod.object({
 	thread_id: zod.string(),
 });
 
+export const threadManagementSetCrmContactBodySourceDefault = `CRM_CONTACT_SOURCE_UNSPECIFIED`;
+
 export const ThreadManagementSetCrmContactBody = zod.object({
 	crm_contact_id: zod
 		.string()
 		.optional()
-		.describe('Webitel CRM contact id. Empty string clears the selection.'),
+		.describe(
+			'Webitel CRM contact id (int64). Empty string clears the selection.',
+		),
+	source: zod
+		.enum([
+			'CRM_CONTACT_SOURCE_UNSPECIFIED',
+			'CRM_CONTACT_SOURCE_AUTO',
+			'CRM_CONTACT_SOURCE_SELECTED',
+			'CRM_CONTACT_SOURCE_CREATED',
+			'CRM_CONTACT_SOURCE_SEARCHED',
+		])
+		.default(threadManagementSetCrmContactBodySourceDefault)
+		.describe(
+			'How the operator chose the contact. UNSPECIFIED means SELECTED; AUTO is\nreserved for identification and rejected here.',
+		),
 });
 
 export const ThreadManagementSetCrmContactResponse = zod.object({
@@ -7473,14 +7773,38 @@ export const ThreadManagementTransferResponse = zod.object({
 });
 
 /**
+ * Returns the thread's own variables merged with the variables of the open conversation, or of conversation_id when passed; with none open and none passed, only the thread's own.
+ *
+ * Example request:
+ *
+ * ```
+ * GET /im/v1/threads/0193a7c2-5b1e-7d40-9f3a-1c2e4b6d8f01/variables?conversation_id=0193a7c2-6a80-7c2e-b1d4-2e9f0a7c5d22
+ * ```
  * @summary Retrieves all variables for a specific thread.
  */
 export const ThreadManagementLocateVariablesParams = zod.object({
 	thread_id: zod.string().describe('Unique identifier for the thread.'),
 });
 
+export const ThreadManagementLocateVariablesQueryParams = zod.object({
+	conversation_id: zod
+		.string()
+		.optional()
+		.describe(
+			'Conversation whose variables are merged in instead of the open one.',
+		),
+});
+
+export const threadManagementLocateVariablesResponseVariablesScopeDefault = `VARIABLE_SCOPE_UNSPECIFIED`;
+
 export const ThreadManagementLocateVariablesResponse = zod
 	.object({
+		conversation_id: zod
+			.string()
+			.optional()
+			.describe(
+				'Conversation whose variables are merged in: the requested one, otherwise\nthe open one. Empty when none is open and none was requested.',
+			),
 		thread_id: zod
 			.string()
 			.optional()
@@ -7490,6 +7814,16 @@ export const ThreadManagementLocateVariablesResponse = zod
 				zod.string(),
 				zod
 					.object({
+						scope: zod
+							.enum([
+								'VARIABLE_SCOPE_UNSPECIFIED',
+								'VARIABLE_SCOPE_CONVERSATION',
+								'VARIABLE_SCOPE_THREAD',
+							])
+							.default(
+								threadManagementLocateVariablesResponseVariablesScopeDefault,
+							)
+							.describe('Level the variable lives on.'),
 						set_at: zod
 							.string()
 							.optional()
@@ -7587,12 +7921,21 @@ export const ThreadManagementLocateVariablesResponse = zod
 			)
 			.optional()
 			.describe(
-				'Key-value map of variables.\nKey is the variable name, value contains data and metadata.',
+				"Key-value map of variables: the thread's own merged with one conversation's.\nA conversation variable wins over a thread one with the same key.\nKey is the variable name, value contains data and metadata.",
 			),
 	})
 	.describe('ThreadVariables contains all variables associated with a thread.');
 
 /**
+ * Without scope the variables go to the thread's open conversation, or to the thread when no conversation is open. VARIABLE_SCOPE_THREAD keeps them for every conversation of the thread. The conversation is never passed: it is always the open one.
+ *
+ * Example request:
+ *
+ * ```
+ * POST /im/v1/threads/0193a7c2-5b1e-7d40-9f3a-1c2e4b6d8f01/variables
+ *
+ * {"variables":[{"key":"language","value":"uk"}],"scope":"VARIABLE_SCOPE_THREAD"}
+ * ```
  * @summary Sets or updates variables for a specific thread.
 Existing variables with the same keys will be overwritten if were setted by the caller.
 New variables will be created if they do not exist.
@@ -7601,8 +7944,20 @@ export const ThreadManagementSetVariablesParams = zod.object({
 	thread_id: zod.string().describe('Unique identifier for the thread.'),
 });
 
+export const threadManagementSetVariablesBodyScopeDefault = `VARIABLE_SCOPE_UNSPECIFIED`;
+
 export const ThreadManagementSetVariablesBody = zod
 	.object({
+		scope: zod
+			.enum([
+				'VARIABLE_SCOPE_UNSPECIFIED',
+				'VARIABLE_SCOPE_CONVERSATION',
+				'VARIABLE_SCOPE_THREAD',
+			])
+			.default(threadManagementSetVariablesBodyScopeDefault)
+			.describe(
+				"Where the variables are written. The conversation is always the thread's\ncurrent open one; it is never passed by the caller.",
+			),
 		variables: zod
 			.array(
 				zod
@@ -7623,8 +7978,16 @@ export const ThreadManagementSetVariablesBody = zod
 		'SetVariablesRequest defines parameters\nfor setting or updating thread variables.',
 	);
 
+export const threadManagementSetVariablesResponseVariablesScopeDefault = `VARIABLE_SCOPE_UNSPECIFIED`;
+
 export const ThreadManagementSetVariablesResponse = zod
 	.object({
+		conversation_id: zod
+			.string()
+			.optional()
+			.describe(
+				'Conversation whose variables are merged in: the requested one, otherwise\nthe open one. Empty when none is open and none was requested.',
+			),
 		thread_id: zod
 			.string()
 			.optional()
@@ -7634,6 +7997,16 @@ export const ThreadManagementSetVariablesResponse = zod
 				zod.string(),
 				zod
 					.object({
+						scope: zod
+							.enum([
+								'VARIABLE_SCOPE_UNSPECIFIED',
+								'VARIABLE_SCOPE_CONVERSATION',
+								'VARIABLE_SCOPE_THREAD',
+							])
+							.default(
+								threadManagementSetVariablesResponseVariablesScopeDefault,
+							)
+							.describe('Level the variable lives on.'),
 						set_at: zod
 							.string()
 							.optional()
@@ -7731,12 +8104,21 @@ export const ThreadManagementSetVariablesResponse = zod
 			)
 			.optional()
 			.describe(
-				'Key-value map of variables.\nKey is the variable name, value contains data and metadata.',
+				"Key-value map of variables: the thread's own merged with one conversation's.\nA conversation variable wins over a thread one with the same key.\nKey is the variable name, value contains data and metadata.",
 			),
 	})
 	.describe('ThreadVariables contains all variables associated with a thread.');
 
 /**
+ * scope works as in SetVariables.
+ *
+ * Example request:
+ *
+ * ```
+ * DELETE /im/v1/threads/0193a7c2-5b1e-7d40-9f3a-1c2e4b6d8f01/variables/flush
+ *
+ * {"keys":["order_id"],"scope":"VARIABLE_SCOPE_CONVERSATION"}
+ * ```
  * @summary Removes specified variables from a thread with caller's permission.
 If no keys are provided, all variables may be removed
 depending on implementation.
@@ -7745,19 +8127,39 @@ export const ThreadManagementFlushVariablesParams = zod.object({
 	thread_id: zod.string().describe('Unique identifier for the thread.'),
 });
 
+export const threadManagementFlushVariablesBodyScopeDefault = `VARIABLE_SCOPE_UNSPECIFIED`;
+
 export const ThreadManagementFlushVariablesBody = zod
 	.object({
 		keys: zod
 			.array(zod.string())
 			.optional()
 			.describe('List of variable keys to flush.'),
+		scope: zod
+			.enum([
+				'VARIABLE_SCOPE_UNSPECIFIED',
+				'VARIABLE_SCOPE_CONVERSATION',
+				'VARIABLE_SCOPE_THREAD',
+			])
+			.default(threadManagementFlushVariablesBodyScopeDefault)
+			.describe(
+				'Level to remove the keys from; the conversation is the current open one.',
+			),
 	})
 	.describe(
 		'FlushVariablesRequest defines parameters\nfor flushing thread variables by thread ID.',
 	);
 
+export const threadManagementFlushVariablesResponseVariablesScopeDefault = `VARIABLE_SCOPE_UNSPECIFIED`;
+
 export const ThreadManagementFlushVariablesResponse = zod
 	.object({
+		conversation_id: zod
+			.string()
+			.optional()
+			.describe(
+				'Conversation whose variables are merged in: the requested one, otherwise\nthe open one. Empty when none is open and none was requested.',
+			),
 		thread_id: zod
 			.string()
 			.optional()
@@ -7767,6 +8169,16 @@ export const ThreadManagementFlushVariablesResponse = zod
 				zod.string(),
 				zod
 					.object({
+						scope: zod
+							.enum([
+								'VARIABLE_SCOPE_UNSPECIFIED',
+								'VARIABLE_SCOPE_CONVERSATION',
+								'VARIABLE_SCOPE_THREAD',
+							])
+							.default(
+								threadManagementFlushVariablesResponseVariablesScopeDefault,
+							)
+							.describe('Level the variable lives on.'),
 						set_at: zod
 							.string()
 							.optional()
@@ -7864,7 +8276,7 @@ export const ThreadManagementFlushVariablesResponse = zod
 			)
 			.optional()
 			.describe(
-				'Key-value map of variables.\nKey is the variable name, value contains data and metadata.',
+				"Key-value map of variables: the thread's own merged with one conversation's.\nA conversation variable wins over a thread one with the same key.\nKey is the variable name, value contains data and metadata.",
 			),
 	})
 	.describe('ThreadVariables contains all variables associated with a thread.');
@@ -7886,12 +8298,20 @@ export const ThreadManagementSearchVariablesQueryParams = zod.object({
 		.describe('List of thread IDs to filter by.'),
 });
 
+export const threadManagementSearchVariablesResponseItemsItemVariablesScopeDefault = `VARIABLE_SCOPE_UNSPECIFIED`;
+
 export const ThreadManagementSearchVariablesResponse = zod
 	.object({
 		items: zod
 			.array(
 				zod
 					.object({
+						conversation_id: zod
+							.string()
+							.optional()
+							.describe(
+								'Conversation whose variables are merged in: the requested one, otherwise\nthe open one. Empty when none is open and none was requested.',
+							),
 						thread_id: zod
 							.string()
 							.optional()
@@ -7901,6 +8321,16 @@ export const ThreadManagementSearchVariablesResponse = zod
 								zod.string(),
 								zod
 									.object({
+										scope: zod
+											.enum([
+												'VARIABLE_SCOPE_UNSPECIFIED',
+												'VARIABLE_SCOPE_CONVERSATION',
+												'VARIABLE_SCOPE_THREAD',
+											])
+											.default(
+												threadManagementSearchVariablesResponseItemsItemVariablesScopeDefault,
+											)
+											.describe('Level the variable lives on.'),
 										set_at: zod
 											.string()
 											.optional()
@@ -8004,7 +8434,7 @@ export const ThreadManagementSearchVariablesResponse = zod
 							)
 							.optional()
 							.describe(
-								'Key-value map of variables.\nKey is the variable name, value contains data and metadata.',
+								"Key-value map of variables: the thread's own merged with one conversation's.\nA conversation variable wins over a thread one with the same key.\nKey is the variable name, value contains data and metadata.",
 							),
 					})
 					.describe(

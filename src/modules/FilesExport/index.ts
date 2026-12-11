@@ -6,4 +6,4 @@ export type {
 	DownloadFetch,
 	DownloadListItem,
 } from './types/downloadAction';
-export type { ExportedItem } from './types/filesExport';
+export type { ExportedItem, FilesExportResult } from './types/filesExport';

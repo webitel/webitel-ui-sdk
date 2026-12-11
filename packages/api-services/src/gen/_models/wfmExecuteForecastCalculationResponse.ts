@@ -4,8 +4,11 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
-import type { WfmExecuteForecastCalculationResponseForecast } from './wfmExecuteForecastCalculationResponseForecast';
+import type { WfmForecastHour } from './wfmForecastHour';
 
 export interface WfmExecuteForecastCalculationResponse {
-	items?: WfmExecuteForecastCalculationResponseForecast[];
+	/** The first size hours, in time order; date is the day in time_zone. */
+	items?: WfmForecastHour[];
+	/** All the hours the procedure returned. */
+	total?: string;
 }
