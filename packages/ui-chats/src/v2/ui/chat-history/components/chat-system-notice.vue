@@ -42,13 +42,13 @@ import {
 } from '../../../scripts/resolveSystemNotice';
 import { toTimestamp } from '../../../scripts/toTimestamp';
 import type {
-	MessageModel,
+	ChatMessage,
 	ResolveAvatarUrl,
 	ThreadModel,
 } from '../../../types';
 
 const props = defineProps<{
-	message: MessageModel;
+	message: ChatMessage;
 	thread: ThreadModel;
 	resolveAvatarUrl?: ResolveAvatarUrl;
 }>();

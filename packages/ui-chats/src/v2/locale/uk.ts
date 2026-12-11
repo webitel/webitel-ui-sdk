@@ -13,6 +13,7 @@ export default {
 		deletedMessage: 'Повідомлення видалено',
 		unsupportedMessage: 'Непідтримуваний тип повідомлення',
 		download: 'Завантажити',
+		edited: 'змінено',
 	},
 	systemNotice: {
 		started: 'Чат розпочато: {actor}',

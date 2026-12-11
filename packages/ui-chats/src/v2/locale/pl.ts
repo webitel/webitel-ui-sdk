@@ -14,6 +14,7 @@ export default {
 		deletedMessage: 'Wiadomość usunięta',
 		unsupportedMessage: 'Nieobsługiwany typ wiadomości',
 		download: 'Pobierz',
+		edited: 'edytowano',
 	},
 	systemNotice: {
 		started: 'Czat rozpoczęty: {actor}',

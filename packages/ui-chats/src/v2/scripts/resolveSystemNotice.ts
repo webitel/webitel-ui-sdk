@@ -1,7 +1,9 @@
+import { toMemberChange } from '@webitel/chat-web-sdk';
+
 import type {
+	ChatMessage,
 	ChatNoticeTone,
 	ChatParticipant,
-	MessageModel,
 	ThreadModel,
 } from '../types';
 
@@ -50,29 +52,6 @@ export const SYSTEM_NOTICES: Record<string, SystemNoticeDefinition> = {
 	},
 };
 
-/**
- * Metadata keys naming the member a membership system message is about, as
- * im-thread-service writes them for `member_added` / `member_removed` /
- * `transferred` (the SDK's `toMemberChange` reads the same ones).
- * `transferred` carries the member who took the thread over as `new_member_*`;
- * `transferred_member_*` is the one who handed it over, so it is deliberately
- * not listed.
- *
- * Both spellings are read: chat-web-sdk camelCased `metadata` keys up to
- * 0.0.24 and keeps them as written (snake_case) from 0.0.25 ("every REST
- * endpoint converts keys only").
- *
- * TODO(WS-218): ask BE to confirm this is the full, stable key set (question 1
- * in the WS-218 thread) — read here and in chat-web-sdk's `toMemberChange`,
- * not documented in Jira.
- */
-const ACTOR_METADATA_KEYS = [
-	'newMemberId',
-	'new_member_id',
-	'removedMemberId',
-	'removed_member_id',
-] as const;
-
 export interface ResolvedSystemNotice {
 	/** null when `fallbackText` should be shown instead */
 	textKey: string | null;
@@ -82,16 +61,22 @@ export interface ResolvedSystemNotice {
 	actor: ChatParticipant | undefined;
 }
 
+/**
+ * The member a membership notice is about, as chat-web-sdk's `toMemberChange`
+ * reads im-thread-service's metadata (either key spelling): who joined, who
+ * left, and for `transferred` who took the thread over — not the one who
+ * handed it over. Other notices name nobody.
+ *
+ * TODO(WS-218): ask BE to confirm the metadata keys are the full, stable set
+ * (question 1 in the WS-218 thread).
+ */
 const findActor = (
-	message: MessageModel,
+	message: ChatMessage,
 	thread: ThreadModel,
 ): ChatParticipant | undefined => {
-	const metadata = (message.system?.metadata ?? {}) as Record<string, unknown>;
 	const members = thread.members ?? [];
 
-	const actorId = ACTOR_METADATA_KEYS.map((key) => metadata[key]).find(
-		(value): value is string => typeof value === 'string' && value !== '',
-	);
+	const actorId = toMemberChange(message)?.member.id;
 	const byActorId = actorId
 		? members.find((member) => member.id === actorId)
 		: undefined;
@@ -117,7 +102,7 @@ const findActor = (
 };
 
 export const resolveSystemNotice = (
-	message: MessageModel,
+	message: ChatMessage,
 	thread: ThreadModel,
 ): ResolvedSystemNotice => {
 	const type = message.system?.type;

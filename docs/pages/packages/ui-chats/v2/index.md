@@ -4,9 +4,10 @@
 ([WS-50](https://webitel.atlassian.net/browse/WS-50), Figma DES-730).
 Живе поруч з v1 (`@webitel/ui-chats/ui`) і не залежить від нього.
 
-Вхід — plain-моделі `@webitel/chat-web-sdk` (`ThreadModel`, `MessageModel`),
-без власного контракту й адаптера. Чому так — див.
-[v2: UI приймає моделі `chat-web-sdk` напряму](../architecture/v2-sdk-models.md).
+Вхід — `ChatMessage` з `@webitel/chat-web-sdk` (з таймлайну треду або
+`toChatMessage`) і `ThreadModel`, без власного контракту й адаптера. Чому так —
+див. [ADR 0004](https://github.com/webitel/webitel-ui-sdk/blob/main/docs/adr/0004-ui-chats-v2-renders-chat-web-sdk-models.md).
+v2 імпортує функції SDK, тож споживачу потрібен `@webitel/chat-web-sdk` `~0.0.25`.
 
 v2 малює лише дві речі: історію повідомлень і поле введення. Верхня панель,
 вкладки, Info, Post-processing, права панель і Snooze — відповідальність
@@ -30,14 +31,15 @@ import '@webitel/styleguide/agent-workspace-app';
 <template>
   <chat-thread
     :thread="thread"
-    :messages="messages"
+    :messages="snapshot.messages"
+    :read-states="snapshot.readStates"
     :self-member-id="selfMemberId"
     :mode="mode"
-    :has-more="hasMore"
-    @load-more="chatSession.loadMore"
-    @send="chatSession.sendText"
+    :has-more="snapshot.hasOlder"
+    @load-more="timeline.loadOlder"
+    @send="(body) => timeline.send({ body })"
     @attach="chatSession.sendFiles"
-    @seen="(message) => message.markRead?.()"
+    @seen="() => timeline.markRead()"
   >
     <template #actions="{ insertText, disabled }">
       <!-- швидкі відповіді (WS-53) -->
@@ -56,8 +58,9 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 
 | Prop | Тип | За замовчуванням | Примітка |
 |---|---|---|---|
-| `thread` | `ThreadModel` | — | з нього читаються `members` і `readStates` |
-| `messages` | `MessageModel[]` | — | від старих до нових; поточна й попередні сесії |
+| `thread` | `ThreadModel` | — | з нього читаються `members` (і `readStates`, якщо не передано prop `readStates`) |
+| `messages` | `readonly ChatMessage[]` | — | від старих до нових; поточна й попередні сесії (`snapshot.messages` таймлайну) |
+| `readStates` | `Record<memberId, { readUpToSeq?, deliveredUpToSeq? }>` | з `thread.readStates` | горизонти, як їх веде таймлайн (`snapshot.readStates`); від них залежать галочки |
 | `selfMemberId` | `string` | — | id учасника треду, який зараз працює з UI; від нього залежать галочки й сторона повідомлень у внутрішньому чаті |
 | `mode` | `'awaiting' \| 'active' \| 'readonly'` | `'active'` | див. «Режими» |
 | `hasMore` | `boolean` | `false` | чи є старіша історія |
@@ -73,7 +76,7 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 
 | Подія | Payload | Примітка |
 |---|---|---|
-| `seen` | `MessageModel` | найновіше повідомлення, яке оператор побачив унизу історії |
+| `seen` | `ChatMessage` | найновіше повідомлення, яке оператор побачив унизу історії; може бути ще не відправленим (без `seq`), тож читати краще через `timeline.markRead()` |
 
 ### Слоти
 
@@ -125,8 +128,8 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 
 | Що | Статус | Де змінювати |
 |---|---|---|
-| Ключі actor'а в metadata (`new_member_id`, `removed_member_id`) | підтверджено: пише im-thread-service, читає `toMemberChange` у chat-web-sdk | `ACTOR_METADATA_KEYS` у `src/v2/scripts/resolveSystemNotice.ts`; запитання до BE — [WS-218](https://webitel.atlassian.net/browse/WS-218) |
+| Ключі actor'а в metadata (`new_member_id`, `removed_member_id`) | пише im-thread-service, читає `toMemberChange` у chat-web-sdk | chat-web-sdk (`toMemberChange`); запитання до BE — [WS-218](https://webitel.atlassian.net/browse/WS-218) |
 | `system.type` `thread_started` / `thread_accepted` / `thread_closed` | не підтверджено: за [WS-22](https://webitel.atlassian.net/browse/WS-22) бекенд пише лише `member_added`, `member_removed`, `transferred` та кастомні флов-повідомлення (старту й кінця чату немає) | `SYSTEM_NOTICES` у `src/v2/scripts/resolveSystemNotice.ts`; запитання до BE — [WS-218](https://webitel.atlassian.net/browse/WS-218) |
 | `contact.type === 'webitel'` = внутрішній користувач | перенесено з v1, не підтверджено | `isContactCentreSide.ts` |
 | Переклади es / kz / pl / ro / uz / vi | чернетки | `src/v2/locale/*` |
-| Статуси оновлюються лише з новим `thread.readStates` | у SDK немає socket-події про прочитання | застосунок перечитує тред |
+| Статуси `sending` / `failed` | іконки тимчасові, дизайну ще немає (DES-782) | `message-status.vue` |

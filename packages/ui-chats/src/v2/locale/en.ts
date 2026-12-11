@@ -11,6 +11,7 @@ const en = {
 		deletedMessage: 'Message deleted',
 		unsupportedMessage: 'Unsupported message',
 		download: 'Download',
+		edited: 'edited',
 	},
 	systemNotice: {
 		started: 'Chat started by {actor}',
