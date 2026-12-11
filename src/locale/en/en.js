@@ -2,6 +2,7 @@ import {
 	AccessMode,
 	InteractionHandledBy,
 	InteractionStatus,
+	UserStatus,
 } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
@@ -271,6 +272,11 @@ export default deepmerge(
 			leavingAt: 'Leaving at',
 			offeringAt: 'Offering at',
 			startedAt: 'Start',
+			userStatus: {
+				userStatus: 'User status',
+				[UserStatus.Active]: 'Active',
+				[UserStatus.Deactivated]: 'Deactivated',
+			},
 			triggerJobState: {
 				[EngineTriggerJobState.Idle]: 'Idle',
 				[EngineTriggerJobState.Active]: 'Active',
@@ -499,7 +505,7 @@ export default deepmerge(
 				},
 			},
 			[WtApplication.Wfm]: {
-				name: 'WFM',
+				name: 'Workforce Management',
 				sections: {
 					[WfmSections.Agents]: 'Agents',
 					[WfmSections.Schedules]: 'Schedules',
@@ -516,6 +522,7 @@ export default deepmerge(
 		},
 		validation: {
 			hourRange: 'Hours must be from 00 to 23',
+			timerangeEndNotEqualStart: 'End time cannot be equal to start time',
 			timerangeStartLessThanEnd: 'Time From cannot be greater than To',
 			timerangeNotIntersect: 'Time intervals on the same day cannot overlap',
 			required: 'Field is required',
@@ -578,6 +585,33 @@ export default deepmerge(
 			metaApiVersion: 'Should look like vXX.X (e.g., v24.0)',
 		},
 		webitelUI: {
+			debugRecorder: {
+				chipTitle: 'Debug recording is on. Click for options.',
+				title: 'Debug recording',
+				recordingOn: 'Recording is on.',
+				summary: '{count} events since {since}.',
+				download: 'Download archive',
+				stop: 'Stop and delete data…',
+				confirm:
+					'Recording stops in every Webitel app and everything recorded is deleted. This cannot be undone. Download the archive first if support needs it.',
+				confirmDelete: 'Delete and stop',
+				cancel: 'Cancel',
+				preparing: 'Preparing archive…',
+				deleting: 'Deleting…',
+				failed: 'Failed. Try again, or use webitelDebug in the console.',
+				stopped: 'Debug recording stopped, recorded data deleted.',
+				signInToDownload:
+					'Sign in as the user who recorded this to download the archive.',
+				chipTitleArchive:
+					'Debug recording has stopped. Click to download or delete the archive.',
+				ended:
+					'Recording has stopped. The archive is kept until you delete it.',
+				deleteData: 'Delete data…',
+				confirmArchive:
+					'Everything recorded is deleted. This cannot be undone. Download the archive first if support needs it.',
+				delete: 'Delete',
+				deleted: 'Recorded data deleted.',
+			},
 			searchBar: {
 				placeholder: 'Search',
 				settingsHint: 'Search mode',
@@ -699,6 +733,10 @@ export default deepmerge(
 				option: 'Option | Options',
 				score: 'Score | Scores',
 				addQuestion: 'Add criteria',
+				addGroup: 'Add group',
+				groupName: 'Name of group',
+				dropCriteriaHint: 'Drag criteria here or click ADD CRITERIA.',
+				noCriteria: 'There are no criteria yet',
 				answerType: 'Answer type',
 				type: {
 					options: 'Options',
@@ -706,7 +744,25 @@ export default deepmerge(
 					yes: 'Select "Yes"',
 				},
 				criticalViolation: 'Critical violation',
+				allowNa: {
+					label: 'N/A',
+					hint: "Allow marking this criterion as Not Applicable. It won't count toward the score or maximum points.",
+				},
 				clearSelection: 'Clear selection',
+				validations: {
+					noNegativeMaxScore: 'The maximum score must be 0 or higher.',
+					noNegativeOptions: 'At least one option must score 0 or higher.',
+				},
+				weight: {
+					label: 'Weight',
+					hint: 'Multiplies the score in the total. Default is 1: a score of 5 counts as 5. With weight 2, the same score counts as 10, and the criterion maximum doubles as well.',
+				},
+				requireComment: {
+					label: 'Require comment',
+					scoreLabel: 'Require comment if score is ≤',
+					criticalViolationHint:
+						'A comment is required for critical violations.',
+				},
 			},
 			deleteConfirmationPopup: {
 				title: 'Confirm deletion',
@@ -848,6 +904,9 @@ export default deepmerge(
 				},
 				hasUser: ({ linked }) => {
 					return linked('objects.user');
+				},
+				userStatus: ({ linked }) => {
+					return linked('objects.userStatus.userStatus');
 				},
 				action: 'Operation',
 				object: ({ linked }) => {
@@ -1066,6 +1125,8 @@ export default deepmerge(
 				inProgress: 'Loading in progress. {loaded}/{total} records loaded.',
 				inProgressCount: 'Loading in progress. Records loaded: {count}',
 				success: 'Loaded successfully',
+				successWithSkipped:
+					'Download complete. {count} file skipped. | Download complete. {count} files skipped.',
 			},
 			import: {
 				inProgress: 'Importing in progress. {loaded}/{total} records loaded.',
@@ -1087,12 +1148,15 @@ export default deepmerge(
 					'Your license {name} will expire in {amount} days',
 				licenseExpirationMessage: 'Your license {name} has expired',
 				tokenExpirationSoonMessage:
-					'Token “{name}” will expire in {amount} days',
+					'Token “{name}” will expire in {amount} day | Token “{name}” will expire in {amount} days',
+				tokenExpirationLessThanDayMessage:
+					'Token “{name}” will expire in less than 1 day',
 				tokenExpirationMessage: 'The token “{name}” has expired',
 			},
 		},
 		errorNotifications: {
 			downloadFailed: 'Failed to load data. Please try again.',
+			importFailed: 'Failed to import data. Please try again.',
 			websocketDisconnect: 'WebSocket connection lost. Please reload the page.',
 			chatHistoryApi: 'There was an error loading the chat history',
 			markChatProcessed: 'Failed to move the chat to “Closed”',

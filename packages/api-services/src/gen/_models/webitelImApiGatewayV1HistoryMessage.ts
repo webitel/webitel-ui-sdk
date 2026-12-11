@@ -26,6 +26,12 @@ export interface WebitelImApiGatewayV1HistoryMessage {
 	/** Message body content. */
 	body?: string;
 	contact?: WebitelImApiGatewayV1MessageContact;
+	/**
+	 * Conversation the message belongs to. Empty for messages outside any
+	 * conversation: internal threads, a welcome before the client's first
+	 * message, messages sent before conversations were introduced.
+	 */
+	conversationId?: string;
 	/** Message creation timestamp (Unix time, milliseconds). */
 	createdAt?: string;
 	/**

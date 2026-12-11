@@ -6,7 +6,29 @@
       {{ displayText(firstItemName) }}
     </slot>
 
-    <wt-popover>
+    <wt-tooltip v-if="props.trigger === 'hover'">
+      <template #activator>
+        <slot name="activator">
+          <wt-chip
+            v-if="displayList.length"
+            :color="props.chipColor"
+          >
+            +{{ displayList.length }}
+          </wt-chip>
+        </slot>
+      </template>
+
+      <slot name="items" :items="displayList">
+        <div
+          v-for="({ name, id }) of displayList"
+          :key="id"
+        >
+          {{ name }}
+        </div>
+      </slot>
+    </wt-tooltip>
+
+    <wt-popover v-else>
       <template #activator="{ toggle }">
         <slot name="activator" :toggle="toggle">
           <div v-if="displayList.length" @click="toggle">
@@ -32,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import { WtChip, WtPopover } from '@webitel/ui-sdk/components';
+import { WtChip, WtPopover, WtTooltip } from '@webitel/ui-sdk/components';
 import { ChipColor } from '@webitel/ui-sdk/enums';
 import { computed } from 'vue';
 import { displayText, EMPTY_SYMBOL } from '../../../utils';
@@ -48,10 +70,17 @@ interface Props {
 	title?: string;
 	items: ChipItem[];
 	chipColor?: ChipColor;
+	/**
+	 * How the "+N" chip shows the list: `click` opens a popover, `hover` shows
+	 * a tooltip and the chip is not clickable. In `hover` mode the `activator`
+	 * slot gets no `toggle`
+	 */
+	trigger?: 'click' | 'hover';
 }
 
 const props = withDefaults(defineProps<Props>(), {
 	chipColor: ChipColor.MAIN,
+	trigger: 'click',
 });
 
 const firstItemName = computed(() => {

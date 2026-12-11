@@ -1002,6 +1002,15 @@ export const getListSpacesResponseMock = (
 				}),
 				undefined,
 			]),
+			failed_index_count: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
 			home_article_id: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -1204,6 +1213,15 @@ export const getCreateSpaceResponseMock = (
 		undefined,
 	]),
 	embedding_model_id: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
+		undefined,
+	]),
+	failed_index_count: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
 				min: 10,
@@ -1415,6 +1433,15 @@ export const getDeleteSpaceResponseMock = (
 		}),
 		undefined,
 	]),
+	failed_index_count: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
+		undefined,
+	]),
 	home_article_id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -1610,6 +1637,15 @@ export const getLocateSpaceResponseMock = (
 		undefined,
 	]),
 	embedding_model_id: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
+		undefined,
+	]),
+	failed_index_count: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
 				min: 10,
@@ -1821,6 +1857,15 @@ export const getUpdateSpace2ResponseMock = (
 		}),
 		undefined,
 	]),
+	failed_index_count: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
+		undefined,
+	]),
 	home_article_id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -2016,6 +2061,15 @@ export const getUpdateSpaceResponseMock = (
 		undefined,
 	]),
 	embedding_model_id: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
+		undefined,
+	]),
+	failed_index_count: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
 				min: 10,

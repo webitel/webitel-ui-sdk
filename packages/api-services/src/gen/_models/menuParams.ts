@@ -14,4 +14,8 @@ export type MenuParams = {
 	 * Maximum hierarchy depth to return.
 	 */
 	depthLimit?: number;
+	/**
+	 * Maximum number of items, at most 100; 0 returns up to 100.
+	 */
+	size?: number;
 };

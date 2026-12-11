@@ -1,7 +1,8 @@
 import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
 import deepCopy from 'deep-copy';
 
-import { SearchUsersQueryParams } from '../../../gen-wire';
+import { UserStatus } from '../../../enums';
+import { getUsers, SearchUsersQueryParams } from '../../../gen-wire';
 import {
 	getDefaultGetListResponse,
 	getDefaultGetParams,
@@ -15,6 +16,7 @@ import {
 	merge,
 	mergeEach,
 	notify,
+	notifyServerError,
 	sanitize,
 	sanitizeToWire,
 	snakeToCamel,
@@ -65,6 +67,24 @@ const toWireListFields = (fields?: string[]) =>
 		),
 	];
 
+const mapUserStatusToWire = ({ userStatus, ...params }: ApiParams) =>
+	userStatus === UserStatus.Deactivated
+		? {
+				...params,
+				deleted: true,
+			}
+		: params;
+
+const DeletedAt = {
+	Deactivated: '1',
+	Active: '0',
+} as const;
+
+const withDeactivated = (item: ApiParams) => ({
+	...item,
+	deactivated: Boolean(item.deletedAt && item.deletedAt !== DeletedAt.Active),
+});
+
 const getUsersList = async (params: ApiParams) => {
 	const listFieldsToSend = getShallowFieldsToSendFromZodSchema(
 		SearchUsersQueryParams,
@@ -84,6 +104,7 @@ const getUsersList = async (params: ApiParams) => {
 			q: params.q ?? params.search,
 			fields: toWireListFields(params.fields),
 		}),
+		mapUserStatusToWire,
 		sanitizeToWire(listFieldsToSend),
 		camelToSnake(),
 		generateUrl(baseUrl),
@@ -99,6 +120,7 @@ const getUsersList = async (params: ApiParams) => {
 		return {
 			items: applyTransform(items, [
 				mergeEach(defaultObject),
+				(items: ApiParams[]) => items.map(withDeactivated),
 			]),
 			next,
 		};
@@ -144,7 +166,7 @@ const itemResponseHandler = (item: ApiParams) => {
 			},
 		];
 	}
-	return copy;
+	return withDeactivated(copy);
 };
 
 // [Claude] add/update responses echo license as `{ id }` only (see preRequestHandler) — take names from the sent item
@@ -205,13 +227,26 @@ const preRequestHandler = (item: ApiParams) => {
 	return copy;
 };
 
-const addUser = async ({ itemInstance }: AddItemParams) => {
+const addUser = async ({
+	itemInstance,
+	// [Claude] imports show their own localized error, so they turn off the toast for network errors (WTEL-11052)
+	notifyNetworkError = true,
+}: AddItemParams & {
+	notifyNetworkError?: boolean;
+}) => {
 	const item = applyTransform(itemInstance, [
 		preRequestHandler,
 		sanitize(fieldsToSend),
 		camelToSnake([
 			'profile',
 		]),
+		(item: ApiParams) =>
+			itemInstance.deactivated
+				? {
+						...item,
+						deleted_at: DeletedAt.Deactivated,
+					}
+				: item,
 	]);
 	const url = applyTransform(baseUrl, [
 		addQueryParamsToUrl(
@@ -234,7 +269,7 @@ const addUser = async ({ itemInstance }: AddItemParams) => {
 		]);
 	} catch (err) {
 		throw applyTransform(err, [
-			notify,
+			notifyNetworkError ? notify : notifyServerError,
 		]);
 	}
 };
@@ -289,6 +324,33 @@ const patchUser = async ({ changes, id }: PatchItemParams) => {
 				'profile',
 			]),
 		]);
+	} catch (err) {
+		throw applyTransform(err, [
+			notify,
+		]);
+	}
+};
+
+const setUserDeactivated = async ({
+	id,
+	deactivated,
+}: {
+	id: string;
+	deactivated: boolean;
+}) => {
+	try {
+		// [Claude] deleted_at is int64, so the generated ApiInputUser types it as a string
+		await getUsers().updateUser2(
+			id,
+			{
+				deleted_at: deactivated ? DeletedAt.Deactivated : DeletedAt.Active,
+			},
+			{
+				fields: [
+					'deleted_at',
+				],
+			},
+		);
 	} catch (err) {
 		throw applyTransform(err, [
 			notify,
@@ -387,6 +449,7 @@ export const UsersAPI = {
 	delete: deleteUser,
 	getLookup: getUsersLookup,
 	patchUserPresence,
+	setUserDeactivated,
 	generateTotpUrl: generateUserTotpUrl,
 	logoutUser,
 	logoutMultipleUsers,

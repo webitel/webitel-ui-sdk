@@ -2,6 +2,7 @@ import {
 	AccessMode,
 	InteractionHandledBy,
 	InteractionStatus,
+	UserStatus,
 } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
@@ -263,6 +264,11 @@ export default {
 		leavingAt: 'Покинуто',
 		offeringAt: 'Предложено',
 		startedAt: 'Начало',
+		userStatus: {
+			userStatus: 'Статус пользователя',
+			[UserStatus.Active]: 'Активный',
+			[UserStatus.Deactivated]: 'Деактивированный',
+		},
 		triggerJobState: {
 			[EngineTriggerJobState.Idle]: 'Неактивний',
 			[EngineTriggerJobState.Active]: 'Активний',
@@ -491,7 +497,7 @@ export default {
 			},
 		},
 		[WtApplication.Wfm]: {
-			name: 'WFM',
+			name: 'Workforce Management',
 			sections: {
 				[WfmSections.Agents]: 'Агенты',
 				[WfmSections.Schedules]: 'Расписания',
@@ -508,6 +514,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Часы должны быть от 00 до 23',
+		timerangeEndNotEqualStart:
+			'Время окончания не может совпадать со временем начала',
 		timerangeStartLessThanEnd: 'Время От не может быть больше чем До',
 		timerangeNotIntersect:
 			'Временные интервалы в один день не могут пересекаться',
@@ -567,6 +575,33 @@ export default {
 		metaApiVersion: 'Должно быть в формате vXX.X (например, v24.0)',
 	},
 	webitelUI: {
+		debugRecorder: {
+			chipTitle: 'Идёт запись для отладки. Нажмите, чтобы увидеть действия.',
+			title: 'Запись для отладки',
+			recordingOn: 'Запись включена.',
+			summary: 'Событий: {count}, с {since}.',
+			download: 'Скачать архив',
+			stop: 'Остановить и удалить данные…',
+			confirm:
+				'Запись остановится во всех приложениях Webitel, а всё записанное будет удалено. Это действие нельзя отменить. Если архив нужен поддержке, сначала скачайте его.',
+			confirmDelete: 'Удалить и остановить',
+			cancel: 'Отмена',
+			preparing: 'Готовим архив…',
+			deleting: 'Удаляем…',
+			failed:
+				'Не удалось. Попробуйте ещё раз или воспользуйтесь webitelDebug в консоли.',
+			stopped: 'Запись для отладки остановлена, записанные данные удалены.',
+			signInToDownload:
+				'Чтобы скачать архив, войдите как пользователь, под которым велась запись.',
+			chipTitleArchive:
+				'Запись для отладки остановлена. Нажмите, чтобы скачать или удалить архив.',
+			ended: 'Запись остановлена. Архив хранится, пока вы его не удалите.',
+			deleteData: 'Удалить данные…',
+			confirmArchive:
+				'Всё записанное будет удалено. Это нельзя отменить. Сначала скачайте архив, если он нужен поддержке.',
+			delete: 'Удалить',
+			deleted: 'Записанные данные удалены.',
+		},
 		searchBar: {
 			placeholder: 'Поиск',
 			settingsHint: 'Настройки поиска',
@@ -684,6 +719,11 @@ export default {
 			option: 'Вариант | Варианты',
 			score: 'Бал | Балы',
 			addQuestion: 'Добавить критерий',
+			addGroup: 'Добавить группу',
+			groupName: 'Название группы',
+			dropCriteriaHint:
+				'Перетащите критерии сюда или нажмите ДОБАВИТЬ КРИТЕРИЙ.',
+			noCriteria: 'Критериев пока нет',
 			answerType: 'Тип ответа',
 			type: {
 				options: 'Вариант',
@@ -691,7 +731,26 @@ export default {
 				yes: 'Выбор "Да"',
 			},
 			criticalViolation: 'Критическое нарушение',
+			allowNa: {
+				label: 'N/A',
+				hint: 'Позволяет отметить критерий как неприменимый. Он не учитывается ни в балле, ни в максимуме анкеты.',
+			},
 			clearSelection: 'Очистить выбор',
+			validations: {
+				noNegativeMaxScore: 'Максимальный балл должен быть не меньше 0.',
+				noNegativeOptions:
+					'Хотя бы один вариант должен иметь балл не меньше 0.',
+			},
+			weight: {
+				label: 'Вес',
+				hint: 'Умножает балл в итоге. По умолчанию 1: балл 5 считается как 5. С весом 2 тот же балл считается как 10, и максимум критерия тоже удваивается.',
+			},
+			requireComment: {
+				label: 'Обязательный комментарий',
+				scoreLabel: 'Обязательный комментарий, если балл ≤',
+				criticalViolationHint:
+					'Для критических нарушений комментарий обязателен.',
+			},
 		},
 		deleteConfirmationPopup: {
 			title: 'Подтвердите удаление',
@@ -833,6 +892,9 @@ export default {
 			},
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
+			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
 			},
 			action: 'Действие',
 			object: ({ linked }) => {
@@ -1050,6 +1112,7 @@ export default {
 			inProgress: 'Выполняется загрузка: {loaded}/{total} записей.',
 			inProgressCount: 'Выполняется загрузка. Загружено записей: {count}',
 			success: 'Загружено успешно',
+			successWithSkipped: 'Загрузка завершена. Пропущено файлов: {count}.',
 		},
 		import: {
 			inProgress: 'Выполняется импорт: {loaded}/{total} записей.',
@@ -1070,11 +1133,14 @@ export default {
 			licenseExpirationMessage: 'Ваша лицензия {name} завершилась',
 			tokenExpirationSoonMessage:
 				'Срок действия токена “{name}” истечет через {amount} дн.',
+			tokenExpirationLessThanDayMessage:
+				'Срок действия токена “{name}” истечет менее чем через 1 день',
 			tokenExpirationMessage: 'Срок действия токена “{name}” истек',
 		},
 	},
 	errorNotifications: {
 		downloadFailed: 'Не удалось загрузить данные. Попробуйте ещё раз.',
+		importFailed: 'Не удалось импортировать данные. Попробуйте ещё раз.',
 		websocketDisconnect:
 			'Соединение WebSocket потеряно. Перезагрузите страницу.',
 		chatHistoryApi: 'Произошла ошибка загрузки истории чата',
