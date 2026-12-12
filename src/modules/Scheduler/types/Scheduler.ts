@@ -6,6 +6,8 @@ export interface SchedulerViewProps {
 	agents: WfmAgentWorkingSchedule[];
 }
 
+/** [Claude] `view` and `date` are models of `wt-scheduler`, not props. */
 export interface SchedulerProps extends SchedulerViewProps {
-	view?: SchedulerView;
+	/** [Claude] The views the switcher offers, in order; all of them by default. */
+	views?: SchedulerView[];
 }

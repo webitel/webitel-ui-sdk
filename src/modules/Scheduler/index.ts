@@ -1,3 +1,4 @@
 export { default as WtScheduler } from './components/wt-scheduler.vue';
+export { default as WtSchedulerViewSwitcher } from './components/wt-scheduler-view-switcher.vue';
 export { SchedulerView } from './enums/SchedulerView';
 export type { SchedulerProps } from './types/Scheduler';

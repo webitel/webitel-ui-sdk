@@ -22,6 +22,7 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
+import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -591,6 +592,13 @@ export default {
 		datetimepicker: {
 			lastHour: 'Ostatnia godzina',
 			lastDay: 'Ostatni dzień',
+		},
+		scheduler: {
+			view: {
+				[SchedulerView.Day]: 'Dzień',
+				[SchedulerView.Week]: 'Tydzień',
+				[SchedulerView.Month]: 'Miesiąc',
+			},
 		},
 		pagination: {
 			sizeText: 'Wierszy na stronę:',

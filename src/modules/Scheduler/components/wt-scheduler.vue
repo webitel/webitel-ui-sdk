@@ -1,8 +1,14 @@
 <template>
   <div class="wt-scheduler">
-    <!-- [Claude] Day and Month views come later as their own components next to the week one. -->
-    <wt-scheduler-week-view
-      v-if="view === SchedulerView.Week"
+    <div class="wt-scheduler__toolbar">
+      <wt-scheduler-view-switcher
+        v-model="view"
+        :views="views"
+      />
+    </div>
+
+    <component
+      :is="viewComponents[view]"
       v-model:date="date"
       :agents="agents"
     >
@@ -15,23 +21,36 @@
           v-bind="scope"
         />
       </template>
-    </wt-scheduler-week-view>
+    </component>
   </div>
 </template>
 
 <script setup lang="ts">
 import { SchedulerView } from '../enums/SchedulerView';
 import type { SchedulerProps } from '../types/Scheduler';
+import WtSchedulerDayView from './views/wt-scheduler-day-view.vue';
+import WtSchedulerMonthView from './views/wt-scheduler-month-view.vue';
 import WtSchedulerWeekView from './views/wt-scheduler-week-view.vue';
+import WtSchedulerViewSwitcher from './wt-scheduler-view-switcher.vue';
 
 withDefaults(defineProps<SchedulerProps>(), {
-	view: SchedulerView.Week,
+	views: () => Object.values(SchedulerView),
+});
+
+const view = defineModel<SchedulerView>('view', {
+	default: SchedulerView.Week,
 });
 
 /** [Claude] Any day of the shown period, `YYYY-MM-DD`. */
 const date = defineModel<string>('date', {
 	required: true,
 });
+
+const viewComponents = {
+	[SchedulerView.Day]: WtSchedulerDayView,
+	[SchedulerView.Week]: WtSchedulerWeekView,
+	[SchedulerView.Month]: WtSchedulerMonthView,
+};
 </script>
 
 <style scoped>
@@ -40,5 +59,10 @@ const date = defineModel<string>('date', {
   flex-direction: column;
   min-height: 0;
   height: 100%;
+}
+
+.wt-scheduler__toolbar {
+  display: flex;
+  justify-content: flex-end;
 }
 </style>
