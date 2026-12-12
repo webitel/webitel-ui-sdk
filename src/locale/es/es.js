@@ -240,6 +240,7 @@ export default {
 			[EngineTriggerJobState.Done]: 'Hecho',
 			[EngineTriggerJobState.Error]: 'Error',
 		},
+		resource: 'Recurso | Recursos',
 		workingScheduleState: {
 			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Borrador',
 			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Pendiente',

@@ -245,6 +245,7 @@ export default {
 			[EngineTriggerJobState.Done]: 'Аяқталды',
 			[EngineTriggerJobState.Error]: 'Ақау',
 		},
+		resource: 'Ресурс | Ресурстар',
 		workingScheduleState: {
 			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Жоба',
 			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Күтуде',

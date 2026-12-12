@@ -245,6 +245,7 @@ export default {
 			[EngineTriggerJobState.Done]: 'Bajarildi',
 			[EngineTriggerJobState.Error]: 'Xato',
 		},
+		resource: 'Resurs | Resurslar',
 		workingScheduleState: {
 			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Qoralama',
 			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Kutilmoqda',

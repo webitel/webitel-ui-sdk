@@ -241,6 +241,7 @@ export default {
 			[EngineTriggerJobState.Done]: 'Завершенный',
 			[EngineTriggerJobState.Error]: 'Ошибка',
 		},
+		resource: 'Ресурс | Ресурсы',
 		workingScheduleState: {
 			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Черновик',
 			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Ожидает',

@@ -240,6 +240,7 @@ export default {
 			[EngineTriggerJobState.Done]: 'Завершений',
 			[EngineTriggerJobState.Error]: 'Помилка',
 		},
+		resource: 'Ресурс | Ресурси',
 		workingScheduleState: {
 			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Чернетка',
 			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Очікує',

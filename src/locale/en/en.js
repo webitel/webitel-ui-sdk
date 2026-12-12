@@ -249,6 +249,7 @@ export default deepmerge(
 				[EngineTriggerJobState.Done]: 'Done',
 				[EngineTriggerJobState.Error]: 'Error',
 			},
+			resource: 'Resource | Resources',
 			workingScheduleState: {
 				[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Draft',
 				[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Pending',

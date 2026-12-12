@@ -245,6 +245,7 @@ export default {
 			[EngineTriggerJobState.Done]: 'Hoàn thành',
 			[EngineTriggerJobState.Error]: 'Lỗi',
 		},
+		resource: 'Tài nguyên | Tài nguyên',
 		workingScheduleState: {
 			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Bản nháp',
 			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Đang chờ',

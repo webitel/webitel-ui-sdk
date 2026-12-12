@@ -245,6 +245,7 @@ export default {
 			[EngineTriggerJobState.Done]: 'Wykonane',
 			[EngineTriggerJobState.Error]: 'Błąd',
 		},
+		resource: 'Zasób | Zasoby',
 		workingScheduleState: {
 			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Wersja robocza',
 			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Oczekujący',

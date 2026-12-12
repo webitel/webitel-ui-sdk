@@ -245,6 +245,7 @@ export default {
 			[EngineTriggerJobState.Done]: 'Finalizat',
 			[EngineTriggerJobState.Error]: 'Eroare',
 		},
+		resource: 'Resursă | Resurse',
 		workingScheduleState: {
 			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Ciornă',
 			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'În așteptare',
