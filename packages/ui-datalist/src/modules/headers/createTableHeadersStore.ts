@@ -41,6 +41,12 @@ export const tableHeadersStoreBody = ({
 	const headers = ref<DatalistTableHeader[]>(allowedHeaders);
 	const isReorderingColumn = ref(false);
 
+	const defaultShownFields = new Set(
+		allowedHeaders
+			.filter((header) => header.show)
+			.map((header) => header.field),
+	);
+
 	const shownHeaders = computed(() => {
 		return headers.value.filter((header) => header.show);
 	});
@@ -50,6 +56,15 @@ export const tableHeadersStoreBody = ({
 		return [
 			...new Set(shownHeaders.value.map((header) => header.field)),
 		];
+	});
+
+	/* [Claude] default-shown fields the user has hidden, persisted to tell them apart from
+	   a column added after `fields` were saved (WTEL-11106) */
+	const hiddenFields = computed(() => {
+		const shownFields = new Set(fields.value);
+		return [
+			...defaultShownFields,
+		].filter((field) => !shownFields.has(field));
 	});
 
 	const sort = computed(() => {
@@ -140,7 +155,10 @@ export const tableHeadersStoreBody = ({
 		});
 	};
 
-	const updateFields = (persistedFields: string[]) => {
+	const updateFields = (
+		persistedFields: string[],
+		persistedHiddenFields: string[],
+	) => {
 		/* persisted state predates the gate, and unknown fields are revived below;
 		   an empty field is a leftover of a header persisted before it got a `field` */
 		const fields = persistedFields.filter(
@@ -148,11 +166,17 @@ export const tableHeadersStoreBody = ({
 		);
 
 		const fieldsSet = new Set(fields);
+		const hiddenFieldsSet = new Set(persistedHiddenFields);
 		const mainFieldNames = new Set(headers.value.map((header) => header.field));
+
+		// [Claude] a field in neither list is new, it keeps its default `show`
+		const isShown = (header: DatalistTableHeader) =>
+			fieldsSet.has(header.field) ||
+			(!hiddenFieldsSet.has(header.field) && !!header.show);
 
 		const mainHeaders = headers.value.map((header: DatalistTableHeader) => ({
 			...header,
-			show: fieldsSet.has(header.field),
+			show: isShown(header),
 		}));
 
 		// TODO(types): placeholders — the consuming app fills in `value`/`text`
@@ -265,18 +289,22 @@ export const tableHeadersStoreBody = ({
 	}: {
 		isNested?: boolean;
 	} = {}) => {
+		/* order is the restore priority: a shared link wins over local columns */
+		const fieldsStorages = isNested
+			? [
+					PersistedStorageType.LocalStorage,
+				]
+			: [
+					PersistedStorageType.Route,
+					PersistedStorageType.LocalStorage,
+				];
+
+		const hiddenFieldsName = 'hiddenFields';
+
 		const fieldsStorage = usePersistedStorage({
 			name: 'fields',
 			value: fields,
-			/* order is the restore priority: a shared link wins over local columns */
-			storages: isNested
-				? [
-						PersistedStorageType.LocalStorage,
-					]
-				: [
-						PersistedStorageType.Route,
-						PersistedStorageType.LocalStorage,
-					],
+			storages: fieldsStorages,
 			storagePath: id,
 			onStore: (save, { name }) => {
 				const value = fields.value.join(',');
@@ -288,9 +316,35 @@ export const tableHeadersStoreBody = ({
 			onRestore: async (restore, name) => {
 				const value = (await restore(name)) as string;
 				if (value) {
-					return updateFields(value.split(','));
+					// [Claude] restored here, as `fields` can't be restored without it
+					const hiddenValue = (await restore(hiddenFieldsName)) as
+						| string
+						| undefined;
+					return updateFields(
+						value.split(','),
+						hiddenValue ? hiddenValue.split(',') : [],
+					);
 				}
 			},
+		});
+
+		const hiddenFieldsStorage = usePersistedStorage({
+			name: hiddenFieldsName,
+			value: hiddenFields,
+			storages: fieldsStorages,
+			storagePath: id,
+			onStore: async (save, { name }) => {
+				/* [Claude] recomputed with `fields` on every sort, so an empty one is not written.
+				   A stale one is harmless: a field in `fields` is shown anyway */
+				if (!hiddenFields.value.length) return;
+				const value = hiddenFields.value.join(',');
+				return save({
+					name,
+					value,
+				});
+			},
+			// [Claude] restored by the `fields` storage above
+			onRestore: async () => {},
 		});
 
 		const sortStorage = usePersistedStorage({
@@ -361,12 +415,14 @@ export const tableHeadersStoreBody = ({
 
 		persistedStorageControllers = [
 			fieldsStorage,
+			hiddenFieldsStorage,
 			sortStorage,
 			columnWidthsStorage,
 		];
 
 		return Promise.allSettled([
 			fieldsStorage.restore(),
+			hiddenFieldsStorage.restore(),
 			sortStorage.restore(),
 			columnWidthsStorage.restore(),
 		]);
