@@ -59,7 +59,9 @@ const viewComponents = {
 };
 </script>
 
-<style scoped>
+<style>
+@import "../_variables.css";
+
 .wt-scheduler {
   display: flex;
   flex-direction: column;

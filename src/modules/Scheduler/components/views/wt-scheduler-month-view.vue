@@ -2,7 +2,6 @@
   <q-calendar-scheduler
     v-model="date"
     :model-resources="agents.map(({ agent }) => agent)"
-    resource-label="name"
     :locale="locale"
     :view="SchedulerView.Month"
     no-active-date
@@ -10,6 +9,10 @@
   >
     <template #head-resources>
       {{ t('objects.resource', 2) }}
+    </template>
+
+    <template #resource-label="{ scope: { resource: agent } }">
+      <wt-scheduler-agent :agent="agent" />
     </template>
 
     <template #day="{ scope: { timestamp, resource } }">
@@ -23,14 +26,12 @@
 </template>
 
 <script setup lang="ts">
-import '@quasar/quasar-ui-qcalendar/QCalendarVariables.css';
-import '@quasar/quasar-ui-qcalendar/QCalendarScheduler.css';
-
 import { QCalendarScheduler } from '@quasar/quasar-ui-qcalendar/QCalendarScheduler';
 import { useI18n } from 'vue-i18n';
 
 import { SchedulerView } from '../../enums/SchedulerView';
 import type { SchedulerViewProps } from '../../types/Scheduler';
+import WtSchedulerAgent from '../wt-scheduler-agent.vue';
 
 defineProps<SchedulerViewProps>();
 
