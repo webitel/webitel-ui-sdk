@@ -85,6 +85,7 @@
 </template>
 
 <script setup lang="ts">
+import { toReadStates } from '@webitel/chat-web-sdk';
 import { WtGalleria, WtIntersectionObserver } from '@webitel/ui-sdk/components';
 import { computed, provide, ref, useTemplateRef, watch } from 'vue';
 
@@ -95,7 +96,6 @@ import { useChatsV2I18n } from '../../locale/useChatsV2I18n';
 import { collectGalleryImages } from '../../scripts/attachments';
 import { isSelfMessage } from '../../scripts/isSelfMessage';
 import { toHistoryItems } from '../../scripts/toHistoryItems';
-import { toReadStates } from '../../scripts/toReadStates';
 import {
 	type ChatHistoryProps,
 	ChatThreadMode,

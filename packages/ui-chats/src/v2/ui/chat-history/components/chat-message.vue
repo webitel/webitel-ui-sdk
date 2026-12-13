@@ -65,7 +65,6 @@ import { formatMessageTime } from '../../../scripts/formatDate';
 import { getMessageStatus } from '../../../scripts/getMessageStatus';
 import { isOutgoingMessage } from '../../../scripts/isOutgoingMessage';
 import { participantName } from '../../../scripts/resolveSystemNotice';
-import { toTimestamp } from '../../../scripts/toTimestamp';
 import type {
 	ChatMessage,
 	ChatReadStates,
@@ -105,8 +104,8 @@ const avatarUrl = computed(() =>
 const withAttachments = computed(() => hasAttachments(props.message));
 
 const time = computed(() => {
-	const timestamp = toTimestamp(props.message.createdAt);
-	return timestamp === null ? '' : formatMessageTime(timestamp);
+	const { createdAt } = props.message;
+	return createdAt > 0 ? formatMessageTime(createdAt) : '';
 });
 
 // the SDK keeps `editedAt` only for a message that was edited

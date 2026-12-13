@@ -51,14 +51,8 @@ export type ChatParticipant =
 	| NonNullable<ChatMessage['sender']>
 	| NonNullable<ThreadModel['members']>[number];
 
-/**
- * `width` / `height` reserve the image's box before it loads. REST history
- * has them; chat-web-sdk's `ChatMessage` does not carry them through yet.
- */
-export type ChatImage = ChatMessageImage & {
-	readonly width?: number;
-	readonly height?: number;
-};
+/** `width` / `height`, when known, reserve the image's box before it loads. */
+export type ChatImage = ChatMessageImage;
 
 export type ChatDocument = ChatMessageDocument;
 

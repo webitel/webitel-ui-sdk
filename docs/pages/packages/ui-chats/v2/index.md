@@ -7,7 +7,7 @@
 Вхід — `ChatMessage` з `@webitel/chat-web-sdk` (з таймлайну треду або
 `toChatMessage`) і `ThreadModel`, без власного контракту й адаптера. Чому так —
 див. [ADR 0004](https://github.com/webitel/webitel-ui-sdk/blob/main/docs/adr/0004-ui-chats-v2-renders-chat-web-sdk-models.md).
-v2 імпортує функції SDK, тож споживачу потрібен `@webitel/chat-web-sdk` `~0.0.25`.
+v2 імпортує функції SDK, тож споживачу потрібен `@webitel/chat-web-sdk` `~0.0.27`.
 
 v2 малює лише дві речі: історію повідомлень і поле введення. Верхня панель,
 вкладки, Info, Post-processing, права панель і Snooze — відповідальність
@@ -130,6 +130,6 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 |---|---|---|
 | Ключі actor'а в metadata (`new_member_id`, `removed_member_id`) | пише im-thread-service, читає `toMemberChange` у chat-web-sdk | chat-web-sdk (`toMemberChange`); запитання до BE — [WS-218](https://webitel.atlassian.net/browse/WS-218) |
 | `system.type` `thread_started` / `thread_accepted` / `thread_closed` | не підтверджено: за [WS-22](https://webitel.atlassian.net/browse/WS-22) бекенд пише лише `member_added`, `member_removed`, `transferred` та кастомні флов-повідомлення (старту й кінця чату немає) | `SYSTEM_NOTICES` у `src/v2/scripts/resolveSystemNotice.ts`; запитання до BE — [WS-218](https://webitel.atlassian.net/browse/WS-218) |
-| `contact.type === 'webitel'` = внутрішній користувач | перенесено з v1, не підтверджено | `isContactCentreSide.ts` |
+| `contact.type === 'webitel'` = внутрішній користувач | перенесено з v1, не підтверджено | chat-web-sdk (`CONTACT_CENTRE_CONTACT_TYPE`) |
 | Переклади es / kz / pl / ro / uz / vi | чернетки | `src/v2/locale/*` |
 | Статуси `sending` / `failed` | іконки тимчасові, дизайну ще немає (DES-782) | `message-status.vue` |

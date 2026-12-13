@@ -40,7 +40,6 @@ import {
 	participantName,
 	resolveSystemNotice,
 } from '../../../scripts/resolveSystemNotice';
-import { toTimestamp } from '../../../scripts/toTimestamp';
 import type {
 	ChatMessage,
 	ResolveAvatarUrl,
@@ -73,8 +72,8 @@ const text = computed(() =>
 );
 
 const time = computed(() => {
-	const timestamp = toTimestamp(props.message.createdAt);
-	return timestamp === null ? '' : formatMessageTime(timestamp);
+	const { createdAt } = props.message;
+	return createdAt > 0 ? formatMessageTime(createdAt) : '';
 });
 </script>
 

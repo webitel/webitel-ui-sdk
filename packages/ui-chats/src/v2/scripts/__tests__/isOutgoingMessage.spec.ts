@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isInternalThread, isOutgoingMessage } from '../isOutgoingMessage';
+import { isOutgoingMessage } from '../isOutgoingMessage';
 import { bot, client, colleague, message, operator, thread } from './fixtures';
 
 const internalThread = thread({
@@ -9,33 +9,6 @@ const internalThread = thread({
 		colleague,
 		bot,
 	],
-});
-
-describe('isInternalThread', () => {
-	it('is a thread with no client', () => {
-		expect(isInternalThread(internalThread)).toBe(true);
-	});
-
-	it('is not a thread with a client', () => {
-		expect(isInternalThread(thread())).toBe(false);
-	});
-
-	it('is not a thread whose members are not known', () => {
-		expect(
-			isInternalThread(
-				thread({
-					members: [],
-				}),
-			),
-		).toBe(false);
-		expect(
-			isInternalThread(
-				thread({
-					members: undefined,
-				}),
-			),
-		).toBe(false);
-	});
 });
 
 describe('isOutgoingMessage', () => {

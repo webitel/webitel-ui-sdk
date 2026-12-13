@@ -50,18 +50,29 @@ Option 3. `ChatThread` / `ChatHistory` take:
   e.g. for a closed chat;
 - `selfMemberId`: the thread member operating the UI.
 
-v2 derives the rest with the SDK's functions instead of its own copies:
+Chat rules come from the SDK, with its opt-in Webitel workspace rules
+(chat-web-sdk ADR 11); v2 keeps none of its own:
 
-- **own message**: `getMessageAuthor` against the operator's contact
-  (sub + iss), so an operator re-added under a new member id still owns their
+- **own message**: `getMessageAuthor` with `toMessageOwner({ selfMemberId,
+  members })`, so an operator re-added under a new member id still owns their
   messages; a message this client is still sending (no `sender`) is theirs;
-- **ticks**: `getMessageDelivery` says who received and read a message; v2
-  shows "read" only when **every** client has read it, and contact-centre
-  horizons do not count; `sending` / `failed` come from the message;
-- **system notices**: `toMemberChange` names the member a notice is about; a
-  message is a system notice when its `type` is `system` or it has a `system`
-  part (REST history may lack the type number);
-- **edited** mark from `editedAt`.
+- **operator or client**: `isContactCentreMember` (operators and bots) and
+  `isInternalThread` (no client in the thread);
+- **ticks**: `getMessageDelivery` with `rule: 'every-client'`: read once every
+  client read the message, the contact centre's own positions aside;
+  `sending` / `failed` come from the message;
+- **read positions without a timeline**: `toReadStates(thread)`;
+- **system notices**: `type === 'system'`; `toMemberChange` names the member a
+  notice is about, with their contact.
+
+v2 decides only how things look:
+
+- the side a message sits on: the operator's own, plus, with a client in the
+  thread, every operator and bot;
+- whether ticks show: only on the operator's own messages, not on deleted ones
+  or notices;
+- notice text and tone by `system.type`, the **edited** mark from `editedAt`,
+  day dividers and times in the operator's time zone, how attachments render.
 
 The UI never calls methods of SDK class instances (`IThread`, `IMessage`):
 behaviour stays out of the presentation layer, as in v1.
@@ -69,7 +80,7 @@ behaviour stays out of the presentation layer, as in v1.
 ## Consequences
 
 - `@webitel/chat-web-sdk` is a runtime dependency of `./v2`, declared as an
-  optional peer (`~0.0.25`) because peers apply to the whole package and v1
+  optional peer (`~0.0.27`) because peers apply to the whole package and v1
   does not need the SDK.
 - Changes to the SDK's models reach v2 templates directly, and a v2 release is
   tied to an SDK version (semver, outside the CalVer lockstep).
