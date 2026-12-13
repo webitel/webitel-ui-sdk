@@ -1,6 +1,11 @@
 <template>
   <div class="wt-scheduler">
-    <div class="wt-scheduler__toolbar">
+    <div class="wt-scheduler__navigation">
+      <wt-scheduler-date-navigator
+        v-model="date"
+        :view="view"
+        :schedule="schedule"
+      />
       <wt-scheduler-view-switcher
         v-model="view"
         :views="views"
@@ -31,6 +36,7 @@ import type { SchedulerProps } from '../types/Scheduler';
 import WtSchedulerDayView from './views/wt-scheduler-day-view.vue';
 import WtSchedulerMonthView from './views/wt-scheduler-month-view.vue';
 import WtSchedulerWeekView from './views/wt-scheduler-week-view.vue';
+import WtSchedulerDateNavigator from './wt-scheduler-date-navigator.vue';
 import WtSchedulerViewSwitcher from './wt-scheduler-view-switcher.vue';
 
 withDefaults(defineProps<SchedulerProps>(), {
@@ -61,8 +67,8 @@ const viewComponents = {
   height: 100%;
 }
 
-.wt-scheduler__toolbar {
+.wt-scheduler__navigation {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
 }
 </style>
