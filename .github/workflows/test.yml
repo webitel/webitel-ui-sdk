@@ -117,5 +117,9 @@ jobs:
         with:
           node-version-file: package.json
           cache: npm
+      # its own dev deps (chat-web-sdk, which v2 imports at runtime) live in
+      # the package's lockfile, as in the typecheck job
+      - run: npm ci
+        working-directory: packages/ui-chats
       - run: npm ci
       - run: npm run --prefix packages/ui-chats test:unit
