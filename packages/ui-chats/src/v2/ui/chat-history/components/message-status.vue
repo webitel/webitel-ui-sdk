@@ -2,7 +2,7 @@
   <wt-icon
     class="message-status"
     :class="`message-status--${props.status}`"
-    :icon="props.status === 'sent' ? 'tick' : 'chat-message-status-read'"
+    :icon="STATUS_ICONS[props.status]"
     size="sm"
     :aria-label="props.status"
   />
@@ -16,6 +16,18 @@ import type { ChatMessageStatus } from '../../../types';
 const props = defineProps<{
 	status: ChatMessageStatus;
 }>();
+
+/**
+ * `sending` and `failed` have no design yet (DES-782): a clock-like icon and
+ * a warning stand in until it lands.
+ */
+const STATUS_ICONS: Record<ChatMessageStatus, string> = {
+	sending: 'history',
+	failed: 'attention',
+	sent: 'tick',
+	delivered: 'chat-message-status-read',
+	read: 'chat-message-status-read',
+};
 </script>
 
 <style scoped>
@@ -27,5 +39,9 @@ const props = defineProps<{
 
 .message-status--read {
   --icon-color: var(--info-color);
+}
+
+.message-status--failed {
+  --icon-color: var(--error-color);
 }
 </style>

@@ -14,6 +14,7 @@ export default {
 		deletedMessage: 'Mensaje eliminado',
 		unsupportedMessage: 'Tipo de mensaje no compatible',
 		download: 'Descargar',
+		edited: 'editado',
 	},
 	systemNotice: {
 		started: 'Chat iniciado por {actor}',

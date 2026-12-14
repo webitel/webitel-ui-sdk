@@ -41,6 +41,10 @@
         </p>
       </template>
       <div class="chat-message__meta typo-body-2">
+        <span
+          v-if="isEdited"
+          class="chat-message__edited"
+        >{{ t('history.edited') }}</span>
         <message-status
           v-if="status"
           :status="status"
@@ -61,9 +65,9 @@ import { formatMessageTime } from '../../../scripts/formatDate';
 import { getMessageStatus } from '../../../scripts/getMessageStatus';
 import { isOutgoingMessage } from '../../../scripts/isOutgoingMessage';
 import { participantName } from '../../../scripts/resolveSystemNotice';
-import { toTimestamp } from '../../../scripts/toTimestamp';
 import type {
-	MessageModel,
+	ChatMessage,
+	ChatReadStates,
 	ResolveAvatarUrl,
 	ThreadModel,
 } from '../../../types';
@@ -72,9 +76,10 @@ import MessageStatus from './message-status.vue';
 import MessageText from './message-text.vue';
 
 const props = defineProps<{
-	message: MessageModel;
+	message: ChatMessage;
 	thread: ThreadModel;
 	selfMemberId: string;
+	readStates: ChatReadStates;
 	resolveAvatarUrl?: ResolveAvatarUrl;
 }>();
 
@@ -99,12 +104,21 @@ const avatarUrl = computed(() =>
 const withAttachments = computed(() => hasAttachments(props.message));
 
 const time = computed(() => {
-	const timestamp = toTimestamp(props.message.createdAt);
-	return timestamp === null ? '' : formatMessageTime(timestamp);
+	const { createdAt } = props.message;
+	return createdAt > 0 ? formatMessageTime(createdAt) : '';
 });
 
+// the SDK keeps `editedAt` only for a message that was edited
+const isEdited = computed(
+	() => !props.message.deleted && props.message.editedAt !== undefined,
+);
+
 const status = computed(() =>
-	getMessageStatus(props.message, props.thread, props.selfMemberId),
+	getMessageStatus(props.message, {
+		thread: props.thread,
+		readStates: props.readStates,
+		selfMemberId: props.selfMemberId,
+	}),
 );
 </script>
 

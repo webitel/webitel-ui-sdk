@@ -13,6 +13,7 @@ export default {
 		deletedMessage: 'Сообщение удалено',
 		unsupportedMessage: 'Неподдерживаемый тип сообщения',
 		download: 'Скачать',
+		edited: 'изменено',
 	},
 	systemNotice: {
 		started: 'Чат начат: {actor}',

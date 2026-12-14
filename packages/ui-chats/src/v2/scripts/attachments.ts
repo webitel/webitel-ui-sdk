@@ -3,12 +3,13 @@ import {
 	isSafeAttachmentUrl,
 	toSafeAttachmentUrl,
 } from '../../shared/scripts/isSafeAttachmentUrl';
-import type { ChatDocument, ChatImage, MessageModel } from '../types';
+import type { ChatDocument, ChatImage, ChatMessage } from '../types';
 
 export interface ChatFileCard {
 	key: string;
 	name: string;
-	size?: string;
+	/** bytes */
+	size?: number;
 	mime?: string;
 	url?: string;
 }
@@ -32,13 +33,13 @@ export interface GalleryImage {
 }
 
 export const imageKey = (
-	message: MessageModel,
+	message: ChatMessage,
 	image: ChatImage,
 	index: number,
 ): string => image.id ?? `${message.id}-image-${index}`;
 
 const documentKey = (
-	message: MessageModel,
+	message: ChatMessage,
 	document: ChatDocument,
 	index: number,
 ): string => document.id ?? `${message.id}-document-${index}`;
@@ -78,11 +79,11 @@ const imageFileName = (image: ChatImage): string => {
 	return subtype ? `image.${subtype}` : 'image';
 };
 
-export const hasAttachments = (message: MessageModel): boolean =>
+export const hasAttachments = (message: ChatMessage): boolean =>
 	!!(message.images?.length || message.documents?.length);
 
 export const classifyAttachments = (
-	message: MessageModel,
+	message: ChatMessage,
 ): ClassifiedAttachments => {
 	const result: ClassifiedAttachments = {
 		images: [],
@@ -135,7 +136,7 @@ export const classifyAttachments = (
 
 /** Every drawable image across the history, in history order. */
 export const collectGalleryImages = (
-	messages: readonly MessageModel[],
+	messages: readonly ChatMessage[],
 ): GalleryImage[] =>
 	messages.flatMap((message) =>
 		message.deleted

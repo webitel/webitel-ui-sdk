@@ -131,6 +131,54 @@ describe('ChatHistory', () => {
 		expect(rows[1].find('.message-status').exists()).toBe(true);
 	});
 
+	it('marks a failed message of the operator’s own', () => {
+		const wrapper = setup({
+			messages: [
+				message({
+					sender: operator,
+					status: 'failed',
+				}),
+			],
+		});
+		expect(wrapper.find('.message-status--failed').exists()).toBe(true);
+	});
+
+	it('reads the ticks from the read states it is given', () => {
+		const wrapper = setup({
+			messages: [
+				message({
+					sender: operator,
+					seq: 3,
+				}),
+			],
+			readStates: {
+				[client.id]: {
+					readUpToSeq: 3,
+				},
+			},
+		});
+		expect(wrapper.find('.message-status--read').exists()).toBe(true);
+	});
+
+	it('labels an edited message, but not a deleted one', () => {
+		const wrapper = setup({
+			messages: [
+				message({
+					editedAt: Date.UTC(2026, 8, 15, 12),
+				}),
+				message({
+					editedAt: Date.UTC(2026, 8, 15, 12),
+					deleted: true,
+				}),
+				message(),
+			],
+		});
+		const rows = wrapper.findAll('.chat-message');
+		expect(rows[0].find('.chat-message__edited').text()).toBe('edited');
+		expect(rows[1].find('.chat-message__edited').exists()).toBe(false);
+		expect(rows[2].find('.chat-message__edited').exists()).toBe(false);
+	});
+
 	describe('avatar tooltips', () => {
 		const hover = async (
 			activator: ReturnType<ReturnType<typeof setup>['find']>,

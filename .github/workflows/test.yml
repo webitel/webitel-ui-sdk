@@ -57,6 +57,10 @@ jobs:
         with:
           node-version-file: package.json
           cache: npm
+      # root vitest runs every package's specs too, ui-chats v2's among them,
+      # which import chat-web-sdk from the package's own dev deps
+      - run: npm ci
+        working-directory: packages/ui-chats
       - run: npm ci
       - run: npm run test:unit
 
@@ -117,5 +121,9 @@ jobs:
         with:
           node-version-file: package.json
           cache: npm
+      # its own dev deps (chat-web-sdk, which v2 imports at runtime) live in
+      # the package's lockfile, as in the typecheck job
+      - run: npm ci
+        working-directory: packages/ui-chats
       - run: npm ci
       - run: npm run --prefix packages/ui-chats test:unit

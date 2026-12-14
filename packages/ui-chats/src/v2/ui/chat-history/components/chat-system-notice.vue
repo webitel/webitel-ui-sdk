@@ -40,15 +40,14 @@ import {
 	participantName,
 	resolveSystemNotice,
 } from '../../../scripts/resolveSystemNotice';
-import { toTimestamp } from '../../../scripts/toTimestamp';
 import type {
-	MessageModel,
+	ChatMessage,
 	ResolveAvatarUrl,
 	ThreadModel,
 } from '../../../types';
 
 const props = defineProps<{
-	message: MessageModel;
+	message: ChatMessage;
 	thread: ThreadModel;
 	resolveAvatarUrl?: ResolveAvatarUrl;
 }>();
@@ -73,8 +72,8 @@ const text = computed(() =>
 );
 
 const time = computed(() => {
-	const timestamp = toTimestamp(props.message.createdAt);
-	return timestamp === null ? '' : formatMessageTime(timestamp);
+	const { createdAt } = props.message;
+	return createdAt > 0 ? formatMessageTime(createdAt) : '';
 });
 </script>
 

@@ -14,6 +14,7 @@ export default {
 		deletedMessage: 'Xabar oʻchirildi',
 		unsupportedMessage: 'Qoʻllab-quvvatlanmaydigan xabar turi',
 		download: 'Yuklab olish',
+		edited: 'tahrirlangan',
 	},
 	systemNotice: {
 		started: 'Chat boshlandi: {actor}',

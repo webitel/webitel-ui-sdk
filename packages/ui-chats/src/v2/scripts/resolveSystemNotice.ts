@@ -1,7 +1,9 @@
+import { toMemberChange } from '@webitel/chat-web-sdk';
+
 import type {
+	ChatMessage,
 	ChatNoticeTone,
 	ChatParticipant,
-	MessageModel,
 	ThreadModel,
 } from '../types';
 
@@ -50,29 +52,6 @@ export const SYSTEM_NOTICES: Record<string, SystemNoticeDefinition> = {
 	},
 };
 
-/**
- * Metadata keys naming the member a membership system message is about, as
- * im-thread-service writes them for `member_added` / `member_removed` /
- * `transferred` (the SDK's `toMemberChange` reads the same ones).
- * `transferred` carries the member who took the thread over as `new_member_*`;
- * `transferred_member_*` is the one who handed it over, so it is deliberately
- * not listed.
- *
- * Both spellings are read: chat-web-sdk camelCased `metadata` keys up to
- * 0.0.24 and keeps them as written (snake_case) from 0.0.25 ("every REST
- * endpoint converts keys only").
- *
- * TODO(WS-218): ask BE to confirm this is the full, stable key set (question 1
- * in the WS-218 thread) — read here and in chat-web-sdk's `toMemberChange`,
- * not documented in Jira.
- */
-const ACTOR_METADATA_KEYS = [
-	'newMemberId',
-	'new_member_id',
-	'removedMemberId',
-	'removed_member_id',
-] as const;
-
 export interface ResolvedSystemNotice {
 	/** null when `fallbackText` should be shown instead */
 	textKey: string | null;
@@ -82,42 +61,45 @@ export interface ResolvedSystemNotice {
 	actor: ChatParticipant | undefined;
 }
 
+/**
+ * The member a notice is about. When its metadata names one, the member
+ * chat-web-sdk's `toMemberChange` reads (who joined, who left, who took a
+ * transfer over), with the contact it found; nobody when it found none, so
+ * whoever made the change is not credited with it. Any other notice is
+ * about its sender.
+ *
+ * TODO(WS-218): the metadata has member ids only; ask BE for a name / contact
+ * id (question 2) to show "Ann left" for a member the thread no longer lists.
+ */
 const findActor = (
-	message: MessageModel,
+	message: ChatMessage,
 	thread: ThreadModel,
 ): ChatParticipant | undefined => {
-	const metadata = (message.system?.metadata ?? {}) as Record<string, unknown>;
 	const members = thread.members ?? [];
-
-	const actorId = ACTOR_METADATA_KEYS.map((key) => metadata[key]).find(
-		(value): value is string => typeof value === 'string' && value !== '',
-	);
-	const byActorId = actorId
-		? members.find((member) => member.id === actorId)
-		: undefined;
-	if (byActorId) return byActorId;
-
-	// The metadata names a member who is not in `thread.members` (left, or
-	// joined after the thread was fetched). The sender is whoever did it, so
-	// naming them would credit the wrong person — except when they are that
-	// member themselves (a member who left on their own).
-	// TODO(WS-218): the metadata has ids only; ask BE for a name / contact id
-	// (question 2) to show "Ann left" instead of the generic "system".
-	if (actorId) {
-		return message.sender?.id === actorId ? message.sender : undefined;
+	const change = toMemberChange(message, {
+		members,
+	});
+	const { id: memberId, contact } = change?.member ?? {};
+	if (memberId) {
+		return contact
+			? {
+					id: memberId,
+					contact,
+				}
+			: undefined;
 	}
 
 	const senderId = message.sender?.id;
-	const bySender = senderId
-		? members.find((member) => member.id === senderId)
-		: undefined;
-	// a member who has left is no longer in thread.members — the sender's own
-	// enriched contact still carries the name
-	return bySender ?? message.sender;
+	// a sender who has left is no longer in thread.members; their own
+	// contact still carries the name
+	return (
+		(senderId && members.find((member) => member.id === senderId)) ||
+		message.sender
+	);
 };
 
 export const resolveSystemNotice = (
-	message: MessageModel,
+	message: ChatMessage,
 	thread: ThreadModel,
 ): ResolvedSystemNotice => {
 	const type = message.system?.type;

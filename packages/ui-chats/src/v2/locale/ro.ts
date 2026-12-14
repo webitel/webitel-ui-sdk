@@ -14,6 +14,7 @@ export default {
 		deletedMessage: 'Mesaj șters',
 		unsupportedMessage: 'Tip de mesaj neacceptat',
 		download: 'Descarcă',
+		edited: 'editat',
 	},
 	systemNotice: {
 		started: 'Chat început de {actor}',

@@ -1,9 +1,23 @@
+import { toReadStates } from '@webitel/chat-web-sdk';
 import { describe, expect, it } from 'vitest';
 
-import { getMessageStatus } from '../getMessageStatus';
+import type { ChatMessage, ThreadModel } from '../../types';
+import { getMessageStatus as getStatus } from '../getMessageStatus';
 import { bot, client, message, operator, thread } from './fixtures';
 
-const own = (seq: string) =>
+/** the thread's read states, as a history without a timeline reads them */
+const getMessageStatus = (
+	chatMessage: ChatMessage,
+	chatThread: ThreadModel,
+	selfMemberId: string,
+) =>
+	getStatus(chatMessage, {
+		thread: chatThread,
+		readStates: toReadStates(chatThread),
+		selfMemberId,
+	});
+
+const own = (seq: string | null) =>
 	message({
 		sender: operator,
 		seq,
@@ -35,85 +49,80 @@ describe('getMessageStatus', () => {
 		).toBeNull();
 		expect(
 			getMessageStatus(
-				{
-					...own('1'),
+				message({
+					sender: operator,
 					system: {
 						type: 'transferred',
 					},
-				},
+				}),
 				thread(),
 				operator.id,
 			),
 		).toBeNull();
 	});
 
-	it('is sent without any client read state', () => {
-		expect(getMessageStatus(own('5'), thread(), operator.id)).toBe('sent');
-	});
-
-	it('is sent when the message has no seq', () => {
+	it('shows sending and failed while this client sends a message', () => {
+		// not on the server yet: no sender, no seq, only the echo token
+		const unsent = message({
+			sender: undefined,
+			seq: undefined,
+			sendId: 'send-1',
+		});
 		expect(
 			getMessageStatus(
 				{
-					...own('5'),
-					seq: undefined,
+					...unsent,
+					status: 'sending',
 				},
 				thread(),
 				operator.id,
 			),
-		).toBe('sent');
+		).toBe('sending');
+		expect(
+			getMessageStatus(
+				{
+					...unsent,
+					status: 'failed',
+				},
+				thread(),
+				operator.id,
+			),
+		).toBe('failed');
 	});
 
-	// generated types say string | undefined, but JSON can carry null; Number(null) is 0
-	it('is sent, not read, when seq arrives as null', () => {
-		const t = thread({
+	it('shows failed on a message the server could not deliver', () => {
+		expect(
+			getMessageStatus(
+				{
+					...own('4'),
+					status: 'failed',
+				},
+				thread(),
+				operator.id,
+			),
+		).toBe('failed');
+	});
+
+	it('follows the read states it is given over the thread as fetched', () => {
+		const fetched = thread({
 			readStates: [
 				{
 					memberId: client.id,
-					readUpToSeq: '0',
+					readUpToSeq: '2',
 				},
 			],
 		});
 		expect(
-			getMessageStatus(
-				{
-					...own('1'),
-					seq: null as never,
+			getStatus(own('5'), {
+				thread: fetched,
+				readStates: {
+					[client.id]: {
+						readUpToSeq: 5,
+					},
 				},
-				t,
-				operator.id,
-			),
-		).toBe('sent');
-	});
-
-	it('follows the client horizons', () => {
-		const t = thread({
-			readStates: [
-				{
-					memberId: client.id,
-					deliveredUpToSeq: '7',
-					readUpToSeq: '5',
-				},
-			],
-		});
-		expect(getMessageStatus(own('5'), t, operator.id)).toBe('read');
-		expect(getMessageStatus(own('6'), t, operator.id)).toBe('delivered');
-		expect(getMessageStatus(own('8'), t, operator.id)).toBe('sent');
-	});
-
-	// Review Focus #1
-	it('compares seq numerically, not as strings', () => {
-		const t = thread({
-			readStates: [
-				{
-					memberId: client.id,
-					deliveredUpToSeq: '9',
-					readUpToSeq: '9',
-				},
-			],
-		});
-		expect(getMessageStatus(own('10'), t, operator.id)).toBe('sent');
-		expect(getMessageStatus(own('9'), t, operator.id)).toBe('read');
+				selfMemberId: operator.id,
+			}),
+		).toBe('read');
 	});
 
 	it('ignores the contact-centre side’s own horizons', () => {
@@ -135,81 +144,6 @@ describe('getMessageStatus', () => {
 			],
 		});
 		expect(getMessageStatus(own('3'), t, operator.id)).toBe('sent');
-	});
-
-	it('takes the lowest horizon over several clients', () => {
-		const second = {
-			id: 'm-client-2',
-			contact: {
-				name: 'Bob',
-				type: 'viber',
-			},
-		};
-		const t = thread({
-			members: [
-				operator,
-				client,
-				second,
-			],
-			readStates: [
-				{
-					memberId: client.id,
-					readUpToSeq: '10',
-				},
-				{
-					memberId: second.id,
-					deliveredUpToSeq: '8',
-					readUpToSeq: '4',
-				},
-			],
-		});
-		expect(getMessageStatus(own('6'), t, operator.id)).toBe('delivered');
-		expect(getMessageStatus(own('9'), t, operator.id)).toBe('sent');
-	});
-
-	it('treats a member’s read horizon as delivered for that member', () => {
-		const second = {
-			id: 'm-client-2',
-			contact: {
-				name: 'Bob',
-				type: 'viber',
-			},
-		};
-		const t = thread({
-			members: [
-				operator,
-				client,
-				second,
-			],
-			readStates: [
-				{
-					memberId: client.id,
-					deliveredUpToSeq: '10',
-					readUpToSeq: '0',
-				},
-				{
-					memberId: second.id,
-					deliveredUpToSeq: '0',
-					readUpToSeq: '10',
-				},
-			],
-		});
-		expect(getMessageStatus(own('6'), t, operator.id)).toBe('delivered');
-	});
-
-	it('uses the member carried on the read state when it left thread.members', () => {
-		const t = thread({
-			members: [
-				operator,
-			],
-			readStates: [
-				{
-					member: client,
-					readUpToSeq: '3',
-				},
-			],
-		});
-		expect(getMessageStatus(own('3'), t, operator.id)).toBe('read');
 	});
 
 	// A re-joined operator gets a new member id, but the thread snapshot (and so

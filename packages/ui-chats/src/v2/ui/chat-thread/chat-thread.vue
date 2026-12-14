@@ -5,6 +5,7 @@
       :thread="props.thread"
       :messages="props.messages"
       :self-member-id="props.selfMemberId"
+      :read-states="props.readStates"
       :mode="props.mode"
       :has-more="props.hasMore"
       :on-load-more="props.onLoadMore"
@@ -47,9 +48,9 @@ import { getCurrentInstance, useTemplateRef } from 'vue';
 import {
 	ChatComposerAction,
 	type ChatComposerSlotProps,
+	type ChatMessage,
 	ChatThreadMode,
 	type ChatThreadProps,
-	type MessageModel,
 } from '../../types';
 import ChatComposer from '../chat-composer/chat-composer.vue';
 import ChatHistory from '../chat-history/chat-history.vue';
@@ -69,7 +70,7 @@ const props = withDefaults(defineProps<ChatThreadProps>(), {
 
 const emit = defineEmits<{
 	seen: [
-		message: MessageModel,
+		message: ChatMessage,
 	];
 	'update:draft': [
 		draft: string,

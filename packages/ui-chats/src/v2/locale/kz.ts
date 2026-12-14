@@ -14,6 +14,7 @@ export default {
 		deletedMessage: 'Хабарлама жойылды',
 		unsupportedMessage: 'Қолдау көрсетілмейтін хабарлама түрі',
 		download: 'Жүктеп алу',
+		edited: 'өзгертілді',
 	},
 	systemNotice: {
 		started: 'Чат басталды: {actor}',
