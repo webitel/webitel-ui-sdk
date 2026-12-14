@@ -1,6 +1,7 @@
 import { objCamelToKebab } from '@webitel/api-services/utils';
 
 import account from './account.svg?raw';
+import addComment from './add-comment.svg?raw';
 import addContact from './add-contact.svg?raw';
 import addFilter from './add-filter.svg?raw';
 import adfs from './adfs.svg?raw';
@@ -289,6 +290,7 @@ export default objCamelToKebab({
 	azure,
 	addFilter,
 	addContact,
+	addComment,
 	back,
 	bell,
 	bellBadged,

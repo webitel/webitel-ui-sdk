@@ -85,10 +85,17 @@
         />
         <span>{{ question.max }}</span>
         <wt-input-number
-          :model-value="answerModel?.score"
+          :model-value="numericScore"
           :min="question.min"
           :max="question.max"
           @update:model-value="updateAnswer"
+        />
+        <wt-radio
+          v-if="questionModel.allowNa"
+          :label="$t('webitelUI.auditForm.allowNa.label')"
+          :selected="answerModel?.score"
+          value="na"
+          @update:selected="updateAnswer"
         />
       </div>
       <div
@@ -108,6 +115,7 @@
           :label="$t('webitelUI.auditForm.allowNa.label')"
           :selected="answerModel?.score"
           value="na"
+          @update:selected="updateAnswer"
         />
       </div>
     </template>
@@ -209,8 +217,12 @@ const isSliderScale = computed(
 		questionModel.value.min < 0,
 );
 
+const numericScore = computed(() =>
+	Number.isFinite(answerModel.value?.score) ? answerModel.value.score : null,
+);
+
 const sliderValue = computed(
-	() => answerModel.value?.score ?? questionModel.value.min,
+	() => numericScore.value ?? questionModel.value.min,
 );
 
 function updateAnswer(score) {

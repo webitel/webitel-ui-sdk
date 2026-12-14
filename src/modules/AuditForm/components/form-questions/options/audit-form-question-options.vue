@@ -46,10 +46,10 @@
     >
       <wt-radio
         v-for="opt of questionModel.options"
-        :key="opt.score + opt.name"
+        :key="opt.id ?? opt.score + opt.name"
         :label="opt.name"
         :selected="answerModel?.score"
-        :value="opt.score"
+        :value="opt.id ?? opt.score"
         @update:selected="updateAnswer"
       />
       <wt-radio
@@ -57,6 +57,7 @@
         :label="$t('webitelUI.auditForm.allowNa.label')"
         :selected="answerModel?.score"
         value="na"
+        @update:selected="updateAnswer"
       />
     </div>
     <div v-else>Unknown mode: {{ mode }}</div>
@@ -65,10 +66,7 @@
 
 <script lang="ts" setup>
 import { useVuelidate } from '@vuelidate/core';
-import type {
-	EngineQuestion,
-	EngineQuestionAnswer,
-} from '@webitel/api-services/gen/models';
+import type { EngineQuestionAnswer } from '@webitel/api-services/gen/models';
 import { computed, inject, onMounted } from 'vue';
 import {
 	WtButton,
@@ -84,9 +82,10 @@ import {
 } from '../../../../../enums';
 import updateObject from '../../../../../scripts/updateObject.js';
 import { generateOption } from '../../../schemas/AuditFormQuestionOptionsSchema';
+import type { AuditFormQuestionOptionsModel } from '../../../types/auditFormQuestionOptions';
 import OptionsWriteRow from './audit-form-question-options-write-row.vue';
 
-const questionModel = defineModel<EngineQuestion>('question');
+const questionModel = defineModel<AuditFormQuestionOptionsModel>('question');
 const answerModel = defineModel<EngineQuestionAnswer | null>('answer');
 const readonly = inject<boolean>('readonly', false);
 
