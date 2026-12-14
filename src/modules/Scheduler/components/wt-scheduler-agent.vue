@@ -7,7 +7,7 @@
     <div class="wt-scheduler-agent__info">
       <wt-avatar
         :username="agent.name"
-        size="sm"
+        :size="ComponentSize.SM"
       />
       <span class="wt-scheduler-agent__name typo-body-2-bold">{{ agent.name }}</span>
     </div>
@@ -15,7 +15,7 @@
       :disabled="disabled"
       :color="ButtonColor.SECONDARY"
       :variant="ButtonVariant.TEXT"
-      size="sm"
+      :size="ComponentSize.SM"
       icon="bucket"
       @click="emit('delete')"
     />
@@ -23,7 +23,7 @@
 </template>
 
 <script setup lang="ts">
-import { ButtonColor, ButtonVariant } from '../../../enums';
+import { ButtonColor, ButtonVariant, ComponentSize } from '../../../enums';
 import type { SchedulerAgentProps } from '../types/Scheduler';
 
 defineProps<SchedulerAgentProps>();
