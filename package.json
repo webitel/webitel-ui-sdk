@@ -61,6 +61,7 @@
 		"@floating-ui/vue": "^1.1.9",
 		"@morev/vue-transitions": "^3.0.5",
 		"@primeuix/themes": "^1.1.1",
+		"@quasar/quasar-ui-qcalendar": "^5.4.0",
 		"@tailwindcss/vite": "^4.1.7",
 		"@tinymce/tinymce-vue": "^6.3.0",
 		"@vuepic/vue-datepicker": "^4.5.1",
@@ -417,6 +418,10 @@
 		"./modules/Flow": {
 			"types": "./types/modules/Flow/index.d.ts",
 			"import": "./src/modules/Flow/index.ts"
+		},
+		"./modules/Scheduler": {
+			"types": "./types/modules/Scheduler/index.d.ts",
+			"import": "./src/modules/Scheduler/index.ts"
 		},
 		"./modules/FilesExport": {
 			"types": "./types/modules/FilesExport/index.d.ts",

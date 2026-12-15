@@ -1,0 +1,15 @@
+/* [Claude] Variables of the Scheduler module, one place for sizes and colours from Figma "🧩 Scheduler". */
+:root {
+	/*
+	  [Claude] Forecast Bar Item: the highest bar of the visible period is max-height, the others
+	  are its share; a non-zero value is never lower than min-height. Spacing tokens, not the
+	  36px / 4px of Figma Level 8 / Level 1.
+	*/
+	--forecast-item-max-height: var(--spacing-lg);
+	--forecast-item-min-height: var(--spacing-2xs);
+
+	--forecast-item-forecast-color: var(--divider-border-color);
+	--forecast-item-error-color: var(--error-color);
+	--forecast-item-warning-color: var(--warning-color);
+	--forecast-item-success-color: var(--success-color);
+}

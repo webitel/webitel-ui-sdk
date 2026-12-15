@@ -750,6 +750,12 @@ export default deepmerge(
 					defaultOption: 'Standard Online',
 				},
 			},
+			scheduler: {
+				forecast: {
+					title: 'Forecast',
+					tooltip: 'Forecast: {forecast} / Planned: {planned}',
+				},
+			},
 			pdfGeneration: {
 				generationStarted: 'Your PDF file is being created…',
 			},
