@@ -1,5 +1,6 @@
 import { mount, shallowMount } from '@vue/test-utils';
 
+import { ComponentDensity } from '../../../enums';
 import WtPage from '../wt-page.vue';
 
 describe('WtPage', () => {
@@ -31,6 +32,24 @@ describe('WtPage', () => {
 	it('omits header section without header slot', () => {
 		const wrapper = shallowMount(WtPage);
 		expect(wrapper.find('.wt-page__header').exists()).toBe(false);
+	});
+
+	it('applies default size mode without size prop', () => {
+		const wrapper = shallowMount(WtPage);
+		expect(wrapper.classes(`wt-page--size-${ComponentDensity.DEFAULT}`)).toBe(
+			true,
+		);
+	});
+
+	it.each(
+		Object.values(ComponentDensity),
+	)('applies %s size mode from size prop', (size) => {
+		const wrapper = shallowMount(WtPage, {
+			props: {
+				size,
+			},
+		});
+		expect(wrapper.classes(`wt-page--size-${size}`)).toBe(true);
 	});
 
 	describe('navigation rail', () => {

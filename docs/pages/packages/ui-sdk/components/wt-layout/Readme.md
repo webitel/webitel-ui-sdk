@@ -26,6 +26,15 @@ import ExampleLayout from './examples/example-layout.vue';
 | `defaultWidth` | `number`             | `undefined` | Початкова ширина в px. Без неї — fluid          |
 | `resizable`    | `boolean`            | `false`     | Дозволяє змінювати ширину перетягуванням межі   |
 | `resizeEdge`   | `'start' \| 'end'`   | `'end'`     | Межа з ручкою; сусід з цього боку компенсує     |
+| `size`         | `ComponentDensity`   | `'default'` | Режим відступів і радіуса кутів                 |
+
+Режими `size` (`ComponentDensity`):
+
+| Mode          | Border radius            | Padding / gap                     |
+| ------------- | ------------------------ | --------------------------------- |
+| `compact`     | `--p-border-radius-none` | `--spacing-3xs` / `--spacing-3xs` |
+| `default`     | `--p-border-radius-lg`   | `--spacing-2xs` / `--spacing-2xs` |
+| `comfortable` | `--p-border-radius-xl`   | `--spacing-xs` / `--spacing-xs`   |
 
 ## Events
 
@@ -38,10 +47,16 @@ import ExampleLayout from './examples/example-layout.vue';
 | Variable                          | Light                     | Dark                      |
 | --------------------------------- | ------------------------- | ------------------------- |
 | `--wt-layout-background-color`    | `--p-surface-0`           | `--p-surface-800`         |
-| `--wt-layout-border-radius`       | `--p-border-radius-lg`    | `--p-border-radius-lg`    |
-| `--wt-layout-padding`             | `0`                       | `0`                       |
-| `--wt-layout-gap`                 | `0`                       | `0`                       |
 | `--wt-layout-min-width`           | `320px`                   | `320px`                   |
+
+Відступи і радіус задаються окремо для кожного режиму, `{mode}` = `compact` / `default` / `comfortable`
+(значення — у таблиці режимів `size` вище, однакові для light і dark):
+
+| Variable                           | Description   |
+| ---------------------------------- | ------------- |
+| `--wt-layout-{mode}-border-radius` | Радіус кутів  |
+| `--wt-layout-{mode}-padding`       | Padding       |
+| `--wt-layout-{mode}-gap`           | Gap           |
 
 ## Example Layout
 

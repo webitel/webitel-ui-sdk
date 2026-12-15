@@ -1,8 +1,18 @@
 :root {
 	--wt-layout-background-color: var(--p-surface-0);
-	--wt-layout-border-radius: var(--p-border-radius-lg);
-	--wt-layout-padding: var(--spacing-2xs);
-	--wt-layout-gap: 0;
+
+	--wt-layout-compact-border-radius: var(--p-border-radius-none);
+	--wt-layout-compact-padding: var(--spacing-3xs);
+	--wt-layout-compact-gap: var(--spacing-3xs);
+
+	--wt-layout-default-border-radius: var(--p-border-radius-lg);
+	--wt-layout-default-padding: var(--spacing-2xs);
+	--wt-layout-default-gap: var(--spacing-2xs);
+
+	--wt-layout-comfortable-border-radius: var(--p-border-radius-xl);
+	--wt-layout-comfortable-padding: var(--spacing-xs);
+	--wt-layout-comfortable-gap: var(--spacing-xs);
+
 	--wt-layout-min-width: 320px;
 
 	--wt-layout-resizer-width: var(--spacing-xs);

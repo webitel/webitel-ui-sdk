@@ -1,5 +1,6 @@
 import { flushPromises, mount, shallowMount } from '@vue/test-utils';
 
+import { ComponentDensity } from '../../../enums';
 import WtLayout from '../wt-layout.vue';
 
 const mockRect = (el, width) => {
@@ -56,6 +57,24 @@ describe('WtLayout', () => {
 			},
 		});
 		expect(wrapper.text()).toBe(content);
+	});
+
+	it('applies default size mode without size prop', () => {
+		const wrapper = shallowMount(WtLayout);
+		expect(wrapper.classes(`wt-layout--size-${ComponentDensity.DEFAULT}`)).toBe(
+			true,
+		);
+	});
+
+	it.each(
+		Object.values(ComponentDensity),
+	)('applies %s size mode from size prop', (size) => {
+		const wrapper = shallowMount(WtLayout, {
+			props: {
+				size,
+			},
+		});
+		expect(wrapper.classes(`wt-layout--size-${size}`)).toBe(true);
 	});
 
 	it('is fluid without defaultWidth', () => {
