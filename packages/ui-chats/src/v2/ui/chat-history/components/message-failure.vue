@@ -35,11 +35,14 @@
 </template>
 
 <script setup lang="ts">
+import {
+	type ChatMessageFailure,
+	ChatMessageFailureCode,
+} from '@webitel/chat-web-sdk';
 import { WtIcon, WtTooltip } from '@webitel/ui-sdk/components';
 import { computed, ref } from 'vue';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
-import { getMessageFailure } from '../../../scripts/getMessageFailure';
 import type { ChatMessage, ChatRetryHandler } from '../../../types';
 
 const props = defineProps<{
@@ -50,7 +53,14 @@ const props = defineProps<{
 
 const { t } = useChatsV2I18n();
 
-const failure = computed(() => getMessageFailure(props.message));
+// chat-web-sdk sets `failure` on every failed message and reads a code it
+// does not know as SendFailed; only the type leaves it optional
+const failure = computed<ChatMessageFailure>(
+	() =>
+		props.message.failure ?? {
+			code: ChatMessageFailureCode.SendFailed,
+		},
+);
 
 const isRetrying = ref(false);
 

@@ -104,6 +104,7 @@
 </template>
 
 <script setup lang="ts">
+import { ChatMessageFailureCode } from '@webitel/chat-web-sdk';
 import { WtIcon, WtPlayer, WtVidstackPlayer } from '@webitel/ui-sdk/components';
 import { ComponentSize } from '@webitel/ui-sdk/enums';
 import { prettifyFileSize } from '@webitel/ui-sdk/scripts';
@@ -117,7 +118,6 @@ import {
 	classifyAttachments,
 	classifyUnsentAttachments,
 } from '../../../scripts/attachments';
-import { getMessageFailure } from '../../../scripts/getMessageFailure';
 import type { ChatImage, ChatMessage } from '../../../types';
 import { ChatGalleryKey } from '../gallery';
 
@@ -138,7 +138,9 @@ const attachments = computed(() =>
 );
 
 const failureReason = computed(() =>
-	t(`history.failure.${getMessageFailure(props.message).code}`),
+	t(
+		`history.failure.${props.message.failure?.code ?? ChatMessageFailureCode.SendFailed}`,
+	),
 );
 
 // typed source: with no MIME Vidstack would turn a youtube url into an embed

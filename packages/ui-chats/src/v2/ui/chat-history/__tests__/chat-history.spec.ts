@@ -420,17 +420,6 @@ describe('ChatHistory', () => {
 			expect(wrapper.find('.message-failure__reason').text()).toBe(text);
 		});
 
-		it('says "Not sent" for a failure code it does not know', () => {
-			const wrapper = setupFailed({
-				message: {
-					failure: {
-						code: 'carrier_pigeon_lost',
-					},
-				},
-			});
-			expect(wrapper.find('.message-failure__reason').text()).toBe('Not sent');
-		});
-
 		it('keeps the channel’s own words for the tooltip', () => {
 			const withWords = setupFailed({
 				message: {
