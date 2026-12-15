@@ -3,6 +3,7 @@ import { nextTick, ref } from 'vue';
 
 import WtIcon from '../../../components/wt-icon/wt-icon.vue';
 import WtSwitcher from '../../../components/wt-switcher/wt-switcher.vue';
+import { applyTheme, getCachedTheme } from '../scripts/theme';
 
 const emit = defineEmits([
 	'changedMode',
@@ -11,15 +12,7 @@ const emit = defineEmits([
 const mode = ref('light');
 
 const setMode = (value) => {
-	if (value === 'dark') {
-		mode.value = 'dark';
-		document.documentElement.classList.add('theme--dark');
-		localStorage.setItem('theme', 'dark');
-	} else {
-		mode.value = 'light';
-		document.documentElement.classList.remove('theme--dark');
-		localStorage.setItem('theme', 'light');
-	}
+	mode.value = applyTheme(value);
 	emit('changedMode', value);
 };
 
@@ -50,13 +43,7 @@ const toggleDarkMode = () => {
 	switchModeSmoothly(mode.value === 'light' ? 'dark' : 'light');
 };
 
-const cachedTheme = localStorage.getItem('theme');
-
-if (cachedTheme) {
-	setMode(cachedTheme);
-} else {
-	setMode('light');
-}
+setMode(getCachedTheme());
 </script>
 
 <template>
