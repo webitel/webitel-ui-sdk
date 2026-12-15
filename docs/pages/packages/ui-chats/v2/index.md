@@ -7,7 +7,7 @@
 Вхід — `ChatMessage` з `@webitel/chat-web-sdk` (з таймлайну треду або
 `toChatMessage`) і `ThreadModel`, без власного контракту й адаптера. Чому так —
 див. [ADR 0004](https://github.com/webitel/webitel-ui-sdk/blob/main/docs/adr/0004-ui-chats-v2-renders-chat-web-sdk-models.md).
-v2 імпортує функції SDK, тож споживачу потрібен `@webitel/chat-web-sdk` `~0.0.29`.
+v2 імпортує функції SDK, тож споживачу потрібен `@webitel/chat-web-sdk` `~0.0.30`.
 
 v2 малює лише дві речі: історію повідомлень і поле введення. Верхня панель,
 вкладки, Info, Post-processing, права панель і Snooze — відповідальність
@@ -143,7 +143,9 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 | `channel_unavailable` | Channel unavailable, try again later |
 | `send_failed` | Not sent |
 
-Retry видно, лише коли передано `onRetry` і `mode === 'active'`. v2 тільки
+Retry видно, лише коли передано `onRetry`, `mode === 'active'` і
+`canRetryMessage` з chat-web-sdk каже, що таймлайн може повторити це
+повідомлення (інтерактивне, наприклад, не може). v2 тільки
 віддає `{ message }` в `onRetry` і нічого не вирішує сам: повторну відправку
 робить застосунок (`timeline.retry(message.id)`), а таймлайн замінює невдале
 повідомлення новим.
