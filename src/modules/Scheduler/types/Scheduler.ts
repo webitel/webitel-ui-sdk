@@ -16,8 +16,3 @@ export interface SchedulerProps extends SchedulerViewProps {
 	/** [Claude] The views the switcher offers, in order; all of them by default. */
 	views?: SchedulerView[];
 }
-
-export interface SchedulerDateNavigatorProps {
-	view: SchedulerView;
-	schedule: WfmWorkingSchedule;
-}

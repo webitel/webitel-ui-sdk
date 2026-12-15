@@ -15,6 +15,7 @@
 </template>
 
 <script setup lang="ts">
+import type { WfmWorkingSchedule } from '@webitel/api-services/gen/models';
 import {
 	addDays,
 	addMonths,
@@ -34,9 +35,12 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { SchedulerView } from '../enums/SchedulerView';
-import type { SchedulerDateNavigatorProps } from '../types/Scheduler';
 
-const props = defineProps<SchedulerDateNavigatorProps>();
+const props = defineProps<{
+	view: SchedulerView;
+	/** [Claude] Its `startDateAt – endDateAt` bound the navigation. */
+	schedule: WfmWorkingSchedule;
+}>();
 
 /** [Claude] Any day of the shown period, `YYYY-MM-DD`. */
 const date = defineModel<string>({
@@ -94,10 +98,14 @@ const label = computed(() =>
 );
 
 const isPrevDisabled = computed(
-	() => formatDate(start.value) <= formatTimestamp(props.schedule.startDateAt),
+	() =>
+		!!props.schedule.startDateAt &&
+		formatDate(start.value) <= formatTimestamp(props.schedule.startDateAt),
 );
 const isNextDisabled = computed(
-	() => formatDate(end.value) >= formatTimestamp(props.schedule.endDateAt),
+	() =>
+		!!props.schedule.endDateAt &&
+		formatDate(end.value) >= formatTimestamp(props.schedule.endDateAt),
 );
 
 const goToPrev = () => {
