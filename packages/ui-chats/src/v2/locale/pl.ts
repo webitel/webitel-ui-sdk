@@ -1,4 +1,3 @@
-// TODO(WS-50): machine-made draft, needs native-speaker review (TECH_DEBT.md)
 import type { ChatsV2Locale } from './en';
 
 export default {
