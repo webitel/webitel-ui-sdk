@@ -72,6 +72,7 @@ import { computed } from 'vue';
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import { hasAttachments } from '../../../scripts/attachments';
 import { formatMessageTime } from '../../../scripts/formatDate';
+import { getMessageSender } from '../../../scripts/getMessageSender';
 import { getMessageStatus } from '../../../scripts/getMessageStatus';
 import { isOutgoingMessage } from '../../../scripts/isOutgoingMessage';
 import { participantName } from '../../../scripts/resolveSystemNotice';
@@ -108,12 +109,18 @@ const isOutgoing = computed(() =>
 	}),
 );
 
-const authorName = computed(() => participantName(props.message.sender));
+const sender = computed(() =>
+	getMessageSender({
+		message: props.message,
+		thread: props.thread,
+		selfMemberId: props.selfMemberId,
+	}),
+);
+
+const authorName = computed(() => participantName(sender.value));
 
 const avatarUrl = computed(() =>
-	props.message.sender
-		? props.resolveAvatarUrl?.(props.message.sender)
-		: undefined,
+	sender.value ? props.resolveAvatarUrl?.(sender.value) : undefined,
 );
 
 const withAttachments = computed(() => hasAttachments(props.message));

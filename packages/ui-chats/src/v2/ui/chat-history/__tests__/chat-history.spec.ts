@@ -272,6 +272,34 @@ describe('ChatHistory', () => {
 			);
 		});
 
+		// the SDK gives a message the server does not have yet no sender
+		it.each([
+			'sending',
+			'failed',
+		] as const)('names the operator on their own %s message that has no sender yet', async (status) => {
+			const wrapper = setup({
+				messages: [
+					message({
+						sender: undefined,
+						sendId: 'send-1',
+						status,
+					}),
+				],
+			});
+			expect(
+				wrapper
+					.findComponent({
+						name: 'WtAvatar',
+					})
+					.props('username'),
+			).toBe('Alina Timoshenko');
+			await hover(wrapper.find('.chat-message .wt-tooltip__activator'));
+
+			expect(wrapper.find('.wt-tooltip__floating').text()).toBe(
+				'Alina Timoshenko',
+			);
+		});
+
 		// an empty tooltip bubble is worse than none
 		it('shows no tooltip for an author without a name', async () => {
 			const nameless = {
