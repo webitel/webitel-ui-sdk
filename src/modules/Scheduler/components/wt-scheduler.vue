@@ -61,7 +61,7 @@ const viewComponents = {
 </script>
 
 <style>
-@import "../_variables.css";
+@import "../css/_variables.css";
 
 .wt-scheduler {
   display: flex;
