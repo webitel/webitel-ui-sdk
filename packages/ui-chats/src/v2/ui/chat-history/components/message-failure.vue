@@ -1,5 +1,5 @@
 <template>
-  <span class="message-failure">
+  <div class="message-failure">
     <wt-icon
       class="message-failure__icon"
       icon="attention"
@@ -31,7 +31,7 @@
       />
       <span class="message-failure__retry-label">{{ t('history.retry') }}</span>
     </button>
-  </span>
+  </div>
 </template>
 
 <script setup lang="ts">
