@@ -1,5 +1,5 @@
-// DRAFT: needs native-speaker review (WS-50)
-import en, { type ChatsV2Locale } from './en';
+// TODO(WS-50): machine-made draft, needs native-speaker review (TECH_DEBT.md)
+import type { ChatsV2Locale } from './en';
 
 export default {
 	composer: {

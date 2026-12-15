@@ -69,6 +69,7 @@
       :key="file.key"
     >
       <!-- never uploaded: the reason in place of the size, nothing to download -->
+      <!-- TODO(WS-145): `docs` tinted red stands in for the design's blocked-file icon, missing from ui-sdk (TECH_DEBT.md) -->
       <div
         v-if="props.failed"
         class="message-attachments__file message-attachments__file--unsent"

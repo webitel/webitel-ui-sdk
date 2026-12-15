@@ -21,8 +21,10 @@ const props = defineProps<{
 }>();
 
 /**
- * As in DES-782. The design's `clock` is not in the ui-sdk icon set yet;
- * `history` stands in for it until it is.
+ * As in DES-782.
+ *
+ * TODO(WS-145): the design's `clock` is not in the ui-sdk icon set yet;
+ * `history` stands in for it until it is (TECH_DEBT.md).
  */
 const STATUS_ICONS: Record<ShownMessageStatus, string> = {
 	sending: 'history',

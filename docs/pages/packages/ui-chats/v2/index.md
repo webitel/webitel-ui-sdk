@@ -174,8 +174,3 @@ Retry видно, лише коли передано `onRetry` і `mode === 'act
 | Ключі actor'а в metadata (`new_member_id`, `removed_member_id`) | пише im-thread-service, читає `toMemberChange` у chat-web-sdk | chat-web-sdk (`toMemberChange`); запитання до BE — [WS-218](https://webitel.atlassian.net/browse/WS-218) |
 | `system.type` `thread_started` / `thread_accepted` / `thread_closed` | не підтверджено: за [WS-22](https://webitel.atlassian.net/browse/WS-22) бекенд пише лише `member_added`, `member_removed`, `transferred` та кастомні флов-повідомлення (старту й кінця чату немає) | `SYSTEM_NOTICES` у `src/v2/scripts/resolveSystemNotice.ts`; запитання до BE — [WS-218](https://webitel.atlassian.net/browse/WS-218) |
 | `contact.type === 'webitel'` = внутрішній користувач | перенесено з v1, не підтверджено | chat-web-sdk (`CONTACT_CENTRE_CONTACT_TYPE`) |
-| Переклади es / kz / pl / ro / uz / vi | чернетки | `src/v2/locale/*` |
-| Іконка `sending` | у наборі `@webitel/ui-sdk` немає годинника з дизайну (`clock`), поки стоїть `history` | `message-status.vue` |
-| Іконка файлу, що не відправився | у наборі `@webitel/ui-sdk` немає червоної «заблокованої» іконки файлу з дизайну, поки стоїть `docs` червоним | `message-attachments.vue` |
-| `ChatMessage.failure` | ще не в релізі chat-web-sdk; v2 читає його через `getMessageFailure` | `src/v2/scripts/getMessageFailure.ts` |
-| Переклади failure-текстів es / kz / pl / ro / uz / vi | англійською, доки немає перекладу | `src/v2/locale/*` |
