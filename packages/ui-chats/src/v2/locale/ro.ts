@@ -15,9 +15,15 @@ export default {
 		unsupportedMessage: 'Tip de mesaj neacceptat',
 		download: 'Descarcă',
 		edited: 'editat',
-		// English until translated (WS-145)
-		failure: en.history.failure,
-		retry: en.history.retry,
+		failure: {
+			file_too_large: 'Fișierul depășește limita canalului',
+			file_unavailable: 'Fișierul nu este disponibil',
+			unsupported_media: 'Format de fișier neacceptat',
+			recipient_unavailable: 'Destinatarul nu poate fi contactat',
+			channel_unavailable: 'Canal indisponibil, încearcă mai târziu',
+			send_failed: 'Netrimis',
+		},
+		retry: 'Reîncearcă',
 	},
 	systemNotice: {
 		started: 'Chat început de {actor}',

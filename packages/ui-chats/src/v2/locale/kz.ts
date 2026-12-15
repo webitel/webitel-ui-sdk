@@ -15,9 +15,15 @@ export default {
 		unsupportedMessage: 'Қолдау көрсетілмейтін хабарлама түрі',
 		download: 'Жүктеп алу',
 		edited: 'өзгертілді',
-		// English until translated (WS-145)
-		failure: en.history.failure,
-		retry: en.history.retry,
+		failure: {
+			file_too_large: 'Файл арна шегінен асады',
+			file_unavailable: 'Файл қолжетімсіз',
+			unsupported_media: 'Файл пішіміне қолдау көрсетілмейді',
+			recipient_unavailable: 'Алушы қолжетімсіз',
+			channel_unavailable: 'Арна қолжетімсіз, кейінірек қайталап көріңіз',
+			send_failed: 'Жіберілмеді',
+		},
+		retry: 'Қайталау',
 	},
 	systemNotice: {
 		started: 'Чат басталды: {actor}',
