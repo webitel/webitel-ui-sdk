@@ -159,7 +159,9 @@ describe('ChatThread', () => {
 			onRetry,
 		});
 		await wrapper.find('.message-failure__retry').trigger('click');
-		expect(onRetry).toHaveBeenCalledWith(failed);
+		expect(onRetry).toHaveBeenCalledWith({
+			message: failed,
+		});
 	});
 
 	it('forwards the history-end slot to the history', () => {

@@ -68,8 +68,13 @@ export type ChatAttachHandler = (files: File[]) => Promise<unknown>;
 
 export type ChatLoadMoreHandler = () => Promise<unknown>;
 
-/** Sends a failed message again; the app calls the thread timeline's `retry`. */
-export type ChatRetryHandler = (message: ChatMessage) => Promise<unknown>;
+/**
+ * Sends a failed message again; the app calls the thread timeline's `retry`.
+ * Takes an object so later options (an abort signal, say) stay additive.
+ */
+export type ChatRetryHandler = (retry: {
+	message: ChatMessage;
+}) => Promise<unknown>;
 
 export interface ChatComposerSlotProps {
 	/** inserts at the cursor (or appends) and updates the draft */

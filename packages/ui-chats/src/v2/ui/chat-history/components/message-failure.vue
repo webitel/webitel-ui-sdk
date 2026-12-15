@@ -60,7 +60,9 @@ async function retry() {
 
 	isRetrying.value = true;
 	try {
-		await onRetry(props.message);
+		await onRetry({
+			message: props.message,
+		});
 	} finally {
 		// on reject Retry is enabled again and the error propagates to the app
 		isRetrying.value = false;

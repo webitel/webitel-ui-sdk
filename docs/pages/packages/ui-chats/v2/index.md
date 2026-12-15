@@ -68,7 +68,7 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 | `onLoadMore` | `() => Promise<unknown>` | — | біндиться через `@load-more` |
 | `onSend` | `(text: string) => Promise<unknown>` | — | біндиться через `@send` |
 | `onAttach` | `(files: File[]) => Promise<unknown>` | — | біндиться через `@attach` |
-| `onRetry` | `(message: ChatMessage) => Promise<unknown>` | — | біндиться через `@retry`; без нього кнопки Retry немає. Див. «Невідправлене повідомлення» |
+| `onRetry` | `({ message }: { message: ChatMessage }) => Promise<unknown>` | — | біндиться через `@retry`; без нього кнопки Retry немає. Див. «Невідправлене повідомлення» |
 | `actions` | `ChatComposerAction[]` | усі | `'attach' \| 'emoji' \| 'send'` |
 | `submitOnEnter` | `boolean` | `true` | як у v1 (мобільні, WTEL-10388) |
 | `resolveAvatarUrl` | `(member) => string \| undefined` | — | без нього — ініціали |
@@ -144,7 +144,7 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 | `send_failed` | Not sent |
 
 Retry видно, лише коли передано `onRetry` і `mode === 'active'`. v2 тільки
-віддає повідомлення в `onRetry` і нічого не вирішує сам: повторну відправку
+віддає `{ message }` в `onRetry` і нічого не вирішує сам: повторну відправку
 робить застосунок (`timeline.retry(message.id)`), а таймлайн замінює невдале
 повідомлення новим.
 

@@ -342,7 +342,13 @@ describe('ChatHistory', () => {
 				...overrides,
 			});
 
-		const setupFailed = (props = {}, overrides = {}) =>
+		const setupFailed = ({
+			props = {},
+			message: overrides = {},
+		}: {
+			props?: Record<string, unknown>;
+			message?: Record<string, unknown>;
+		} = {}) =>
 			mountWithChats(ChatHistory, {
 				props: {
 					thread: thread(),
@@ -404,39 +410,36 @@ describe('ChatHistory', () => {
 				'Not sent',
 			],
 		])('names the %s failure', (code, text) => {
-			const wrapper = setupFailed(
-				{},
-				{
+			const wrapper = setupFailed({
+				message: {
 					failure: {
 						code,
 					},
 				},
-			);
+			});
 			expect(wrapper.find('.message-failure__reason').text()).toBe(text);
 		});
 
 		it('says "Not sent" for a failure code it does not know', () => {
-			const wrapper = setupFailed(
-				{},
-				{
+			const wrapper = setupFailed({
+				message: {
 					failure: {
 						code: 'carrier_pigeon_lost',
 					},
 				},
-			);
+			});
 			expect(wrapper.find('.message-failure__reason').text()).toBe('Not sent');
 		});
 
 		it('keeps the channel’s own words for the tooltip', () => {
-			const withWords = setupFailed(
-				{},
-				{
+			const withWords = setupFailed({
+				message: {
 					failure: {
 						code: 'recipient_unavailable',
 						message: 'Forbidden: bot was blocked by the user',
 					},
 				},
-			);
+			});
 			expect(reasonTooltip(withWords)?.props('disabled')).toBe(false);
 			expect(withWords.find('.message-failure__reason').text()).toBe(
 				'Recipient is unreachable',
@@ -465,18 +468,19 @@ describe('ChatHistory', () => {
 				},
 			],
 		])('shows the error but no Retry %s', (_case, props) => {
-			const wrapper = setupFailed(props);
+			const wrapper = setupFailed({
+				props,
+			});
 			expect(wrapper.find('.message-failure__reason').text()).toBe('Not sent');
 			expect(retryButton(wrapper).exists()).toBe(false);
 		});
 
 		it('shows nothing of it on someone else’s message', () => {
-			const wrapper = setupFailed(
-				{},
-				{
+			const wrapper = setupFailed({
+				message: {
 					sender: client,
 				},
-			);
+			});
 			expect(wrapper.find('.message-failure').exists()).toBe(false);
 		});
 
@@ -484,12 +488,16 @@ describe('ChatHistory', () => {
 			const pending = deferred();
 			const onRetry = vi.fn(() => pending.promise);
 			const wrapper = setupFailed({
-				onRetry,
+				props: {
+					onRetry,
+				},
 			});
 
 			await retryButton(wrapper).trigger('click');
 			expect(onRetry).toHaveBeenCalledTimes(1);
-			expect(onRetry).toHaveBeenCalledWith(wrapper.props('messages')[0]);
+			expect(onRetry).toHaveBeenCalledWith({
+				message: wrapper.props('messages')[0],
+			});
 			expect(retryButton(wrapper).attributes('disabled')).toBeDefined();
 			expect(retryButton(wrapper).attributes('aria-busy')).toBe('true');
 
@@ -534,9 +542,8 @@ describe('ChatHistory', () => {
 		});
 
 		it('draws its images as not-sent tiles with nothing to open', async () => {
-			const wrapper = setupFailed(
-				{},
-				{
+			const wrapper = setupFailed({
+				message: {
 					images: [
 						{
 							id: 'img-1',
@@ -550,7 +557,7 @@ describe('ChatHistory', () => {
 						},
 					],
 				},
-			);
+			});
 			expect(
 				wrapper.findAll('.message-attachments__image--unsent'),
 			).toHaveLength(2);
@@ -561,9 +568,8 @@ describe('ChatHistory', () => {
 		});
 
 		it('gives its files the reason in place of the size and no download link', () => {
-			const wrapper = setupFailed(
-				{},
-				{
+			const wrapper = setupFailed({
+				message: {
 					documents: [
 						{
 							id: 'doc-1',
@@ -577,7 +583,7 @@ describe('ChatHistory', () => {
 						code: 'file_too_large',
 					},
 				},
-			);
+			});
 			const file = wrapper.find('.message-attachments__file--unsent');
 			expect(file.find('.message-attachments__file-name').text()).toBe(
 				'report.pdf',
