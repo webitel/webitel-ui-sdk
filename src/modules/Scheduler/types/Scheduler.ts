@@ -1,6 +1,5 @@
 import type {
 	WfmAgentWorkingSchedule,
-	WfmLookupEntity,
 	WfmWorkingSchedule,
 } from '@webitel/api-services/gen/models';
 
@@ -21,10 +20,4 @@ export interface SchedulerProps extends SchedulerViewProps {
 export interface SchedulerDateNavigatorProps {
 	view: SchedulerView;
 	schedule: WfmWorkingSchedule;
-}
-
-/** [Claude] `selected` is a model of `wt-scheduler-agent`, not a prop. */
-export interface SchedulerAgentProps {
-	agent: WfmLookupEntity;
-	disabled?: boolean;
 }

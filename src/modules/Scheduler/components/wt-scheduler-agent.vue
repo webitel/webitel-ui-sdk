@@ -23,10 +23,14 @@
 </template>
 
 <script setup lang="ts">
-import { ButtonColor, ButtonVariant, ComponentSize } from '../../../enums';
-import type { SchedulerAgentProps } from '../types/Scheduler';
+import type { WfmLookupEntity } from '@webitel/api-services/gen/models';
 
-defineProps<SchedulerAgentProps>();
+import { ButtonColor, ButtonVariant, ComponentSize } from '../../../enums';
+
+defineProps<{
+	agent: WfmLookupEntity;
+	disabled?: boolean;
+}>();
 
 const selected = defineModel<boolean>('selected', {
 	default: false,
