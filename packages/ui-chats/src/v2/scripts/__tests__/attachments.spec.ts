@@ -286,8 +286,11 @@ describe('classifyUnsentAttachments', () => {
 });
 
 describe('collectGalleryImages of a failed message', () => {
-	it('leaves out the images of a message that was not sent', () => {
+	// the server marks anyone's message failed; only the operator's own draws
+	// as a tile, so a bot's failed image must still open
+	it('keeps the drawable images of a failed message', () => {
 		const image = {
+			id: 'img-failed',
 			url: 'https://example.test/a.png',
 			mime: 'image/png',
 		};
@@ -300,6 +303,11 @@ describe('collectGalleryImages of a failed message', () => {
 					],
 				}),
 			]),
-		).toEqual([]);
+		).toEqual([
+			{
+				key: 'img-failed',
+				src: 'https://example.test/a.png',
+			},
+		]);
 	});
 });
