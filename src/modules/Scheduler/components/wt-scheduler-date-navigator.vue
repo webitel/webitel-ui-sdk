@@ -15,28 +15,19 @@
 </template>
 
 <script setup lang="ts">
-import {
-	addDays,
-	addMonths,
-	addWeeks,
-	endOfDay,
-	endOfMonth,
-	endOfWeek,
-	format,
-	isToday,
-	parseISO,
-	startOfDay,
-	startOfMonth,
-	startOfWeek,
-} from 'date-fns';
+import type { WfmWorkingSchedule } from '@webitel/api-services/gen/models';
+import { isToday, parseISO } from 'date-fns';
 import { formatInTimeZone } from 'date-fns-tz';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { SchedulerView } from '../enums/SchedulerView';
-import type { SchedulerDateNavigatorProps } from '../types/Scheduler';
+import { formatDate, periods } from '../scripts/period';
 
-const props = defineProps<SchedulerDateNavigatorProps>();
+const props = defineProps<{
+	view: SchedulerView;
+	schedule: WfmWorkingSchedule;
+}>();
 
 /** [Claude] Any day of the shown period, `YYYY-MM-DD`. */
 const date = defineModel<string>({
@@ -45,37 +36,7 @@ const date = defineModel<string>({
 
 const { t, locale } = useI18n();
 
-// [Claude] The week starts on Sunday, as in QCalendar.
-const periods = {
-	[SchedulerView.Day]: {
-		start: startOfDay,
-		end: endOfDay,
-		add: addDays,
-		label: {
-			dateStyle: 'long',
-		},
-	},
-	[SchedulerView.Week]: {
-		start: startOfWeek,
-		end: endOfWeek,
-		add: addWeeks,
-		label: {
-			dateStyle: 'long',
-		},
-	},
-	[SchedulerView.Month]: {
-		start: startOfMonth,
-		end: endOfMonth,
-		add: addMonths,
-		label: {
-			month: 'long',
-			year: 'numeric',
-		},
-	},
-} as const;
-
-const formatDate = (day: Date) => format(day, 'yyyy-MM-dd');
-
+/** [Claude] A contract date is 00:00 UTC of the day in epoch ms, so its UTC day is the day itself. */
 const formatTimestamp = (timestamp?: string) =>
 	timestamp ? formatInTimeZone(Number(timestamp), 'UTC', 'yyyy-MM-dd') : '';
 

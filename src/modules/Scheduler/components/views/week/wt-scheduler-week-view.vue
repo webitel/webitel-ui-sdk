@@ -1,14 +1,21 @@
 <template>
   <q-calendar-scheduler
-    v-model="date"
+    :model-value="date"
     :model-resources="agents.map(({ agent }) => agent)"
     :locale="locale"
-    :view="SchedulerView.Month"
+    :view="SchedulerView.Week"
     no-active-date
-    class="wt-scheduler-month-view"
+    class="wt-scheduler-week-view"
   >
     <template #head-resources>
       {{ t('objects.resource', 2) }}
+    </template>
+
+    <template #head-day="{ scope: { timestamp } }">
+      <wt-scheduler-week-header
+        :date="timestamp.date"
+        :month-days="getMonthDays({ date: timestamp.date, view: SchedulerView.Week, around: date })"
+      />
     </template>
 
     <template #resource-label="{ scope: { resource: agent } }">
@@ -29,12 +36,15 @@
 import { QCalendarScheduler } from '@quasar/quasar-ui-qcalendar/QCalendarScheduler';
 import { useI18n } from 'vue-i18n';
 
-import { SchedulerView } from '../../enums/SchedulerView';
-import type { SchedulerViewProps } from '../../types/Scheduler';
-import WtSchedulerAgent from '../wt-scheduler-agent.vue';
+import { SchedulerView } from '../../../enums/SchedulerView';
+import { getMonthDays } from '../../../scripts/period';
+import type { SchedulerViewProps } from '../../../types/Scheduler';
+import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
+import WtSchedulerWeekHeader from './wt-scheduler-week-header.vue';
 
 defineProps<SchedulerViewProps>();
 
+/** [Claude] Any day of the shown week, `YYYY-MM-DD`. */
 const date = defineModel<string>('date', {
 	required: true,
 });
@@ -43,7 +53,7 @@ const { t, locale } = useI18n();
 </script>
 
 <style scoped>
-.wt-scheduler-month-view {
+.wt-scheduler-week-view {
   flex: 1;
   min-height: 0;
 }
