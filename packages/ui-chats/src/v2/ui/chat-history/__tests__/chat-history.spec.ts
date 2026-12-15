@@ -464,6 +464,16 @@ describe('ChatHistory', () => {
 			expect(retryButton(wrapper).exists()).toBe(false);
 		});
 
+		it('shows the error but no Retry on a message timeline.retry cannot resend', () => {
+			const wrapper = setupFailed({
+				message: {
+					type: 'interactive',
+				},
+			});
+			expect(wrapper.find('.message-failure__reason').text()).toBe('Not sent');
+			expect(retryButton(wrapper).exists()).toBe(false);
+		});
+
 		it('shows nothing of it on someone else’s message', () => {
 			const wrapper = setupFailed({
 				message: {

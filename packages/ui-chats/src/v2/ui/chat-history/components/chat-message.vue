@@ -65,6 +65,7 @@
 </template>
 
 <script setup lang="ts">
+import { canRetryMessage } from '@webitel/chat-web-sdk';
 import { WtAvatar, WtTooltip } from '@webitel/ui-sdk/components';
 import { computed } from 'vue';
 
@@ -144,9 +145,14 @@ const shownStatus = computed(() => {
 	return value === 'sent' || value === 'failed' ? null : value;
 });
 
+// `isFailed` makes it the operator's own; the SDK says whether
+// `timeline.retry` takes it (an interactive message, say, it does not)
 const canRetry = computed(
 	() =>
-		isFailed.value && !!props.onRetry && props.mode === ChatThreadMode.Active,
+		isFailed.value &&
+		canRetryMessage(props.message) &&
+		!!props.onRetry &&
+		props.mode === ChatThreadMode.Active,
 );
 </script>
 
