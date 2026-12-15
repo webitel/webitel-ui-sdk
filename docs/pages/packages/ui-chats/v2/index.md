@@ -7,7 +7,7 @@
 Вхід — `ChatMessage` з `@webitel/chat-web-sdk` (з таймлайну треду або
 `toChatMessage`) і `ThreadModel`, без власного контракту й адаптера. Чому так —
 див. [ADR 0004](https://github.com/webitel/webitel-ui-sdk/blob/main/docs/adr/0004-ui-chats-v2-renders-chat-web-sdk-models.md).
-v2 імпортує функції SDK, тож споживачу потрібен `@webitel/chat-web-sdk` `~0.0.27`.
+v2 імпортує функції SDK, тож споживачу потрібен `@webitel/chat-web-sdk` `~0.0.29`.
 
 v2 малює лише дві речі: історію повідомлень і поле введення. Верхня панель,
 вкладки, Info, Post-processing, права панель і Snooze — відповідальність
@@ -38,7 +38,7 @@ import '@webitel/styleguide/agent-workspace-app';
     :has-more="snapshot.hasOlder"
     @load-more="timeline.loadOlder"
     @send="(body) => timeline.send({ body })"
-    @retry="(message) => timeline.retry(message.id)"
+    @retry="({ message }) => timeline.retry(message.id)"
     @attach="chatSession.sendFiles"
     @seen="() => timeline.markRead()"
   >
