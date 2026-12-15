@@ -13,7 +13,7 @@ export default {
 	props: {
 		/**
 		 * The color variant for the component
-		 * @values 'primary', 'secondary', 'disabled', 'success', 'error', 'transfer', 'break-out', 'info', 'final-status', 'other-status', 'initial-status'
+		 * @values 'primary', 'secondary', 'disabled', 'success', 'warning', 'error', 'transfer', 'break-out', 'info', 'final-status', 'other-status', 'initial-status'
 		 * @example '<wt-indicator color="primary"></wt-indicator>'
 		 */
 		color: {
@@ -24,6 +24,7 @@ export default {
 				'secondary',
 				'disabled',
 				'success',
+				'warning',
 				'error',
 				'transfer',
 				'break-out',
@@ -101,6 +102,10 @@ export default {
 
 .wt-indicator__indicator--success {
   background: var(--wt-indicator-success-color);
+}
+
+.wt-indicator__indicator--warning {
+  background: var(--wt-indicator-warning-color);
 }
 
 .wt-indicator__indicator--error {
