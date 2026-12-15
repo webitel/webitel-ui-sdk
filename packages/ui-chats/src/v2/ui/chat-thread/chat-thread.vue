@@ -9,6 +9,7 @@
       :mode="props.mode"
       :has-more="props.hasMore"
       :on-load-more="props.onLoadMore"
+      :on-retry="props.onRetry"
       :resolve-avatar-url="props.resolveAvatarUrl"
       @seen="emit('seen', $event)"
     >

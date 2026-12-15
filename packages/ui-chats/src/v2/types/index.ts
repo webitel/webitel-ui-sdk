@@ -35,7 +35,11 @@ export const ChatComposerAction = {
 export type ChatComposerAction =
 	(typeof ChatComposerAction)[keyof typeof ChatComposerAction];
 
-/** Ticks on the operator's own message; `sending` / `failed` come from this client. */
+/**
+ * Delivery of the operator's own message: `sending` shows a clock, `sent`
+ * nothing, `delivered` one tick, `read` two; `failed` swaps the time and
+ * ticks for the error and Retry.
+ */
 export type ChatMessageStatus = MessageDeliveryStatus;
 
 /** How far each member has received and read the thread, by member id. */
@@ -64,10 +68,15 @@ export type ChatAttachHandler = (files: File[]) => Promise<unknown>;
 
 export type ChatLoadMoreHandler = () => Promise<unknown>;
 
+/** Sends a failed message again; the app calls the thread timeline's `retry`. */
+export type ChatRetryHandler = (message: ChatMessage) => Promise<unknown>;
+
 export interface ChatComposerSlotProps {
 	/** inserts at the cursor (or appends) and updates the draft */
 	insertText: (text: string) => void;
 	focus: () => void;
+	/** empties the draft, keeping the focus where it is */
+	clear: () => void;
 	disabled: boolean;
 }
 
@@ -86,6 +95,12 @@ export interface ChatHistoryProps {
 	mode?: ChatThreadMode;
 	hasMore?: boolean;
 	onLoadMore?: ChatLoadMoreHandler;
+	/**
+	 * Shows Retry on the operator's own failed messages, in `active` mode only.
+	 * Retry stays disabled while the promise is pending; a rejection enables it
+	 * again and propagates to the app.
+	 */
+	onRetry?: ChatRetryHandler;
 	resolveAvatarUrl?: ResolveAvatarUrl;
 }
 

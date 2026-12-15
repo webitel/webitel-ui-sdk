@@ -28,6 +28,7 @@
         <message-attachments
           v-if="withAttachments"
           :message="props.message"
+          :failed="isFailed"
         />
         <message-text
           v-if="props.message.body"
@@ -41,15 +42,23 @@
         </p>
       </template>
       <div class="chat-message__meta typo-body-2">
-        <span
-          v-if="isEdited"
-          class="chat-message__edited"
-        >{{ t('history.edited') }}</span>
-        <message-status
-          v-if="status"
-          :status="status"
+        <!-- the error and Retry take the place of the time and ticks -->
+        <message-failure
+          v-if="isFailed"
+          :message="props.message"
+          :on-retry="canRetry ? props.onRetry : undefined"
         />
-        <span v-if="time">{{ time }}</span>
+        <template v-else>
+          <span
+            v-if="isEdited"
+            class="chat-message__edited"
+          >{{ t('history.edited') }}</span>
+          <message-status
+            v-if="shownStatus"
+            :status="shownStatus"
+          />
+          <span v-if="time">{{ time }}</span>
+        </template>
       </div>
     </div>
   </div>
@@ -65,13 +74,16 @@ import { formatMessageTime } from '../../../scripts/formatDate';
 import { getMessageStatus } from '../../../scripts/getMessageStatus';
 import { isOutgoingMessage } from '../../../scripts/isOutgoingMessage';
 import { participantName } from '../../../scripts/resolveSystemNotice';
-import type {
-	ChatMessage,
-	ChatReadStates,
-	ResolveAvatarUrl,
-	ThreadModel,
+import {
+	type ChatMessage,
+	type ChatReadStates,
+	type ChatRetryHandler,
+	ChatThreadMode,
+	type ResolveAvatarUrl,
+	type ThreadModel,
 } from '../../../types';
 import MessageAttachments from './message-attachments.vue';
+import MessageFailure from './message-failure.vue';
 import MessageStatus from './message-status.vue';
 import MessageText from './message-text.vue';
 
@@ -80,6 +92,8 @@ const props = defineProps<{
 	thread: ThreadModel;
 	selfMemberId: string;
 	readStates: ChatReadStates;
+	mode: ChatThreadMode;
+	onRetry?: ChatRetryHandler;
 	resolveAvatarUrl?: ResolveAvatarUrl;
 }>();
 
@@ -119,6 +133,20 @@ const status = computed(() =>
 		readStates: props.readStates,
 		selfMemberId: props.selfMemberId,
 	}),
+);
+
+// only the operator's own messages carry a status, so only theirs can fail
+const isFailed = computed(() => status.value === 'failed');
+
+// `sent` shows no icon; `failed` shows message-failure instead
+const shownStatus = computed(() => {
+	const value = status.value;
+	return value === 'sent' || value === 'failed' ? null : value;
+});
+
+const canRetry = computed(
+	() =>
+		isFailed.value && !!props.onRetry && props.mode === ChatThreadMode.Active,
 );
 </script>
 

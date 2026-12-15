@@ -134,12 +134,33 @@ export const classifyAttachments = (
 	return result;
 };
 
-/** Every drawable image across the history, in history order. */
+/**
+ * The attachments of a message that was not sent. They never reached storage,
+ * so nothing links anywhere: every image is a placeholder tile, whatever its
+ * URL, and every document a file card, audio and video included.
+ */
+export const classifyUnsentAttachments = (
+	message: ChatMessage,
+): ClassifiedAttachments => ({
+	images: (message.images ?? []).map((image, index) => ({
+		key: imageKey(message, image, index),
+		image,
+	})),
+	media: [],
+	files: (message.documents ?? []).map((document, index) => ({
+		key: documentKey(message, document, index),
+		name: document.name ?? '',
+		size: document.size,
+		mime: document.mime,
+	})),
+});
+
+/** Every drawable image across the history, in history order; an unsent one is not drawn. */
 export const collectGalleryImages = (
 	messages: readonly ChatMessage[],
 ): GalleryImage[] =>
 	messages.flatMap((message) =>
-		message.deleted
+		message.deleted || message.status === 'failed'
 			? []
 			: (message.images ?? []).flatMap((image, index) =>
 					isRenderableImage(image)

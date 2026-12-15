@@ -38,6 +38,7 @@ import '@webitel/styleguide/agent-workspace-app';
     :has-more="snapshot.hasOlder"
     @load-more="timeline.loadOlder"
     @send="(body) => timeline.send({ body })"
+    @retry="(message) => timeline.retry(message.id)"
     @attach="chatSession.sendFiles"
     @seen="() => timeline.markRead()"
   >
@@ -67,6 +68,7 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 | `onLoadMore` | `() => Promise<unknown>` | — | біндиться через `@load-more` |
 | `onSend` | `(text: string) => Promise<unknown>` | — | біндиться через `@send` |
 | `onAttach` | `(files: File[]) => Promise<unknown>` | — | біндиться через `@attach` |
+| `onRetry` | `(message: ChatMessage) => Promise<unknown>` | — | біндиться через `@retry`; без нього кнопки Retry немає. Див. «Невідправлене повідомлення» |
 | `actions` | `ChatComposerAction[]` | усі | `'attach' \| 'emoji' \| 'send'` |
 | `submitOnEnter` | `boolean` | `true` | як у v1 (мобільні, WTEL-10388) |
 | `resolveAvatarUrl` | `(member) => string \| undefined` | — | без нього — ініціали |
@@ -82,7 +84,7 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 
 | Слот | Props | Примітка |
 |---|---|---|
-| `actions` | `{ insertText(text), focus(), disabled }` | дії поля введення після attach / emoji |
+| `actions` | `{ insertText(text), focus(), clear(), disabled }` | дії поля введення після attach / emoji |
 | `history-end` | — | вміст після найновішого повідомлення, гортається разом з історією (напр. кнопка Snooze); не рахується ні якорем скролу, ні в `seen` |
 
 ### Методи (через ref)
@@ -104,6 +106,47 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 - reject — чернетка лишається, помилка летить далі; показує її застосунок.
 
 Так само `@load-more`: спінер угорі горить, поки проміс не завершиться.
+І `@retry`: поки проміс у процесі — Retry вимкнена й крутиться; reject знову її
+вмикає, а помилка летить далі.
+
+## Статуси власних повідомлень
+
+Лише на повідомленнях оператора, що працює з UI (`selfMemberId`); статус
+рахує `getMessageDelivery` з chat-web-sdk (AC_30.08.04, DES-782).
+
+| Статус | Що видно поруч із часом |
+|---|---|
+| `sending` | годинник |
+| `sent` | нічого |
+| `delivered` | одна галочка |
+| `read` | дві галочки (синім) |
+| `failed` | замість часу й галочок — причина й Retry, див. нижче |
+
+## Невідправлене повідомлення
+
+Повідомлення оператора зі статусом `failed` (AC_30.02.01–03, DES-720):
+
+- рядок під бульбашкою: ⚠ причина червоним і, якщо можна, «⟳ Retry»;
+- зображення — сірі плитки з іконкою замість картинок, без галереї;
+- файли — причина замість розміру, без посилання на завантаження.
+
+Причина — `message.failure?.code` з chat-web-sdk; невідомий або відсутній код
+показується як `send_failed`. Сирий текст каналу (`failure.message`) — лише в
+тултипі над причиною.
+
+| `failure.code` | Текст (en) |
+|---|---|
+| `file_too_large` | File exceeds channel limit |
+| `file_unavailable` | File is unavailable |
+| `unsupported_media` | Unsupported file format |
+| `recipient_unavailable` | Recipient is unreachable |
+| `channel_unavailable` | Channel unavailable, try again later |
+| `send_failed` | Not sent |
+
+Retry видно, лише коли передано `onRetry` і `mode === 'active'`. v2 тільки
+віддає повідомлення в `onRetry` і нічого не вирішує сам: повторну відправку
+робить застосунок (`timeline.retry(message.id)`), а таймлайн замінює невдале
+повідомлення новим.
 
 ## Сторона повідомлення
 
@@ -132,4 +175,7 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 | `system.type` `thread_started` / `thread_accepted` / `thread_closed` | не підтверджено: за [WS-22](https://webitel.atlassian.net/browse/WS-22) бекенд пише лише `member_added`, `member_removed`, `transferred` та кастомні флов-повідомлення (старту й кінця чату немає) | `SYSTEM_NOTICES` у `src/v2/scripts/resolveSystemNotice.ts`; запитання до BE — [WS-218](https://webitel.atlassian.net/browse/WS-218) |
 | `contact.type === 'webitel'` = внутрішній користувач | перенесено з v1, не підтверджено | chat-web-sdk (`CONTACT_CENTRE_CONTACT_TYPE`) |
 | Переклади es / kz / pl / ro / uz / vi | чернетки | `src/v2/locale/*` |
-| Статуси `sending` / `failed` | іконки тимчасові, дизайну ще немає (DES-782) | `message-status.vue` |
+| Іконка `sending` | у наборі `@webitel/ui-sdk` немає годинника з дизайну (`clock`), поки стоїть `history` | `message-status.vue` |
+| Іконка файлу, що не відправився | у наборі `@webitel/ui-sdk` немає червоної «заблокованої» іконки файлу з дизайну, поки стоїть `docs` червоним | `message-attachments.vue` |
+| `ChatMessage.failure` | ще не в релізі chat-web-sdk; v2 читає його через `getMessageFailure` | `src/v2/scripts/getMessageFailure.ts` |
+| Переклади failure-текстів es / kz / pl / ro / uz / vi | англійською, доки немає перекладу | `src/v2/locale/*` |

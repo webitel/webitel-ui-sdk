@@ -1,5 +1,5 @@
 // DRAFT: needs native-speaker review (WS-50)
-import type { ChatsV2Locale } from './en';
+import en, { type ChatsV2Locale } from './en';
 
 export default {
 	composer: {
@@ -15,6 +15,9 @@ export default {
 		unsupportedMessage: 'Qoʻllab-quvvatlanmaydigan xabar turi',
 		download: 'Yuklab olish',
 		edited: 'tahrirlangan',
+		// English until translated (WS-145)
+		failure: en.history.failure,
+		retry: en.history.retry,
 	},
 	systemNotice: {
 		started: 'Chat boshlandi: {actor}',

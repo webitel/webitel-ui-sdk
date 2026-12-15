@@ -13,19 +13,20 @@ import { WtIcon } from '@webitel/ui-sdk/components';
 
 import type { ChatMessageStatus } from '../../../types';
 
+/** `sent` shows no icon; `failed` has a meta line of its own (message-failure) */
+type ShownMessageStatus = Exclude<ChatMessageStatus, 'sent' | 'failed'>;
+
 const props = defineProps<{
-	status: ChatMessageStatus;
+	status: ShownMessageStatus;
 }>();
 
 /**
- * `sending` and `failed` have no design yet (DES-782): a clock-like icon and
- * a warning stand in until it lands.
+ * As in DES-782. The design's `clock` is not in the ui-sdk icon set yet;
+ * `history` stands in for it until it is.
  */
-const STATUS_ICONS: Record<ChatMessageStatus, string> = {
+const STATUS_ICONS: Record<ShownMessageStatus, string> = {
 	sending: 'history',
-	failed: 'attention',
-	sent: 'tick',
-	delivered: 'chat-message-status-read',
+	delivered: 'chat-message-status-sent',
 	read: 'chat-message-status-read',
 };
 </script>
@@ -39,9 +40,5 @@ const STATUS_ICONS: Record<ChatMessageStatus, string> = {
 
 .message-status--read {
   --icon-color: var(--info-color);
-}
-
-.message-status--failed {
-  --icon-color: var(--error-color);
 }
 </style>
