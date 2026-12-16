@@ -131,7 +131,8 @@ const isOpenable = computed(() => !props.failed && !isSending.value);
   min-height: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--border-radius);
+  /* the design's media radius, the SM player's (8px) */
+  border-radius: var(--p-player-wrapper-sm-border-radius);
   overflow: hidden;
   background: var(--secondary-color);
   color: inherit;
