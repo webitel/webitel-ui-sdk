@@ -160,6 +160,24 @@ export const tableStoreBody = <Entity extends Identifiable>(
 		parentId: parentId.value,
 	});
 
+	/*
+	 [Claude] A list request may write to the store only while the list it was
+	 sent for is still there. Responses arrive in any order, so one overtaken by
+	 a newer load or by a `$reset` (its parent went away) put rows of the
+	 previous parent into the next one: a queue member communications popup
+	 opened right after another member's showed that other member's numbers.
+
+	 Each load takes a new id, and a reset bumps it too, dropping the loads in
+	 flight. An append takes the id of the load it adds to, without a new one:
+	 appends add to the rows of that load instead of replacing them, so they
+	 must not drop each other, nor the load still in flight they add to.
+
+	 [WTEL-11161](https://webitel.atlassian.net/browse/WTEL-11161),
+	 [WTEL-10907](https://webitel.atlassian.net/browse/WTEL-10907)
+	 */
+	let latestLoadId = 0;
+	const isStaleLoad = (loadId: number) => loadId !== latestLoadId;
+
 	const loadDataList = async ({
 		withLoading = true,
 	}: LoadDataListOptions = {}) => {
@@ -181,6 +199,7 @@ export const tableStoreBody = <Entity extends Identifiable>(
 		});
 
 		const params = getLoadDataParams();
+		const loadId = ++latestLoadId;
 
 		try {
 			const {
@@ -188,6 +207,8 @@ export const tableStoreBody = <Entity extends Identifiable>(
 				next,
 				aggs: responseAggs,
 			} = await apiModule.getList(params);
+
+			if (isStaleLoad(loadId)) return;
 
 			dataList.value = items ?? [];
 			aggs.value = responseAggs;
@@ -205,10 +226,18 @@ export const tableStoreBody = <Entity extends Identifiable>(
 				next,
 			});
 		} catch (err) {
+			/* [Claude] nobody waits for an overtaken request, its failure included */
+			if (isStaleLoad(loadId)) return;
 			error.value = err;
 			throw err;
 		} finally {
-			if (withLoading) {
+			/*
+			 [Claude] the loader belongs to the latest load: an overtaken
+			 request must not hide it, and the current one hides it even if it was
+			 shown by an overtaken one, so a silent (`withLoading: false`) reload
+			 overtaking a loud one does not leave it spinning
+			 */
+			if (!isStaleLoad(loadId)) {
 				isLoading.value = false;
 			}
 		}
@@ -230,6 +259,8 @@ export const tableStoreBody = <Entity extends Identifiable>(
 		updatePage(page.value + 1);
 
 		const params = getLoadDataParams();
+		/* [Claude] the load this append adds to, see `latestLoadId` */
+		const loadId = latestLoadId;
 
 		try {
 			const {
@@ -238,16 +269,21 @@ export const tableStoreBody = <Entity extends Identifiable>(
 				aggs: responseAggs,
 			} = await apiModule.getList(params);
 
+			if (isStaleLoad(loadId)) return;
+
 			dataList.value.push(...(items ?? []));
 			aggs.value = responseAggs;
 			$patchPaginationStore({
 				next,
 			});
 		} catch (err) {
+			if (isStaleLoad(loadId)) return;
 			error.value = err;
 			throw err;
 		} finally {
-			isLoading.value = false;
+			if (!isStaleLoad(loadId)) {
+				isLoading.value = false;
+			}
 		}
 	};
 
@@ -425,6 +461,8 @@ export const tableStoreBody = <Entity extends Identifiable>(
 	 * per app lifetime — and so is `isStoreSetUp`, for the same reason.
 	 */
 	const $reset = () => {
+		/* [Claude] whatever is still in flight belongs to the parent being dropped */
+		latestLoadId += 1;
 		dataList.value = [];
 		selected.value = [];
 		error.value = null;
