@@ -26,7 +26,6 @@ describe('WtToast', () => {
 			},
 		};
 
-		// the stub keeps the raw vnode prop, the way it is handed to PToast
 		wrapper
 			.findComponent({
 				name: 'Toast',

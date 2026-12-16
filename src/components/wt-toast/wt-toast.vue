@@ -44,7 +44,6 @@ const emit = defineEmits<{
 	];
 }>();
 
-// passed explicitly: under @vue/compat an `on-*` attr is a listener and never reaches PToast
 const handleMessageClick = (event: {
 	originalEvent: Event;
 	message: ToastMessageOptions;

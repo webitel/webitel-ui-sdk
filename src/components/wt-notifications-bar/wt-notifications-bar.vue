@@ -39,7 +39,6 @@ function showNotification({ type, text, timeout, onClick }) {
 
 function handleMessageClick({ originalEvent, message }) {
 	if (!message.onClick) return;
-	// the close button sits inside the message, so its click bubbles up here too
 	if (originalEvent?.target?.closest?.('.p-toast-close-button')) return;
 
 	toast.remove(message);
