@@ -2,6 +2,7 @@ import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
+import { WfmAbsenceType } from '@webitel/api-services/gen/models/wfmAbsenceType';
 import { WfmWorkingScheduleState } from '@webitel/api-services/gen/models/wfmWorkingScheduleState';
 import {
 	AgentStatus,
@@ -247,6 +248,11 @@ export default {
 			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Очікує',
 			[WfmWorkingScheduleState.WorkingScheduleStateActive]: 'Активний',
 			[WfmWorkingScheduleState.WorkingScheduleStateArchived]: 'Архівний',
+		},
+		absenceType: {
+			[WfmAbsenceType.AbsenceTypeVacation]: 'Відпустка',
+			[WfmAbsenceType.AbsenceTypeSickday]: 'Лікарняний',
+			[WfmAbsenceType.AbsenceTypeDayoff]: 'Вихідний',
 		},
 		stopCause: {
 			stopCause: 'Причина припинення',

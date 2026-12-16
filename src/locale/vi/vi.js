@@ -2,6 +2,7 @@ import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
+import { WfmAbsenceType } from '@webitel/api-services/gen/models/wfmAbsenceType';
 import { WfmWorkingScheduleState } from '@webitel/api-services/gen/models/wfmWorkingScheduleState';
 import {
 	AgentStatus,
@@ -252,6 +253,11 @@ export default {
 			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Đang chờ',
 			[WfmWorkingScheduleState.WorkingScheduleStateActive]: 'Đang hoạt động',
 			[WfmWorkingScheduleState.WorkingScheduleStateArchived]: 'Đã lưu trữ',
+		},
+		absenceType: {
+			[WfmAbsenceType.AbsenceTypeVacation]: 'Nghỉ phép',
+			[WfmAbsenceType.AbsenceTypeSickday]: 'Nghỉ ốm',
+			[WfmAbsenceType.AbsenceTypeDayoff]: 'Ngày nghỉ',
 		},
 		stopCause: {
 			stopCause: 'Nguyên nhân kết thúc',
