@@ -320,11 +320,7 @@ describe('tableStoreBody', () => {
 	});
 
 	/*
-	 [Claude] Responses arrive in any order. One that was overtaken wrote the
-	 previous parent's rows into the next one: a queue member communications
-	 popup opened right after another member's showed the other member's numbers.
-
-	 [WTEL-11161](https://webitel.atlassian.net/browse/WTEL-11161),
+	 [Claude] [WTEL-11161](https://webitel.atlassian.net/browse/WTEL-11161),
 	 [WTEL-10907](https://webitel.atlassian.net/browse/WTEL-10907)
 	 */
 	describe('a stale response', () => {

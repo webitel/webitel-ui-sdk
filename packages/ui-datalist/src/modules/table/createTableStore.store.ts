@@ -161,16 +161,8 @@ export const tableStoreBody = <Entity extends Identifiable>(
 	});
 
 	/*
-	 [Claude] A list request may write to the store only while the list it was
-	 sent for is still there. Responses arrive in any order, so one overtaken by
-	 a newer load or by a `$reset` (its parent went away) put rows of the
-	 previous parent into the next one: a queue member communications popup
-	 opened right after another member's showed that other member's numbers.
-
-	 Each load takes a new id, and a reset bumps it too, dropping the loads in
-	 flight. An append takes the id of the load it adds to, without a new one:
-	 appends add to the rows of that load instead of replacing them, so they
-	 must not drop each other, nor the load still in flight they add to.
+	 [Claude] a response overtaken by a newer load or a `$reset` is dropped.
+	 an append reuses the id of the load it adds to, so it drops neither.
 
 	 [WTEL-11161](https://webitel.atlassian.net/browse/WTEL-11161),
 	 [WTEL-10907](https://webitel.atlassian.net/browse/WTEL-10907)
@@ -231,12 +223,7 @@ export const tableStoreBody = <Entity extends Identifiable>(
 			error.value = err;
 			throw err;
 		} finally {
-			/*
-			 [Claude] the loader belongs to the latest load: an overtaken
-			 request must not hide it, and the current one hides it even if it was
-			 shown by an overtaken one, so a silent (`withLoading: false`) reload
-			 overtaking a loud one does not leave it spinning
-			 */
+			/* [Claude] only the latest load hides the loader */
 			if (!isStaleLoad(loadId)) {
 				isLoading.value = false;
 			}
