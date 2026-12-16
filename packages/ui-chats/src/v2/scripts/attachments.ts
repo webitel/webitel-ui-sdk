@@ -4,6 +4,7 @@ import {
 	toSafeAttachmentUrl,
 } from '../../shared/scripts/isSafeAttachmentUrl';
 import type { ChatDocument, ChatImage, ChatMessage } from '../types';
+import { isUndrawableImage } from './fileTypes';
 
 export interface ChatFileCard {
 	key: string;
@@ -47,9 +48,6 @@ interface AttachmentEntry {
 	isImage: boolean;
 }
 
-/** Most browsers cannot draw HEIC / HEIF; those go out as file cards. */
-const UNDRAWABLE_IMAGE_MIME = /hei[cf]/i;
-
 const toEntries = (message: ChatMessage): AttachmentEntry[] => [
 	...(message.images ?? []).map((image, index) => ({
 		key: image.id ?? `${message.id}-image-${index}`,
@@ -65,7 +63,10 @@ const toEntries = (message: ChatMessage): AttachmentEntry[] => [
 
 /** an image the browser can draw, whatever its URL */
 const isDrawable = ({ attachment, isImage }: AttachmentEntry): boolean =>
-	isImage && !UNDRAWABLE_IMAGE_MIME.test(attachment.mime ?? '');
+	isImage &&
+	!isUndrawableImage({
+		mime: attachment.mime,
+	});
 
 const toImageCell = ({ key, attachment }: AttachmentEntry): ChatImageCell => ({
 	key,

@@ -1,3 +1,10 @@
+/** Most browsers cannot draw HEIC / HEIF; those go out as file cards. */
+const UNDRAWABLE_IMAGE_MIME = /hei[cf]/i;
+
+/** An image MIME the browser cannot draw; such an image is a file card. */
+export const isUndrawableImage = ({ mime }: { mime?: string }): boolean =>
+	UNDRAWABLE_IMAGE_MIME.test(mime ?? '');
+
 // AC_30.01.04 groups file icons as documents, archives/tables and the rest.
 // TODO(WS-143): the design's per-extension icons are not in ui-sdk yet (TECH_DEBT.md)
 const DOCUMENT_EXTENSIONS = new Set([

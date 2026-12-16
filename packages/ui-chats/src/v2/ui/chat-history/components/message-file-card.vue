@@ -70,7 +70,7 @@ import { computed } from 'vue';
 import { toSafeAttachmentUrl } from '../../../../shared/scripts/isSafeAttachmentUrl';
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import type { ChatFileCard } from '../../../scripts/attachments';
-import { getFileExtension, getFileIconName } from '../../../scripts/fileIcons';
+import { getFileExtension, getFileIconName } from '../../../scripts/fileTypes';
 
 const props = defineProps<{
 	file: ChatFileCard;

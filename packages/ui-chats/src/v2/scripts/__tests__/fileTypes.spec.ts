@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { getFileExtension, getFileIconName } from '../fileIcons';
+import {
+	getFileExtension,
+	getFileIconName,
+	isUndrawableImage,
+} from '../fileTypes';
 
 describe('getFileIconName', () => {
 	it.each([
@@ -81,5 +85,26 @@ describe('getFileIconName — no extension', () => {
 				mime: 'text/csv',
 			}),
 		).toBe('table');
+	});
+});
+
+describe('isUndrawableImage', () => {
+	it('flags HEIC and HEIF only', () => {
+		expect(
+			isUndrawableImage({
+				mime: 'image/heic',
+			}),
+		).toBe(true);
+		expect(
+			isUndrawableImage({
+				mime: 'image/HEIF',
+			}),
+		).toBe(true);
+		expect(
+			isUndrawableImage({
+				mime: 'image/png',
+			}),
+		).toBe(false);
+		expect(isUndrawableImage({})).toBe(false);
 	});
 });
