@@ -27,7 +27,12 @@ import ExampleLayout from './examples/example-layout.vue';
 | `defaultWidth` | `number`             | `undefined` | Початкова ширина в px. Без неї — fluid          |
 | `resizable`    | `boolean`            | `false`     | Дозволяє змінювати ширину перетягуванням межі   |
 | `resizeEdge`   | `'start' \| 'end'`   | `'end'`     | Межа з ручкою; сусід з цього боку компенсує     |
-| `density`         | `ComponentDensity`   | `'default'` | Режим відступів і радіуса кутів                 |
+| `density`         | `ComponentDensity`   | від `wt-page`, інакше `'default'` | Режим відступів і радіуса кутів |
+
+Успадкування `density`: компонент бере власний проп, інакше — `density` найближчого
+батька (`wt-page` → `wt-layout` → `wt-content-wrapper`), інакше — `default`.
+Достатньо задати `density` один раз на `wt-page`; `wt-layout` чи `wt-content-wrapper`
+можуть перевизначити його для себе та своїх дочірніх елементів.
 
 Режими `density` (`ComponentDensity`):
 
