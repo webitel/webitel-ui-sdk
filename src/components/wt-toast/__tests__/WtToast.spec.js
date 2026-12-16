@@ -16,4 +16,27 @@ describe('WtToast', () => {
 		});
 		expect(wrapper.attributes('position')).toBe('bottom-right');
 	});
+
+	it('passes message clicks from PToast on as message-click', () => {
+		const wrapper = shallowMount(WtToast);
+		const event = {
+			originalEvent: new Event('click'),
+			message: {
+				id: 1,
+			},
+		};
+
+		// the stub keeps the raw vnode prop, the way it is handed to PToast
+		wrapper
+			.findComponent({
+				name: 'Toast',
+			})
+			.vm.$.vnode.props['on-click'](event);
+
+		expect(wrapper.emitted('message-click')).toEqual([
+			[
+				event,
+			],
+		]);
+	});
 });
