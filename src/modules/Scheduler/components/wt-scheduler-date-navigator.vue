@@ -56,10 +56,14 @@ const label = computed(() =>
 );
 
 const isPrevDisabled = computed(
-	() => formatDate(start.value) <= formatTimestamp(props.schedule.startDateAt),
+	() =>
+		!!props.schedule.startDateAt &&
+		formatDate(start.value) <= formatTimestamp(props.schedule.startDateAt),
 );
 const isNextDisabled = computed(
-	() => formatDate(end.value) >= formatTimestamp(props.schedule.endDateAt),
+	() =>
+		!!props.schedule.endDateAt &&
+		formatDate(end.value) >= formatTimestamp(props.schedule.endDateAt),
 );
 
 const goToPrev = () => {
