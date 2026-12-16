@@ -2,6 +2,7 @@ import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
+import { WfmWorkingScheduleState } from '@webitel/api-services/gen/models/wfmWorkingScheduleState';
 import {
 	AgentStatus,
 	CallDirection,
@@ -21,6 +22,7 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
+import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -239,6 +241,13 @@ export default {
 			[EngineTriggerJobState.Active]: 'Активний',
 			[EngineTriggerJobState.Done]: 'Завершенный',
 			[EngineTriggerJobState.Error]: 'Ошибка',
+		},
+		resource: 'Ресурс | Ресурсы',
+		workingScheduleState: {
+			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Черновик',
+			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Ожидает',
+			[WfmWorkingScheduleState.WorkingScheduleStateActive]: 'Активный',
+			[WfmWorkingScheduleState.WorkingScheduleStateArchived]: 'Архивный',
 		},
 		stopCause: {
 			stopCause: 'Причина прекращения',
@@ -581,6 +590,13 @@ export default {
 			lastHour: 'Последний час',
 			lastDay: 'Последний день',
 		},
+		scheduler: {
+			view: {
+				[SchedulerView.Day]: 'День',
+				[SchedulerView.Week]: 'Неделя',
+				[SchedulerView.Month]: 'Месяц',
+			},
+		},
 		pagination: {
 			sizeText: 'Записей на странице:',
 			prev: 'Назад',
@@ -848,6 +864,9 @@ export default {
 			},
 			triggerJobState: ({ linked }) => {
 				return linked('objects.callReportingResult.result');
+			},
+			workingScheduleState: ({ linked }) => {
+				return linked('reusable.status');
 			},
 			stopCause: ({ linked }) => {
 				return linked('objects.stopCause.stopCause');

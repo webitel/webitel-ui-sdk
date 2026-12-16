@@ -2,6 +2,7 @@ import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
+import { WfmWorkingScheduleState } from '@webitel/api-services/gen/models/wfmWorkingScheduleState';
 import {
 	AgentStatus,
 	CallDirection,
@@ -21,6 +22,7 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
+import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -238,6 +240,13 @@ export default {
 			[EngineTriggerJobState.Active]: 'Activo',
 			[EngineTriggerJobState.Done]: 'Hecho',
 			[EngineTriggerJobState.Error]: 'Error',
+		},
+		resource: 'Recurso | Recursos',
+		workingScheduleState: {
+			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Borrador',
+			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Pendiente',
+			[WfmWorkingScheduleState.WorkingScheduleStateActive]: 'Activo',
+			[WfmWorkingScheduleState.WorkingScheduleStateArchived]: 'Archivado',
 		},
 		stopCause: {
 			stopCause: 'Causa de finalización',
@@ -582,6 +591,13 @@ export default {
 			lastHour: 'Última hora',
 			lastDay: 'Último día',
 		},
+		scheduler: {
+			view: {
+				[SchedulerView.Day]: 'Día',
+				[SchedulerView.Week]: 'Semana',
+				[SchedulerView.Month]: 'Mes',
+			},
+		},
 		pagination: {
 			sizeText: 'Filas por página:',
 			prev: 'Anterior',
@@ -853,6 +869,9 @@ export default {
 			},
 			triggerJobState: ({ linked }) => {
 				return linked('objects.callReportingResult.result');
+			},
+			workingScheduleState: ({ linked }) => {
+				return linked('reusable.status');
 			},
 			stopCause: ({ linked }) => {
 				return linked('objects.stopCause.stopCause');

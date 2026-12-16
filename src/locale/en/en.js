@@ -2,6 +2,7 @@ import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
+import { WfmWorkingScheduleState } from '@webitel/api-services/gen/models/wfmWorkingScheduleState';
 import deepmerge from 'deepmerge';
 import {
 	AgentStatus,
@@ -22,6 +23,7 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
+import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 import notTranslatable from './notTranslatable.en';
@@ -247,6 +249,13 @@ export default deepmerge(
 				[EngineTriggerJobState.Active]: 'Active',
 				[EngineTriggerJobState.Done]: 'Done',
 				[EngineTriggerJobState.Error]: 'Error',
+			},
+			resource: 'Resource | Resources',
+			workingScheduleState: {
+				[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Draft',
+				[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Pending',
+				[WfmWorkingScheduleState.WorkingScheduleStateActive]: 'Active',
+				[WfmWorkingScheduleState.WorkingScheduleStateArchived]: 'Archived',
 			},
 			stopCause: {
 				stopCause: 'End cause',
@@ -591,6 +600,13 @@ export default deepmerge(
 				lastHour: 'Last hour',
 				lastDay: 'Last day',
 			},
+			scheduler: {
+				view: {
+					[SchedulerView.Day]: 'Day',
+					[SchedulerView.Week]: 'Week',
+					[SchedulerView.Month]: 'Month',
+				},
+			},
 			pagination: {
 				sizeText: 'Rows per page:',
 				prev: 'Previous',
@@ -862,6 +878,9 @@ export default deepmerge(
 				},
 				triggerJobState: ({ linked }) => {
 					return linked('objects.callReportingResult.result');
+				},
+				workingScheduleState: ({ linked }) => {
+					return linked('reusable.status');
 				},
 				stopCause: ({ linked }) => {
 					return linked('objects.stopCause.stopCause');

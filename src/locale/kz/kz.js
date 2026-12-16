@@ -2,6 +2,7 @@ import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
+import { WfmWorkingScheduleState } from '@webitel/api-services/gen/models/wfmWorkingScheduleState';
 import {
 	AgentStatus,
 	CallDirection,
@@ -21,6 +22,7 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
+import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -243,6 +245,13 @@ export default {
 			[EngineTriggerJobState.Active]: 'Активті',
 			[EngineTriggerJobState.Done]: 'Аяқталды',
 			[EngineTriggerJobState.Error]: 'Ақау',
+		},
+		resource: 'Ресурс | Ресурстар',
+		workingScheduleState: {
+			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Жоба',
+			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Күтуде',
+			[WfmWorkingScheduleState.WorkingScheduleStateActive]: 'Белсенді',
+			[WfmWorkingScheduleState.WorkingScheduleStateArchived]: 'Мұрағатталған',
 		},
 		stopCause: {
 			stopCause: 'Аяқталу себебі',
@@ -584,6 +593,13 @@ export default {
 			lastHour: 'Соңғы сағат',
 			lastDay: 'Соңғы күн',
 		},
+		scheduler: {
+			view: {
+				[SchedulerView.Day]: 'Күн',
+				[SchedulerView.Week]: 'Апта',
+				[SchedulerView.Month]: 'Ай',
+			},
+		},
 		pagination: {
 			sizeText: 'Бетке жолдар:',
 			prev: 'Алдыңғы',
@@ -856,6 +872,9 @@ export default {
 			},
 			triggerJobState: ({ linked }) => {
 				return linked('objects.callReportingResult.result');
+			},
+			workingScheduleState: ({ linked }) => {
+				return linked('reusable.status');
 			},
 			stopCause: ({ linked }) => {
 				return linked('objects.stopCause.stopCause');
