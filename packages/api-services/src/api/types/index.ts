@@ -1,1 +1,1 @@
-export type { ApiModule, Id } from './ApiModule';
+export type { ApiModule, ApiRequestOptions, Id } from './ApiModule';

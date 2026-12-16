@@ -1,7 +1,15 @@
 export type Id = number | string;
 
+/* [Claude] request-level options, kept apart from params so they never reach the query string */
+export interface ApiRequestOptions {
+	signal?: AbortSignal;
+}
+
 export interface ApiModule<Entity> {
-	getList?: (params?: unknown) => Promise<{
+	getList?: (
+		params?: unknown,
+		options?: ApiRequestOptions,
+	) => Promise<{
 		items?: Entity[];
 		next?: boolean;
 		aggs?: unknown;

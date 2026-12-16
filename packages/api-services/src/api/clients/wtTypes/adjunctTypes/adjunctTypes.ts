@@ -12,6 +12,7 @@ import {
 	snakeToCamel,
 	starToSearch,
 } from '../../../transformers';
+import type { ApiRequestOptions } from '../../../types';
 import type {
 	AddItemParams,
 	ApiId,
@@ -40,9 +41,10 @@ const itemResponseHandler = (item: ApiParams) => ({
 
 const getAdjunctTypesList = async (
 	params: ApiParams,
+	/* [Claude] typed to accept the table store's options (crm custom lookups), the signal is not used yet */
 	{
 		silent = false,
-	}: {
+	}: ApiRequestOptions & {
 		silent?: boolean;
 	} = {},
 ) => {

@@ -1,4 +1,4 @@
-import { AxiosError } from 'axios';
+import { AxiosError, isCancel } from 'axios';
 import type { Composer } from 'vue-i18n';
 
 import { config as apiServicesConfig } from '../../../config/config';
@@ -51,6 +51,9 @@ function notifyTransformer(notificationObject: unknown): unknown {
 		};
 	}
 	if (notificationObject instanceof Error) {
+		/* [Claude] an aborted request was dropped on purpose, nobody waits for it (WTEL-11161) */
+		if (isCancel(notificationObject)) return notificationObject;
+
 		const { response } = notificationObject as AxiosError<{
 			translation?: string;
 			detail?: string;
