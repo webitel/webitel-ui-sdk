@@ -34,11 +34,11 @@
 <script setup lang="ts">
 import { SchedulerView } from '../enums/SchedulerView';
 import type { SchedulerProps } from '../types/Scheduler';
+import WtSchedulerDateNavigator from './navigation/wt-scheduler-date-navigator.vue';
+import WtSchedulerViewSwitcher from './navigation/wt-scheduler-view-switcher.vue';
 import WtSchedulerDayView from './views/day/wt-scheduler-day-view.vue';
 import WtSchedulerMonthView from './views/month/wt-scheduler-month-view.vue';
 import WtSchedulerWeekView from './views/week/wt-scheduler-week-view.vue';
-import WtSchedulerDateNavigator from './wt-scheduler-date-navigator.vue';
-import WtSchedulerViewSwitcher from './wt-scheduler-view-switcher.vue';
 
 withDefaults(defineProps<SchedulerProps>(), {
 	views: () => Object.values(SchedulerView),
