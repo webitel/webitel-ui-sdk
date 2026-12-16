@@ -13,6 +13,7 @@ export default {
 		deletedMessage: 'Mesaj șters',
 		unsupportedMessage: 'Tip de mesaj neacceptat',
 		download: 'Descarcă',
+		openImage: 'Deschide imaginea',
 		edited: 'editat',
 		failure: {
 			file_too_large: 'Fișierul depășește limita canalului',

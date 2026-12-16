@@ -195,6 +195,11 @@ const canRetry = computed(
   --chat-message-bubble-background: var(--wt-ws-chat-window-colors-message-item-chat-message-client-background);
 }
 
+/* images and players set the bubble's width; the text wraps under them */
+.chat-message__bubble:has(.message-attachments--media) {
+  max-width: min(70%, calc(256px + 2 * var(--wt-ws-chat-window-sizes-message-item-chat-message-padding-x)));
+}
+
 /* the corner next to the avatar is square and carries an 8px tail, as in DES-730 */
 .chat-message:not(.chat-message--outgoing) .chat-message__bubble {
   margin-left: var(--chat-message-tail-size);

@@ -13,6 +13,7 @@ export default {
 		deletedMessage: 'Хабарлама жойылды',
 		unsupportedMessage: 'Қолдау көрсетілмейтін хабарлама түрі',
 		download: 'Жүктеп алу',
+		openImage: 'Суретті ашу',
 		edited: 'өзгертілді',
 		failure: {
 			file_too_large: 'Файл арна шегінен асады',

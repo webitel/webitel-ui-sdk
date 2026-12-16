@@ -585,11 +585,11 @@ describe('ChatHistory', () => {
 					],
 				},
 			});
-			expect(
-				wrapper.findAll('.message-attachments__image--unsent'),
-			).toHaveLength(2);
+			expect(wrapper.findAll('.message-image-grid__cell--unsent')).toHaveLength(
+				2,
+			);
 			expect(wrapper.find('.message-attachments img').exists()).toBe(false);
-			expect(wrapper.find('button.message-attachments__image').exists()).toBe(
+			expect(wrapper.find('button.message-image-grid__cell').exists()).toBe(
 				false,
 			);
 		});
@@ -611,18 +611,40 @@ describe('ChatHistory', () => {
 					},
 				},
 			});
-			const file = wrapper.find('.message-attachments__file--unsent');
-			expect(file.find('.message-attachments__file-name').text()).toBe(
-				'report.pdf',
-			);
-			expect(file.find('.message-attachments__file-error').text()).toBe(
+			const file = wrapper.find('.message-file-card--unsent');
+			expect(file.find('.message-file-card__name').text()).toBe('report.pdf');
+			expect(file.find('.message-file-card__error').text()).toBe(
 				'File exceeds channel limit',
 			);
-			expect(wrapper.find('a.message-attachments__file').exists()).toBe(false);
-			expect(wrapper.find('.message-attachments__file-size').exists()).toBe(
-				false,
-			);
+			expect(wrapper.find('a.message-file-card').exists()).toBe(false);
+			expect(wrapper.find('.message-file-card__meta').exists()).toBe(false);
 		});
+	});
+
+	it('text renders under the attachments', () => {
+		const wrapper = setup({
+			messages: [
+				message({
+					body: 'see the photo',
+					images: [
+						{
+							id: 'i1',
+							url: 'https://x/1.png',
+						},
+					],
+				}),
+			],
+		});
+		const bubble = wrapper.find('.chat-message__bubble').element;
+		const grid = bubble.querySelector('[data-test="chat-image-grid"]');
+		const text = bubble.querySelector('.message-text');
+
+		expect(grid).not.toBeNull();
+		expect(text?.textContent).toContain('see the photo');
+		expect(
+			// biome-ignore lint/style/noNonNullAssertion: asserted just above
+			grid!.compareDocumentPosition(text!) & Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBeTruthy();
 	});
 
 	it('shows a tombstone for deleted messages', () => {
@@ -672,7 +694,7 @@ describe('ChatHistory', () => {
 		// the gallery carries its own hidden confirm popup; keep it out of the page until needed
 		expect(wrapper.find('.galleria-stub').exists()).toBe(false);
 
-		await wrapper.find('.message-attachments__image').trigger('click');
+		await wrapper.find('.message-image-grid__cell').trigger('click');
 		expect(wrapper.find('.galleria-stub').exists()).toBe(true);
 	});
 
@@ -692,7 +714,7 @@ describe('ChatHistory', () => {
 			],
 		});
 
-		await wrapper.find('.message-attachments__image').trigger('click');
+		await wrapper.find('.message-image-grid__cell').trigger('click');
 		wrapper
 			.findComponent({
 				name: 'WtGalleria',
