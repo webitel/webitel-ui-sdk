@@ -2,7 +2,6 @@ import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
-import { WfmWorkingScheduleState } from '@webitel/api-services/gen/models/wfmWorkingScheduleState';
 import {
 	AgentStatus,
 	CallDirection,
@@ -22,7 +21,6 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
-import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -245,13 +243,6 @@ export default {
 			[EngineTriggerJobState.Active]: 'Aktiv',
 			[EngineTriggerJobState.Done]: 'Bajarildi',
 			[EngineTriggerJobState.Error]: 'Xato',
-		},
-		resource: 'Resurs | Resurslar',
-		workingScheduleState: {
-			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Qoralama',
-			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Kutilmoqda',
-			[WfmWorkingScheduleState.WorkingScheduleStateActive]: 'Faol',
-			[WfmWorkingScheduleState.WorkingScheduleStateArchived]: 'Arxivlangan',
 		},
 		stopCause: {
 			stopCause: 'Tugatish sababi',
@@ -599,13 +590,6 @@ export default {
 			lastHour: 'Oxirgi soat',
 			lastDay: 'Oxirgi kun',
 		},
-		scheduler: {
-			view: {
-				[SchedulerView.Day]: 'Kun',
-				[SchedulerView.Week]: 'Hafta',
-				[SchedulerView.Month]: 'Oy',
-			},
-		},
 		pagination: {
 			sizeText: 'Sahifadagi qatorlar soni:',
 			prev: 'Oldingi',
@@ -876,9 +860,6 @@ export default {
 			},
 			triggerJobState: ({ linked }) => {
 				return linked('objects.callReportingResult.result');
-			},
-			workingScheduleState: ({ linked }) => {
-				return linked('reusable.status');
 			},
 			stopCause: ({ linked }) => {
 				return linked('objects.stopCause.stopCause');

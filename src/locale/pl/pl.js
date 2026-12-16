@@ -2,7 +2,6 @@ import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
-import { WfmWorkingScheduleState } from '@webitel/api-services/gen/models/wfmWorkingScheduleState';
 import {
 	AgentStatus,
 	CallDirection,
@@ -22,7 +21,6 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
-import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -245,13 +243,6 @@ export default {
 			[EngineTriggerJobState.Active]: 'Aktywny',
 			[EngineTriggerJobState.Done]: 'Wykonane',
 			[EngineTriggerJobState.Error]: 'Błąd',
-		},
-		resource: 'Zasób | Zasoby',
-		workingScheduleState: {
-			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Wersja robocza',
-			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Oczekujący',
-			[WfmWorkingScheduleState.WorkingScheduleStateActive]: 'Aktywny',
-			[WfmWorkingScheduleState.WorkingScheduleStateArchived]: 'Zarchiwizowany',
 		},
 		stopCause: {
 			stopCause: 'Przyczyna zakończenia',
@@ -593,13 +584,6 @@ export default {
 			lastHour: 'Ostatnia godzina',
 			lastDay: 'Ostatni dzień',
 		},
-		scheduler: {
-			view: {
-				[SchedulerView.Day]: 'Dzień',
-				[SchedulerView.Week]: 'Tydzień',
-				[SchedulerView.Month]: 'Miesiąc',
-			},
-		},
 		pagination: {
 			sizeText: 'Wierszy na stronę:',
 			prev: 'Poprzednia',
@@ -870,9 +854,6 @@ export default {
 			},
 			triggerJobState: ({ linked }) => {
 				return linked('objects.callReportingResult.result');
-			},
-			workingScheduleState: ({ linked }) => {
-				return linked('reusable.status');
 			},
 			stopCause: ({ linked }) => {
 				return linked('objects.stopCause.stopCause');

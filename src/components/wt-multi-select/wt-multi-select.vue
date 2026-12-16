@@ -132,7 +132,7 @@
 </template>
 
 <script setup lang="ts">
-import type { RegleFieldValidation } from '@webitel/api-services/validations';
+import type { SuperCompatibleRegleFieldStatus } from '@regle/core';
 import type { SelectProps } from 'primevue';
 import { computed, ref, toRefs, useSlots, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -195,7 +195,7 @@ interface Props extends Omit<SelectProps, 'options'> {
 	chipsView?: boolean;
 	labelProps?: object;
 	v?: VuelidateFieldLike;
-	regleValidation?: RegleFieldValidation;
+	regleValidation?: SuperCompatibleRegleFieldStatus;
 	customValidators?: CompatCustomValidator[];
 }
 
