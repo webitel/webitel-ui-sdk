@@ -22,6 +22,7 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
+import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -245,6 +246,7 @@ export default {
 			[EngineTriggerJobState.Done]: 'Bajarildi',
 			[EngineTriggerJobState.Error]: 'Xato',
 		},
+		resource: 'Resurs | Resurslar',
 		workingScheduleState: {
 			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Qoralama',
 			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Kutilmoqda',
@@ -596,6 +598,13 @@ export default {
 		datetimepicker: {
 			lastHour: 'Oxirgi soat',
 			lastDay: 'Oxirgi kun',
+		},
+		scheduler: {
+			view: {
+				[SchedulerView.Day]: 'Kun',
+				[SchedulerView.Week]: 'Hafta',
+				[SchedulerView.Month]: 'Oy',
+			},
 		},
 		pagination: {
 			sizeText: 'Sahifadagi qatorlar soni:',

@@ -22,6 +22,7 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
+import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -245,6 +246,7 @@ export default {
 			[EngineTriggerJobState.Done]: 'Finalizat',
 			[EngineTriggerJobState.Error]: 'Eroare',
 		},
+		resource: 'Resursă | Resurse',
 		workingScheduleState: {
 			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Ciornă',
 			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'În așteptare',
@@ -595,6 +597,13 @@ export default {
 		datetimepicker: {
 			lastHour: 'Ultima oră',
 			lastDay: 'Ultima zi',
+		},
+		scheduler: {
+			view: {
+				[SchedulerView.Day]: 'Zi',
+				[SchedulerView.Week]: 'Săptămână',
+				[SchedulerView.Month]: 'Lună',
+			},
 		},
 		pagination: {
 			sizeText: 'Rânduri pe pagină:',

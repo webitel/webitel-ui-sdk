@@ -22,6 +22,7 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
+import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -240,6 +241,7 @@ export default {
 			[EngineTriggerJobState.Done]: 'Hecho',
 			[EngineTriggerJobState.Error]: 'Error',
 		},
+		resource: 'Recurso | Recursos',
 		workingScheduleState: {
 			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Borrador',
 			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Pendiente',
@@ -588,6 +590,13 @@ export default {
 		datetimepicker: {
 			lastHour: 'Última hora',
 			lastDay: 'Último día',
+		},
+		scheduler: {
+			view: {
+				[SchedulerView.Day]: 'Día',
+				[SchedulerView.Week]: 'Semana',
+				[SchedulerView.Month]: 'Mes',
+			},
 		},
 		pagination: {
 			sizeText: 'Filas por página:',

@@ -23,6 +23,7 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
+import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 import notTranslatable from './notTranslatable.en';
@@ -249,6 +250,7 @@ export default deepmerge(
 				[EngineTriggerJobState.Done]: 'Done',
 				[EngineTriggerJobState.Error]: 'Error',
 			},
+			resource: 'Resource | Resources',
 			workingScheduleState: {
 				[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Draft',
 				[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Pending',
@@ -597,6 +599,13 @@ export default deepmerge(
 			datetimepicker: {
 				lastHour: 'Last hour',
 				lastDay: 'Last day',
+			},
+			scheduler: {
+				view: {
+					[SchedulerView.Day]: 'Day',
+					[SchedulerView.Week]: 'Week',
+					[SchedulerView.Month]: 'Month',
+				},
 			},
 			pagination: {
 				sizeText: 'Rows per page:',

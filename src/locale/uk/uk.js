@@ -22,6 +22,7 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
+import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -240,6 +241,7 @@ export default {
 			[EngineTriggerJobState.Done]: 'Завершений',
 			[EngineTriggerJobState.Error]: 'Помилка',
 		},
+		resource: 'Ресурс | Ресурси',
 		workingScheduleState: {
 			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Чернетка',
 			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Очікує',
@@ -584,6 +586,13 @@ export default {
 		datetimepicker: {
 			lastHour: 'Остання година',
 			lastDay: 'Останній день',
+		},
+		scheduler: {
+			view: {
+				[SchedulerView.Day]: 'День',
+				[SchedulerView.Week]: 'Тиждень',
+				[SchedulerView.Month]: 'Місяць',
+			},
 		},
 		pagination: {
 			sizeText: 'Записів на сторінці:',

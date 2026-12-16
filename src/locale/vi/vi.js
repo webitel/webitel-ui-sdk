@@ -22,6 +22,7 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
+import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -245,6 +246,7 @@ export default {
 			[EngineTriggerJobState.Done]: 'Hoàn thành',
 			[EngineTriggerJobState.Error]: 'Lỗi',
 		},
+		resource: 'Tài nguyên | Tài nguyên',
 		workingScheduleState: {
 			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Bản nháp',
 			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Đang chờ',
@@ -591,6 +593,13 @@ export default {
 		datetimepicker: {
 			lastHour: 'Giờ trước',
 			lastDay: 'Ngày trước',
+		},
+		scheduler: {
+			view: {
+				[SchedulerView.Day]: 'Ngày',
+				[SchedulerView.Week]: 'Tuần',
+				[SchedulerView.Month]: 'Tháng',
+			},
 		},
 		pagination: {
 			sizeText: 'Số dòng mỗi trang:',
