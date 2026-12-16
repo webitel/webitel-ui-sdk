@@ -1,5 +1,7 @@
 :root {
 	--wt-layout-background-color: var(--p-surface-0);
+	--wt-layout-border-width: 1px;
+	--wt-layout-border-color: var(--p-content-border-color);
 
 	--wt-layout-compact-border-radius: var(--p-border-radius-none);
 	--wt-layout-compact-padding: var(--spacing-3xs);

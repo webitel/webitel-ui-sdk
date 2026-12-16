@@ -176,6 +176,7 @@ onBeforeUnmount(() => stopResize?.());
   flex: 1 1 0;
   flex-direction: column;
   box-sizing: border-box;
+  border-left: var(--wt-layout-border-width) solid var(--wt-layout-border-color);
   background: var(--wt-layout-background-color);
   min-width: var(--wt-layout-min-width);
   min-height: 0;
