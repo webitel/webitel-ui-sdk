@@ -123,6 +123,11 @@ function focus() {
 	textarea()?.focus();
 }
 
+function isFocused(): boolean {
+	const el = textarea();
+	return Boolean(el) && document.activeElement === el;
+}
+
 function insertText(text: string) {
 	const el = textarea();
 	if (!el || el.disabled) {
@@ -183,6 +188,7 @@ const slotProps = computed<ChatComposerSlotProps>(() => ({
 
 defineExpose({
 	focus,
+	isFocused,
 	insertText,
 	clear,
 });

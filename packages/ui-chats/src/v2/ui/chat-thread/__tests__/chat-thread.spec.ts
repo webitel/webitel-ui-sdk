@@ -133,6 +133,29 @@ describe('ChatThread', () => {
 		expect(wrapper.find('.chat-composer').exists()).toBe(false);
 	});
 
+	it('puts the focus in the composer field on focus()', () => {
+		const wrapper = setup();
+		wrapper.vm.focus();
+		expect(document.activeElement).toBe(wrapper.find('textarea').element);
+	});
+
+	it('tells whether the focus is in the composer field with isFocused()', () => {
+		const wrapper = setup();
+		expect(wrapper.vm.isFocused()).toBe(false);
+		(wrapper.find('textarea').element as HTMLTextAreaElement).focus();
+		expect(wrapper.vm.isFocused()).toBe(true);
+		(wrapper.find('textarea').element as HTMLTextAreaElement).blur();
+		expect(wrapper.vm.isFocused()).toBe(false);
+	});
+
+	it('does nothing on focus() and is not focused without a composer', () => {
+		const wrapper = setup({
+			mode: ChatThreadMode.Readonly,
+		});
+		expect(() => wrapper.vm.focus()).not.toThrow();
+		expect(wrapper.vm.isFocused()).toBe(false);
+	});
+
 	it('forwards the actions slot to the composer', () => {
 		const wrapper = mountWithChats(ChatThread, {
 			props: {
