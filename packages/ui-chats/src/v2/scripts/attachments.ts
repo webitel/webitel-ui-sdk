@@ -14,11 +14,15 @@ export interface ChatFileCard {
 	url?: string;
 }
 
+export interface ChatImageCell {
+	key: string;
+	image: ChatImage;
+	/** `image/gif`: the cell carries a "GIF" chip */
+	isGif: boolean;
+}
+
 export interface ClassifiedAttachments {
-	images: Array<{
-		key: string;
-		image: ChatImage;
-	}>;
+	images: ChatImageCell[];
 	media: Array<{
 		key: string;
 		document: ChatDocument;
@@ -51,6 +55,168 @@ export const isRenderableImage = (image: ChatImage): boolean =>
 	isSafeAttachmentUrl(image.url) &&
 	!UNDRAWABLE_IMAGE_MIME.test(image.mime ?? '');
 
+/** an image MIME the browser can draw, whatever the URL */
+const isDrawableImageMime = (mime: string | undefined): boolean =>
+	/^image\//i.test(mime ?? '') && !UNDRAWABLE_IMAGE_MIME.test(mime ?? '');
+
+const isGifMime = (mime: string | undefined): boolean =>
+	mime?.toLowerCase() === 'image/gif';
+
+/** A document as the image it is; its size goes, the grid has no use for it. */
+const documentAsImage = (document: ChatDocument): ChatImage => ({
+	id: document.id,
+	url: document.url,
+	mime: document.mime,
+	name: document.name,
+});
+
+/**
+ * A document drawn as an image: SDK ADR 5 sends every image as a document, so
+ * one with a drawable image MIME and a safe URL joins the grid. With no safe
+ * URL it stays a file card, never a broken `<img>`.
+ */
+const isImageDocument = (document: ChatDocument): boolean =>
+	isDrawableImageMime(document.mime) && isSafeAttachmentUrl(document.url);
+
+const imageCell = ({
+	key,
+	image,
+}: {
+	key: string;
+	image: ChatImage;
+}): ChatImageCell => ({
+	key,
+	image,
+	isGif: isGifMime(image.mime),
+});
+
+/**
+ * The images a message draws in its grid, in grid order: `images[]` first,
+ * then the documents that are images.
+ */
+const drawableImageCells = (message: ChatMessage): ChatImageCell[] => [
+	...(message.images ?? []).flatMap((image, index) =>
+		isRenderableImage(image)
+			? [
+					imageCell({
+						key: imageKey(message, image, index),
+						image,
+					}),
+				]
+			: [],
+	),
+	...(message.documents ?? []).flatMap((document, index) =>
+		isImageDocument(document)
+			? [
+					imageCell({
+						key: documentKey(message, document, index),
+						image: documentAsImage(document),
+					}),
+				]
+			: [],
+	),
+];
+
+export type ImageGridVariant = 'single' | 'pair' | 'trio';
+
+export interface ImageGridLayout {
+	variant: ImageGridVariant;
+	/** cells drawn; the grid shows three at most */
+	visibleCount: number;
+	/** images past the third, shown as "+N" on the last cell */
+	hiddenCount: number;
+}
+
+const GRID_VARIANTS: readonly ImageGridVariant[] = [
+	'single',
+	'pair',
+	'trio',
+];
+const GRID_MAX_CELLS = GRID_VARIANTS.length;
+
+/** The Figma `Img` set: one, two side by side, or one big and two small. */
+export const getImageGridLayout = ({
+	count,
+}: {
+	count: number;
+}): ImageGridLayout => {
+	const visibleCount = Math.min(Math.max(count, 1), GRID_MAX_CELLS);
+	return {
+		variant: GRID_VARIANTS[visibleCount - 1],
+		visibleCount,
+		hiddenCount: Math.max(count - GRID_MAX_CELLS, 0),
+	};
+};
+
+// AC_30.01.04 groups file icons as documents, archives/tables and the rest.
+// The design's per-extension set is not in the ui-sdk icons yet (TECH_DEBT.md).
+const DOCUMENT_EXTENSIONS = new Set([
+	'pdf',
+	'doc',
+	'docx',
+	'odt',
+	'rtf',
+	'txt',
+	'md',
+	'xml',
+	'html',
+	'htm',
+	'json',
+	'ppt',
+	'pptx',
+	'odp',
+	'pages',
+	'key',
+	'epub',
+]);
+const ARCHIVE_OR_TABLE_EXTENSIONS = new Set([
+	'zip',
+	'rar',
+	'7z',
+	'tar',
+	'gz',
+	'tgz',
+	'bz2',
+	'xz',
+	'xls',
+	'xlsx',
+	'xlsm',
+	'ods',
+	'csv',
+	'tsv',
+	'numbers',
+]);
+const DOCUMENT_MIME =
+	/^(text\/|application\/(pdf|msword|rtf|xml|json|vnd\.openxmlformats-officedocument\.(wordprocessingml|presentationml)|vnd\.oasis\.opendocument\.(text|presentation)|vnd\.ms-powerpoint))/i;
+const ARCHIVE_OR_TABLE_MIME =
+	/^application\/(zip|x-zip-compressed|x-rar-compressed|vnd\.rar|x-7z-compressed|x-tar|gzip|x-gzip|x-bzip2|x-xz|vnd\.ms-excel|vnd\.openxmlformats-officedocument\.spreadsheetml|vnd\.oasis\.opendocument\.spreadsheet)/i;
+
+/** The file's extension, lower case, from its name; '' when it has none. */
+export const getFileExtension = ({ name }: { name: string }): string =>
+	/\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? '';
+
+/** The ui-sdk icon of a file card. */
+export const getFileIconName = ({
+	name,
+	mime,
+}: {
+	name: string;
+	mime: string;
+}): string => {
+	const extension = getFileExtension({
+		name,
+	});
+	if (DOCUMENT_EXTENSIONS.has(extension)) return 'docs';
+	if (ARCHIVE_OR_TABLE_EXTENSIONS.has(extension)) return 'table';
+	if (ARCHIVE_OR_TABLE_MIME.test(mime)) return 'table';
+	if (DOCUMENT_MIME.test(mime)) return 'docs';
+	const group = mime.toLowerCase().split('/')[0];
+	if (group === 'image' || group === 'video' || group === 'audio') {
+		return `preview-tag-${group}`;
+	}
+	return 'preview-tag-application';
+};
+
 const mediaKind = (mime: string | undefined): 'audio' | 'video' | null => {
 	const value = mime?.toLowerCase() ?? '';
 	if (value.startsWith('audio/')) return 'audio';
@@ -82,38 +248,49 @@ const imageFileName = (image: ChatImage): string => {
 export const hasAttachments = (message: ChatMessage): boolean =>
 	!!(message.images?.length || message.documents?.length);
 
+const toFileCard = ({
+	key,
+	document,
+}: {
+	key: string;
+	document: ChatDocument;
+}): ChatFileCard => ({
+	key,
+	name: document.name ?? '',
+	size: document.size,
+	mime: document.mime,
+	url: toSafeAttachmentUrl(document.url),
+});
+
 export const classifyAttachments = (
 	message: ChatMessage,
 ): ClassifiedAttachments => {
 	const result: ClassifiedAttachments = {
-		images: [],
+		images: drawableImageCells(message),
 		media: [],
 		files: [],
 	};
+	// a player has nothing to play before the upload ends (AC_30.01.05)
+	const isSending = message.status === 'sending';
 
 	(message.images ?? []).forEach((image, index) => {
-		const key = imageKey(message, image, index);
-		if (isRenderableImage(image)) {
-			result.images.push({
-				key,
-				image,
-			});
-		} else {
-			result.files.push({
-				key,
-				name: imageFileName(image),
-				mime: image.mime,
-				// the card keeps its name; only the unsafe link is dropped
-				url: toSafeAttachmentUrl(image.url),
-			});
-		}
+		if (isRenderableImage(image)) return;
+		result.files.push({
+			key: imageKey(message, image, index),
+			name: imageFileName(image),
+			mime: image.mime,
+			// the card keeps its name; only the unsafe link is dropped
+			url: toSafeAttachmentUrl(image.url),
+		});
 	});
 
 	(message.documents ?? []).forEach((document, index) => {
+		if (isImageDocument(document)) return;
 		const key = documentKey(message, document, index);
-		const kind = isPlayableAttachmentUrl(document.url)
-			? mediaKind(document.mime)
-			: null;
+		const kind =
+			!isSending && isPlayableAttachmentUrl(document.url)
+				? mediaKind(document.mime)
+				: null;
 		if (kind) {
 			result.media.push({
 				key,
@@ -121,13 +298,12 @@ export const classifyAttachments = (
 				kind,
 			});
 		} else {
-			result.files.push({
-				key,
-				name: document.name ?? '',
-				size: document.size,
-				mime: document.mime,
-				url: toSafeAttachmentUrl(document.url),
-			});
+			result.files.push(
+				toFileCard({
+					key,
+					document,
+				}),
+			);
 		}
 	});
 
@@ -143,39 +319,57 @@ export const classifyAttachments = (
  */
 export const classifyUnsentAttachments = (
 	message: ChatMessage,
-): ClassifiedAttachments => ({
-	images: (message.images ?? []).map((image, index) => ({
-		key: imageKey(message, image, index),
-		image,
-	})),
-	media: [],
-	files: (message.documents ?? []).map((document, index) => ({
+): ClassifiedAttachments => {
+	const documents = (message.documents ?? []).map((document, index) => ({
 		key: documentKey(message, document, index),
-		name: document.name ?? '',
-		size: document.size,
-		mime: document.mime,
-	})),
-});
+		document,
+	}));
+	const isTile = (document: ChatDocument) => isDrawableImageMime(document.mime);
+	return {
+		images: [
+			...(message.images ?? []).map((image, index) =>
+				imageCell({
+					key: imageKey(message, image, index),
+					image,
+				}),
+			),
+			// SDK ADR 5: an image goes out as a document, and fails as one
+			...documents
+				.filter(({ document }) => isTile(document))
+				.map(({ key, document }) =>
+					imageCell({
+						key,
+						image: documentAsImage(document),
+					}),
+				),
+		],
+		media: [],
+		files: documents
+			.filter(({ document }) => !isTile(document))
+			.map(({ key, document }) => ({
+				key,
+				name: document.name ?? '',
+				size: document.size,
+				mime: document.mime,
+			})),
+	};
+};
 
 /**
  * Every drawable image across the history, in history order. The operator's
  * own failed images draw as tiles that open nothing, so their place in the
  * gallery is only reached by paging; anyone else's failed image still opens.
+ * A message still sending is left out: its `blob:` URLs are revoked once the
+ * server's message replaces it.
  */
 export const collectGalleryImages = (
 	messages: readonly ChatMessage[],
 ): GalleryImage[] =>
 	messages.flatMap((message) =>
-		message.deleted
+		message.deleted || message.status === 'sending'
 			? []
-			: (message.images ?? []).flatMap((image, index) =>
-					isRenderableImage(image)
-						? [
-								{
-									key: imageKey(message, image, index),
-									src: image.url as string,
-								},
-							]
-						: [],
-				),
+			: drawableImageCells(message).map(({ key, image }) => ({
+					key,
+					src: image.url as string,
+				})),
 	);

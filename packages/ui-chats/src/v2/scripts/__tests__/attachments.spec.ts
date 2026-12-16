@@ -4,6 +4,8 @@ import {
 	classifyAttachments,
 	classifyUnsentAttachments,
 	collectGalleryImages,
+	getFileIconName,
+	getImageGridLayout,
 } from '../attachments';
 import { message } from './fixtures';
 
@@ -271,6 +273,7 @@ describe('classifyUnsentAttachments', () => {
 					url: 'blob:https://app.test/1',
 					mime: 'image/heic',
 				},
+				isGif: false,
 			},
 		]);
 		expect(result.media).toEqual([]);
@@ -309,5 +312,341 @@ describe('collectGalleryImages of a failed message', () => {
 				src: 'https://example.test/a.png',
 			},
 		]);
+	});
+});
+
+// SDK ADR 5: every image goes out as a document, so a document with an
+// image MIME is drawn as an image
+describe('classifyAttachments — image documents', () => {
+	it('image-mime document renders as image', () => {
+		const result = classifyAttachments(
+			message({
+				images: [
+					{
+						id: 'i1',
+						url: 'https://x/1.png',
+						mime: 'image/png',
+					},
+				],
+				documents: [
+					{
+						id: 'd1',
+						url: 'https://x/photo.jpg',
+						mime: 'image/jpeg',
+						name: 'photo.jpg',
+						size: 10,
+					},
+				],
+			}),
+		);
+		expect(result.images.map((cell) => cell.key)).toEqual([
+			'i1',
+			'd1',
+		]);
+		expect(result.images[1].image).toEqual({
+			id: 'd1',
+			url: 'https://x/photo.jpg',
+			mime: 'image/jpeg',
+			name: 'photo.jpg',
+		});
+		expect(result.files).toEqual([]);
+	});
+
+	it('heic document stays a file card', () => {
+		const result = classifyAttachments(
+			message({
+				documents: [
+					{
+						id: 'd1',
+						url: 'https://x/photo.heic',
+						mime: 'image/heic',
+						name: 'photo.heic',
+					},
+				],
+			}),
+		);
+		expect(result.images).toEqual([]);
+		expect(result.files.map((file) => file.key)).toEqual([
+			'd1',
+		]);
+	});
+
+	// Review Focus #4
+	it('image document with unsafe url stays a file card and is not in the gallery', () => {
+		const unsafe = message({
+			documents: [
+				{
+					id: 'd1',
+					url: 'javascript:alert(1)',
+					mime: 'image/png',
+					name: 'a.png',
+				},
+				{
+					id: 'd2',
+					mime: 'image/png',
+					name: 'b.png',
+				},
+			],
+		});
+		const result = classifyAttachments(unsafe);
+
+		expect(result.images).toEqual([]);
+		expect(result.files.map((file) => file.key)).toEqual([
+			'd1',
+			'd2',
+		]);
+		expect(result.files[0].url).toBeUndefined();
+		expect(
+			collectGalleryImages([
+				unsafe,
+			]),
+		).toEqual([]);
+	});
+
+	it('blob url counts as safe', () => {
+		const result = classifyAttachments(
+			message({
+				status: 'sending',
+				images: [
+					{
+						url: 'blob:https://app.test/1',
+						mime: 'image/png',
+					},
+				],
+				documents: [
+					{
+						url: 'blob:https://app.test/2',
+						mime: 'image/png',
+						name: 'b.png',
+					},
+				],
+			}),
+		);
+		expect(result.images).toHaveLength(2);
+		expect(result.files).toEqual([]);
+	});
+
+	it('gif is flagged', () => {
+		const result = classifyAttachments(
+			message({
+				images: [
+					{
+						id: 'i1',
+						url: 'https://x/1.png',
+						mime: 'image/png',
+					},
+				],
+				documents: [
+					{
+						id: 'd1',
+						url: 'https://x/fun.gif',
+						mime: 'image/GIF',
+						name: 'fun.gif',
+					},
+				],
+			}),
+		);
+		expect(result.images.map((cell) => cell.isGif)).toEqual([
+			false,
+			true,
+		]);
+	});
+
+	it('collects image documents into the gallery after the message images', () => {
+		const images = collectGalleryImages([
+			message({
+				images: [
+					{
+						id: 'i1',
+						url: 'https://x/1.png',
+					},
+				],
+				documents: [
+					{
+						id: 'd1',
+						url: 'https://x/2.jpg',
+						mime: 'image/jpeg',
+					},
+					{
+						id: 'd2',
+						url: 'https://x/r.pdf',
+						mime: 'application/pdf',
+					},
+				],
+			}),
+		]);
+		expect(images).toEqual([
+			{
+				key: 'i1',
+				src: 'https://x/1.png',
+			},
+			{
+				key: 'd1',
+				src: 'https://x/2.jpg',
+			},
+		]);
+	});
+
+	// a pending upload's blob url is revoked once the server message replaces it
+	it('leaves a message still sending out of the gallery', () => {
+		expect(
+			collectGalleryImages([
+				message({
+					status: 'sending',
+					images: [
+						{
+							url: 'blob:https://app.test/1',
+							mime: 'image/png',
+						},
+					],
+				}),
+			]),
+		).toEqual([]);
+	});
+});
+
+describe('classifyAttachments — a message still sending', () => {
+	it('shows audio and video as file cards until they are sent', () => {
+		const result = classifyAttachments(
+			message({
+				status: 'sending',
+				documents: [
+					{
+						id: 'd1',
+						url: 'blob:https://app.test/1',
+						mime: 'video/mp4',
+						name: 'v.mp4',
+						size: 10,
+					},
+					{
+						id: 'd2',
+						url: 'blob:https://app.test/2',
+						mime: 'audio/mpeg',
+						name: 'a.mp3',
+					},
+				],
+			}),
+		);
+		expect(result.media).toEqual([]);
+		expect(result.files.map((file) => file.name)).toEqual([
+			'v.mp4',
+			'a.mp3',
+		]);
+	});
+});
+
+describe('classifyUnsentAttachments — image documents', () => {
+	it('draws image documents as not-sent tiles, HEIC aside', () => {
+		const result = classifyUnsentAttachments(
+			message({
+				status: 'failed',
+				documents: [
+					{
+						id: 'd1',
+						url: 'blob:https://app.test/1',
+						mime: 'image/png',
+						name: 'a.png',
+					},
+					{
+						id: 'd2',
+						url: 'blob:https://app.test/2',
+						mime: 'image/heic',
+						name: 'b.heic',
+					},
+				],
+			}),
+		);
+		expect(result.images.map((cell) => cell.key)).toEqual([
+			'd1',
+		]);
+		expect(result.files.map((file) => file.key)).toEqual([
+			'd2',
+		]);
+	});
+});
+
+describe('getImageGridLayout', () => {
+	it.each([
+		[
+			1,
+			'single',
+			1,
+			0,
+		],
+		[
+			2,
+			'pair',
+			2,
+			0,
+		],
+		[
+			3,
+			'trio',
+			3,
+			0,
+		],
+		[
+			7,
+			'trio',
+			3,
+			4,
+		],
+	])('lays out %i images as %s, %i shown, %i hidden', (count, variant, visibleCount, hiddenCount) => {
+		expect(
+			getImageGridLayout({
+				count,
+			}),
+		).toEqual({
+			variant,
+			visibleCount,
+			hiddenCount,
+		});
+	});
+});
+
+describe('getFileIconName', () => {
+	it.each([
+		[
+			'report.pdf',
+			'application/pdf',
+			'docs',
+		],
+		[
+			'photos.zip',
+			'application/zip',
+			'table',
+		],
+		[
+			'budget.xlsx',
+			'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+			'table',
+		],
+		[
+			'data.xyz',
+			'application/octet-stream',
+			'preview-tag-application',
+		],
+	])('picks the icon of %s', (name, mime, icon) => {
+		expect(
+			getFileIconName({
+				name,
+				mime,
+			}),
+		).toBe(icon);
+	});
+
+	it('falls back to the MIME when the name has no extension', () => {
+		expect(
+			getFileIconName({
+				name: 'scan',
+				mime: 'application/pdf',
+			}),
+		).toBe('docs');
+		expect(
+			getFileIconName({
+				name: 'clip',
+				mime: 'video/mp4',
+			}),
+		).toBe('preview-tag-video');
 	});
 });
