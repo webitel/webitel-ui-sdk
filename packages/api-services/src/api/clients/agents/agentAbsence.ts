@@ -20,13 +20,29 @@ import type { ApiId } from '../_shared/types';
 const getAgentAbsenceList = async (
 	params: AgentAbsenceServiceSearchAgentsAbsencesParams,
 ) => {
-	const { q, page, size, sort, fields } = applyTransform(params, [
+	const {
+		dateFrom,
+		dateTo,
+		teamId,
+		supervisorId,
+		skillId,
+		q,
+		page,
+		size,
+		sort,
+		fields,
+	} = applyTransform(params, [
 		merge(getDefaultGetParams()),
 	]);
 
 	try {
 		const response =
 			await getAgentAbsenceService().agentAbsenceServiceSearchAgentsAbsences({
+				'date.from': dateFrom,
+				'date.to': dateTo,
+				team_id: teamId,
+				supervisor_id: supervisorId,
+				skill_id: skillId,
 				q,
 				page,
 				size,

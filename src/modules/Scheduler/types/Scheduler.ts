@@ -3,20 +3,13 @@ import type {
 	WfmWorkingSchedule,
 } from '@webitel/api-services/gen/models';
 
-import type { SchedulerView } from '../enums/SchedulerView';
-
 export interface SchedulerScheduleProps {
-	schedule: WfmWorkingSchedule;
+	/** [Claude] None — the agents have no schedule (the Agents page): no navigation bounds, the day view is 24 hours. */
+	schedule?: WfmWorkingSchedule;
 }
 
 export interface SchedulerViewProps extends SchedulerScheduleProps {
 	agents: WfmAgentWorkingSchedule[];
-}
-
-/** [Claude] `view` and `date` are models of `wt-scheduler`, not props. */
-export interface SchedulerProps extends SchedulerViewProps {
-	/** [Claude] The views the switcher offers, in order; all of them by default. */
-	views?: SchedulerView[];
 }
 
 export interface SchedulerHeaderProps {

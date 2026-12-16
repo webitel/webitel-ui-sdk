@@ -26,9 +26,9 @@
 import type { WfmAgentScheduleShiftPause } from '@webitel/api-services/gen/models';
 import { computed } from 'vue';
 
-import { ComponentSize, FormatDateMode } from '../../../enums';
-import { formatDate } from '../../../utils';
-import { PauseChipColor } from '../enums/PauseChipColor';
+import { ComponentSize, FormatDateMode } from '../../../../../../enums';
+import { formatDate } from '../../../../../../utils';
+import { PauseChipColor } from '../../../../enums/PauseChipColor';
 
 const props = withDefaults(
 	defineProps<{

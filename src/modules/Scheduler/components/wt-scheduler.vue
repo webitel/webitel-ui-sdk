@@ -33,16 +33,25 @@
 
 <script setup lang="ts">
 import { SchedulerView } from '../enums/SchedulerView';
-import type { SchedulerProps } from '../types/Scheduler';
+import type { SchedulerViewProps } from '../types/Scheduler';
 import WtSchedulerDateNavigator from './navigation/wt-scheduler-date-navigator.vue';
 import WtSchedulerViewSwitcher from './navigation/wt-scheduler-view-switcher.vue';
 import WtSchedulerDayView from './views/day/wt-scheduler-day-view.vue';
 import WtSchedulerMonthView from './views/month/wt-scheduler-month-view.vue';
 import WtSchedulerWeekView from './views/week/wt-scheduler-week-view.vue';
 
-withDefaults(defineProps<SchedulerProps>(), {
-	views: () => Object.values(SchedulerView),
-});
+// [Claude] `view` and `date` are models, not props.
+withDefaults(
+	defineProps<
+		SchedulerViewProps & {
+			/** [Claude] The views the switcher offers, in order; all of them by default. */
+			views?: SchedulerView[];
+		}
+	>(),
+	{
+		views: () => Object.values(SchedulerView),
+	},
+);
 
 const view = defineModel<SchedulerView>('view', {
 	default: SchedulerView.Week,
