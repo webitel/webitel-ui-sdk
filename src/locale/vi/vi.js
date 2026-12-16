@@ -745,6 +745,9 @@ export default {
 			label: 'Đã xảy ra lỗi, vui lòng thử lại',
 			exportToJson: 'Xuất ra JSON',
 		},
+		displayChipItems: {
+			moreCount: '+ {count} khác',
+		},
 		filters: {
 			datetime: {
 				[RelativeDatetimeValue.Today]: 'Hôm nay',

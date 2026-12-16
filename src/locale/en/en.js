@@ -751,6 +751,9 @@ export default deepmerge(
 				label: 'Something went wrong, please try again',
 				exportToJson: 'Export to JSON',
 			},
+			displayChipItems: {
+				moreCount: '+ {count} more',
+			},
 			filters: {
 				datetime: {
 					[RelativeDatetimeValue.Today]: 'Today',

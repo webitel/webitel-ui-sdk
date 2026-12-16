@@ -743,6 +743,9 @@ export default {
 			label: 'Algo salió mal, por favor intenta de nuevo',
 			exportToJson: 'Exportar a JSON',
 		},
+		displayChipItems: {
+			moreCount: '+ {count} más',
+		},
 		filters: {
 			datetime: {
 				[RelativeDatetimeValue.Today]: 'Hoy',
