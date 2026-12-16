@@ -33,10 +33,8 @@ const month = computed(() =>
 </script>
 
 <style scoped>
-/* [Claude] The header's top line is on the whole column: on the month row it would make the labeled month 1px higher than the empty ones. */
 .wt-scheduler-header {
   color: var(--text-main-color);
-  border-top: var(--calendar-border);
 }
 
 /* [Claude] The month row and the rows of the view (`wt-scheduler-header__cell` in the slot). */

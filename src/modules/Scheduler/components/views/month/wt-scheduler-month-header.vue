@@ -38,7 +38,8 @@ const day = computed(() =>
 </script>
 
 <style scoped>
-.wt-scheduler-month-header__cell {
+.wt-scheduler-header__cell.wt-scheduler-month-header__cell {
+  padding: 0;
   text-align: center;
 }
 </style>
