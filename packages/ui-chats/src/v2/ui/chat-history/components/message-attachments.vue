@@ -61,10 +61,7 @@ import { computed } from 'vue';
 
 import { toPlayableAttachmentUrl } from '../../../../shared/scripts/isSafeAttachmentUrl';
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
-import {
-	classifyAttachments,
-	classifyUnsentAttachments,
-} from '../../../scripts/attachments';
+import { classifyAttachments } from '../../../scripts/attachments';
 import type { ChatMessage } from '../../../types';
 import MessageFileCard from './message-file-card.vue';
 import MessageImageGrid from './message-image-grid.vue';
@@ -82,9 +79,10 @@ const isSending = computed(() => props.message.status === 'sending');
 
 // classifyAttachments already filters; the template re-checks on purpose
 const attachments = computed(() =>
-	props.failed
-		? classifyUnsentAttachments(props.message)
-		: classifyAttachments(props.message),
+	classifyAttachments({
+		message: props.message,
+		failed: props.failed,
+	}),
 );
 
 const failureReason = computed(() =>

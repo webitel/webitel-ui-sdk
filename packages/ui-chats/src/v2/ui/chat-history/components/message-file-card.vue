@@ -69,12 +69,8 @@ import { computed } from 'vue';
 
 import { toSafeAttachmentUrl } from '../../../../shared/scripts/isSafeAttachmentUrl';
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
-import {
-	type ChatFileCard,
-	getFileExtension,
-	getFileIconName,
-	getMimeExtension,
-} from '../../../scripts/attachments';
+import type { ChatFileCard } from '../../../scripts/attachments';
+import { getFileExtension, getFileIconName } from '../../../scripts/fileIcons';
 
 const props = defineProps<{
 	file: ChatFileCard;
@@ -89,18 +85,15 @@ const { t } = useChatsV2I18n();
 const icon = computed(() =>
 	getFileIconName({
 		name: props.file.name,
-		mime: props.file.mime ?? '',
+		mime: props.file.mime,
 	}),
 );
 
-const extension = computed(
-	() =>
-		getFileExtension({
-			name: props.file.name,
-		}) ||
-		getMimeExtension({
-			mime: props.file.mime,
-		}),
+const extension = computed(() =>
+	getFileExtension({
+		name: props.file.name,
+		mime: props.file.mime,
+	}),
 );
 
 // "66 Kb • pdf", as AC_30.01.06 lists a file's size and extension

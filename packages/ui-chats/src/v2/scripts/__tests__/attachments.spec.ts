@@ -1,18 +1,27 @@
 import { describe, expect, it } from 'vitest';
 
+import type { ChatMessage } from '../../types';
 import {
 	classifyAttachments,
-	classifyUnsentAttachments,
 	collectGalleryImages,
-	getFileIconName,
 	getImageGridLayout,
-	getMimeExtension,
 } from '../attachments';
 import { message } from './fixtures';
 
+const classify = (input: ChatMessage) =>
+	classifyAttachments({
+		message: input,
+	});
+
+const classifyUnsent = (input: ChatMessage) =>
+	classifyAttachments({
+		message: input,
+		failed: true,
+	});
+
 describe('classifyAttachments', () => {
 	it('splits images, audio/video and other files', () => {
-		const result = classifyAttachments(
+		const result = classify(
 			message({
 				images: [
 					{
@@ -63,7 +72,7 @@ describe('classifyAttachments', () => {
 	});
 
 	it('sends HEIC images to file cards', () => {
-		const result = classifyAttachments(
+		const result = classify(
 			message({
 				images: [
 					{
@@ -83,7 +92,7 @@ describe('classifyAttachments', () => {
 
 describe('classifyAttachments — HEIF', () => {
 	it('sends HEIF images to file cards too', () => {
-		const result = classifyAttachments(
+		const result = classify(
 			message({
 				images: [
 					{
@@ -103,7 +112,7 @@ describe('classifyAttachments — HEIF', () => {
 
 describe('classifyAttachments — file card names for undrawable images', () => {
 	const name = (url: string | undefined, mime = 'image/heic') =>
-		classifyAttachments(
+		classify(
 			message({
 				images: [
 					{
@@ -191,7 +200,7 @@ describe('attachment url allow-list', () => {
 	it('keeps an image with an unsafe url out of the gallery', () => {
 		const msg = unsafeImage();
 
-		expect(classifyAttachments(msg).images).toEqual([]);
+		expect(classify(msg).images).toEqual([]);
 		expect(
 			collectGalleryImages([
 				msg,
@@ -200,14 +209,14 @@ describe('attachment url allow-list', () => {
 	});
 
 	it('shows an image with an unsafe url as a file card with no url', () => {
-		const result = classifyAttachments(unsafeImage());
+		const result = classify(unsafeImage());
 
 		expect(result.files).toHaveLength(1);
 		expect(result.files[0].url).toBeUndefined();
 	});
 
 	it('never selects a player for an unsafe url', () => {
-		const result = classifyAttachments(
+		const result = classify(
 			message({
 				documents: [
 					{
@@ -228,7 +237,7 @@ describe('attachment url allow-list', () => {
 	});
 
 	it('still renders an image with a safe url', () => {
-		const result = classifyAttachments(
+		const result = classify(
 			message({
 				images: [
 					{
@@ -247,7 +256,7 @@ describe('attachment url allow-list', () => {
 
 describe('classifyUnsentAttachments', () => {
 	it('makes images tiles and other documents file cards, with no links', () => {
-		const result = classifyUnsentAttachments(
+		const result = classifyUnsent(
 			message({
 				id: 'm1',
 				images: [
@@ -320,7 +329,7 @@ describe('collectGalleryImages of a failed message', () => {
 // image MIME is drawn as an image
 describe('classifyAttachments — image documents', () => {
 	it('image-mime document renders as image', () => {
-		const result = classifyAttachments(
+		const result = classify(
 			message({
 				images: [
 					{
@@ -349,12 +358,13 @@ describe('classifyAttachments — image documents', () => {
 			url: 'https://x/photo.jpg',
 			mime: 'image/jpeg',
 			name: 'photo.jpg',
+			size: 10,
 		});
 		expect(result.files).toEqual([]);
 	});
 
 	it('heic document stays a file card', () => {
-		const result = classifyAttachments(
+		const result = classify(
 			message({
 				documents: [
 					{
@@ -389,7 +399,7 @@ describe('classifyAttachments — image documents', () => {
 				},
 			],
 		});
-		const result = classifyAttachments(unsafe);
+		const result = classify(unsafe);
 
 		expect(result.images).toEqual([]);
 		expect(result.files.map((file) => file.key)).toEqual([
@@ -405,7 +415,7 @@ describe('classifyAttachments — image documents', () => {
 	});
 
 	it('blob url counts as safe', () => {
-		const result = classifyAttachments(
+		const result = classify(
 			message({
 				status: 'sending',
 				images: [
@@ -428,7 +438,7 @@ describe('classifyAttachments — image documents', () => {
 	});
 
 	it('gif is flagged', () => {
-		const result = classifyAttachments(
+		const result = classify(
 			message({
 				images: [
 					{
@@ -508,7 +518,7 @@ describe('classifyAttachments — image documents', () => {
 
 describe('classifyAttachments — a message still sending', () => {
 	it('shows audio and video as file cards until they are sent', () => {
-		const result = classifyAttachments(
+		const result = classify(
 			message({
 				status: 'sending',
 				documents: [
@@ -538,7 +548,7 @@ describe('classifyAttachments — a message still sending', () => {
 
 describe('classifyUnsentAttachments — image documents', () => {
 	it('draws image documents as not-sent tiles, HEIC aside', () => {
-		const result = classifyUnsentAttachments(
+		const result = classifyUnsent(
 			message({
 				status: 'failed',
 				documents: [
@@ -609,53 +619,6 @@ describe('getImageGridLayout', () => {
 	});
 });
 
-describe('getFileIconName', () => {
-	it.each([
-		{
-			name: 'report.pdf',
-			mime: 'application/pdf',
-			icon: 'docs',
-		},
-		{
-			name: 'photos.zip',
-			mime: 'application/zip',
-			icon: 'table',
-		},
-		{
-			name: 'budget.xlsx',
-			mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-			icon: 'table',
-		},
-		{
-			name: 'data.xyz',
-			mime: 'application/octet-stream',
-			icon: 'preview-tag-application',
-		},
-	])('picks the icon of $name', ({ name, mime, icon }) => {
-		expect(
-			getFileIconName({
-				name,
-				mime,
-			}),
-		).toBe(icon);
-	});
-
-	it('falls back to the MIME when the name has no extension', () => {
-		expect(
-			getFileIconName({
-				name: 'scan',
-				mime: 'application/pdf',
-			}),
-		).toBe('docs');
-		expect(
-			getFileIconName({
-				name: 'clip',
-				mime: 'video/mp4',
-			}),
-		).toBe('preview-tag-video');
-	});
-});
-
 describe('review fixes', () => {
 	it('leaves a sent message still holding its local preview out of the gallery', () => {
 		expect(
@@ -673,17 +636,8 @@ describe('review fixes', () => {
 		).toEqual([]);
 	});
 
-	it('gives a csv with no extension the table icon', () => {
-		expect(
-			getFileIconName({
-				name: 'export',
-				mime: 'text/csv',
-			}),
-		).toBe('table');
-	});
-
 	it('names the card of an undrawable image by its own name first', () => {
-		const result = classifyAttachments(
+		const result = classify(
 			message({
 				images: [
 					{
@@ -701,7 +655,7 @@ describe('review fixes', () => {
 describe('second review fixes', () => {
 	// the same as while sending, so a failed send does not turn a card into a tile
 	it('keeps an unsent HEIC image a named file card', () => {
-		const result = classifyUnsentAttachments(
+		const result = classifyUnsent(
 			message({
 				id: 'm1',
 				images: [
@@ -724,7 +678,7 @@ describe('second review fixes', () => {
 	});
 
 	it('names a nameless document by its url, else file.<extension>', () => {
-		const result = classifyAttachments(
+		const result = classify(
 			message({
 				documents: [
 					{
@@ -750,19 +704,5 @@ describe('second review fixes', () => {
 			'file.pdf',
 			'file',
 		]);
-	});
-
-	it('reads a MIME subtype as an extension only when it looks like one', () => {
-		expect(
-			getMimeExtension({
-				mime: 'application/pdf',
-			}),
-		).toBe('pdf');
-		expect(
-			getMimeExtension({
-				mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-			}),
-		).toBe('');
-		expect(getMimeExtension({})).toBe('');
 	});
 });
