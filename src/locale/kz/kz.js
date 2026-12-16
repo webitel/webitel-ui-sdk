@@ -22,6 +22,7 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
+import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -591,6 +592,13 @@ export default {
 		datetimepicker: {
 			lastHour: 'Соңғы сағат',
 			lastDay: 'Соңғы күн',
+		},
+		scheduler: {
+			view: {
+				[SchedulerView.Day]: 'Күн',
+				[SchedulerView.Week]: 'Апта',
+				[SchedulerView.Month]: 'Ай',
+			},
 		},
 		pagination: {
 			sizeText: 'Бетке жолдар:',

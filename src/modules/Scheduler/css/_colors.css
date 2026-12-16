@@ -1,0 +1,29 @@
+/* [Claude] Scheduler colors in one place, to migrate to other variables later. Palette shades matched by Figma hex (Components/Scheduler/Colors). */
+:root {
+	--wt-scheduler-pause-chip-time-color: var(--p-gray-750);
+	--wt-scheduler-pause-chip-name-color: var(--p-gray-650);
+	--wt-scheduler-pause-chip-more-background-color: var(--p-gray-100);
+
+	--wt-scheduler-pause-chip-amber-background-color: var(--p-amber-200);
+	--wt-scheduler-pause-chip-amber-dot-color: var(--p-amber-500);
+	--wt-scheduler-pause-chip-blue-background-color: var(--p-blue-100);
+	--wt-scheduler-pause-chip-blue-dot-color: var(--p-blue-500);
+	--wt-scheduler-pause-chip-teal-background-color: var(--p-teal-150);
+	--wt-scheduler-pause-chip-teal-dot-color: var(--p-cyan-650);
+	--wt-scheduler-pause-chip-purple-background-color: var(--p-deep-purple-100);
+	--wt-scheduler-pause-chip-purple-dot-color: var(--p-deep-purple-450);
+	--wt-scheduler-pause-chip-light-blue-background-color: var(
+		--p-light-blue-100
+	);
+	--wt-scheduler-pause-chip-light-blue-dot-color: var(--p-light-blue-500);
+	--wt-scheduler-pause-chip-green-background-color: var(--p-green-100);
+	--wt-scheduler-pause-chip-green-dot-color: var(--p-green-600);
+	--wt-scheduler-pause-chip-orange-background-color: var(--p-orange-100);
+	--wt-scheduler-pause-chip-orange-dot-color: var(--p-orange-500);
+	--wt-scheduler-pause-chip-red-background-color: var(--p-red-100);
+	--wt-scheduler-pause-chip-red-dot-color: var(--p-red-500);
+	--wt-scheduler-pause-chip-pink-background-color: var(--p-pink-100);
+	--wt-scheduler-pause-chip-pink-dot-color: var(--p-pink-500);
+	--wt-scheduler-pause-chip-indigo-background-color: var(--p-indigo-100);
+	--wt-scheduler-pause-chip-indigo-dot-color: var(--p-indigo-500);
+}
