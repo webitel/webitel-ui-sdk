@@ -7,6 +7,16 @@ export default {
 		emoji: 'Emoji',
 		send: 'Enviar',
 	},
+	attach: {
+		photoVideo: 'Foto/vídeo',
+		file: 'Archivo',
+		title: 'Adjuntar archivos',
+		selected: 'Archivos seleccionados ({count})',
+		captionPlaceholder: 'Añade un pie de foto',
+		send: 'Enviar',
+		cancel: 'Cancelar',
+		remove: 'Quitar archivo',
+	},
 	history: {
 		today: 'Hoy',
 		waitingForOperator: 'Esperando a que el operador acepte…',

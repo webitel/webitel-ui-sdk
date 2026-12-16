@@ -17,24 +17,29 @@
     <div class="chat-composer__actions">
       <div class="chat-composer__actions-start">
         <template v-if="hasAction(ChatComposerAction.Attach)">
-          <wt-button
-            class="chat-composer__attach"
-            icon="attach"
-            color="secondary"
-            variant="text"
-            size="sm"
-            :disabled="isLocked"
-            :title="t('composer.attach')"
-            @click="fileInput?.click()"
+          <attach-menu
+            :disabled="isLocked || isAttaching"
+            @select="pickFiles"
           />
           <input
             ref="file-input"
             class="chat-composer__file-input"
             type="file"
+            :accept="pickKind === 'media' ? 'image/*,video/*' : undefined"
             multiple
             hidden
+            data-test="chat-attach-input"
             @change="handleFilesPicked"
           >
+          <attach-files-modal
+            v-if="picked"
+            :kind="picked.kind"
+            :files="picked.files"
+            :caption="draft"
+            :submit-on-enter="props.submitOnEnter"
+            @send="attach"
+            @close="closeModal"
+          />
         </template>
         <wt-chat-emoji
           v-if="hasAction(ChatComposerAction.Emoji)"
@@ -57,7 +62,7 @@
         color="secondary"
         size="sm"
         :loading="isSending"
-        :disabled="isLocked || !canSend"
+        :disabled="isLocked || isAttaching || !canSend"
         :title="t('composer.send')"
         @mousedown.prevent
         @click="send"
@@ -73,10 +78,13 @@ import { computed, nextTick, ref, useId, useTemplateRef } from 'vue';
 
 import { useChatsV2I18n } from '../../locale/useChatsV2I18n';
 import {
+	type AttachKind,
 	ChatComposerAction,
 	type ChatComposerProps,
 	type ChatComposerSlotProps,
 } from '../../types';
+import AttachFilesModal from './components/attach-files-modal.vue';
+import AttachMenu from './components/attach-menu.vue';
 
 const props = withDefaults(defineProps<ChatComposerProps>(), {
 	actions: () => [
@@ -105,11 +113,24 @@ const field = useTemplateRef<InstanceType<typeof WtTextarea>>('field');
 const fileInput = useTemplateRef<HTMLInputElement>('file-input');
 
 const isSending = ref(false);
+/**
+ * An `onAttach` of this composer is pending. The field stays editable, but
+ * Send, Enter-to-send and the paperclip wait for it, so the text goes out
+ * after the files. Per instance: the thread keys its composer by chat, so a
+ * pending upload in one chat never holds or releases another's.
+ */
 const isAttaching = ref(false);
 
-const isLocked = computed(
-	() => props.disabled || isSending.value || isAttaching.value,
-);
+/** which picker the menu opened last; sets the file input's `accept` */
+const pickKind = ref<AttachKind>('files');
+/** files picked and waiting in the "Attach files" modal */
+const picked = ref<{
+	kind: AttachKind;
+	files: File[];
+} | null>(null);
+
+/** holds the field: disabled, or a text send in flight */
+const isLocked = computed(() => props.disabled || isSending.value);
 const canSend = computed(() => draft.value.trim().length > 0);
 
 const hasAction = (action: ChatComposerAction) =>
@@ -143,7 +164,8 @@ function clear() {
 }
 
 async function send() {
-	if (!props.onSend || isLocked.value || !canSend.value) return;
+	if (!props.onSend || isLocked.value || isAttaching.value || !canSend.value)
+		return;
 
 	isSending.value = true;
 	try {
@@ -158,18 +180,49 @@ async function send() {
 	}
 }
 
-async function handleFilesPicked(event: Event) {
+async function pickFiles(kind: AttachKind) {
+	pickKind.value = kind;
+	// let `accept` reach the DOM before the picker opens
+	await nextTick();
+	fileInput.value?.click();
+}
+
+function handleFilesPicked(event: Event) {
 	const input = event.target as HTMLInputElement;
 	const files = Array.from(input.files ?? []);
 	// reset so picking the same file again still fires change
 	input.value = '';
 
-	if (!files.length || !props.onAttach || isLocked.value) return;
+	// a cancelled picker picks nothing and opens nothing
+	if (!files.length || !props.onAttach || isLocked.value || isAttaching.value)
+		return;
+
+	picked.value = {
+		kind: pickKind.value,
+		files,
+	};
+}
+
+/** back to the field, to type on while the files go out (or after a cancel) */
+function closeModal() {
+	picked.value = null;
+	nextTick(focus);
+}
+
+async function attach(payload: { files: File[]; caption: string }) {
+	// one send per modal, however many clicks or Enters reach it
+	if (!picked.value) return;
+	closeModal();
+	// the caption took the draft along with it
+	draft.value = '';
+	if (!props.onAttach) return;
 
 	isAttaching.value = true;
 	try {
-		await props.onAttach(files);
+		await props.onAttach(payload);
 	} finally {
+		// on reject the failed message stays in the history with Retry, and
+		// the error propagates to the app
 		isAttaching.value = false;
 	}
 }
@@ -203,8 +256,9 @@ defineExpose({
   min-height: 0;
 }
 
+/* grows to four lines, then scrolls */
 .chat-composer__field :deep(textarea) {
-  max-height: 30vh;
+  max-height: calc(4lh + 2 * var(--p-textarea-padding-y) + 2px);
   min-height: auto;
   overflow: auto !important;
 }

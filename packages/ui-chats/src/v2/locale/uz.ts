@@ -7,6 +7,16 @@ export default {
 		emoji: 'Emoji',
 		send: 'Yuborish',
 	},
+	attach: {
+		photoVideo: 'Foto/video',
+		file: 'Fayl',
+		title: 'Fayllarni biriktirish',
+		selected: 'Tanlangan fayllar ({count})',
+		captionPlaceholder: "Izoh qo'shing",
+		send: 'Yuborish',
+		cancel: 'Bekor qilish',
+		remove: "Faylni o'chirish",
+	},
 	history: {
 		today: 'Bugun',
 		waitingForOperator: 'Operator qabul qilishi kutilmoqda…',

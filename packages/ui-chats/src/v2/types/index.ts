@@ -64,7 +64,22 @@ export type ResolveAvatarUrl = (member: ChatParticipant) => string | undefined;
 
 export type ChatSendHandler = (text: string) => Promise<unknown>;
 
-export type ChatAttachHandler = (files: File[]) => Promise<unknown>;
+/**
+ * Which picker the paperclip menu opened: `media` ("Photo/video") takes
+ * images and videos, `files` ("File") takes anything.
+ */
+export type AttachKind = 'media' | 'files';
+
+/**
+ * Sends what the operator picked and confirmed in the "Attach files" modal,
+ * with the caption as the message text (empty when none). While the promise
+ * is pending the composer keeps the field editable but holds Send,
+ * Enter-to-send and the paperclip, so messages go out in order.
+ */
+export type ChatAttachHandler = (payload: {
+	files: File[];
+	caption: string;
+}) => Promise<void>;
 
 export type ChatLoadMoreHandler = () => Promise<unknown>;
 

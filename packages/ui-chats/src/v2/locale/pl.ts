@@ -7,6 +7,16 @@ export default {
 		emoji: 'Emoji',
 		send: 'Wyślij',
 	},
+	attach: {
+		photoVideo: 'Zdjęcie/wideo',
+		file: 'Plik',
+		title: 'Załącz pliki',
+		selected: 'Wybrane pliki ({count})',
+		captionPlaceholder: 'Dodaj podpis',
+		send: 'Wyślij',
+		cancel: 'Anuluj',
+		remove: 'Usuń plik',
+	},
 	history: {
 		today: 'Dzisiaj',
 		waitingForOperator: 'Oczekiwanie na przyjęcie przez operatora…',
