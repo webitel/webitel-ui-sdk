@@ -73,6 +73,7 @@ import {
 	type ChatFileCard,
 	getFileExtension,
 	getFileIconName,
+	getMimeExtension,
 } from '../../../scripts/attachments';
 
 const props = defineProps<{
@@ -97,14 +98,16 @@ const extension = computed(
 		getFileExtension({
 			name: props.file.name,
 		}) ||
-		props.file.mime?.split('/')[1]?.toLowerCase() ||
-		'',
+		getMimeExtension({
+			mime: props.file.mime,
+		}),
 );
 
 // "66 Kb • pdf", as AC_30.01.06 lists a file's size and extension
 const meta = computed(() =>
 	[
-		props.file.size ? prettifyFileSize(props.file.size) : '',
+		// REST sends sizes as strings, so '0' must not read as a size
+		Number(props.file.size) > 0 ? prettifyFileSize(props.file.size) : '',
 		extension.value,
 	]
 		.filter(Boolean)

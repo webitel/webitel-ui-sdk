@@ -13,6 +13,7 @@ export default {
 		deletedMessage: 'Повідомлення видалено',
 		unsupportedMessage: 'Непідтримуваний тип повідомлення',
 		download: 'Завантажити',
+		openImage: 'Відкрити зображення',
 		edited: 'змінено',
 		failure: {
 			file_too_large: 'Файл перевищує ліміт каналу',

@@ -5,17 +5,18 @@
     data-test="chat-image-grid"
   >
     <component
-      :is="isOpenable ? 'button' : 'div'"
+      :is="canOpen(cell) ? 'button' : 'div'"
       v-for="(cell, index) of visibleCells"
       :key="cell.key"
-      :type="isOpenable ? 'button' : undefined"
+      :type="canOpen(cell) ? 'button' : undefined"
+      :aria-label="canOpen(cell) ? t('history.openImage') : undefined"
       class="message-image-grid__cell"
       :class="{
         'message-image-grid__cell--unsent': props.failed,
         'message-image-grid__cell--sending': isSending,
       }"
       data-test="chat-image-cell"
-      @click="isOpenable && gallery?.open(cell.key)"
+      @click="canOpen(cell) && gallery?.open(cell.key)"
     >
       <!-- never uploaded: a tile in its place, with nothing to open -->
       <wt-icon
@@ -61,9 +62,11 @@ import { ComponentSize } from '@webitel/ui-sdk/enums';
 import { computed, inject } from 'vue';
 
 import { toSafeAttachmentUrl } from '../../../../shared/scripts/isSafeAttachmentUrl';
+import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import {
 	type ChatImageCell,
 	getImageGridLayout,
+	isLocalPreviewUrl,
 } from '../../../scripts/attachments';
 import { ChatGalleryKey } from '../gallery';
 
@@ -75,6 +78,7 @@ const props = defineProps<{
 	failed?: boolean;
 }>();
 
+const { t } = useChatsV2I18n();
 const gallery = inject(ChatGalleryKey, null);
 
 const layout = computed(() =>
@@ -90,7 +94,10 @@ const visibleCells = computed(() =>
 // failed wins: a failed message may still hold its upload's blob: URL
 const isSending = computed(() => props.sending && !props.failed);
 
-const isOpenable = computed(() => !props.failed && !isSending.value);
+// a local preview is not in the gallery: the SDK revokes it once the
+// server's copy arrives, even after the send succeeds
+const canOpen = (cell: ChatImageCell): boolean =>
+	!props.failed && !isSending.value && !isLocalPreviewUrl(cell.image.url);
 </script>
 
 <style scoped>

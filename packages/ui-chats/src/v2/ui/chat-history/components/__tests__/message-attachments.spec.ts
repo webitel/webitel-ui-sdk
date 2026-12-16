@@ -76,7 +76,13 @@ describe('MessageAttachments', () => {
 	});
 });
 
-const image = (index: number, mime = 'image/png') => ({
+const image = ({
+	index,
+	mime = 'image/png',
+}: {
+	index: number;
+	mime?: string;
+}) => ({
 	id: `i${index}`,
 	url: `https://example.test/${index}.png`,
 	mime,
@@ -87,7 +93,10 @@ const images = (count: number) =>
 		{
 			length: count,
 		},
-		(_, index) => image(index + 1),
+		(_, index) =>
+			image({
+				index: index + 1,
+			}),
 	);
 
 const mountMessage = ({
@@ -225,8 +234,13 @@ describe('MessageAttachments — image grid', () => {
 		const wrapper = mountMessage({
 			input: {
 				images: [
-					image(1),
-					image(2, 'image/gif'),
+					image({
+						index: 1,
+					}),
+					image({
+						index: 2,
+						mime: 'image/gif',
+					}),
 				],
 			},
 		});
@@ -358,5 +372,59 @@ describe('MessageAttachments — file cards', () => {
 			'player-stub',
 			'chat-file-card',
 		]);
+	});
+});
+
+describe('MessageAttachments — second review fixes', () => {
+	// the SDK keeps the local preview after the send succeeds, until the
+	// server's copy arrives; the gallery leaves it out, so the cell opens nothing
+	it('draws a sent local preview as a cell that is not a button', () => {
+		const wrapper = mountMessage({
+			input: {
+				status: 'sent',
+				images: [
+					{
+						url: 'blob:https://app.test/1',
+						mime: 'image/png',
+					},
+				],
+			},
+		});
+		const cell = wrapper.find('[data-test="chat-image-cell"]');
+
+		expect(cell.element.tagName).toBe('DIV');
+		expect(cell.find('img').attributes('src')).toMatch(/^blob:/);
+	});
+
+	it('names an openable cell for screen readers', () => {
+		const wrapper = mountMessage({
+			input: {
+				images: images(1),
+			},
+		});
+
+		expect(
+			wrapper
+				.find('button[data-test="chat-image-cell"]')
+				.attributes('aria-label'),
+		).toBe('Open image');
+	});
+
+	it('leaves out a zero size and a MIME subtype that is no extension', () => {
+		const wrapper = mountMessage({
+			input: {
+				documents: [
+					{
+						id: 'd1',
+						url: 'https://example.test/api/file/1/download',
+						mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+						name: 'report',
+						size: '0' as unknown as number,
+					},
+				],
+			},
+		});
+
+		expect(wrapper.find('.message-file-card__meta').exists()).toBe(false);
 	});
 });

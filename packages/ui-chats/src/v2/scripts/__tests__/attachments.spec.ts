@@ -6,6 +6,7 @@ import {
 	collectGalleryImages,
 	getFileIconName,
 	getImageGridLayout,
+	getMimeExtension,
 } from '../attachments';
 import { message } from './fixtures';
 
@@ -245,14 +246,14 @@ describe('attachment url allow-list', () => {
 });
 
 describe('classifyUnsentAttachments', () => {
-	it('makes every image a tile and every document a file card, with no links', () => {
+	it('makes images tiles and other documents file cards, with no links', () => {
 		const result = classifyUnsentAttachments(
 			message({
 				id: 'm1',
 				images: [
 					{
 						url: 'blob:https://app.test/1',
-						mime: 'image/heic',
+						mime: 'image/png',
 					},
 				],
 				documents: [
@@ -271,7 +272,7 @@ describe('classifyUnsentAttachments', () => {
 				key: 'm1-image-0',
 				image: {
 					url: 'blob:https://app.test/1',
-					mime: 'image/heic',
+					mime: 'image/png',
 				},
 				isGif: false,
 			},
@@ -567,66 +568,70 @@ describe('classifyUnsentAttachments — image documents', () => {
 
 describe('getImageGridLayout', () => {
 	it.each([
-		[
-			1,
-			'single',
-			1,
-			0,
-		],
-		[
-			2,
-			'pair',
-			2,
-			0,
-		],
-		[
-			3,
-			'trio',
-			3,
-			0,
-		],
-		[
-			7,
-			'trio',
-			3,
-			4,
-		],
-	])('lays out %i images as %s, %i shown, %i hidden', (count, variant, visibleCount, hiddenCount) => {
+		{
+			count: 1,
+			layout: {
+				variant: 'single',
+				visibleCount: 1,
+				hiddenCount: 0,
+			},
+		},
+		{
+			count: 2,
+			layout: {
+				variant: 'pair',
+				visibleCount: 2,
+				hiddenCount: 0,
+			},
+		},
+		{
+			count: 3,
+			layout: {
+				variant: 'trio',
+				visibleCount: 3,
+				hiddenCount: 0,
+			},
+		},
+		{
+			count: 7,
+			layout: {
+				variant: 'trio',
+				visibleCount: 3,
+				hiddenCount: 4,
+			},
+		},
+	])('lays out $count images as $layout.variant', ({ count, layout }) => {
 		expect(
 			getImageGridLayout({
 				count,
 			}),
-		).toEqual({
-			variant,
-			visibleCount,
-			hiddenCount,
-		});
+		).toEqual(layout);
 	});
 });
 
 describe('getFileIconName', () => {
 	it.each([
-		[
-			'report.pdf',
-			'application/pdf',
-			'docs',
-		],
-		[
-			'photos.zip',
-			'application/zip',
-			'table',
-		],
-		[
-			'budget.xlsx',
-			'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-			'table',
-		],
-		[
-			'data.xyz',
-			'application/octet-stream',
-			'preview-tag-application',
-		],
-	])('picks the icon of %s', (name, mime, icon) => {
+		{
+			name: 'report.pdf',
+			mime: 'application/pdf',
+			icon: 'docs',
+		},
+		{
+			name: 'photos.zip',
+			mime: 'application/zip',
+			icon: 'table',
+		},
+		{
+			name: 'budget.xlsx',
+			mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+			icon: 'table',
+		},
+		{
+			name: 'data.xyz',
+			mime: 'application/octet-stream',
+			icon: 'preview-tag-application',
+		},
+	])('picks the icon of $name', ({ name, mime, icon }) => {
 		expect(
 			getFileIconName({
 				name,
@@ -690,5 +695,74 @@ describe('review fixes', () => {
 			}),
 		);
 		expect(result.files[0].name).toBe('holiday.heic');
+	});
+});
+
+describe('second review fixes', () => {
+	// the same as while sending, so a failed send does not turn a card into a tile
+	it('keeps an unsent HEIC image a named file card', () => {
+		const result = classifyUnsentAttachments(
+			message({
+				id: 'm1',
+				images: [
+					{
+						name: 'IMG_1.heic',
+						url: 'blob:https://app.test/1',
+						mime: 'image/heic',
+					},
+				],
+			}),
+		);
+		expect(result.images).toEqual([]);
+		expect(result.files).toEqual([
+			{
+				key: 'm1-image-0',
+				name: 'IMG_1.heic',
+				mime: 'image/heic',
+			},
+		]);
+	});
+
+	it('names a nameless document by its url, else file.<extension>', () => {
+		const result = classifyAttachments(
+			message({
+				documents: [
+					{
+						id: 'd1',
+						url: 'https://x/files/report.pdf',
+						mime: 'application/pdf',
+					},
+					{
+						id: 'd2',
+						url: 'https://x/api/storage/file/123/download',
+						mime: 'application/pdf',
+					},
+					{
+						id: 'd3',
+						url: 'https://x/api/storage/file/124/download',
+						mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+					},
+				],
+			}),
+		);
+		expect(result.files.map((file) => file.name)).toEqual([
+			'report.pdf',
+			'file.pdf',
+			'file',
+		]);
+	});
+
+	it('reads a MIME subtype as an extension only when it looks like one', () => {
+		expect(
+			getMimeExtension({
+				mime: 'application/pdf',
+			}),
+		).toBe('pdf');
+		expect(
+			getMimeExtension({
+				mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+			}),
+		).toBe('');
+		expect(getMimeExtension({})).toBe('');
 	});
 });

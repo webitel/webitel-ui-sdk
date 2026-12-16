@@ -13,6 +13,7 @@ export default {
 		deletedMessage: 'Tin nhắn đã bị xóa',
 		unsupportedMessage: 'Loại tin nhắn không được hỗ trợ',
 		download: 'Tải xuống',
+		openImage: 'Mở hình ảnh',
 		edited: 'đã chỉnh sửa',
 		failure: {
 			file_too_large: 'Tệp vượt quá giới hạn của kênh',

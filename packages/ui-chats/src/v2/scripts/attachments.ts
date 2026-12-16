@@ -225,26 +225,62 @@ const mediaKind = (mime: string | undefined): 'audio' | 'video' | null => {
 };
 
 /**
- * A file card name for an image the browser cannot draw: the URL's last
- * segment when it looks like a file name, else "image.<subtype>". Signed
- * storage links often end in an id or an action ("…/123/download"), which
- * is no name at all.
+ * A MIME's subtype when it reads as a file extension ("pdf", "heic"), else
+ * ''. "vnd.openxmlformats-officedocument.spreadsheetml.sheet" reads as none.
  */
-const imageFileName = (image: ChatImage): string => {
-	if (image.name) return image.name;
-	if (image.url) {
+export const getMimeExtension = ({ mime }: { mime?: string }): string => {
+	const subtype = mime?.split('/')[1]?.toLowerCase() ?? '';
+	return /^[a-z0-9]{1,5}$/.test(subtype) ? subtype : '';
+};
+
+/**
+ * A file card name when the attachment brings none: the URL's last segment
+ * when it looks like a file name, else "<stem>.<subtype>". Signed storage
+ * links often end in an id or an action ("…/123/download"), which is no name
+ * at all.
+ */
+const attachmentFileName = ({
+	attachment,
+	stem,
+}: {
+	attachment: {
+		name?: string;
+		url?: string;
+		mime?: string;
+	};
+	stem: 'image' | 'file';
+}): string => {
+	if (attachment.name) return attachment.name;
+	if (attachment.url) {
 		try {
 			const segment = decodeURIComponent(
-				new URL(image.url, 'http://localhost').pathname.split('/').pop() ?? '',
+				new URL(attachment.url, 'http://localhost').pathname.split('/').pop() ??
+					'',
 			);
 			if (/\.[a-z0-9]+$/i.test(segment)) return segment;
 		} catch {
 			// malformed URL or escape: fall through to the generic name
 		}
 	}
-	const subtype = image.mime?.split('/')[1];
-	return subtype ? `image.${subtype}` : 'image';
+	const extension = getMimeExtension({
+		mime: attachment.mime,
+	});
+	return extension ? `${stem}.${extension}` : stem;
 };
+
+/** The file card name of an image the browser cannot draw. */
+const imageFileName = (image: ChatImage): string =>
+	attachmentFileName({
+		attachment: image,
+		stem: 'image',
+	});
+
+/** The file card name of a document, named or not. */
+const documentFileName = (document: ChatDocument): string =>
+	attachmentFileName({
+		attachment: document,
+		stem: 'file',
+	});
 
 export const hasAttachments = (message: ChatMessage): boolean =>
 	!!(message.images?.length || message.documents?.length);
@@ -257,7 +293,7 @@ const toFileCard = ({
 	document: ChatDocument;
 }): ChatFileCard => ({
 	key,
-	name: document.name ?? '',
+	name: documentFileName(document),
 	size: document.size,
 	mime: document.mime,
 	url: toSafeAttachmentUrl(document.url),
@@ -321,22 +357,32 @@ export const classifyAttachments = (
 export const classifyUnsentAttachments = (
 	message: ChatMessage,
 ): ClassifiedAttachments => {
+	const images = (message.images ?? []).map((image, index) => ({
+		key: imageKey(message, image, index),
+		image,
+	}));
 	const documents = (message.documents ?? []).map((document, index) => ({
 		key: documentKey(message, document, index),
 		document,
 	}));
-	const isTile = (document: ChatDocument) => isDrawableImageMime(document.mime);
+	// as while sending: HEIC / HEIF are file cards, other images are tiles
+	const isImageTile = (image: ChatImage) =>
+		!UNDRAWABLE_IMAGE_MIME.test(image.mime ?? '');
+	const isDocumentTile = (document: ChatDocument) =>
+		isDrawableImageMime(document.mime);
 	return {
 		images: [
-			...(message.images ?? []).map((image, index) =>
-				imageCell({
-					key: imageKey(message, image, index),
-					image,
-				}),
-			),
+			...images
+				.filter(({ image }) => isImageTile(image))
+				.map(({ key, image }) =>
+					imageCell({
+						key,
+						image,
+					}),
+				),
 			// SDK ADR 5: an image goes out as a document, and fails as one
 			...documents
-				.filter(({ document }) => isTile(document))
+				.filter(({ document }) => isDocumentTile(document))
 				.map(({ key, document }) =>
 					imageCell({
 						key,
@@ -345,18 +391,28 @@ export const classifyUnsentAttachments = (
 				),
 		],
 		media: [],
-		files: documents
-			.filter(({ document }) => !isTile(document))
-			.map(({ key, document }) => ({
-				key,
-				name: document.name ?? '',
-				size: document.size,
-				mime: document.mime,
-			})),
+		files: [
+			...images
+				.filter(({ image }) => !isImageTile(image))
+				.map(({ key, image }) => ({
+					key,
+					name: imageFileName(image),
+					mime: image.mime,
+				})),
+			...documents
+				.filter(({ document }) => !isDocumentTile(document))
+				.map(({ key, document }) => ({
+					key,
+					name: documentFileName(document),
+					size: document.size,
+					mime: document.mime,
+				})),
+		],
 	};
 };
 
-const isLocalPreviewUrl = (url: string | undefined): boolean =>
+/** an upload's local preview, revoked by the SDK once the server's copy arrives */
+export const isLocalPreviewUrl = (url: string | undefined): boolean =>
 	url?.startsWith('blob:') ?? false;
 
 /**
