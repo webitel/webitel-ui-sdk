@@ -343,6 +343,43 @@ describe('AttachFilesModal', () => {
 		);
 	});
 
+	it('keeps the Esc that closes it from the app behind', () => {
+		const appEsc = vi.fn();
+		window.addEventListener('keydown', appEsc);
+		setup({
+			kind: 'files',
+			files: [
+				photo(),
+			],
+		});
+		document.dispatchEvent(
+			new KeyboardEvent('keydown', {
+				key: 'Escape',
+				bubbles: true,
+			}),
+		);
+		window.removeEventListener('keydown', appEsc);
+		expect(appEsc).not.toHaveBeenCalled();
+	});
+
+	it('stops blurring a video that never reports its metadata', async () => {
+		vi.useFakeTimers();
+		try {
+			const wrapper = setup({
+				kind: 'media',
+				files: [
+					clip(),
+				],
+			});
+			expect(wrapper.find('.attach-preview--loading').exists()).toBe(true);
+			await vi.advanceTimersByTimeAsync(5000);
+			expect(wrapper.find('.attach-preview--loading').exists()).toBe(false);
+			expect(wrapper.find('video').exists()).toBe(true);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it('cancel and the X close without sending', async () => {
 		const wrapper = setup({
 			kind: 'files',

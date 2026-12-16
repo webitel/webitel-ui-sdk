@@ -207,7 +207,7 @@ function send() {
 	emit('send', {
 		files: items.value.map(({ file }) => file),
 		// whitespace alone is no caption
-		caption: captionText.value.trim() ? captionText.value : '',
+		caption: captionText.value?.trim() ? captionText.value : '',
 	});
 }
 
@@ -220,10 +220,20 @@ const fileMeta = (file: File) =>
 		.filter(Boolean)
 		.join(' • ');
 
-useEventListener(document, 'keydown', (event: KeyboardEvent) => {
-	// Esc that dismisses an IME candidate list is not meant for the modal
-	if (event.key === 'Escape' && !event.isComposing) emit('close');
-});
+// capture + stop: an Esc that closes the modal is not also the app's Esc
+useEventListener(
+	document,
+	'keydown',
+	(event: KeyboardEvent) => {
+		// Esc that dismisses an IME candidate list is not meant for the modal
+		if (event.key !== 'Escape' || event.isComposing) return;
+		event.stopPropagation();
+		emit('close');
+	},
+	{
+		capture: true,
+	},
+);
 
 onMounted(() => {
 	const field = (

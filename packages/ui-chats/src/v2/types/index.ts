@@ -97,7 +97,13 @@ export interface ChatComposerSlotProps {
 	focus: () => void;
 	/** empties the draft, keeping the focus where it is */
 	clear: () => void;
+	/** the field is disabled: the composer is, or a text send is in flight */
 	disabled: boolean;
+	/**
+	 * an `onAttach` is pending: the field stays editable, but anything that
+	 * sends should wait, so text does not overtake the files
+	 */
+	attaching: boolean;
 }
 
 export interface ChatHistoryProps {

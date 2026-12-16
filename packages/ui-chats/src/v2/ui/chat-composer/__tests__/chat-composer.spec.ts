@@ -606,6 +606,49 @@ describe('ChatComposer', () => {
 			expect(URL.revokeObjectURL).toHaveBeenCalledTimes(2);
 		});
 
+		it('does not send the draft from the field behind the open modal', async () => {
+			const onSend = vi.fn().mockResolvedValue(undefined);
+			const wrapper = setupAttach({
+				onAttach: vi.fn(),
+				onSend,
+			});
+			await type(wrapper, 'see attached');
+			await pick(wrapper, [
+				makeFile(),
+			]);
+			await pressEnter(wrapper);
+			await flushPromises();
+			expect(onSend).not.toHaveBeenCalled();
+		});
+
+		it('tells slot content an attach is pending', async () => {
+			const pending = deferred();
+			const wrapper = setupAttach(
+				{
+					onAttach: vi.fn(() => pending.promise),
+				},
+				{
+					global: {
+						stubs: {
+							teleport: true,
+						},
+					},
+					slots: {
+						actions: `<template #actions="{ attaching, disabled }"><span class="slot-state">{{ attaching }}/{{ disabled }}</span></template>`,
+					},
+				},
+			);
+			expect(wrapper.find('.slot-state').text()).toBe('false/false');
+			await pick(wrapper, [
+				makeFile(),
+			]);
+			await sendFromModal(wrapper);
+			expect(wrapper.find('.slot-state').text()).toBe('true/false');
+			pending.resolve();
+			await flushPromises();
+			expect(wrapper.find('.slot-state').text()).toBe('false/false');
+		});
+
 		it('passes submitOnEnter on to the modal', async () => {
 			const wrapper = setupAttach({
 				onAttach: vi.fn(),

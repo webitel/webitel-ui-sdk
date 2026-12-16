@@ -25,7 +25,6 @@
             ref="file-input"
             class="chat-composer__file-input"
             type="file"
-            :accept="pickKind === 'media' ? 'image/*,video/*' : undefined"
             multiple
             hidden
             data-test="chat-attach-input"
@@ -121,7 +120,7 @@ const isSending = ref(false);
  */
 const isAttaching = ref(false);
 
-/** which picker the menu opened last; sets the file input's `accept` */
+/** which picker the menu opened last: the kind of the modal it opens */
 const pickKind = ref<AttachKind>('files');
 /** files picked and waiting in the "Attach files" modal */
 const picked = ref<{
@@ -164,7 +163,14 @@ function clear() {
 }
 
 async function send() {
-	if (!props.onSend || isLocked.value || isAttaching.value || !canSend.value)
+	if (
+		!props.onSend ||
+		isLocked.value ||
+		isAttaching.value ||
+		// the modal took the draft as its caption; Tab can still reach the field
+		picked.value ||
+		!canSend.value
+	)
 		return;
 
 	isSending.value = true;
@@ -180,11 +186,15 @@ async function send() {
 	}
 }
 
-async function pickFiles(kind: AttachKind) {
+function pickFiles(kind: AttachKind) {
+	const input = fileInput.value;
+	if (!input) return;
 	pickKind.value = kind;
-	// let `accept` reach the DOM before the picker opens
-	await nextTick();
-	fileInput.value?.click();
+	// set by hand and clicked in the same tick: Safari opens a picker only
+	// while the menu click is still being handled, not after an await
+	if (kind === 'media') input.accept = 'image/*,video/*';
+	else input.removeAttribute('accept');
+	input.click();
 }
 
 function handleFilesPicked(event: Event) {
@@ -232,6 +242,7 @@ const slotProps = computed<ChatComposerSlotProps>(() => ({
 	focus,
 	clear,
 	disabled: isLocked.value,
+	attaching: isAttaching.value,
 }));
 
 defineExpose({

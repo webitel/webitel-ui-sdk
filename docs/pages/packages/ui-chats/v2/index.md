@@ -84,7 +84,7 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 
 | Слот | Props | Примітка |
 |---|---|---|
-| `actions` | `{ insertText(text), focus(), clear(), disabled }` | дії поля введення після attach / emoji |
+| `actions` | `{ insertText(text), focus(), clear(), disabled, attaching }` | дії поля введення після attach / emoji. `disabled` — поле заблоковане; `attaching` — `onAttach` у процесі: поле редагується, але те, що відправляє, має зачекати |
 | `history-end` | — | вміст після найновішого повідомлення, гортається разом з історією (напр. кнопка Snooze); не рахується ні якорем скролу, ні в `seen` |
 
 ### Методи (через ref)

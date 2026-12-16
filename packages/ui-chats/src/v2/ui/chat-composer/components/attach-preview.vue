@@ -19,6 +19,7 @@
       playsinline
       preload="metadata"
       @loadedmetadata="emitLoaded(($event.target as HTMLVideoElement).duration)"
+      @loadeddata="emitLoaded(($event.target as HTMLVideoElement).duration)"
       @error="handleError"
     />
     <wt-icon
@@ -39,7 +40,7 @@
 <script setup lang="ts">
 import { WtIcon, WtLoader } from '@webitel/ui-sdk/components';
 import type { ComponentSize } from '@webitel/ui-sdk/enums';
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 
 import type { AttachPreviewItem } from '../scripts/attachPreview';
 
@@ -80,6 +81,20 @@ function handleError() {
 	isBroken.value = true;
 	emitLoaded();
 }
+
+/**
+ * iOS Safari ignores `preload="metadata"`, so a video may never report in;
+ * stop blurring it after a while rather than spin forever
+ */
+const VIDEO_LOAD_FALLBACK_MS = 5000;
+const videoFallback =
+	props.item.preview === 'video' && props.item.isLoading
+		? setTimeout(() => {
+				if (props.item.isLoading) emitLoaded();
+			}, VIDEO_LOAD_FALLBACK_MS)
+		: undefined;
+
+onBeforeUnmount(() => clearTimeout(videoFallback));
 </script>
 
 <style scoped>
