@@ -15,7 +15,6 @@
 </template>
 
 <script setup lang="ts">
-import type { WfmWorkingSchedule } from '@webitel/api-services/gen/models';
 import { isToday, parseISO } from 'date-fns';
 import { formatInTimeZone } from 'date-fns-tz';
 import { computed } from 'vue';
@@ -23,11 +22,13 @@ import { useI18n } from 'vue-i18n';
 
 import { SchedulerView } from '../enums/SchedulerView';
 import { formatDate, periods } from '../scripts/period';
+import type { SchedulerScheduleProps } from '../types/Scheduler';
 
-const props = defineProps<{
-	view: SchedulerView;
-	schedule: WfmWorkingSchedule;
-}>();
+const props = defineProps<
+	SchedulerScheduleProps & {
+		view: SchedulerView;
+	}
+>();
 
 /** [Claude] Any day of the shown period, `YYYY-MM-DD`. */
 const date = defineModel<string>({

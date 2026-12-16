@@ -5,9 +5,12 @@ import type {
 
 import type { SchedulerView } from '../enums/SchedulerView';
 
-export interface SchedulerViewProps {
-	agents: WfmAgentWorkingSchedule[];
+export interface SchedulerScheduleProps {
 	schedule: WfmWorkingSchedule;
+}
+
+export interface SchedulerViewProps extends SchedulerScheduleProps {
+	agents: WfmAgentWorkingSchedule[];
 }
 
 /** [Claude] `view` and `date` are models of `wt-scheduler`, not props. */
