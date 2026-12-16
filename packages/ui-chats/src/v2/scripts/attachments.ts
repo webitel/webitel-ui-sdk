@@ -189,7 +189,7 @@ const ARCHIVE_OR_TABLE_EXTENSIONS = new Set([
 const DOCUMENT_MIME =
 	/^(text\/|application\/(pdf|msword|rtf|xml|json|vnd\.openxmlformats-officedocument\.(wordprocessingml|presentationml)|vnd\.oasis\.opendocument\.(text|presentation)|vnd\.ms-powerpoint))/i;
 const ARCHIVE_OR_TABLE_MIME =
-	/^application\/(zip|x-zip-compressed|x-rar-compressed|vnd\.rar|x-7z-compressed|x-tar|gzip|x-gzip|x-bzip2|x-xz|vnd\.ms-excel|vnd\.openxmlformats-officedocument\.spreadsheetml|vnd\.oasis\.opendocument\.spreadsheet)/i;
+	/^text\/(csv|tab-separated-values)|^application\/(zip|x-zip-compressed|x-rar-compressed|vnd\.rar|x-7z-compressed|x-tar|gzip|x-gzip|x-bzip2|x-xz|vnd\.ms-excel|vnd\.openxmlformats-officedocument\.spreadsheetml|vnd\.oasis\.opendocument\.spreadsheet)/i;
 
 /** The file's extension, lower case, from its name; '' when it has none. */
 export const getFileExtension = ({ name }: { name: string }): string =>
@@ -231,6 +231,7 @@ const mediaKind = (mime: string | undefined): 'audio' | 'video' | null => {
  * is no name at all.
  */
 const imageFileName = (image: ChatImage): string => {
+	if (image.name) return image.name;
 	if (image.url) {
 		try {
 			const segment = decodeURIComponent(
@@ -355,12 +356,16 @@ export const classifyUnsentAttachments = (
 	};
 };
 
+const isLocalPreviewUrl = (url: string | undefined): boolean =>
+	url?.startsWith('blob:') ?? false;
+
 /**
  * Every drawable image across the history, in history order. The operator's
  * own failed images draw as tiles that open nothing, so their place in the
  * gallery is only reached by paging; anyone else's failed image still opens.
- * A message still sending is left out: its `blob:` URLs are revoked once the
- * server's message replaces it.
+ * A message still sending is left out, and so is any `blob:` image: the SDK
+ * keeps the local preview of an upload until the server's copy arrives, even
+ * after the send succeeds, and then revokes it.
  */
 export const collectGalleryImages = (
 	messages: readonly ChatMessage[],
@@ -368,8 +373,14 @@ export const collectGalleryImages = (
 	messages.flatMap((message) =>
 		message.deleted || message.status === 'sending'
 			? []
-			: drawableImageCells(message).map(({ key, image }) => ({
-					key,
-					src: image.url as string,
-				})),
+			: drawableImageCells(message).flatMap(({ key, image }) =>
+					isLocalPreviewUrl(image.url)
+						? []
+						: [
+								{
+									key,
+									src: image.url as string,
+								},
+							],
+				),
 	);

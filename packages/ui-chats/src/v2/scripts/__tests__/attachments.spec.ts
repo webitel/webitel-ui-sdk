@@ -650,3 +650,45 @@ describe('getFileIconName', () => {
 		).toBe('preview-tag-video');
 	});
 });
+
+describe('review fixes', () => {
+	it('leaves a sent message still holding its local preview out of the gallery', () => {
+		expect(
+			collectGalleryImages([
+				message({
+					status: 'sent',
+					images: [
+						{
+							url: 'blob:https://app.test/1',
+							mime: 'image/png',
+						},
+					],
+				}),
+			]),
+		).toEqual([]);
+	});
+
+	it('gives a csv with no extension the table icon', () => {
+		expect(
+			getFileIconName({
+				name: 'export',
+				mime: 'text/csv',
+			}),
+		).toBe('table');
+	});
+
+	it('names the card of an undrawable image by its own name first', () => {
+		const result = classifyAttachments(
+			message({
+				images: [
+					{
+						name: 'holiday.heic',
+						url: 'blob:https://app.test/1',
+						mime: 'image/heic',
+					},
+				],
+			}),
+		);
+		expect(result.files[0].name).toBe('holiday.heic');
+	});
+});
