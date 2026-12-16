@@ -14,6 +14,15 @@ export default {
 		unsupportedMessage: 'Непідтримуваний тип повідомлення',
 		download: 'Завантажити',
 		edited: 'змінено',
+		failure: {
+			file_too_large: 'Файл перевищує ліміт каналу',
+			file_unavailable: 'Файл недоступний',
+			unsupported_media: 'Непідтримуваний формат файлу',
+			recipient_unavailable: 'Отримувач недоступний',
+			channel_unavailable: 'Канал недоступний, спробуйте пізніше',
+			send_failed: 'Не надіслано',
+		},
+		retry: 'Повторити',
 	},
 	systemNotice: {
 		started: 'Чат розпочато: {actor}',

@@ -1,4 +1,3 @@
-// DRAFT: needs native-speaker review (WS-50)
 import type { ChatsV2Locale } from './en';
 
 export default {
@@ -15,6 +14,15 @@ export default {
 		unsupportedMessage: 'Tipo de mensaje no compatible',
 		download: 'Descargar',
 		edited: 'editado',
+		failure: {
+			file_too_large: 'El archivo supera el límite del canal',
+			file_unavailable: 'El archivo no está disponible',
+			unsupported_media: 'Formato de archivo no compatible',
+			recipient_unavailable: 'El destinatario no está disponible',
+			channel_unavailable: 'Canal no disponible, inténtalo más tarde',
+			send_failed: 'No enviado',
+		},
+		retry: 'Reintentar',
 	},
 	systemNotice: {
 		started: 'Chat iniciado por {actor}',

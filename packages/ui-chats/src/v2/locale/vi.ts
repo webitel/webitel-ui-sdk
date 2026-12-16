@@ -1,4 +1,3 @@
-// DRAFT: needs native-speaker review (WS-50)
 import type { ChatsV2Locale } from './en';
 
 export default {
@@ -15,6 +14,15 @@ export default {
 		unsupportedMessage: 'Loại tin nhắn không được hỗ trợ',
 		download: 'Tải xuống',
 		edited: 'đã chỉnh sửa',
+		failure: {
+			file_too_large: 'Tệp vượt quá giới hạn của kênh',
+			file_unavailable: 'Tệp không khả dụng',
+			unsupported_media: 'Định dạng tệp không được hỗ trợ',
+			recipient_unavailable: 'Không thể liên lạc với người nhận',
+			channel_unavailable: 'Kênh không khả dụng, vui lòng thử lại sau',
+			send_failed: 'Chưa gửi',
+		},
+		retry: 'Thử lại',
 	},
 	systemNotice: {
 		started: 'Cuộc trò chuyện được bắt đầu bởi {actor}',

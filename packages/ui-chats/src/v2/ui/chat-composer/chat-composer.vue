@@ -177,6 +177,7 @@ async function handleFilesPicked(event: Event) {
 const slotProps = computed<ChatComposerSlotProps>(() => ({
 	insertText,
 	focus,
+	clear,
 	disabled: isLocked.value,
 }));
 

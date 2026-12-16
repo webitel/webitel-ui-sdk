@@ -14,6 +14,15 @@ export default {
 		unsupportedMessage: 'Неподдерживаемый тип сообщения',
 		download: 'Скачать',
 		edited: 'изменено',
+		failure: {
+			file_too_large: 'Файл превышает лимит канала',
+			file_unavailable: 'Файл недоступен',
+			unsupported_media: 'Неподдерживаемый формат файла',
+			recipient_unavailable: 'Получатель недоступен',
+			channel_unavailable: 'Канал недоступен, попробуйте позже',
+			send_failed: 'Не отправлено',
+		},
+		retry: 'Повторить',
 	},
 	systemNotice: {
 		started: 'Чат начат: {actor}',

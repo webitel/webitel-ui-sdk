@@ -5,20 +5,35 @@
       class="message-attachments__images"
       :class="{ 'message-attachments__images--single': attachments.images.length === 1 }"
     >
-      <button
+      <template
         v-for="{ key, image } of attachments.images"
         :key="key"
-        type="button"
-        class="message-attachments__image"
-        :style="aspectRatio(image)"
-        @click="gallery?.open(key)"
       >
-        <img
-          :src="toSafeAttachmentUrl(image.url)"
-          alt=""
-          loading="lazy"
+        <!-- never uploaded: a tile in its place, with nothing to open -->
+        <div
+          v-if="props.failed"
+          class="message-attachments__image message-attachments__image--unsent"
+          :style="aspectRatio(image)"
         >
-      </button>
+          <wt-icon
+            icon="preview-tag-image"
+            size="lg"
+          />
+        </div>
+        <button
+          v-else
+          type="button"
+          class="message-attachments__image"
+          :style="aspectRatio(image)"
+          @click="gallery?.open(key)"
+        >
+          <img
+            :src="toSafeAttachmentUrl(image.url)"
+            alt=""
+            loading="lazy"
+          >
+        </button>
+      </template>
     </div>
 
     <template
@@ -49,28 +64,48 @@
       />
     </template>
 
-    <a
+    <template
       v-for="file of attachments.files"
       :key="file.key"
-      class="message-attachments__file"
-      :href="toSafeAttachmentUrl(file.url)"
-      target="_blank"
-      rel="noopener noreferrer"
-      download
-      :title="t('history.download')"
     >
-      <wt-icon icon="docs" />
-      <span class="message-attachments__file-name typo-body-2">{{ file.name }}</span>
-      <span
-        v-if="file.size"
-        class="message-attachments__file-size typo-caption"
-      >{{ prettifyFileSize(file.size) }}</span>
-      <wt-icon icon="download" />
-    </a>
+      <!-- never uploaded: the reason in place of the size, nothing to download -->
+      <!-- TODO(WS-145): `docs` tinted red stands in for the design's blocked-file icon, missing from ui-sdk (TECH_DEBT.md) -->
+      <div
+        v-if="props.failed"
+        class="message-attachments__file message-attachments__file--unsent"
+      >
+        <wt-icon
+          class="message-attachments__file-icon"
+          icon="docs"
+        />
+        <span class="message-attachments__file-details">
+          <span class="message-attachments__file-name typo-body-2-bold">{{ file.name }}</span>
+          <span class="message-attachments__file-error typo-body-2-bold">{{ failureReason }}</span>
+        </span>
+      </div>
+      <a
+        v-else
+        class="message-attachments__file"
+        :href="toSafeAttachmentUrl(file.url)"
+        target="_blank"
+        rel="noopener noreferrer"
+        download
+        :title="t('history.download')"
+      >
+        <wt-icon icon="docs" />
+        <span class="message-attachments__file-name typo-body-2">{{ file.name }}</span>
+        <span
+          v-if="file.size"
+          class="message-attachments__file-size typo-caption"
+        >{{ prettifyFileSize(file.size) }}</span>
+        <wt-icon icon="download" />
+      </a>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ChatMessageFailureCode } from '@webitel/chat-web-sdk';
 import { WtIcon, WtPlayer, WtVidstackPlayer } from '@webitel/ui-sdk/components';
 import { ComponentSize } from '@webitel/ui-sdk/enums';
 import { prettifyFileSize } from '@webitel/ui-sdk/scripts';
@@ -80,19 +115,34 @@ import {
 	toSafeAttachmentUrl,
 } from '../../../../shared/scripts/isSafeAttachmentUrl';
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
-import { classifyAttachments } from '../../../scripts/attachments';
+import {
+	classifyAttachments,
+	classifyUnsentAttachments,
+} from '../../../scripts/attachments';
 import type { ChatImage, ChatMessage } from '../../../types';
 import { ChatGalleryKey } from '../gallery';
 
 const props = defineProps<{
 	message: ChatMessage;
+	/** the message was not sent: its not-sent tiles and file cards */
+	failed?: boolean;
 }>();
 
 const { t } = useChatsV2I18n();
 const gallery = inject(ChatGalleryKey, null);
 
 // classifyAttachments already filters; the template re-checks on purpose
-const attachments = computed(() => classifyAttachments(props.message));
+const attachments = computed(() =>
+	props.failed
+		? classifyUnsentAttachments(props.message)
+		: classifyAttachments(props.message),
+);
+
+const failureReason = computed(() =>
+	t(
+		`history.failure.${props.message.failure?.code ?? ChatMessageFailureCode.SendFailed}`,
+	),
+);
 
 // typed source: with no MIME Vidstack would turn a youtube url into an embed
 const media = computed(() =>
@@ -142,6 +192,16 @@ const aspectRatio = (image: ChatImage) => ({
   background: none;
 }
 
+.message-attachments__image--unsent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  background: var(--secondary-color);
+  /* wt-icon paints with fill: var(--icon-color) */
+  --icon-color: var(--icon-disabled-color);
+}
+
 .message-attachments__image img {
   display: block;
   width: 100%;
@@ -169,6 +229,27 @@ const aspectRatio = (image: ChatImage) => ({
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.message-attachments__file--unsent {
+  align-items: flex-start;
+}
+
+/* the design's red "blocked file" icon is not in the ui-sdk icon set yet */
+.message-attachments__file--unsent .message-attachments__file-icon {
+  flex-shrink: 0;
+  --icon-color: var(--text-error-color);
+}
+
+.message-attachments__file-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.message-attachments__file-error {
+  color: var(--text-error-color);
 }
 
 .message-attachments__file-size {

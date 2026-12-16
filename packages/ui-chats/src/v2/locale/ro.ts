@@ -1,4 +1,3 @@
-// DRAFT: needs native-speaker review (WS-50)
 import type { ChatsV2Locale } from './en';
 
 export default {
@@ -15,6 +14,15 @@ export default {
 		unsupportedMessage: 'Tip de mesaj neacceptat',
 		download: 'Descarcă',
 		edited: 'editat',
+		failure: {
+			file_too_large: 'Fișierul depășește limita canalului',
+			file_unavailable: 'Fișierul nu este disponibil',
+			unsupported_media: 'Format de fișier neacceptat',
+			recipient_unavailable: 'Destinatarul nu poate fi contactat',
+			channel_unavailable: 'Canal indisponibil, încearcă mai târziu',
+			send_failed: 'Netrimis',
+		},
+		retry: 'Reîncearcă',
 	},
 	systemNotice: {
 		started: 'Chat început de {actor}',

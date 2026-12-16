@@ -134,7 +134,34 @@ export const classifyAttachments = (
 	return result;
 };
 
-/** Every drawable image across the history, in history order. */
+/**
+ * The attachments of the operator's own message that was not sent, as the
+ * not-sent design draws them: every image a placeholder tile, whatever its
+ * URL, and every document a file card, audio and video included, with no
+ * link. A send this client gave up on never reached storage; one the server
+ * failed may have, but the design shows neither.
+ */
+export const classifyUnsentAttachments = (
+	message: ChatMessage,
+): ClassifiedAttachments => ({
+	images: (message.images ?? []).map((image, index) => ({
+		key: imageKey(message, image, index),
+		image,
+	})),
+	media: [],
+	files: (message.documents ?? []).map((document, index) => ({
+		key: documentKey(message, document, index),
+		name: document.name ?? '',
+		size: document.size,
+		mime: document.mime,
+	})),
+});
+
+/**
+ * Every drawable image across the history, in history order. The operator's
+ * own failed images draw as tiles that open nothing, so their place in the
+ * gallery is only reached by paging; anyone else's failed image still opens.
+ */
 export const collectGalleryImages = (
 	messages: readonly ChatMessage[],
 ): GalleryImage[] =>

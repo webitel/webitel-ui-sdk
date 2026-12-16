@@ -146,6 +146,24 @@ describe('ChatThread', () => {
 		});
 		expect(wrapper.find('.chat-composer .quick-reply').exists()).toBe(true);
 	});
+	it('forwards onRetry to the history', async () => {
+		const failed = message({
+			sender: operator,
+			status: 'failed',
+		});
+		const onRetry = vi.fn(() => Promise.resolve());
+		const wrapper = setup({
+			messages: [
+				failed,
+			],
+			onRetry,
+		});
+		await wrapper.find('.message-failure__retry').trigger('click');
+		expect(onRetry).toHaveBeenCalledWith({
+			message: failed,
+		});
+	});
+
 	it('forwards the history-end slot to the history', () => {
 		const wrapper = mountWithChats(ChatThread, {
 			props: {

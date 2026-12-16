@@ -201,6 +201,18 @@ describe('ChatComposer', () => {
 		expect(wrapper.find('textarea').element.value).toContain('Thanks!');
 	});
 
+	it('lets slot content clear the draft', async () => {
+		const wrapper = mountWithChats(ChatComposer, {
+			attachTo: document.body,
+			slots: {
+				actions: `<template #actions="{ clear }"><button class="quick-reply" @click="clear()" /></template>`,
+			},
+		});
+		await type(wrapper, 'Hello');
+		await wrapper.find('.quick-reply').trigger('click');
+		expect(wrapper.find('textarea').element.value).toBe('');
+	});
+
 	it('inserts a picked emoji', async () => {
 		const wrapper = setup();
 		await wrapper.find('.emoji-stub').trigger('click');

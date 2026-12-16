@@ -1,4 +1,3 @@
-// DRAFT: needs native-speaker review (WS-50)
 import type { ChatsV2Locale } from './en';
 
 export default {
@@ -15,6 +14,15 @@ export default {
 		unsupportedMessage: 'Qoʻllab-quvvatlanmaydigan xabar turi',
 		download: 'Yuklab olish',
 		edited: 'tahrirlangan',
+		failure: {
+			file_too_large: 'Fayl kanal chegarasidan oshadi',
+			file_unavailable: 'Fayl mavjud emas',
+			unsupported_media: 'Fayl formati qoʻllab-quvvatlanmaydi',
+			recipient_unavailable: 'Qabul qiluvchi bilan bogʻlanib boʻlmaydi',
+			channel_unavailable: 'Kanal mavjud emas, keyinroq urinib koʻring',
+			send_failed: 'Yuborilmadi',
+		},
+		retry: 'Qayta urinish',
 	},
 	systemNotice: {
 		started: 'Chat boshlandi: {actor}',

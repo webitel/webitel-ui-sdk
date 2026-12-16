@@ -12,6 +12,15 @@ const en = {
 		unsupportedMessage: 'Unsupported message',
 		download: 'Download',
 		edited: 'edited',
+		failure: {
+			file_too_large: 'File exceeds channel limit',
+			file_unavailable: 'File is unavailable',
+			unsupported_media: 'Unsupported file format',
+			recipient_unavailable: 'Recipient is unreachable',
+			channel_unavailable: 'Channel unavailable, try again later',
+			send_failed: 'Not sent',
+		},
+		retry: 'Retry',
 	},
 	systemNotice: {
 		started: 'Chat started by {actor}',

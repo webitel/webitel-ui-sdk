@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { classifyAttachments, collectGalleryImages } from '../attachments';
+import {
+	classifyAttachments,
+	classifyUnsentAttachments,
+	collectGalleryImages,
+} from '../attachments';
 import { message } from './fixtures';
 
 describe('classifyAttachments', () => {
@@ -235,5 +239,75 @@ describe('attachment url allow-list', () => {
 
 		expect(result.images).toHaveLength(1);
 		expect(result.files).toEqual([]);
+	});
+});
+
+describe('classifyUnsentAttachments', () => {
+	it('makes every image a tile and every document a file card, with no links', () => {
+		const result = classifyUnsentAttachments(
+			message({
+				id: 'm1',
+				images: [
+					{
+						url: 'blob:https://app.test/1',
+						mime: 'image/heic',
+					},
+				],
+				documents: [
+					{
+						id: 'd1',
+						url: 'https://example.test/a.mp3',
+						mime: 'audio/mpeg',
+						name: 'a.mp3',
+						size: 10,
+					},
+				],
+			}),
+		);
+		expect(result.images).toEqual([
+			{
+				key: 'm1-image-0',
+				image: {
+					url: 'blob:https://app.test/1',
+					mime: 'image/heic',
+				},
+			},
+		]);
+		expect(result.media).toEqual([]);
+		expect(result.files).toEqual([
+			{
+				key: 'd1',
+				name: 'a.mp3',
+				size: 10,
+				mime: 'audio/mpeg',
+			},
+		]);
+	});
+});
+
+describe('collectGalleryImages of a failed message', () => {
+	// the server marks anyone's message failed; only the operator's own draws
+	// as a tile, so a bot's failed image must still open
+	it('keeps the drawable images of a failed message', () => {
+		const image = {
+			id: 'img-failed',
+			url: 'https://example.test/a.png',
+			mime: 'image/png',
+		};
+		expect(
+			collectGalleryImages([
+				message({
+					status: 'failed',
+					images: [
+						image,
+					],
+				}),
+			]),
+		).toEqual([
+			{
+				key: 'img-failed',
+				src: 'https://example.test/a.png',
+			},
+		]);
 	});
 });
