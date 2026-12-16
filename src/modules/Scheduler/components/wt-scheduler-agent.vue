@@ -42,14 +42,9 @@ const emit = defineEmits<{
 </script>
 
 <style>
-/* [Claude] QCalendar's wrapper of the row: as wide as its content and indented, so the delete icon would jump with the name. */
-.q-calendar-scheduler__resource--text:has(> .wt-scheduler-agent) {
-  flex: 1;
-  margin-left: 0;
-}
-
 .wt-scheduler-agent {
   display: flex;
+  flex: 1;
   color: var(--text-main-color);
   align-items: center;
   gap: var(--spacing-3xs);
