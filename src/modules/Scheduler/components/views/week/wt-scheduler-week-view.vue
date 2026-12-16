@@ -1,7 +1,7 @@
 <template>
   <q-calendar-scheduler
     :model-value="date"
-    :model-resources="agents.map(({ agent }) => agent)"
+    :model-resources="getAgents"
     :locale="locale"
     :view="SchedulerView.Week"
     no-active-date
@@ -34,6 +34,8 @@
 
 <script setup lang="ts">
 import { QCalendarScheduler } from '@quasar/quasar-ui-qcalendar/QCalendarScheduler';
+import type { WfmLookupEntity } from '@webitel/api-services/gen/models';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { SchedulerView } from '../../../enums/SchedulerView';
@@ -42,7 +44,7 @@ import type { SchedulerViewProps } from '../../../types/Scheduler';
 import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
 import WtSchedulerWeekHeader from './wt-scheduler-week-header.vue';
 
-defineProps<SchedulerViewProps>();
+const props = defineProps<SchedulerViewProps>();
 
 /** [Claude] Any day of the shown week, `YYYY-MM-DD`. */
 const date = defineModel<string>('date', {
@@ -50,6 +52,13 @@ const date = defineModel<string>('date', {
 });
 
 const { t, locale } = useI18n();
+
+/** [Claude] The calendar's resources: the agents of the schedules, without the schedules that have no agent. */
+const getAgents = computed(() =>
+	props.agents
+		.map(({ agent }) => agent)
+		.filter((agent): agent is WfmLookupEntity => !!agent),
+);
 </script>
 
 <style scoped>

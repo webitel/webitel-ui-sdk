@@ -2,7 +2,7 @@
   <!-- [Claude] QCalendarResource, not the scheduler: the day is split into the hours of the schedule. -->
   <q-calendar-resource
     :model-value="date"
-    :model-resources="agents.map(({ agent }) => agent)"
+    :model-resources="getAgents"
     :locale="locale"
     :interval-minutes="minutesInHour"
     :interval-start="hours.start"
@@ -40,6 +40,7 @@
 
 <script setup lang="ts">
 import { QCalendarResource } from '@quasar/quasar-ui-qcalendar/QCalendarResource';
+import type { WfmLookupEntity } from '@webitel/api-services/gen/models';
 import { minutesInDay, minutesInHour } from 'date-fns/constants';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -56,6 +57,13 @@ const date = defineModel<string>('date', {
 });
 
 const { t, locale } = useI18n();
+
+/** [Claude] The calendar's resources: the agents of the schedules, without the schedules that have no agent. */
+const getAgents = computed(() =>
+	props.agents
+		.map(({ agent }) => agent)
+		.filter((agent): agent is WfmLookupEntity => !!agent),
+);
 
 /** [Claude] `startTimeAt – endTimeAt`: `540 – 1260` → `{ start: 9, count: 12 }`, none → `{ start: 0, count: 24 }`, `1320 – 360` → `{ start: 22, count: 8 }`. */
 const hours = computed(() => {
