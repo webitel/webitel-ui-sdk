@@ -149,7 +149,7 @@ export const getImageGridLayout = ({
 };
 
 // AC_30.01.04 groups file icons as documents, archives/tables and the rest.
-// The design's per-extension set is not in the ui-sdk icons yet (TECH_DEBT.md).
+// TODO(WS-143): the design's per-extension icons are not in ui-sdk yet (TECH_DEBT.md)
 const DOCUMENT_EXTENSIONS = new Set([
 	'pdf',
 	'doc',
