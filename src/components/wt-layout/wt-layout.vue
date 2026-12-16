@@ -1,7 +1,7 @@
 <template>
   <section
     ref="root"
-    :class="[`wt-layout--size-${size}`, {
+    :class="[`wt-layout--density-${density}`, {
       'wt-layout--fixed': width !== undefined,
       'wt-layout--resizing': resizing,
     }]"
@@ -44,14 +44,14 @@ interface Props {
 	/** Which edge carries the resize handle. The neighbor on that side compensates. */
 	resizeEdge?: 'start' | 'end';
 	/** Spacing and corner radius mode of the layout. */
-	size?: ComponentDensity;
+	density?: ComponentDensity;
 }
 
 const props = withDefaults(defineProps<Props>(), {
 	defaultWidth: undefined,
 	resizable: false,
 	resizeEdge: 'end',
-	size: ComponentDensity.DEFAULT,
+	density: ComponentDensity.DEFAULT,
 });
 
 const emit = defineEmits<{
@@ -181,19 +181,19 @@ onBeforeUnmount(() => stopResize?.());
   min-height: 0;
 }
 
-.wt-layout--size-compact {
+.wt-layout--density-compact {
   border-radius: var(--wt-layout-compact-border-radius);
   padding: var(--wt-layout-compact-padding);
   gap: var(--wt-layout-compact-gap);
 }
 
-.wt-layout--size-default {
+.wt-layout--density-default {
   border-radius: var(--wt-layout-default-border-radius);
   padding: var(--wt-layout-default-padding);
   gap: var(--wt-layout-default-gap);
 }
 
-.wt-layout--size-comfortable {
+.wt-layout--density-comfortable {
   border-radius: var(--wt-layout-comfortable-border-radius);
   padding: var(--wt-layout-comfortable-padding);
   gap: var(--wt-layout-comfortable-gap);

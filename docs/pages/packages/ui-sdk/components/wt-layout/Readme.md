@@ -26,9 +26,9 @@ import ExampleLayout from './examples/example-layout.vue';
 | `defaultWidth` | `number`             | `undefined` | Початкова ширина в px. Без неї — fluid          |
 | `resizable`    | `boolean`            | `false`     | Дозволяє змінювати ширину перетягуванням межі   |
 | `resizeEdge`   | `'start' \| 'end'`   | `'end'`     | Межа з ручкою; сусід з цього боку компенсує     |
-| `size`         | `ComponentDensity`   | `'default'` | Режим відступів і радіуса кутів                 |
+| `density`         | `ComponentDensity`   | `'default'` | Режим відступів і радіуса кутів                 |
 
-Режими `size` (`ComponentDensity`):
+Режими `density` (`ComponentDensity`):
 
 | Mode          | Border radius            | Padding / gap                     |
 | ------------- | ------------------------ | --------------------------------- |
@@ -50,7 +50,7 @@ import ExampleLayout from './examples/example-layout.vue';
 | `--wt-layout-min-width`           | `320px`                   | `320px`                   |
 
 Відступи і радіус задаються окремо для кожного режиму, `{mode}` = `compact` / `default` / `comfortable`
-(значення — у таблиці режимів `size` вище, однакові для light і dark):
+(значення — у таблиці режимів `density` вище, однакові для light і dark):
 
 | Variable                           | Description   |
 | ---------------------------------- | ------------- |

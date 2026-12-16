@@ -34,22 +34,22 @@ describe('WtPage', () => {
 		expect(wrapper.find('.wt-page__header').exists()).toBe(false);
 	});
 
-	it('applies default size mode without size prop', () => {
+	it('applies default density mode without density prop', () => {
 		const wrapper = shallowMount(WtPage);
-		expect(wrapper.classes(`wt-page--size-${ComponentDensity.DEFAULT}`)).toBe(
-			true,
-		);
+		expect(
+			wrapper.classes(`wt-page--density-${ComponentDensity.DEFAULT}`),
+		).toBe(true);
 	});
 
 	it.each(
 		Object.values(ComponentDensity),
-	)('applies %s size mode from size prop', (size) => {
+	)('applies %s density mode from density prop', (density) => {
 		const wrapper = shallowMount(WtPage, {
 			props: {
-				size,
+				density,
 			},
 		});
-		expect(wrapper.classes(`wt-page--size-${size}`)).toBe(true);
+		expect(wrapper.classes(`wt-page--density-${density}`)).toBe(true);
 	});
 
 	describe('navigation rail', () => {

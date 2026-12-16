@@ -1,5 +1,5 @@
 <template>
-  <div :class="`wt-page--size-${size}`" class="wt-page">
+  <div :class="`wt-page--density-${density}`" class="wt-page">
     <div v-if="$slots.header" class="wt-page__header">
       <slot name="header" />
     </div>
@@ -39,10 +39,10 @@ withDefaults(
 			activeItemId?: string;
 		};
 		/** Spacing mode of the page and its body */
-		size?: ComponentDensity;
+		density?: ComponentDensity;
 	}>(),
 	{
-		size: ComponentDensity.DEFAULT,
+		density: ComponentDensity.DEFAULT,
 	},
 );
 
@@ -70,32 +70,32 @@ defineSlots<{
   min-height: 0;
 }
 
-.wt-page--size-compact {
+.wt-page--density-compact {
   padding: var(--wt-page-compact-padding);
   gap: var(--wt-page-compact-gap);
 }
 
-.wt-page--size-compact .wt-page__body {
+.wt-page--density-compact .wt-page__body {
   padding: var(--wt-page-compact-body-padding);
   gap: var(--wt-page-compact-body-gap);
 }
 
-.wt-page--size-default {
+.wt-page--density-default {
   padding: var(--wt-page-default-padding);
   gap: var(--wt-page-default-gap);
 }
 
-.wt-page--size-default .wt-page__body {
+.wt-page--density-default .wt-page__body {
   padding: var(--wt-page-default-body-padding);
   gap: var(--wt-page-default-body-gap);
 }
 
-.wt-page--size-comfortable {
+.wt-page--density-comfortable {
   padding: var(--wt-page-comfortable-padding);
   gap: var(--wt-page-comfortable-gap);
 }
 
-.wt-page--size-comfortable .wt-page__body {
+.wt-page--density-comfortable .wt-page__body {
   padding: var(--wt-page-comfortable-body-padding);
   gap: var(--wt-page-comfortable-body-gap);
 }

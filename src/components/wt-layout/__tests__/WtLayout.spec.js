@@ -59,22 +59,22 @@ describe('WtLayout', () => {
 		expect(wrapper.text()).toBe(content);
 	});
 
-	it('applies default size mode without size prop', () => {
+	it('applies default density mode without density prop', () => {
 		const wrapper = shallowMount(WtLayout);
-		expect(wrapper.classes(`wt-layout--size-${ComponentDensity.DEFAULT}`)).toBe(
-			true,
-		);
+		expect(
+			wrapper.classes(`wt-layout--density-${ComponentDensity.DEFAULT}`),
+		).toBe(true);
 	});
 
 	it.each(
 		Object.values(ComponentDensity),
-	)('applies %s size mode from size prop', (size) => {
+	)('applies %s density mode from density prop', (density) => {
 		const wrapper = shallowMount(WtLayout, {
 			props: {
-				size,
+				density,
 			},
 		});
-		expect(wrapper.classes(`wt-layout--size-${size}`)).toBe(true);
+		expect(wrapper.classes(`wt-layout--density-${density}`)).toBe(true);
 	});
 
 	it('is fluid without defaultWidth', () => {

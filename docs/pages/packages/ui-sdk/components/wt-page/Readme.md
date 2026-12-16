@@ -28,9 +28,9 @@ Page
 | Prop              | Description                                                                                                  |
 | ----------------- | ------------------------------------------------------------------------------------------------------------ |
 | `navigationRail`  | `{ topItems?, bottomItems?, activeItemId? }`: конфіг [`wt-navigation-rail`](../wt-navigation-rail/Readme.md) |
-| `size`            | `ComponentDensity` (`compact` / `default` / `comfortable`), за замовчуванням `ComponentDensity.DEFAULT`: режим відступів page та body |
+| `density`            | `ComponentDensity` (`compact` / `default` / `comfortable`), за замовчуванням `ComponentDensity.DEFAULT`: режим відступів page та body |
 
-Режими `size`:
+Режими `density`:
 
 | Mode          | Page padding / gap | Body padding / gap            |
 | ------------- | ------------------ | ----------------------------- |
@@ -63,7 +63,7 @@ Page
 | `--wt-page-body-background-color` | `transparent`           | `transparent`            |
 
 Відступи задаються окремо для кожного режиму, `{mode}` = `compact` / `default` / `comfortable`
-(значення — у таблиці режимів `size` вище, однакові для light і dark):
+(значення — у таблиці режимів `density` вище, однакові для light і dark):
 
 | Variable                          | Description         |
 | --------------------------------- | ------------------- |

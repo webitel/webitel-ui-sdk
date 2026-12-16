@@ -4,7 +4,7 @@ import { ref } from 'vue';
 import { ComponentDensity } from '@webitel/ui-sdk/enums';
 
 const isSidePanelShown = ref(true);
-const size = ref(ComponentDensity.DEFAULT);
+const density = ref(ComponentDensity.DEFAULT);
 </script>
 
 <template>
@@ -12,14 +12,14 @@ const size = ref(ComponentDensity.DEFAULT);
     <wt-button
       v-for="mode in Object.values(ComponentDensity)"
       :key="mode"
-      :color="size === mode ? 'primary' : 'secondary'"
-      @click="size = mode"
+      :color="density === mode ? 'primary' : 'secondary'"
+      @click="density = mode"
     >
       {{ mode }}
     </wt-button>
   </div>
   <div style="height: 480px">
-    <wt-page :size="size">
+    <wt-page :density="density">
       <template #header>
         <div style="height: 40px; background: lightblue" />
       </template>
