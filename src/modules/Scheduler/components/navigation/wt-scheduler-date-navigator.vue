@@ -28,10 +28,10 @@ import { formatInTimeZone } from 'date-fns-tz';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { ButtonColor, ButtonVariant, ComponentSize } from '../../../enums';
-import { SchedulerView } from '../enums/SchedulerView';
-import { formatDate, periods } from '../scripts/period';
-import type { SchedulerScheduleProps } from '../types/Scheduler';
+import { ButtonColor, ButtonVariant, ComponentSize } from '../../../../enums';
+import { SchedulerView } from '../../enums/SchedulerView';
+import { formatDate, periods } from '../../scripts/period';
+import type { SchedulerScheduleProps } from '../../types/Scheduler';
 
 const props = defineProps<
 	SchedulerScheduleProps & {

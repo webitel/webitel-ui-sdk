@@ -18,7 +18,7 @@ import { useI18n } from 'vue-i18n';
 
 import { formatDayLabel } from '../../../scripts/period';
 import type { SchedulerHeaderProps } from '../../../types/Scheduler';
-import WtSchedulerHeader from '../internal/wt-scheduler-header.vue';
+import WtSchedulerHeader from '../_internals/wt-scheduler-header.vue';
 
 const props = defineProps<
 	SchedulerHeaderProps & {

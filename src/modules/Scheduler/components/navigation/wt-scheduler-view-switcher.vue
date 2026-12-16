@@ -16,8 +16,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 
-import { ButtonColor, ButtonVariant, ComponentSize } from '../../../enums';
-import type { SchedulerView } from '../enums/SchedulerView';
+import { ButtonColor, ButtonVariant, ComponentSize } from '../../../../enums';
+import type { SchedulerView } from '../../enums/SchedulerView';
 
 defineProps<{
 	/** [Claude] The views to choose from, in order: not every page has all of them. */
