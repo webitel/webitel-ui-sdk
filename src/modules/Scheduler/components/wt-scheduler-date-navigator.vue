@@ -1,16 +1,24 @@
 <template>
   <div class="wt-scheduler-date-navigator">
-    <span class="typo-body-1-bold">{{ label }}</span>
-    <wt-icon-btn
+    <wt-button
+      v-tooltip="t('webitelUI.pagination.prev')"
       :disabled="isPrevDisabled"
+      :color="ButtonColor.SECONDARY"
+      :variant="ButtonVariant.TEXT"
+      :size="ComponentSize.XS"
       icon="arrow-left"
       @click="goToPrev"
     />
-    <wt-icon-btn
+    <wt-button
+      v-tooltip="t('webitelUI.pagination.next')"
       :disabled="isNextDisabled"
+      :color="ButtonColor.SECONDARY"
+      :variant="ButtonVariant.TEXT"
+      :size="ComponentSize.XS"
       icon="arrow-right"
       @click="goToNext"
     />
+    <span class="typo-body-2-bold">{{ label }}</span>
   </div>
 </template>
 
@@ -20,6 +28,7 @@ import { formatInTimeZone } from 'date-fns-tz';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import { ButtonColor, ButtonVariant, ComponentSize } from '../../../enums';
 import { SchedulerView } from '../enums/SchedulerView';
 import { formatDate, periods } from '../scripts/period';
 import type { SchedulerScheduleProps } from '../types/Scheduler';

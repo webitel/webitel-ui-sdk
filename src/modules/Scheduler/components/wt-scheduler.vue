@@ -73,6 +73,8 @@ const viewComponents = {
 .wt-scheduler__navigation {
   display: flex;
   justify-content: space-between;
+  padding-bottom: var(--spacing-2xs);
+  border-bottom: var(--calendar-border);
 }
 
 /* [Claude] QCalendar's header cell: the header draws its own lines, and the month label spans the next columns. */

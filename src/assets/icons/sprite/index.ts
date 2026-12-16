@@ -25,6 +25,9 @@ import bot from './bot.svg?raw';
 import breadCrumbs from './bread-crumbs.svg?raw';
 import bucket from './bucket.svg?raw';
 import calendar from './calendar.svg?raw';
+import calendarDay from './calendar-day.svg?raw';
+import calendarMonth from './calendar-month.svg?raw';
+import calendarWeek from './calendar-week.svg?raw';
 import call from './call.svg?raw';
 import callFilled from './call--filled.svg?raw';
 import callAddTo from './call-add-to.svg?raw';
@@ -292,6 +295,9 @@ export default objCamelToKebab({
 	breadCrumbs,
 	bot,
 	calendar,
+	calendarDay,
+	calendarWeek,
+	calendarMonth,
 	dislike,
 	darkMode,
 	shieldCheck,

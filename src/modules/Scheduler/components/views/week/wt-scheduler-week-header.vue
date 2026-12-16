@@ -3,13 +3,8 @@
     :date="date"
     :month-days="monthDays"
   >
-    <div class="wt-scheduler-header__cell typo-body-2-bold">
-      {{ day }}
-    </div>
-    <!-- [Claude] The working-day hours go here later; the cells stay empty for now. -->
-    <div class="wt-scheduler-week-header__hours">
-      <div class="wt-scheduler-header__cell wt-scheduler-week-header__dummy" />
-      <div class="wt-scheduler-header__cell wt-scheduler-week-header__dummy" />
+    <div class="wt-scheduler-header__cell wt-scheduler-week-header__day typo-body-2-bold">
+      <span class="wt-scheduler-week-header__day-text">{{ day }}</span>
     </div>
   </wt-scheduler-header>
 </template>
@@ -35,11 +30,15 @@ const day = computed(() =>
 </script>
 
 <style scoped>
-.wt-scheduler-week-header__hours {
+.wt-scheduler-header__cell.wt-scheduler-week-header__day {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--spacing-lg);
 }
 
-.wt-scheduler-week-header__dummy {
-  flex: 1;
+.wt-scheduler-week-header__day-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>
