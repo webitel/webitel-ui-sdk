@@ -320,6 +320,227 @@ describe('tableStoreBody', () => {
 	});
 
 	/*
+	 [Claude] Responses arrive in any order. One that was overtaken wrote the
+	 previous parent's rows into the next one: a queue member communications
+	 popup opened right after another member's showed the other member's numbers.
+
+	 [WTEL-11161](https://webitel.atlassian.net/browse/WTEL-11161),
+	 [WTEL-10907](https://webitel.atlassian.net/browse/WTEL-10907)
+	 */
+	describe('a stale response', () => {
+		let useStore: ReturnType<typeof createTableStore>;
+
+		const deferred = <T>() => {
+			let resolve!: (value: T) => void;
+			let reject!: (reason: unknown) => void;
+			const promise = new Promise<T>((res, rej) => {
+				resolve = res;
+				reject = rej;
+			});
+			return {
+				promise,
+				resolve,
+				reject,
+			};
+		};
+
+		const page = (id: string) => ({
+			items: [
+				{
+					id,
+				},
+			],
+			next: false,
+		});
+
+		beforeEach(async () => {
+			useStore = createTableStore('cases-stale/datalist', {
+				apiModule: {
+					getList,
+				},
+				headers,
+				disablePersistence: true,
+			});
+
+			mountTab(useStore);
+			await flush();
+		});
+
+		it('of the previous parent does not land in the next one', async () => {
+			const store = useStore();
+			const forA = deferred();
+			const forB = deferred();
+			getList
+				.mockReturnValueOnce(forA.promise)
+				.mockReturnValueOnce(forB.promise);
+
+			const loadingA = store.loadDataList();
+			store.$reset();
+			const loadingB = store.initialize({
+				parentId: '43',
+			});
+
+			forB.resolve(page('b'));
+			await loadingB;
+			forA.resolve(page('a'));
+			await loadingA;
+
+			expect(store.dataList).toEqual(page('b').items);
+		});
+
+		it('of an overtaken load is dropped', async () => {
+			const store = useStore();
+			const first = deferred();
+			const second = deferred();
+			getList
+				.mockReturnValueOnce(first.promise)
+				.mockReturnValueOnce(second.promise);
+
+			const loadingFirst = store.loadDataList();
+			const loadingSecond = store.loadDataList();
+
+			second.resolve(page('second'));
+			await loadingSecond;
+			first.resolve(page('first'));
+			await loadingFirst;
+
+			expect(store.dataList).toEqual(page('second').items);
+		});
+
+		/* [Claude] a paginated list loads the next page itself, by the page watcher */
+		const mountAppendedStore = async () => {
+			const useAppendedStore = createTableStore('cases-stale-append/datalist', {
+				apiModule: {
+					getList,
+				},
+				headers,
+				disablePersistence: true,
+				isAppendDataList: true,
+			});
+			mountTab(useAppendedStore);
+			await flush();
+			return useAppendedStore();
+		};
+
+		it('of an overtaken append is not appended', async () => {
+			const store = await mountAppendedStore();
+			const appended = deferred();
+			const reloaded = deferred();
+			getList
+				.mockReturnValueOnce(appended.promise)
+				.mockReturnValueOnce(reloaded.promise);
+
+			const appending = store.appendToDataList();
+			const reloading = store.loadDataList();
+
+			reloaded.resolve(page('reloaded'));
+			await reloading;
+			appended.resolve(page('appended'));
+			await appending;
+
+			expect(store.dataList).toEqual(page('reloaded').items);
+		});
+
+		it('of an append does not drop the load it adds to', async () => {
+			const store = await mountAppendedStore();
+			const loaded = deferred();
+			const appended = deferred();
+			getList
+				.mockReturnValueOnce(loaded.promise)
+				.mockReturnValueOnce(appended.promise);
+
+			const loading = store.loadDataList();
+			const appending = store.appendToDataList();
+
+			loaded.resolve(page('loaded'));
+			await loading;
+			appended.resolve(page('appended'));
+			await appending;
+
+			expect(store.dataList).toEqual([
+				...page('loaded').items,
+				...page('appended').items,
+			]);
+		});
+
+		it('of overlapping appends lands for both', async () => {
+			const store = await mountAppendedStore();
+			const first = deferred();
+			const second = deferred();
+			getList
+				.mockReturnValueOnce(first.promise)
+				.mockReturnValueOnce(second.promise);
+
+			const appendingFirst = store.appendToDataList();
+			const appendingSecond = store.appendToDataList();
+
+			first.resolve(page('first'));
+			await appendingFirst;
+			second.resolve(page('second'));
+			await appendingSecond;
+
+			expect(store.dataList).toEqual([
+				...page('first').items,
+				...page('second').items,
+			]);
+		});
+
+		it('that failed sets no error and does not reject', async () => {
+			const store = useStore();
+			const first = deferred();
+			getList
+				.mockReturnValueOnce(first.promise)
+				.mockResolvedValueOnce(page('second'));
+
+			const loadingFirst = store.loadDataList();
+			await store.loadDataList();
+			first.reject(new Error('late'));
+
+			await expect(loadingFirst).resolves.toBeUndefined();
+			expect(store.error).toBeNull();
+			expect(store.dataList).toEqual(page('second').items);
+		});
+
+		it('does not hide the loader of the latest request', async () => {
+			const store = useStore();
+			const first = deferred();
+			const second = deferred();
+			getList
+				.mockReturnValueOnce(first.promise)
+				.mockReturnValueOnce(second.promise);
+
+			const loadingFirst = store.loadDataList();
+			const loadingSecond = store.loadDataList();
+
+			first.resolve(page('first'));
+			await loadingFirst;
+			expect(store.isLoading).toBe(true);
+
+			second.resolve(page('second'));
+			await loadingSecond;
+			expect(store.isLoading).toBe(false);
+		});
+
+		it('does not leave the loader on behind a silent reload', async () => {
+			const store = useStore();
+			const loud = deferred();
+			getList
+				.mockReturnValueOnce(loud.promise)
+				.mockResolvedValueOnce(page('silent'));
+
+			const loadingLoud = store.loadDataList();
+			await store.loadDataList({
+				withLoading: false,
+			});
+			loud.resolve(page('loud'));
+			await loadingLoud;
+
+			expect(store.isLoading).toBe(false);
+			expect(store.dataList).toEqual(page('silent').items);
+		});
+	});
+
+	/*
 	 An appended list holds the rows of pages 1..N. Coming back to it (another
 	 tab and back, or a reload) loaded page N alone, so page N's rows came on
 	 top, as if the order changed every time.
