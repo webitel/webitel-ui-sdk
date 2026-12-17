@@ -12,9 +12,9 @@
 
       <template #main>
         <div class="attach-files-modal__main">
-          <p class="attach-files-modal__label typo-subtitle-2">
+          <wt-label class="attach-files-modal__label">
             {{ t('attach.selected', { count: items.length }) }}
-          </p>
+          </wt-label>
 
           <ul
             v-if="props.kind === 'media'"
@@ -66,6 +66,7 @@
                 class="attach-files-modal__row-preview"
                 :class="{ 'attach-files-modal__row-preview--thumb': item.preview }"
                 :item="item"
+                :icon-size="ComponentSize.XL"
                 @loaded="markLoaded"
               />
               <span class="attach-files-modal__row-details">
@@ -120,6 +121,7 @@ import { useEventListener } from '@vueuse/core';
 import {
 	WtButton,
 	WtIconBtn,
+	WtLabel,
 	WtPopup,
 	WtTextarea,
 } from '@webitel/ui-sdk/components';
@@ -251,12 +253,11 @@ onBeforeUnmount(() => {
 .attach-files-modal__main {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: var(--popup-sections-gap);
 }
 
 .attach-files-modal__label {
-  padding: var(--spacing-2xs) var(--spacing-xs);
-  color: var(--text-secondary-color);
+  align-self: flex-start;
 }
 
 .attach-files-modal__grid,
@@ -268,7 +269,8 @@ onBeforeUnmount(() => {
 .attach-files-modal__grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: var(--spacing-xs);
+  /* the Figma grid is bound to this ws token */
+  gap: var(--wt-ws-chat-queue-pannel-sizes-control-panel-gap);
 }
 
 .attach-files-modal__grid--single {
@@ -336,15 +338,16 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
-  border-bottom: 1px solid var(--p-content-border-color);
-  padding: var(--spacing-xs);
+  border-bottom: 1px solid var(--p-datatable-body-cell-border-color);
+  background: var(--p-datatable-row-background);
+  padding: var(--p-datatable-body-cell-padding);
   min-height: 64px;
 }
 
 .attach-files-modal__row-preview {
   flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
+  width: var(--icon-xl-size);
+  height: var(--icon-xl-size);
 }
 
 .attach-files-modal__row-preview--thumb {
@@ -358,6 +361,8 @@ onBeforeUnmount(() => {
   flex: 1;
   flex-direction: column;
   min-width: 0;
+  /* the Figma file info is bound to this ws token */
+  color: var(--wt-ws-chat-queue-pannel-colors-last-message-text-client-read-color);
 }
 
 .attach-files-modal__row-name,
@@ -368,9 +373,9 @@ onBeforeUnmount(() => {
 }
 
 .attach-files-modal__caption :deep(textarea) {
-  height: 100px !important;
-  min-height: 100px;
-  max-height: 100px;
+  height: var(--p-textarea-min-height) !important;
+  min-height: var(--p-textarea-min-height);
+  max-height: var(--p-textarea-min-height);
   overflow: auto !important;
 }
 </style>
