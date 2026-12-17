@@ -204,12 +204,43 @@ describe('QueueMembersAPI.getCommunications', () => {
 			sort: '-priority',
 		});
 
-		expect(searchMemberCommunication).toHaveBeenCalledWith('7', '42', {
-			page: 2,
-			size: 20,
-			sort: '-priority',
-			fields: undefined,
-		});
+		expect(searchMemberCommunication).toHaveBeenCalledWith(
+			'7',
+			'42',
+			{
+				page: 2,
+				size: 20,
+				sort: '-priority',
+				fields: undefined,
+			},
+			{
+				signal: undefined,
+			},
+		);
+	});
+
+	// [Claude] https://webitel.atlassian.net/browse/WTEL-11161
+	it('passes the abort signal to the request', async () => {
+		const { signal } = new AbortController();
+
+		await QueueMembersAPI.getCommunications(
+			{
+				parentId: 7,
+				memberId: 42,
+			},
+			{
+				signal,
+			},
+		);
+
+		expect(searchMemberCommunication).toHaveBeenCalledWith(
+			'7',
+			'42',
+			expect.any(Object),
+			{
+				signal,
+			},
+		);
 	});
 
 	it('returns the items with the next flag', async () => {

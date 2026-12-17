@@ -256,6 +256,7 @@ describe('tableStoreBody', () => {
 				expect.objectContaining({
 					parentId: '43',
 				}),
+				expect.anything(),
 			);
 		});
 	});
@@ -534,6 +535,75 @@ describe('tableStoreBody', () => {
 			expect(store.isLoading).toBe(false);
 			expect(store.dataList).toEqual(page('silent').items);
 		});
+
+		/* [Claude] the signal handed to the n-th `getList` call */
+		const signalOfCall = (index: number) =>
+			(
+				getList.mock.calls.at(index)?.[1] as {
+					signal: AbortSignal;
+				}
+			).signal;
+
+		it('of an overtaken load is aborted', async () => {
+			const store = useStore();
+			getList.mockReturnValueOnce(deferred().promise);
+
+			store.loadDataList();
+			const overtaken = signalOfCall(-1);
+			await store.loadDataList();
+
+			expect(overtaken.aborted).toBe(true);
+			expect(signalOfCall(-1).aborted).toBe(false);
+		});
+
+		it('in flight is aborted by $reset', () => {
+			const store = useStore();
+			getList.mockReturnValueOnce(deferred().promise);
+
+			store.loadDataList();
+			store.$reset();
+
+			expect(signalOfCall(-1).aborted).toBe(true);
+		});
+
+		it('of an append shares the signal of the load it adds to', async () => {
+			const store = await mountAppendedStore();
+
+			await store.loadDataList();
+			const ofLoad = signalOfCall(-1);
+			getList.mockReturnValueOnce(deferred().promise);
+			store.appendToDataList();
+
+			expect(signalOfCall(-1)).toBe(ofLoad);
+		});
+
+		it('that was aborted sets no error and does not reject', async () => {
+			const store = useStore();
+			getList
+				.mockImplementationOnce(
+					(
+						_params,
+						{
+							signal,
+						}: {
+							signal: AbortSignal;
+						},
+					) =>
+						new Promise((_resolve, reject) => {
+							signal.addEventListener('abort', () =>
+								reject(new DOMException('canceled', 'AbortError')),
+							);
+						}),
+				)
+				.mockResolvedValueOnce(page('second'));
+
+			const loadingFirst = store.loadDataList();
+			await store.loadDataList();
+
+			await expect(loadingFirst).resolves.toBeUndefined();
+			expect(store.error).toBeNull();
+			expect(store.dataList).toEqual(page('second').items);
+		});
 	});
 
 	/*
@@ -602,6 +672,7 @@ describe('tableStoreBody', () => {
 				expect.objectContaining({
 					page: 1,
 				}),
+				expect.anything(),
 			);
 			expect(store.page).toBe(1);
 			expect(store.dataList).toEqual([
@@ -636,6 +707,7 @@ describe('tableStoreBody', () => {
 				expect.objectContaining({
 					page: 1,
 				}),
+				expect.anything(),
 			);
 			expect(router.currentRoute.value.query.page).toBeUndefined();
 		});
@@ -675,6 +747,7 @@ describe('tableStoreBody', () => {
 				expect.objectContaining({
 					page: 3,
 				}),
+				expect.anything(),
 			);
 			expect(router.currentRoute.value.query.page).toBe('3');
 		});

@@ -11,7 +11,7 @@ import {
 	snakeToCamel,
 	starToSearch,
 } from '@webitel/api-services/api/transformers';
-import type { Id } from '@webitel/api-services/api/types';
+import type { ApiRequestOptions, Id } from '@webitel/api-services/api/types';
 import type {
 	EngineCreatePresetQueryRequest,
 	EnginePresetQuery,
@@ -28,16 +28,7 @@ const isConflictError = (err: unknown): boolean =>
 		}
 	).status === 409;
 
-type GetPresetListRequestConfig = {
-	transformers: {
-		useStarToSearch?: boolean;
-	};
-};
-
-const getPresetList = async (
-	params?: unknown,
-	config?: GetPresetListRequestConfig,
-) => {
+const getPresetList = async (params?: unknown, config?: ApiRequestOptions) => {
 	const useStarToSearch = config?.transformers?.useStarToSearch ?? true;
 
 	const { page, size, search, sort, fields, presetNamespace, id } =
@@ -47,23 +38,28 @@ const getPresetList = async (
 				useStarToSearch ? starToSearch('search')(params) : params,
 		]);
 	try {
-		const response = await getPresetQueryService().searchPresetQuery({
-			page,
-			size,
-			// the generated param is `q`; `search` is what the datalist store sends
-			q: search,
-			sort: sort || '-created_at',
-			fields: fields || [
-				'id',
-				'name',
-				'preset',
-				'description',
-			],
-			id,
-			section: [
-				presetNamespace,
-			],
-		});
+		const response = await getPresetQueryService().searchPresetQuery(
+			{
+				page,
+				size,
+				// the generated param is `q`; `search` is what the datalist store sends
+				q: search,
+				sort: sort || '-created_at',
+				fields: fields || [
+					'id',
+					'name',
+					'preset',
+					'description',
+				],
+				id,
+				section: [
+					presetNamespace,
+				],
+			},
+			{
+				signal: config?.signal,
+			},
+		);
 		const { items, next } = applyTransform(response.data, [
 			snakeToCamel(),
 			merge(getDefaultGetListResponse()),
