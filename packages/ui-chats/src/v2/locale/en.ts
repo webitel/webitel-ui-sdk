@@ -21,6 +21,7 @@ const en = {
 		deletedMessage: 'Message deleted',
 		unsupportedMessage: 'Unsupported message',
 		download: 'Download',
+		openImage: 'Open image',
 		edited: 'edited',
 		failure: {
 			file_too_large: 'File exceeds channel limit',

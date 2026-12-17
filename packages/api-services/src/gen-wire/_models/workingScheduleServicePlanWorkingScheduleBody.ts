@@ -5,6 +5,6 @@
  * OpenAPI spec version: 24.04.0
  */
 
-export interface WfmUpdateWorkingScheduleRemoveAgentResponse {
-	id?: string;
-}
+export type WorkingScheduleServicePlanWorkingScheduleBody = {
+	etag?: string;
+};

@@ -12,6 +12,7 @@ import ExampleLayout from './examples/example-layout.vue';
 - **Default Width** — початкова ширина (`defaultWidth`); без неї Layout
   «гумовий».
 - **Height** — заповнює контейнер.
+- **Border** — 1px тільки зліва, всередині блоку, колір як у Divider (`--p-content-border-color`).
 - **Resizing** — користувач змінює ширину перетягуванням межі (або стрілками
   з фокусом на межі). Сусідній Layout з боку `resizeEdge` компенсує зміну:
   `Layout A + Layout B = Available Width`.
@@ -26,7 +27,12 @@ import ExampleLayout from './examples/example-layout.vue';
 | `defaultWidth` | `number`             | `undefined` | Початкова ширина в px. Без неї — fluid          |
 | `resizable`    | `boolean`            | `false`     | Дозволяє змінювати ширину перетягуванням межі   |
 | `resizeEdge`   | `'start' \| 'end'`   | `'end'`     | Межа з ручкою; сусід з цього боку компенсує     |
-| `density`         | `ComponentDensity`   | `'default'` | Режим відступів і радіуса кутів                 |
+| `density`         | `ComponentDensity`   | від `wt-page`, інакше `'default'` | Режим відступів і радіуса кутів |
+
+Успадкування `density`: компонент бере власний проп, інакше — `density` найближчого
+батька (`wt-page` → `wt-layout` → `wt-content-wrapper`), інакше — `default`.
+Достатньо задати `density` один раз на `wt-page`; `wt-layout` чи `wt-content-wrapper`
+можуть перевизначити його для себе та своїх дочірніх елементів.
 
 Режими `density` (`ComponentDensity`):
 
@@ -47,6 +53,8 @@ import ExampleLayout from './examples/example-layout.vue';
 | Variable                          | Light                     | Dark                      |
 | --------------------------------- | ------------------------- | ------------------------- |
 | `--wt-layout-background-color`    | `--p-surface-0`           | `--p-surface-800`         |
+| `--wt-layout-border-width`        | `1px`                     | `1px`                     |
+| `--wt-layout-border-color`        | `--p-content-border-color` | `--p-content-border-color` |
 | `--wt-layout-min-width`           | `320px`                   | `320px`                   |
 
 Відступи і радіус задаються окремо для кожного режиму, `{mode}` = `compact` / `default` / `comfortable`

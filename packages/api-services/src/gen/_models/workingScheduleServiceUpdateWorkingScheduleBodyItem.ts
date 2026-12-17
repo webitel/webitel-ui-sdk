@@ -5,6 +5,7 @@
  * OpenAPI spec version: 24.04.0
  */
 import type { WfmLookupEntity } from './wfmLookupEntity';
+import type { WfmPlanningJob } from './wfmPlanningJob';
 import type { WfmWorkingScheduleState } from './wfmWorkingScheduleState';
 
 export type WorkingScheduleServiceUpdateWorkingScheduleBodyItem = {
@@ -21,13 +22,15 @@ export type WorkingScheduleServiceUpdateWorkingScheduleBodyItem = {
 	endDateAt?: string;
 	endTimeAt?: string;
 	/**
-	 * Version of the row, returned by every read. UpdateWorkingSchedule, UpdateWorkingScheduleState
-	 * and UpdateWorkingScheduleBlockOutsideActivity require it and refuse with
+	 * Version of the row, returned by every read. UpdateWorkingSchedule, UpdateWorkingScheduleState,
+	 * UpdateWorkingScheduleBlockOutsideActivity and PlanWorkingSchedule require it and refuse with
 	 * storage.working_schedule.version_conflict (409) when the schedule has changed since.
 	 */
 	etag?: string;
 	/** Special time skills; the shape may change to a skill group. */
 	extraSkills?: WfmLookupEntity[];
+	hasShifts?: boolean;
+	lastPlanning?: WfmPlanningJob;
 	name?: string;
 	/**
 	 * The first and the last day of the schedule, dates as in DateRange: 00:00 UTC of the

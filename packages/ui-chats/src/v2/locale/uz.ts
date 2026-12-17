@@ -23,6 +23,7 @@ export default {
 		deletedMessage: 'Xabar oʻchirildi',
 		unsupportedMessage: 'Qoʻllab-quvvatlanmaydigan xabar turi',
 		download: 'Yuklab olish',
+		openImage: 'Rasmni ochish',
 		edited: 'tahrirlangan',
 		failure: {
 			file_too_large: 'Fayl kanal chegarasidan oshadi',

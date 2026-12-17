@@ -6,6 +6,7 @@
  */
 
 export interface WebitelCasesInputStatusCondition {
+	archived?: boolean;
 	description?: string;
 	final?: boolean;
 	initial?: boolean;

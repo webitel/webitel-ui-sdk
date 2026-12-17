@@ -23,6 +23,7 @@ export default {
 		deletedMessage: 'Сообщение удалено',
 		unsupportedMessage: 'Неподдерживаемый тип сообщения',
 		download: 'Скачать',
+		openImage: 'Открыть изображение',
 		edited: 'изменено',
 		failure: {
 			file_too_large: 'Файл превышает лимит канала',

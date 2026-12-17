@@ -23,6 +23,7 @@ export default {
 		deletedMessage: 'Mensaje eliminado',
 		unsupportedMessage: 'Tipo de mensaje no compatible',
 		download: 'Descargar',
+		openImage: 'Abrir imagen',
 		edited: 'editado',
 		failure: {
 			file_too_large: 'El archivo supera el límite del canal',

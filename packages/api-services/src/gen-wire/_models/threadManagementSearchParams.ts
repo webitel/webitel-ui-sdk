@@ -4,6 +4,7 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
+import type { ThreadManagementSearchQScope } from './threadManagementSearchQScope';
 import type { ThreadManagementSearchTypesItem } from './threadManagementSearchTypesItem';
 
 export type ThreadManagementSearchParams = {
@@ -45,6 +46,10 @@ export type ThreadManagementSearchParams = {
 	 * Sorting field.
 	 * Optional "+" or "-" prefix indicates ascending or descending order.
 	 * Example: "-created_at", "subject"
+	 * Supported keys include "created_at", "updated_at", "subject", "name"
+	 * (the other participant's display name as seen by the caller; bots sort
+	 * last), "joined_at" (the caller's join time; threads without it sort last),
+	 * "channel_name" and "queue_name".
 	 */
 	sort?: string;
 	/**
@@ -81,4 +86,23 @@ export type ThreadManagementSearchParams = {
 	 * thread had no value for the sort field (e.g. no queue).
 	 */
 	'cursor.value'?: string;
+	/**
+	 * Return only threads the caller received from a contact center queue and
+	 * still works on: the caller's membership carries a queue. Internal chats
+	 * and threads whose task has ended (the agent was removed) are excluded.
+	 * Ignored when false.
+	 */
+	queued?: boolean;
+	/**
+	 * Scope of the free-text query q. Default ALL keeps the existing behavior.
+	 * COUNTERPARTS matches q only against the other participants' display names
+	 * as seen by the caller. Ignored when q is empty.
+	 *
+	 *  - THREAD_SEARCH_QUERY_SCOPE_ALL: Default: q is matched against the whole thread (subject, all members, variables).
+	 *  - THREAD_SEARCH_QUERY_SCOPE_COUNTERPARTS: q is matched only against the other participants of the thread (not the
+	 * caller), by the display name the caller sees for them. Subject, variables
+	 * and the caller's own name are not matched. Real name, username or phone of
+	 * a participant are never matched when they are hidden from the caller.
+	 */
+	q_scope?: ThreadManagementSearchQScope;
 };

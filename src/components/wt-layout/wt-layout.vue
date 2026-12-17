@@ -1,7 +1,7 @@
 <template>
   <section
     ref="root"
-    :class="[`wt-layout--density-${density}`, {
+    :class="[`wt-layout--density-${currentDensity}`, {
       'wt-layout--fixed': width !== undefined,
       'wt-layout--resizing': resizing,
     }]"
@@ -27,7 +27,8 @@
 import { useElementSize } from '@vueuse/core';
 import { onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 
-import { ComponentDensity } from '../../enums';
+import { useDensity } from '../../composables/useDensity/useDensity';
+import type { ComponentDensity } from '../../enums';
 
 /**
  * Structural container inside `wt-page` body. Fills available width
@@ -43,7 +44,11 @@ interface Props {
 	resizable?: boolean;
 	/** Which edge carries the resize handle. The neighbor on that side compensates. */
 	resizeEdge?: 'start' | 'end';
-	/** Spacing and corner radius mode of the layout. */
+	/**
+	 * Spacing and corner radius mode of the layout.
+	 * Without it, the density of the parent wt-page is used.
+	 * Inherited by nested wt-content-wrapper.
+	 */
 	density?: ComponentDensity;
 }
 
@@ -51,7 +56,7 @@ const props = withDefaults(defineProps<Props>(), {
 	defaultWidth: undefined,
 	resizable: false,
 	resizeEdge: 'end',
-	density: ComponentDensity.DEFAULT,
+	density: undefined,
 });
 
 const emit = defineEmits<{
@@ -60,6 +65,8 @@ const emit = defineEmits<{
 		width: number,
 	];
 }>();
+
+const currentDensity = useDensity(props);
 
 const KEYBOARD_STEP = 16;
 const KEY_DIRECTION: Partial<Record<string, 1 | -1>> = {
@@ -176,6 +183,7 @@ onBeforeUnmount(() => stopResize?.());
   flex: 1 1 0;
   flex-direction: column;
   box-sizing: border-box;
+  border-left: var(--wt-layout-border-width) solid var(--wt-layout-border-color);
   background: var(--wt-layout-background-color);
   min-width: var(--wt-layout-min-width);
   min-height: 0;

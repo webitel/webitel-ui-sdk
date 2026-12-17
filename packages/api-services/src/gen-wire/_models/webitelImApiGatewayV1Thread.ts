@@ -39,6 +39,19 @@ export interface WebitelImApiGatewayV1Thread {
 	description?: string;
 	/** Unique thread identifier. */
 	id?: string;
+	/**
+	 * The caller's join time of the thread (Unix time, milliseconds): when the
+	 * caller's current membership started. 0 when the caller is not a member
+	 * (e.g. a search by a caller with the "im_read_all" permission).
+	 * Search sorts by it with "joined_at" / "-joined_at".
+	 */
+	joined_at?: string;
+	/**
+	 * Last content message of the thread: the last message that is not a system
+	 * one. last_msg semantics are unchanged (it may be a system message).
+	 * Unset when the thread has no content messages.
+	 */
+	last_content_msg?: WebitelImApiGatewayV1HistoryMessage;
 	/** Last message of the linked thread. */
 	last_msg?: WebitelImApiGatewayV1HistoryMessage;
 	/** Detailed member information. */

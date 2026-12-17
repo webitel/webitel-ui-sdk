@@ -23,6 +23,7 @@ export default {
 		deletedMessage: 'Wiadomość usunięta',
 		unsupportedMessage: 'Nieobsługiwany typ wiadomości',
 		download: 'Pobierz',
+		openImage: 'Otwórz obraz',
 		edited: 'edytowano',
 		failure: {
 			file_too_large: 'Plik przekracza limit kanału',
