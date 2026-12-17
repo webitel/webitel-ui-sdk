@@ -40,8 +40,10 @@
 <script setup lang="ts">
 import { WtIcon, WtLoader } from '@webitel/ui-sdk/components';
 import type { ComponentSize } from '@webitel/ui-sdk/enums';
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, ref } from 'vue';
 
+import { getFileIconName } from '../../../scripts/fileTypes';
+import { useSafariVideoFallback } from '../composables/useSafariVideoFallback';
 import type { AttachPreviewItem } from '../scripts/attachPreview';
 
 const props = defineProps<{
@@ -62,13 +64,13 @@ const emit = defineEmits<{
 
 const isBroken = ref(false);
 
-// TODO(WS-143): use getFileIconName from scripts/attachments once the
-// rendering PR lands, so the list shows the same type icons as the history
-const icon = computed(() => {
-	if (props.item.preview === 'image') return 'preview-tag-image';
-	if (props.item.preview === 'video') return 'preview-tag-video';
-	return 'docs';
-});
+// the same type icons as the history's file cards
+const icon = computed(() =>
+	getFileIconName({
+		name: props.item.file.name,
+		mime: props.item.file.type,
+	}),
+);
 
 function emitLoaded(duration?: number) {
 	emit('loaded', {
@@ -82,19 +84,10 @@ function handleError() {
 	emitLoaded();
 }
 
-/**
- * iOS Safari ignores `preload="metadata"`, so a video may never report in;
- * stop blurring it after a while rather than spin forever
- */
-const VIDEO_LOAD_FALLBACK_MS = 5000;
-const videoFallback =
-	props.item.preview === 'video' && props.item.isLoading
-		? setTimeout(() => {
-				if (props.item.isLoading) emitLoaded();
-			}, VIDEO_LOAD_FALLBACK_MS)
-		: undefined;
-
-onBeforeUnmount(() => clearTimeout(videoFallback));
+useSafariVideoFallback({
+	isWaiting: () => props.item.preview === 'video' && props.item.isLoading,
+	onGiveUp: () => emitLoaded(),
+});
 </script>
 
 <style scoped>

@@ -9,13 +9,8 @@ export default {
 	},
 	attach: {
 		photoVideo: 'Фото/бейне',
-		file: 'Файл',
-		title: 'Файлдарды тіркеу',
 		selected: 'Таңдалған файлдар ({count})',
 		captionPlaceholder: 'Қолтаңба қосыңыз',
-		send: 'Жіберу',
-		cancel: 'Болдырмау',
-		remove: 'Файлды өшіру',
 	},
 	history: {
 		today: 'Бүгін',

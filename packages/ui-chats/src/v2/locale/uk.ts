@@ -9,13 +9,8 @@ export default {
 	},
 	attach: {
 		photoVideo: 'Фото/відео',
-		file: 'Файл',
-		title: 'Прикріпити файли',
 		selected: 'Вибрані файли ({count})',
 		captionPlaceholder: 'Додайте підпис',
-		send: 'Надіслати',
-		cancel: 'Скасувати',
-		remove: 'Видалити файл',
 	},
 	history: {
 		today: 'Сьогодні',

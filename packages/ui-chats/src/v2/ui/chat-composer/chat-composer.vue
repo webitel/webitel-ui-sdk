@@ -18,7 +18,7 @@
       <div class="chat-composer__actions-start">
         <template v-if="hasAction(ChatComposerAction.Attach)">
           <attach-menu
-            :disabled="isLocked || isAttaching"
+            :disabled="isLocked || isAttachingInProgress"
             @select="pickFiles"
           />
           <input
@@ -61,7 +61,7 @@
         color="secondary"
         size="sm"
         :loading="isSending"
-        :disabled="isLocked || isAttaching || !canSend"
+        :disabled="isLocked || isAttachingInProgress || !canSend"
         :title="t('composer.send')"
         @mousedown.prevent
         @click="send"
@@ -112,13 +112,8 @@ const field = useTemplateRef<InstanceType<typeof WtTextarea>>('field');
 const fileInput = useTemplateRef<HTMLInputElement>('file-input');
 
 const isSending = ref(false);
-/**
- * An `onAttach` of this composer is pending. The field stays editable, but
- * Send, Enter-to-send and the paperclip wait for it, so the text goes out
- * after the files. Per instance: the thread keys its composer by chat, so a
- * pending upload in one chat never holds or releases another's.
- */
-const isAttaching = ref(false);
+/** `onAttach` pending: typing stays open, sending waits so text follows the files */
+const isAttachingInProgress = ref(false);
 
 /** which picker the menu opened last: the kind of the modal it opens */
 const pickKind = ref<AttachKind>('files');
@@ -171,7 +166,7 @@ async function send() {
 	if (
 		!props.onSend ||
 		isLocked.value ||
-		isAttaching.value ||
+		isAttachingInProgress.value ||
 		// the modal took the draft as its caption; Tab can still reach the field
 		picked.value ||
 		!canSend.value
@@ -209,7 +204,12 @@ function handleFilesPicked(event: Event) {
 	input.value = '';
 
 	// a cancelled picker picks nothing and opens nothing
-	if (!files.length || !props.onAttach || isLocked.value || isAttaching.value)
+	if (
+		!files.length ||
+		!props.onAttach ||
+		isLocked.value ||
+		isAttachingInProgress.value
+	)
 		return;
 
 	picked.value = {
@@ -225,20 +225,20 @@ function closeModal() {
 }
 
 async function attach(payload: { files: File[]; caption: string }) {
-	// one send per modal, however many clicks or Enters reach it
-	if (!picked.value) return;
+	// one send per modal, however many clicks or Enters reach it; the modal
+	// never opens without onAttach, the check narrows its type
+	if (!picked.value || !props.onAttach) return;
 	closeModal();
 	// the caption took the draft along with it
 	draft.value = '';
-	if (!props.onAttach) return;
 
-	isAttaching.value = true;
+	isAttachingInProgress.value = true;
 	try {
 		await props.onAttach(payload);
 	} finally {
 		// on reject the failed message stays in the history with Retry, and
 		// the error propagates to the app
-		isAttaching.value = false;
+		isAttachingInProgress.value = false;
 	}
 }
 
@@ -247,7 +247,7 @@ const slotProps = computed<ChatComposerSlotProps>(() => ({
 	focus,
 	clear,
 	disabled: isLocked.value,
-	attaching: isAttaching.value,
+	attaching: isAttachingInProgress.value,
 }));
 
 defineExpose({

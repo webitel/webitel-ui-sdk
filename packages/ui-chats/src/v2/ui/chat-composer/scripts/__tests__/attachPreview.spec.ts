@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cellSpan, fileExtension } from '../attachPreview';
+import { cellSpan } from '../attachPreview';
 
 const spans = (count: number) =>
 	Array.from(
@@ -46,21 +46,5 @@ describe('cellSpan', () => {
 		],
 	])('%s files → %s', (count, expected) => {
 		expect(spans(count)).toBe(expected);
-	});
-});
-
-describe('fileExtension', () => {
-	it('takes the extension from the name, lower-cased', () => {
-		expect(fileExtension(new File([], 'Report.PDF'))).toBe('pdf');
-	});
-
-	it('falls back to the MIME subtype', () => {
-		expect(
-			fileExtension(
-				new File([], 'scan', {
-					type: 'image/png',
-				}),
-			),
-		).toBe('png');
 	});
 });

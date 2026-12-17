@@ -48,7 +48,7 @@ const emit = defineEmits<{
 	];
 }>();
 
-const { t } = useChatsV2I18n();
+const { t, tShared } = useChatsV2I18n();
 
 const options = computed<
 	Array<{
@@ -65,7 +65,7 @@ const options = computed<
 	{
 		kind: 'files',
 		icon: 'docs',
-		text: t('attach.file'),
+		text: tShared('vocabulary.file'),
 	},
 ]);
 </script>

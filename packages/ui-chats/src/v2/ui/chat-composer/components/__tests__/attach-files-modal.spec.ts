@@ -103,7 +103,7 @@ describe('AttachFilesModal', () => {
 		});
 		await video.trigger('loadedmetadata');
 		expect(wrapper.find('[data-test="chat-attach-duration"]').text()).toBe(
-			'1:05',
+			'01:05',
 		);
 	});
 
@@ -329,7 +329,7 @@ describe('AttachFilesModal', () => {
 		expect(wrapper.emitted('close')).toBeUndefined();
 	});
 
-	it('shows an empty file as 0 b', () => {
+	it('shows an empty file as 0', () => {
 		const wrapper = setup({
 			kind: 'files',
 			files: [
@@ -339,7 +339,7 @@ describe('AttachFilesModal', () => {
 			],
 		});
 		expect(wrapper.find('.attach-files-modal__row-meta').text()).toBe(
-			'0 b • txt',
+			'0 • txt',
 		);
 	});
 

@@ -1,3 +1,4 @@
+import { isUndrawableImage } from '../../../scripts/fileTypes';
 import type { AttachKind } from '../../../types';
 
 /** One picked file as the "Attach files" modal shows it. */
@@ -14,9 +15,6 @@ export interface AttachPreviewItem {
 	duration?: number;
 }
 
-/** Most browsers cannot draw HEIC / HEIF. */
-const UNDRAWABLE_IMAGE_MIME = /hei[cf]/i;
-
 const previewKind = ({
 	file,
 	kind,
@@ -25,7 +23,12 @@ const previewKind = ({
 	kind: AttachKind;
 }): AttachPreviewItem['preview'] => {
 	const mime = file.type.toLowerCase();
-	if (mime.startsWith('image/') && !UNDRAWABLE_IMAGE_MIME.test(mime)) {
+	if (
+		mime.startsWith('image/') &&
+		!isUndrawableImage({
+			mime,
+		})
+	) {
 		return 'image';
 	}
 	// the File list shows videos as files, like the design does
@@ -78,11 +81,4 @@ export const cellSpan = ({
 	else if (count % 3 === 2) halves = 2;
 	else if (count % 3 === 1) halves = 4;
 	return index >= count - halves ? 'half' : 'third';
-};
-
-/** `report.pdf` → `pdf`; a name without one falls back to the MIME subtype. */
-export const fileExtension = (file: File): string => {
-	const match = /\.([a-z0-9]+)$/i.exec(file.name);
-	if (match) return match[1].toLowerCase();
-	return file.type.split('/')[1]?.toLowerCase() ?? '';
 };

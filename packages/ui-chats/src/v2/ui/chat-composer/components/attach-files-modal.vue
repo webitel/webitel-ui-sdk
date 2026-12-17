@@ -7,7 +7,7 @@
       @close="emit('close')"
     >
       <template #title>
-        {{ t('attach.title') }}
+        {{ t('composer.attach') }}
       </template>
 
       <template #main>
@@ -38,21 +38,17 @@
                 v-if="item.duration !== undefined"
                 class="attach-files-modal__duration typo-caption"
                 data-test="chat-attach-duration"
-              >{{ formatDuration({ seconds: item.duration }) }}</span>
-              <button
-                type="button"
+              >{{ convertDuration(item.duration, { alwaysShowHours: false }) }}</span>
+              <wt-icon-btn
                 class="attach-files-modal__cell-remove"
-                :title="t('attach.remove')"
-                :aria-label="t('attach.remove')"
+                icon="close"
+                size="sm"
+                :color="IconColor.ON_DARK"
+                :title="tShared('reusable.delete')"
+                :aria-label="tShared('reusable.delete')"
                 data-test="chat-attach-remove"
                 @click="remove(item)"
-              >
-                <wt-icon
-                  icon="close"
-                  size="sm"
-                  color="on-dark"
-                />
-              </button>
+              />
             </li>
           </ul>
 
@@ -78,8 +74,8 @@
               </span>
               <wt-icon-btn
                 icon="bucket"
-                :title="t('attach.remove')"
-                :aria-label="t('attach.remove')"
+                :title="tShared('reusable.delete')"
+                :aria-label="tShared('reusable.delete')"
                 data-test="chat-attach-remove"
                 @click="remove(item)"
               />
@@ -105,14 +101,14 @@
           data-test="chat-attach-send"
           @click="send"
         >
-          {{ t('attach.send') }}
+          {{ tShared('reusable.send') }}
         </wt-button>
         <wt-button
           :color="ButtonColor.SECONDARY"
           data-test="chat-attach-cancel"
           @click="emit('close')"
         >
-          {{ t('attach.cancel') }}
+          {{ tShared('reusable.cancel') }}
         </wt-button>
       </template>
     </wt-popup>
@@ -123,24 +119,22 @@
 import { useEventListener } from '@vueuse/core';
 import {
 	WtButton,
-	WtIcon,
 	WtIconBtn,
 	WtPopup,
 	WtTextarea,
 } from '@webitel/ui-sdk/components';
-import { ButtonColor, ComponentSize } from '@webitel/ui-sdk/enums';
-import { prettifyFileSize } from '@webitel/ui-sdk/scripts';
+import { ButtonColor, ComponentSize, IconColor } from '@webitel/ui-sdk/enums';
+import { convertDuration, prettifyFileSize } from '@webitel/ui-sdk/scripts';
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
+import { getFileExtension } from '../../../scripts/fileTypes';
 import type { AttachKind } from '../../../types';
 import {
 	type AttachPreviewItem,
 	cellSpan,
-	fileExtension,
 	toPreviewItems,
 } from '../scripts/attachPreview';
-import { formatDuration } from '../scripts/formatDuration';
 import AttachPreview from './attach-preview.vue';
 
 const props = defineProps<{
@@ -164,7 +158,7 @@ const emit = defineEmits<{
 	close: [];
 }>();
 
-const { t } = useChatsV2I18n();
+const { t, tShared } = useChatsV2I18n();
 
 const items = ref<AttachPreviewItem[]>(
 	toPreviewItems({
@@ -191,9 +185,8 @@ function markLoaded({
 	const target = items.value.find(({ key }) => key === item.key);
 	if (!target) return;
 	target.isLoading = false;
-	if (duration !== undefined && Number.isFinite(duration)) {
-		target.duration = duration;
-	}
+	// not `!!`: a 0 s clip still shows 0:00, and some webm report Infinity
+	if (Number.isFinite(duration)) target.duration = duration;
 }
 
 function remove(item: AttachPreviewItem) {
@@ -213,9 +206,11 @@ function send() {
 
 const fileMeta = (file: File) =>
 	[
-		// prettifyFileSize gives a bare "0" for an empty file
-		file.size ? prettifyFileSize(file.size) : '0 b',
-		fileExtension(file),
+		prettifyFileSize(file.size),
+		getFileExtension({
+			name: file.name,
+			mime: file.type,
+		}),
 	]
 		.filter(Boolean)
 		.join(' • ');
@@ -285,11 +280,11 @@ onBeforeUnmount(() => {
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: var(--border-radius);
+  border-radius: var(--p-player-wrapper-sm-border-radius);
 }
 
 .attach-files-modal__cell--single {
-  width: 256px;
+  width: var(--p-player-wrapper-sm-width);
 }
 
 .attach-files-modal__cell--half {
@@ -309,26 +304,21 @@ onBeforeUnmount(() => {
   position: absolute;
   bottom: var(--spacing-xs);
   left: var(--spacing-xs);
-  border-radius: var(--spacing-sm);
-  background: rgba(0, 0, 0, 0.5);
+  border-radius: var(--border-radius--pill);
+  background: var(--p-player-head-line-hover-background);
   padding: 0 var(--spacing-xs);
-  color: #fff;
+  color: var(--p-player-head-line-color);
 }
 
 .attach-files-modal__cell-remove {
-  display: flex;
   position: absolute;
   top: var(--spacing-2xs);
   right: var(--spacing-2xs);
-  justify-content: center;
-  align-items: center;
   opacity: 0;
   transition: var(--transition);
-  cursor: pointer;
-  border: none;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.5);
-  padding: var(--spacing-3xs, 2px);
+  border-radius: var(--border-radius--pill);
+  background: var(--p-player-head-line-hover-background);
+  padding: var(--spacing-3xs);
 }
 
 .attach-files-modal__cell:hover .attach-files-modal__cell-remove,
@@ -346,7 +336,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
-  border-bottom: 1px solid var(--border-color, #e0e3eb);
+  border-bottom: 1px solid var(--p-content-border-color);
   padding: var(--spacing-xs);
   min-height: 64px;
 }
@@ -360,7 +350,7 @@ onBeforeUnmount(() => {
 .attach-files-modal__row-preview--thumb {
   height: 30px;
   overflow: hidden;
-  border-radius: var(--spacing-2xs);
+  border-radius: var(--border-radius);
 }
 
 .attach-files-modal__row-details {
