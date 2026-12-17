@@ -160,6 +160,16 @@ export const tableStoreBody = <Entity extends Identifiable>(
 		parentId: parentId.value,
 	});
 
+	/*
+	 [Claude] a response overtaken by a newer load or a `$reset` is dropped.
+	 an append reuses the id of the load it adds to, so it drops neither.
+
+	 [WTEL-11161](https://webitel.atlassian.net/browse/WTEL-11161),
+	 [WTEL-10907](https://webitel.atlassian.net/browse/WTEL-10907)
+	 */
+	let latestLoadId = 0;
+	const isStaleLoad = (loadId: number) => loadId !== latestLoadId;
+
 	const loadDataList = async ({
 		withLoading = true,
 	}: LoadDataListOptions = {}) => {
@@ -181,6 +191,7 @@ export const tableStoreBody = <Entity extends Identifiable>(
 		});
 
 		const params = getLoadDataParams();
+		const loadId = ++latestLoadId;
 
 		try {
 			const {
@@ -188,6 +199,8 @@ export const tableStoreBody = <Entity extends Identifiable>(
 				next,
 				aggs: responseAggs,
 			} = await apiModule.getList(params);
+
+			if (isStaleLoad(loadId)) return;
 
 			dataList.value = items ?? [];
 			aggs.value = responseAggs;
@@ -205,10 +218,13 @@ export const tableStoreBody = <Entity extends Identifiable>(
 				next,
 			});
 		} catch (err) {
+			/* [Claude] nobody waits for an overtaken request, its failure included */
+			if (isStaleLoad(loadId)) return;
 			error.value = err;
 			throw err;
 		} finally {
-			if (withLoading) {
+			/* [Claude] only the latest load hides the loader */
+			if (!isStaleLoad(loadId)) {
 				isLoading.value = false;
 			}
 		}
@@ -230,6 +246,8 @@ export const tableStoreBody = <Entity extends Identifiable>(
 		updatePage(page.value + 1);
 
 		const params = getLoadDataParams();
+		/* [Claude] the load this append adds to, see `latestLoadId` */
+		const loadId = latestLoadId;
 
 		try {
 			const {
@@ -238,16 +256,21 @@ export const tableStoreBody = <Entity extends Identifiable>(
 				aggs: responseAggs,
 			} = await apiModule.getList(params);
 
+			if (isStaleLoad(loadId)) return;
+
 			dataList.value.push(...(items ?? []));
 			aggs.value = responseAggs;
 			$patchPaginationStore({
 				next,
 			});
 		} catch (err) {
+			if (isStaleLoad(loadId)) return;
 			error.value = err;
 			throw err;
 		} finally {
-			isLoading.value = false;
+			if (!isStaleLoad(loadId)) {
+				isLoading.value = false;
+			}
 		}
 	};
 
@@ -425,6 +448,8 @@ export const tableStoreBody = <Entity extends Identifiable>(
 	 * per app lifetime — and so is `isStoreSetUp`, for the same reason.
 	 */
 	const $reset = () => {
+		/* [Claude] whatever is still in flight belongs to the parent being dropped */
+		latestLoadId += 1;
 		dataList.value = [];
 		selected.value = [];
 		error.value = null;
