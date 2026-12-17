@@ -72,6 +72,12 @@ export interface WebitelImApiGatewayV1HistoryMessage {
 	 * Can contain structured data depending on message type.
 	 */
 	metadata?: WebitelImApiGatewayV1HistoryMessageMetadata;
+	/**
+	 * Thread the message was originally posted in, when it differs from
+	 * thread_id: the message comes from an earlier conversation merged into
+	 * this thread after the guest logged in. Empty otherwise.
+	 */
+	originThreadId?: string;
 	/** Metadata for button reaction for interactive message. */
 	reactedMetadata?: WebitelImApiGatewayV1InteractiveCallback;
 	/** Emoji reactions currently held on the message, aggregated per emoji. */

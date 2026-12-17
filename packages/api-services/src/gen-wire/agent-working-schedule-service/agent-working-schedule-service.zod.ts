@@ -175,11 +175,11 @@ export const AgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponse =
 													}),
 												)
 												.optional(),
-											planner_run_id: zod
+											planning_job_id: zod
 												.string()
 												.optional()
 												.describe(
-													"Set by the server for a planner's shift: the planning run that wrote it.",
+													"Set by the server for a planner's shift: the planning job that wrote it.",
 												),
 											skills: zod
 												.array(
@@ -447,11 +447,11 @@ export const AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsRespons
 													}),
 												)
 												.optional(),
-											planner_run_id: zod
+											planning_job_id: zod
 												.string()
 												.optional()
 												.describe(
-													"Set by the server for a planner's shift: the planning run that wrote it.",
+													"Set by the server for a planner's shift: the planning job that wrote it.",
 												),
 											skills: zod
 												.array(
@@ -650,11 +650,11 @@ export const AgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftBody =
 						}),
 					)
 					.optional(),
-				planner_run_id: zod
+				planning_job_id: zod
 					.string()
 					.optional()
 					.describe(
-						"Set by the server for a planner's shift: the planning run that wrote it.",
+						"Set by the server for a planner's shift: the planning job that wrote it.",
 					),
 				skills: zod
 					.array(
@@ -764,11 +764,11 @@ export const AgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftResponse 
 						}),
 					)
 					.optional(),
-				planner_run_id: zod
+				planning_job_id: zod
 					.string()
 					.optional()
 					.describe(
-						"Set by the server for a planner's shift: the planning run that wrote it.",
+						"Set by the server for a planner's shift: the planning job that wrote it.",
 					),
 				skills: zod
 					.array(

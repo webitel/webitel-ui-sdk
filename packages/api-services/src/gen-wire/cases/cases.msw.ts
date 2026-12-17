@@ -1598,6 +1598,10 @@ export const getSearchCasesResponseMock = (
 			]),
 			status_condition: faker.helpers.arrayElement([
 				{
+					archived: faker.helpers.arrayElement([
+						faker.datatype.boolean(),
+						undefined,
+					]),
 					created_at: faker.helpers.arrayElement([
 						faker.string.alpha({
 							length: {
@@ -3344,6 +3348,10 @@ export const getCreateCaseResponseMock = (
 	]),
 	status_condition: faker.helpers.arrayElement([
 		{
+			archived: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
+				undefined,
+			]),
 			created_at: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -5134,6 +5142,10 @@ export const getDeleteCaseResponseMock = (
 	]),
 	status_condition: faker.helpers.arrayElement([
 		{
+			archived: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
+				undefined,
+			]),
 			created_at: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -6864,6 +6876,10 @@ export const getLocateCaseResponseMock = (
 	]),
 	status_condition: faker.helpers.arrayElement([
 		{
+			archived: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
+				undefined,
+			]),
 			created_at: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -8594,6 +8610,10 @@ export const getLocateCaseNeighborResponseMock = (
 	]),
 	status_condition: faker.helpers.arrayElement([
 		{
+			archived: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
+				undefined,
+			]),
 			created_at: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -10330,6 +10350,10 @@ export const getUpdateCase2ResponseMock = (
 			]),
 			status_condition: faker.helpers.arrayElement([
 				{
+					archived: faker.helpers.arrayElement([
+						faker.datatype.boolean(),
+						undefined,
+					]),
 					created_at: faker.helpers.arrayElement([
 						faker.string.alpha({
 							length: {
@@ -12099,6 +12123,10 @@ export const getUpdateCaseResponseMock = (
 			]),
 			status_condition: faker.helpers.arrayElement([
 				{
+					archived: faker.helpers.arrayElement([
+						faker.datatype.boolean(),
+						undefined,
+					]),
 					created_at: faker.helpers.arrayElement([
 						faker.string.alpha({
 							length: {
@@ -13874,6 +13902,10 @@ export const getSearchCases2ResponseMock = (
 			]),
 			status_condition: faker.helpers.arrayElement([
 				{
+					archived: faker.helpers.arrayElement([
+						faker.datatype.boolean(),
+						undefined,
+					]),
 					created_at: faker.helpers.arrayElement([
 						faker.string.alpha({
 							length: {

@@ -4,6 +4,7 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
+import type { WorkingScheduleServiceSearchWorkingScheduleStateItem } from './workingScheduleServiceSearchWorkingScheduleStateItem';
 
 export type WorkingScheduleServiceSearchWorkingScheduleParams = {
 	q?: string;
@@ -14,4 +15,9 @@ export type WorkingScheduleServiceSearchWorkingScheduleParams = {
 	 */
 	sort?: string;
 	fields?: string[];
+	/**
+	 * Filters combine with each other and with q.
+	 */
+	teamId?: string[];
+	state?: WorkingScheduleServiceSearchWorkingScheduleStateItem[];
 };

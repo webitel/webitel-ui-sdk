@@ -565,6 +565,7 @@ export const SearchCasesResponse = zod
 							.describe('Current status of the case.'),
 						status_condition: zod
 							.object({
+								archived: zod.boolean().optional(),
 								created_at: zod.string().optional(),
 								created_by: zod
 									.object({
@@ -1304,6 +1305,7 @@ export const CreateCaseResponse = zod
 			.describe('Current status of the case.'),
 		status_condition: zod
 			.object({
+				archived: zod.boolean().optional(),
 				created_at: zod.string().optional(),
 				created_by: zod
 					.object({
@@ -1922,6 +1924,7 @@ export const DeleteCaseResponse = zod
 			.describe('Current status of the case.'),
 		status_condition: zod
 			.object({
+				archived: zod.boolean().optional(),
 				created_at: zod.string().optional(),
 				created_by: zod
 					.object({
@@ -2484,6 +2487,7 @@ export const LocateCaseResponse = zod
 			.describe('Current status of the case.'),
 		status_condition: zod
 			.object({
+				archived: zod.boolean().optional(),
 				created_at: zod.string().optional(),
 				created_by: zod
 					.object({
@@ -3065,6 +3069,7 @@ export const LocateCaseNeighborResponse = zod
 			.describe('Current status of the case.'),
 		status_condition: zod
 			.object({
+				archived: zod.boolean().optional(),
 				created_at: zod.string().optional(),
 				created_by: zod
 					.object({
@@ -3200,6 +3205,7 @@ export const UpdateCase2Body = zod.object({
 		.optional(),
 	status_condition: zod
 		.object({
+			archived: zod.boolean().optional(),
 			created_at: zod.string().optional(),
 			created_by: zod
 				.object({
@@ -3746,6 +3752,7 @@ export const UpdateCase2Response = zod.object({
 				.describe('Current status of the case.'),
 			status_condition: zod
 				.object({
+					archived: zod.boolean().optional(),
 					created_at: zod.string().optional(),
 					created_by: zod
 						.object({
@@ -3892,6 +3899,7 @@ export const UpdateCaseBody = zod.object({
 		.optional(),
 	status_condition: zod
 		.object({
+			archived: zod.boolean().optional(),
 			created_at: zod.string().optional(),
 			created_by: zod
 				.object({
@@ -4438,6 +4446,7 @@ export const UpdateCaseResponse = zod.object({
 				.describe('Current status of the case.'),
 			status_condition: zod
 				.object({
+					archived: zod.boolean().optional(),
 					created_at: zod.string().optional(),
 					created_by: zod
 						.object({
@@ -5047,6 +5056,7 @@ export const SearchCases2Response = zod
 							.describe('Current status of the case.'),
 						status_condition: zod
 							.object({
+								archived: zod.boolean().optional(),
 								created_at: zod.string().optional(),
 								created_by: zod
 									.object({

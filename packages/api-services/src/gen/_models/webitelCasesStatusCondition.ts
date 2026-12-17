@@ -7,6 +7,7 @@
 import type { GeneralLookup } from './generalLookup';
 
 export interface WebitelCasesStatusCondition {
+	archived?: boolean;
 	createdAt?: string;
 	createdBy?: GeneralLookup;
 	description?: string;

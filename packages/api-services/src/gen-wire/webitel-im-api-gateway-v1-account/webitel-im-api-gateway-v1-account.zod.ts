@@ -7,6 +7,615 @@
 import * as zod from 'zod';
 
 /**
+ * Called once the guest of the widget logs in on the customer site.
+ * [X-Webitel-Access] ; REQUIRED. Customer JWT (target Contact).
+ * [X-Webitel-Client] ; REQUIRED. Application (Client) ID.
+ * [X-Webitel-Device] ; REQUIRED. Device ID.
+ * @summary Link anonymous (guest) identity to the authenticated (JWT) Contact.
+ */
+export const AccountLinkIdentityBody = zod
+	.object({
+		guest_access_token: zod
+			.string()
+			.optional()
+			.describe(
+				'REQUIRED. Access token of the anonymous (guest) Authorization (source).\nOPTIONAL on retry of a pending link ( state ).',
+			),
+		state: zod
+			.string()
+			.optional()
+			.describe(
+				'OPTIONAL. Opaque state of a pending link to retry (complete).',
+			),
+	})
+	.describe('Link anonymous (guest) identity request.');
+
+export const accountLinkIdentityResponseAuthorizationVoipMediaKeyingItemDefault = `SRTP_KEYING_UNSPECIFIED`;
+export const accountLinkIdentityResponseAuthorizationVoipMediaSrtpDefault = `SRTP_MODE_UNSPECIFIED`;
+
+export const AccountLinkIdentityResponse = zod
+	.object({
+		already_linked: zod
+			.boolean()
+			.optional()
+			.describe(
+				'The source was already linked to the target before this request.',
+			),
+		authorization: zod
+			.object({
+				app_id: zod.string().optional(),
+				contact: zod
+					.object({
+						birthdate: zod
+							.string()
+							.optional()
+							.describe(
+								"OPTIONAL. End-User's birthday, represented as an ISO 8601:2004 [ISO8601‑2004] YYYY-MM-DD format.\nThe year MAY be 0000, indicating that it is omitted.\nTo represent only the year, YYYY format is allowed.",
+							),
+						chat_name: zod
+							.string()
+							.optional()
+							.describe(
+								"Name shown to external clients in a chat, instead of [name].\nSourced from the engine user's chat_name.",
+							),
+						created_at: zod
+							.string()
+							.optional()
+							.describe(
+								"Time the End-User's information was last updated.\nIts value is a JSON number representing the number of seconds from 1970-01-01T0:0:0Z as measured in UTC until the date/time.",
+							),
+						deleted_at: zod.string().optional(),
+						email: zod
+							.string()
+							.optional()
+							.describe(
+								"End-User's preferred e-mail address.\nIts value MUST conform to the RFC 5322 [RFC5322] addr-spec syntax.\nThe RP MUST NOT rely upon this value being unique, as discussed in Section 5.7.",
+							),
+						email_verified: zod
+							.boolean()
+							.optional()
+							.describe(
+								"True if the End-User's e-mail address has been verified; otherwise false.",
+							),
+						family_name: zod
+							.string()
+							.optional()
+							.describe(
+								'Surname(s) or last name(s) of the End-User.\nNote that in some cultures, people can have multiple family names or no family name;\nall can be present, with the names being separated by space characters.',
+							),
+						gender: zod
+							.string()
+							.optional()
+							.describe(
+								"OPTIONAL. End-User's gender.\nValues defined by this specification are `female` and `male`.\nOther values MAY be used when neither of the defined values are applicable.",
+							),
+						given_name: zod
+							.string()
+							.optional()
+							.describe(
+								'Given name(s) or first name(s) of the End-User.\nNote that in some cultures, people can have multiple given names;\nall can be present, with the names being separated by space characters.',
+							),
+						id: zod
+							.string()
+							.optional()
+							.describe('[IM] Service (Provider) Account ID.'),
+						iss: zod
+							.string()
+							.optional()
+							.describe(
+								'REQUIRED. Issuer Identifier for the Issuer of the response.\nThe iss value is a case sensitive URL using the https scheme that contains scheme, host,\nand optionally, port number and path components and no query or fragment components.',
+							),
+						locale: zod
+							.string()
+							.optional()
+							.describe(
+								"End-User's locale, represented as a BCP47 [RFC5646] language tag.\nThis is typically an ISO 639-1 Alpha-2 [ISO639‑1] language code in lowercase\nand an ISO 3166-1 Alpha-2 [ISO3166‑1] country code in uppercase,\nseparated by a dash. For example, `en-US` or `uk-UA`.",
+							),
+						metadata: zod
+							.looseObject({})
+							.optional()
+							.describe("End-User's extra attributes (claims) metadata."),
+						middle_name: zod
+							.string()
+							.optional()
+							.describe(
+								'Middle name(s) of the End-User.\nNote that in some cultures, people can have multiple middle names;\nall can be present, with the names being separated by space characters.\nAlso note that in some cultures, middle names are not used.',
+							),
+						name: zod
+							.string()
+							.optional()
+							.describe(
+								"REQUIRED. End-User's full name in displayable form including all name parts,\npossibly including titles and suffixes, ordered according to the End-User's locale and preferences.",
+							),
+						phone_number: zod
+							.string()
+							.optional()
+							.describe(
+								"End-User's preferred telephone number.\nE.164 is RECOMMENDED as the format of this Claim, for example, +1 (425) 555-1212 or +56 (2) 687 2400.\nIf the phone number contains an extension, it is RECOMMENDED that\nthe extension be represented using the RFC 3966 [RFC3966] extension syntax, for example, +1 (604) 555-1234;ext=5678.",
+							),
+						phone_number_verified: zod
+							.boolean()
+							.optional()
+							.describe(
+								"True if the End-User's phone number has been verified; otherwise false.",
+							),
+						picture: zod
+							.string()
+							.optional()
+							.describe(
+								"OPTIONAL. URL of the End-User's profile picture.\nThis URL MUST refer to an image file\n(for example, a PNG, JPEG, or GIF image file),\nrather than to a Web page containing an image.",
+							),
+						profile: zod
+							.string()
+							.optional()
+							.describe(
+								"OPTIONAL. URL of the End-User's profile page.\nThe contents of this Web page SHOULD be about the End-User.\nNOTE: Issuer SP (IdP) related URL.",
+							),
+						sub: zod
+							.string()
+							.optional()
+							.describe(
+								'REQUIRED. Subject Identifier.\nA locally unique and never reassigned identifier within the Issuer for the End-User,\nwhich is intended to be consumed by the Client, e.g., 24400320 or AItOawmwtWwcT0k51BayewNvutrJUqsvl6qs7A4.\nIt MUST NOT exceed 255 ASCII characters in length.\nThe sub value is a case sensitive string.',
+							),
+						type: zod.string().optional(),
+						updated_at: zod.string().optional(),
+						username: zod.string().optional(),
+						zoneinfo: zod
+							.string()
+							.optional()
+							.describe(
+								"OPTIONAL. String from zoneinfo [zoneinfo] time zone database representing the End-User's time zone.\nFor example, Europe/Kyiv or America/Los_Angeles.",
+							),
+					})
+					.optional(),
+				current: zod.boolean().optional(),
+				date: zod.string().optional(),
+				device: zod
+					.object({
+						app: zod
+							.object({
+								bot: zod.boolean().optional(),
+								desktop: zod.boolean().optional(),
+								device: zod.string().optional(),
+								mobile: zod.boolean().optional(),
+								name: zod.string().optional(),
+								os: zod.string().optional(),
+								os_version: zod.string().optional(),
+								string: zod.string().optional(),
+								tablet: zod.boolean().optional(),
+								version: zod.string().optional(),
+							})
+							.optional(),
+						ip: zod.string().optional(),
+						push: zod
+							.string()
+							.optional()
+							.describe('PUSH token (notifications) registration.'),
+						voip: zod
+							.string()
+							.optional()
+							.describe('VoIP PUSH (incoming calls) registration.'),
+					})
+					.optional(),
+				name: zod
+					.string()
+					.optional()
+					.describe('Session (device) display name.'),
+				token: zod
+					.object({
+						access_token: zod
+							.string()
+							.optional()
+							.describe(
+								'REQUIRED. The access token issued by the authorization server.',
+							),
+						expires_in: zod
+							.int()
+							.optional()
+							.describe(
+								'RECOMMENDED. The lifetime in seconds of the access token.',
+							),
+						refresh_token: zod
+							.string()
+							.optional()
+							.describe(
+								'OPTIONAL. The refresh token, which can be used to obtain\nnew access tokens using the same authorization grant.',
+							),
+						scope: zod
+							.array(zod.string())
+							.optional()
+							.describe(
+								'OPTIONAL, if identical to the scope requested by the client;\notherwise, REQUIRED. The scope of the access token.',
+							),
+						state: zod
+							.string()
+							.optional()
+							.describe(
+								'REQUIRED if the "state" parameter was present in the client\nauthorization request. The exact value received from the client.',
+							),
+						token_type: zod
+							.string()
+							.optional()
+							.describe(
+								'REQUIRED. The type of the token issued. Value is case insensitive.',
+							),
+					})
+					.optional(),
+				voip: zod
+					.object({
+						auth_id: zod
+							.string()
+							.optional()
+							.describe(
+								'SIP authorization username ; device (session) identifier [X-Webitel-Device].',
+							),
+						display_name: zod
+							.string()
+							.optional()
+							.describe(
+								'OPTIONAL. Display name for the SIP identity (From) header.',
+							),
+						expires: zod
+							.int()
+							.optional()
+							.describe(
+								'OPTIONAL. Registration expiration (seconds) requested by the client.',
+							),
+						ice_servers: zod
+							.array(
+								zod.object({
+									credential: zod
+										.string()
+										.optional()
+										.describe(
+											'TURN password ; temporary (TURN REST API) credentials.',
+										),
+									expires_at: zod
+										.string()
+										.optional()
+										.describe(
+											'OPTIONAL. Unix timestamp (seconds) when the credentials expire.',
+										),
+									urls: zod.array(zod.string()).optional(),
+									username: zod
+										.string()
+										.optional()
+										.describe(
+											'TURN username ; temporary (TURN REST API) credentials.',
+										),
+								}),
+							)
+							.optional()
+							.describe(
+								'ICE (STUN/TURN) servers to be used for NAT traversal.',
+							),
+						media: zod
+							.object({
+								codecs: zod.array(zod.string()).optional(),
+								keying: zod
+									.array(
+										zod
+											.enum([
+												'SRTP_KEYING_UNSPECIFIED',
+												'SRTP_KEYING_SDES',
+												'SRTP_KEYING_DTLS',
+											])
+											.default(
+												accountLinkIdentityResponseAuthorizationVoipMediaKeyingItemDefault,
+											)
+											.describe(
+												'SRTP keying method.\n\n - SRTP_KEYING_UNSPECIFIED: Not specified ; client default.\n - SRTP_KEYING_SDES: SDP Security Descriptions (RFC 4568) ; requires TLS signaling.\n - SRTP_KEYING_DTLS: DTLS-SRTP (RFC 5764).',
+											),
+									)
+									.optional()
+									.describe(
+										'SRTP keying method(s), in the order of preference.',
+									),
+								srtp: zod
+									.enum([
+										'SRTP_MODE_UNSPECIFIED',
+										'SRTP_MODE_DISABLED',
+										'SRTP_MODE_OPTIONAL',
+										'SRTP_MODE_MANDATORY',
+									])
+									.default(
+										accountLinkIdentityResponseAuthorizationVoipMediaSrtpDefault,
+									)
+									.describe('SRTP usage policy.'),
+							})
+							.optional()
+							.describe('OPTIONAL. Media (RTP) settings.'),
+						proxy: zod.array(zod.string()).optional(),
+						realm: zod
+							.string()
+							.optional()
+							.describe('SIP realm (domain) ; lowercased.'),
+						registrar: zod.string().optional(),
+						secret: zod
+							.string()
+							.optional()
+							.describe(
+								'SIP authorization password of the device (session) ; NOT the [access_token].\nGenerated by the service and rotated periodically (by default, daily),\nreplacing the previous one, so the client MUST use the latest one received\n(on each Authorization fetch) for the next REGISTER / INVITE.',
+							),
+						user_id: zod
+							.string()
+							.optional()
+							.describe('SIP user (AOR) part ; base64url(contact.id).'),
+						video: zod.boolean().optional().describe('Video calls enabled.'),
+						ws_uri: zod
+							.string()
+							.optional()
+							.describe(
+								'SIP over WebSocket URI, e.g.: "wss://sip.example.org/ws".\nOPTIONAL. For WebRTC clients only.',
+							),
+					})
+					.optional()
+					.describe(
+						'OPTIONAL. VoIP / SIP account of this session (device).\nIssued only for the external Contact session ([access_token] with the "voip"\nscope, or Application JWT), while calls are enabled for the Application.',
+					),
+			})
+			.optional()
+			.describe('Authorization (Session) of the target (JWT) Contact.'),
+		pending: zod
+			.boolean()
+			.optional()
+			.describe(
+				'The link is recorded but the hand-over is not completed yet.\nRetry the request later to complete.',
+			),
+		source: zod
+			.object({
+				birthdate: zod
+					.string()
+					.optional()
+					.describe(
+						"OPTIONAL. End-User's birthday, represented as an ISO 8601:2004 [ISO8601‑2004] YYYY-MM-DD format.\nThe year MAY be 0000, indicating that it is omitted.\nTo represent only the year, YYYY format is allowed.",
+					),
+				chat_name: zod
+					.string()
+					.optional()
+					.describe(
+						"Name shown to external clients in a chat, instead of [name].\nSourced from the engine user's chat_name.",
+					),
+				created_at: zod
+					.string()
+					.optional()
+					.describe(
+						"Time the End-User's information was last updated.\nIts value is a JSON number representing the number of seconds from 1970-01-01T0:0:0Z as measured in UTC until the date/time.",
+					),
+				deleted_at: zod.string().optional(),
+				email: zod
+					.string()
+					.optional()
+					.describe(
+						"End-User's preferred e-mail address.\nIts value MUST conform to the RFC 5322 [RFC5322] addr-spec syntax.\nThe RP MUST NOT rely upon this value being unique, as discussed in Section 5.7.",
+					),
+				email_verified: zod
+					.boolean()
+					.optional()
+					.describe(
+						"True if the End-User's e-mail address has been verified; otherwise false.",
+					),
+				family_name: zod
+					.string()
+					.optional()
+					.describe(
+						'Surname(s) or last name(s) of the End-User.\nNote that in some cultures, people can have multiple family names or no family name;\nall can be present, with the names being separated by space characters.',
+					),
+				gender: zod
+					.string()
+					.optional()
+					.describe(
+						"OPTIONAL. End-User's gender.\nValues defined by this specification are `female` and `male`.\nOther values MAY be used when neither of the defined values are applicable.",
+					),
+				given_name: zod
+					.string()
+					.optional()
+					.describe(
+						'Given name(s) or first name(s) of the End-User.\nNote that in some cultures, people can have multiple given names;\nall can be present, with the names being separated by space characters.',
+					),
+				id: zod
+					.string()
+					.optional()
+					.describe('[IM] Service (Provider) Account ID.'),
+				iss: zod
+					.string()
+					.optional()
+					.describe(
+						'REQUIRED. Issuer Identifier for the Issuer of the response.\nThe iss value is a case sensitive URL using the https scheme that contains scheme, host,\nand optionally, port number and path components and no query or fragment components.',
+					),
+				locale: zod
+					.string()
+					.optional()
+					.describe(
+						"End-User's locale, represented as a BCP47 [RFC5646] language tag.\nThis is typically an ISO 639-1 Alpha-2 [ISO639‑1] language code in lowercase\nand an ISO 3166-1 Alpha-2 [ISO3166‑1] country code in uppercase,\nseparated by a dash. For example, `en-US` or `uk-UA`.",
+					),
+				metadata: zod
+					.looseObject({})
+					.optional()
+					.describe("End-User's extra attributes (claims) metadata."),
+				middle_name: zod
+					.string()
+					.optional()
+					.describe(
+						'Middle name(s) of the End-User.\nNote that in some cultures, people can have multiple middle names;\nall can be present, with the names being separated by space characters.\nAlso note that in some cultures, middle names are not used.',
+					),
+				name: zod
+					.string()
+					.optional()
+					.describe(
+						"REQUIRED. End-User's full name in displayable form including all name parts,\npossibly including titles and suffixes, ordered according to the End-User's locale and preferences.",
+					),
+				phone_number: zod
+					.string()
+					.optional()
+					.describe(
+						"End-User's preferred telephone number.\nE.164 is RECOMMENDED as the format of this Claim, for example, +1 (425) 555-1212 or +56 (2) 687 2400.\nIf the phone number contains an extension, it is RECOMMENDED that\nthe extension be represented using the RFC 3966 [RFC3966] extension syntax, for example, +1 (604) 555-1234;ext=5678.",
+					),
+				phone_number_verified: zod
+					.boolean()
+					.optional()
+					.describe(
+						"True if the End-User's phone number has been verified; otherwise false.",
+					),
+				picture: zod
+					.string()
+					.optional()
+					.describe(
+						"OPTIONAL. URL of the End-User's profile picture.\nThis URL MUST refer to an image file\n(for example, a PNG, JPEG, or GIF image file),\nrather than to a Web page containing an image.",
+					),
+				profile: zod
+					.string()
+					.optional()
+					.describe(
+						"OPTIONAL. URL of the End-User's profile page.\nThe contents of this Web page SHOULD be about the End-User.\nNOTE: Issuer SP (IdP) related URL.",
+					),
+				sub: zod
+					.string()
+					.optional()
+					.describe(
+						'REQUIRED. Subject Identifier.\nA locally unique and never reassigned identifier within the Issuer for the End-User,\nwhich is intended to be consumed by the Client, e.g., 24400320 or AItOawmwtWwcT0k51BayewNvutrJUqsvl6qs7A4.\nIt MUST NOT exceed 255 ASCII characters in length.\nThe sub value is a case sensitive string.',
+					),
+				type: zod.string().optional(),
+				updated_at: zod.string().optional(),
+				username: zod.string().optional(),
+				zoneinfo: zod
+					.string()
+					.optional()
+					.describe(
+						"OPTIONAL. String from zoneinfo [zoneinfo] time zone database representing the End-User's time zone.\nFor example, Europe/Kyiv or America/Los_Angeles.",
+					),
+			})
+			.optional()
+			.describe('Guest (source) Contact that was linked.'),
+		target: zod
+			.object({
+				birthdate: zod
+					.string()
+					.optional()
+					.describe(
+						"OPTIONAL. End-User's birthday, represented as an ISO 8601:2004 [ISO8601‑2004] YYYY-MM-DD format.\nThe year MAY be 0000, indicating that it is omitted.\nTo represent only the year, YYYY format is allowed.",
+					),
+				chat_name: zod
+					.string()
+					.optional()
+					.describe(
+						"Name shown to external clients in a chat, instead of [name].\nSourced from the engine user's chat_name.",
+					),
+				created_at: zod
+					.string()
+					.optional()
+					.describe(
+						"Time the End-User's information was last updated.\nIts value is a JSON number representing the number of seconds from 1970-01-01T0:0:0Z as measured in UTC until the date/time.",
+					),
+				deleted_at: zod.string().optional(),
+				email: zod
+					.string()
+					.optional()
+					.describe(
+						"End-User's preferred e-mail address.\nIts value MUST conform to the RFC 5322 [RFC5322] addr-spec syntax.\nThe RP MUST NOT rely upon this value being unique, as discussed in Section 5.7.",
+					),
+				email_verified: zod
+					.boolean()
+					.optional()
+					.describe(
+						"True if the End-User's e-mail address has been verified; otherwise false.",
+					),
+				family_name: zod
+					.string()
+					.optional()
+					.describe(
+						'Surname(s) or last name(s) of the End-User.\nNote that in some cultures, people can have multiple family names or no family name;\nall can be present, with the names being separated by space characters.',
+					),
+				gender: zod
+					.string()
+					.optional()
+					.describe(
+						"OPTIONAL. End-User's gender.\nValues defined by this specification are `female` and `male`.\nOther values MAY be used when neither of the defined values are applicable.",
+					),
+				given_name: zod
+					.string()
+					.optional()
+					.describe(
+						'Given name(s) or first name(s) of the End-User.\nNote that in some cultures, people can have multiple given names;\nall can be present, with the names being separated by space characters.',
+					),
+				id: zod
+					.string()
+					.optional()
+					.describe('[IM] Service (Provider) Account ID.'),
+				iss: zod
+					.string()
+					.optional()
+					.describe(
+						'REQUIRED. Issuer Identifier for the Issuer of the response.\nThe iss value is a case sensitive URL using the https scheme that contains scheme, host,\nand optionally, port number and path components and no query or fragment components.',
+					),
+				locale: zod
+					.string()
+					.optional()
+					.describe(
+						"End-User's locale, represented as a BCP47 [RFC5646] language tag.\nThis is typically an ISO 639-1 Alpha-2 [ISO639‑1] language code in lowercase\nand an ISO 3166-1 Alpha-2 [ISO3166‑1] country code in uppercase,\nseparated by a dash. For example, `en-US` or `uk-UA`.",
+					),
+				metadata: zod
+					.looseObject({})
+					.optional()
+					.describe("End-User's extra attributes (claims) metadata."),
+				middle_name: zod
+					.string()
+					.optional()
+					.describe(
+						'Middle name(s) of the End-User.\nNote that in some cultures, people can have multiple middle names;\nall can be present, with the names being separated by space characters.\nAlso note that in some cultures, middle names are not used.',
+					),
+				name: zod
+					.string()
+					.optional()
+					.describe(
+						"REQUIRED. End-User's full name in displayable form including all name parts,\npossibly including titles and suffixes, ordered according to the End-User's locale and preferences.",
+					),
+				phone_number: zod
+					.string()
+					.optional()
+					.describe(
+						"End-User's preferred telephone number.\nE.164 is RECOMMENDED as the format of this Claim, for example, +1 (425) 555-1212 or +56 (2) 687 2400.\nIf the phone number contains an extension, it is RECOMMENDED that\nthe extension be represented using the RFC 3966 [RFC3966] extension syntax, for example, +1 (604) 555-1234;ext=5678.",
+					),
+				phone_number_verified: zod
+					.boolean()
+					.optional()
+					.describe(
+						"True if the End-User's phone number has been verified; otherwise false.",
+					),
+				picture: zod
+					.string()
+					.optional()
+					.describe(
+						"OPTIONAL. URL of the End-User's profile picture.\nThis URL MUST refer to an image file\n(for example, a PNG, JPEG, or GIF image file),\nrather than to a Web page containing an image.",
+					),
+				profile: zod
+					.string()
+					.optional()
+					.describe(
+						"OPTIONAL. URL of the End-User's profile page.\nThe contents of this Web page SHOULD be about the End-User.\nNOTE: Issuer SP (IdP) related URL.",
+					),
+				sub: zod
+					.string()
+					.optional()
+					.describe(
+						'REQUIRED. Subject Identifier.\nA locally unique and never reassigned identifier within the Issuer for the End-User,\nwhich is intended to be consumed by the Client, e.g., 24400320 or AItOawmwtWwcT0k51BayewNvutrJUqsvl6qs7A4.\nIt MUST NOT exceed 255 ASCII characters in length.\nThe sub value is a case sensitive string.',
+					),
+				type: zod.string().optional(),
+				updated_at: zod.string().optional(),
+				username: zod.string().optional(),
+				zoneinfo: zod
+					.string()
+					.optional()
+					.describe(
+						"OPTIONAL. String from zoneinfo [zoneinfo] time zone database representing the End-User's time zone.\nFor example, Europe/Kyiv or America/Los_Angeles.",
+					),
+			})
+			.optional()
+			.describe('Authenticated (target) Contact linked to.'),
+	})
+	.describe('Link anonymous (guest) identity result.');
+
+/**
  * @summary Deletes a device by its token, stops sending PUSH-notifications to it.
  */
 export const AccountUnregisterDevice2Body = zod.object({

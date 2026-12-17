@@ -377,7 +377,7 @@ export const getAgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseMo
 									})),
 									undefined,
 								]),
-								planner_run_id: faker.helpers.arrayElement([
+								planning_job_id: faker.helpers.arrayElement([
 									faker.string.alpha({
 										length: {
 											min: 10,
@@ -794,7 +794,7 @@ export const getAgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResp
 									})),
 									undefined,
 								]),
-								planner_run_id: faker.helpers.arrayElement([
+								planning_job_id: faker.helpers.arrayElement([
 									faker.string.alpha({
 										length: {
 											min: 10,
@@ -1243,7 +1243,7 @@ export const getAgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftRespon
 					})),
 					undefined,
 				]),
-				planner_run_id: faker.helpers.arrayElement([
+				planning_job_id: faker.helpers.arrayElement([
 					faker.string.alpha({
 						length: {
 							min: 10,
