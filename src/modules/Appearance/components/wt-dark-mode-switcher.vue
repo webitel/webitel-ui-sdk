@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 
 import WtIcon from '../../../components/wt-icon/wt-icon.vue';
 import WtSwitcher from '../../../components/wt-switcher/wt-switcher.vue';
@@ -23,12 +23,31 @@ const setMode = (value) => {
 	emit('changedMode', value);
 };
 
-const toggleDarkMode = () => {
-	if (mode.value === 'light') {
-		setMode('dark');
-	} else {
-		setMode('light');
+const SWITCHING_CLASS = 'theme--switching';
+
+const switchModeSmoothly = (value) => {
+	const reducedMotion = window.matchMedia?.(
+		'(prefers-reduced-motion: reduce)',
+	).matches;
+
+	if (!document.startViewTransition || reducedMotion) {
+		setMode(value);
+		return;
 	}
+
+	const root = document.documentElement;
+	root.classList.add(SWITCHING_CLASS);
+
+	const transition = document.startViewTransition(async () => {
+		setMode(value);
+		await nextTick();
+	});
+
+	transition.finished.finally(() => root.classList.remove(SWITCHING_CLASS));
+};
+
+const toggleDarkMode = () => {
+	switchModeSmoothly(mode.value === 'light' ? 'dark' : 'light');
 };
 
 const cachedTheme = localStorage.getItem('theme');
@@ -55,5 +74,13 @@ if (cachedTheme) {
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
+}
+</style>
+
+<style lang="scss">
+.theme--switching *,
+.theme--switching *::before,
+.theme--switching *::after {
+  transition: none !important;
 }
 </style>
