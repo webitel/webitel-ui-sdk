@@ -1,6 +1,6 @@
 <template>
   <div
-    :class="[`wt-content-wrapper--align-${align}`, `wt-content-wrapper--density-${density}`]"
+    :class="[`wt-content-wrapper--align-${align}`, `wt-content-wrapper--density-${currentDensity}`]"
     class="wt-content-wrapper"
   >
     <slot />
@@ -8,7 +8,8 @@
 </template>
 
 <script setup lang="ts">
-import { ComponentDensity } from '../../enums';
+import { useDensity } from '../../composables/useDensity/useDensity';
+import type { ComponentDensity } from '../../enums';
 
 /**
  * Structural container inside `wt-layout`: owns inner padding, gap and
@@ -17,14 +18,19 @@ import { ComponentDensity } from '../../enums';
  */
 interface Props {
 	align?: 'left' | 'center' | 'stretch';
-	/** Spacing and corner radius mode of the wrapper. */
+	/**
+	 * Spacing and corner radius mode of the wrapper.
+	 * Without it, the density of the parent wt-layout or wt-page is used.
+	 */
 	density?: ComponentDensity;
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
 	align: 'left',
-	density: ComponentDensity.DEFAULT,
+	density: undefined,
 });
+
+const currentDensity = useDensity(props);
 </script>
 
 <style scoped>

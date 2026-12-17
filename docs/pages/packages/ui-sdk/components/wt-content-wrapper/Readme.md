@@ -17,7 +17,12 @@ UI-компоненти або їх групи (секції, форми, таб
 | Prop    | Type                              | Default  | Description                     |
 | ------- | --------------------------------- | -------- | ------------------------------- |
 | `align` | `'left' \| 'center' \| 'stretch'` | `'left'` | Горизонтальне вирівнювання      |
-| `density` | `ComponentDensity`              | `'default'` | Режим відступів і радіуса кутів |
+| `density` | `ComponentDensity`              | від `wt-layout` / `wt-page`, інакше `'default'` | Режим відступів і радіуса кутів |
+
+Успадкування `density`: компонент бере власний проп, інакше — `density` найближчого
+батька (`wt-page` → `wt-layout` → `wt-content-wrapper`), інакше — `default`.
+Достатньо задати `density` один раз на `wt-page`; `wt-layout` чи `wt-content-wrapper`
+можуть перевизначити його для себе та своїх дочірніх елементів.
 
 Режими `density` (`ComponentDensity`):
 
