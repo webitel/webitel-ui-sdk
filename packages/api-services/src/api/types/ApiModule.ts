@@ -5,9 +5,8 @@ export interface ApiRequestOptions {
 	signal?: AbortSignal;
 	/** no error notification for this request */
 	silent?: boolean;
-	transformers?: {
-		useStarToSearch?: boolean;
-	};
+	/** turns the module's own transformers on or off by name, e.g. `useStarToSearch` */
+	transformers?: Record<string, boolean>;
 }
 
 export interface ApiModule<Entity> {
