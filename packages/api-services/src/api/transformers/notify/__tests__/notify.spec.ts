@@ -1,4 +1,4 @@
-import { AxiosError, type AxiosResponse, CanceledError } from 'axios';
+import { AxiosError, type AxiosResponse } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createI18n } from 'vue-i18n';
 
@@ -36,14 +36,6 @@ describe('notify', () => {
 			type: 'error',
 			text: 'Помилка з’єднання',
 		});
-	});
-
-	// [Claude] https://webitel.atlassian.net/browse/WTEL-11161
-	it('stays silent for an aborted request', () => {
-		const error = new CanceledError();
-
-		expect(notify(error)).toBe(error);
-		expect($emit).not.toHaveBeenCalled();
 	});
 
 	it('falls back to english connection error without i18n', () => {

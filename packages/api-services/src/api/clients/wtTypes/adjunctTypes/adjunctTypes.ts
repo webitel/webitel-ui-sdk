@@ -41,12 +41,7 @@ const itemResponseHandler = (item: ApiParams) => ({
 
 const getAdjunctTypesList = async (
 	params: ApiParams,
-	/* [Claude] typed to accept the table store's options (crm custom lookups), the signal is not used yet */
-	{
-		silent = false,
-	}: ApiRequestOptions & {
-		silent?: boolean;
-	} = {},
+	{ silent = false }: ApiRequestOptions = {},
 ) => {
 	const listFieldsToSend = [
 		'page',

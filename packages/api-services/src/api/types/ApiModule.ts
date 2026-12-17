@@ -3,6 +3,11 @@ export type Id = number | string;
 /* [Claude] request-level options, kept apart from params so they never reach the query string */
 export interface ApiRequestOptions {
 	signal?: AbortSignal;
+	/** no error notification for this request */
+	silent?: boolean;
+	transformers?: {
+		useStarToSearch?: boolean;
+	};
 }
 
 export interface ApiModule<Entity> {

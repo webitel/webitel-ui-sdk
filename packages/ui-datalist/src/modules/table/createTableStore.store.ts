@@ -160,14 +160,6 @@ export const tableStoreBody = <Entity extends Identifiable>(
 		parentId: parentId.value,
 	});
 
-	/*
-	 [Claude] a newer load or a `$reset` aborts the requests in flight, and their
-	 responses are dropped by `signal.aborted` even if the api module ignores the
-	 signal. an append reuses the signal of the load it adds to, so it drops neither.
-
-	 [WTEL-11161](https://webitel.atlassian.net/browse/WTEL-11161),
-	 [WTEL-10907](https://webitel.atlassian.net/browse/WTEL-10907)
-	 */
 	let loadAbortController = new AbortController();
 	const abortLoadsInFlight = () => {
 		loadAbortController.abort();

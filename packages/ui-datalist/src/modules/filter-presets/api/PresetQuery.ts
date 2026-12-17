@@ -28,16 +28,7 @@ const isConflictError = (err: unknown): boolean =>
 		}
 	).status === 409;
 
-type GetPresetListRequestConfig = ApiRequestOptions & {
-	transformers?: {
-		useStarToSearch?: boolean;
-	};
-};
-
-const getPresetList = async (
-	params?: unknown,
-	config?: GetPresetListRequestConfig,
-) => {
+const getPresetList = async (params?: unknown, config?: ApiRequestOptions) => {
 	const useStarToSearch = config?.transformers?.useStarToSearch ?? true;
 
 	const { page, size, search, sort, fields, presetNamespace, id } =
