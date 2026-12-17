@@ -44,8 +44,8 @@
                 icon="close"
                 size="sm"
                 :color="IconColor.ON_DARK"
-                :title="tShared('reusable.delete')"
-                :aria-label="tShared('reusable.delete')"
+                :title="$t('reusable.delete')"
+                :aria-label="$t('reusable.delete')"
                 data-test="chat-attach-remove"
                 @click="remove(item)"
               />
@@ -75,8 +75,8 @@
               </span>
               <wt-icon-btn
                 icon="bucket"
-                :title="tShared('reusable.delete')"
-                :aria-label="tShared('reusable.delete')"
+                :title="$t('reusable.delete')"
+                :aria-label="$t('reusable.delete')"
                 data-test="chat-attach-remove"
                 @click="remove(item)"
               />
@@ -102,14 +102,14 @@
           data-test="chat-attach-send"
           @click="send"
         >
-          {{ tShared('reusable.send') }}
+          {{ $t('reusable.send') }}
         </wt-button>
         <wt-button
           :color="ButtonColor.SECONDARY"
           data-test="chat-attach-cancel"
           @click="emit('close')"
         >
-          {{ tShared('reusable.cancel') }}
+          {{ $t('reusable.cancel') }}
         </wt-button>
       </template>
     </wt-popup>
@@ -160,7 +160,7 @@ const emit = defineEmits<{
 	close: [];
 }>();
 
-const { t, tShared } = useChatsV2I18n();
+const { t } = useChatsV2I18n();
 
 const items = ref<AttachPreviewItem[]>(
 	toPreviewItems({

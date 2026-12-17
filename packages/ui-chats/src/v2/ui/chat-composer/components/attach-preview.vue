@@ -3,14 +3,17 @@
     class="attach-preview"
     :class="{ 'attach-preview--loading': props.item.isLoading }"
   >
-    <img
+    <wt-image
       v-if="props.item.preview === 'image' && !isBroken"
-      class="attach-preview__media"
-      :src="props.item.url"
+      class="attach-preview__media attach-preview__image"
+      :src="props.item.url ?? ''"
       alt=""
+      width="100%"
+      height="100%"
       @load="emitLoaded()"
       @error="handleError"
-    >
+    />
+    <!-- a thumbnail, not a player: docs/adr/0005-ui-chats-attach-previews-use-native-video.md -->
     <video
       v-else-if="props.item.preview === 'video' && !isBroken"
       class="attach-preview__media"
@@ -38,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { WtIcon, WtLoader } from '@webitel/ui-sdk/components';
+import { WtIcon, WtImage, WtLoader } from '@webitel/ui-sdk/components';
 import type { ComponentSize } from '@webitel/ui-sdk/enums';
 import { computed, ref } from 'vue';
 
@@ -103,6 +106,17 @@ useSafariVideoFallback({
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+}
+
+.attach-preview__image :deep(.wt-image__img),
+.attach-preview__image :deep(img) {
+  width: 100%;
+  height: 100%;
+}
+
+.attach-preview__image :deep(img) {
+  display: block;
   object-fit: cover;
 }
 

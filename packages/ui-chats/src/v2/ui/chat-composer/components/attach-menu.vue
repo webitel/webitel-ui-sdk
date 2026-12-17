@@ -34,6 +34,7 @@
 <script setup lang="ts">
 import { WtButton, WtContextMenu, WtIcon } from '@webitel/ui-sdk/components';
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import type { AttachKind } from '../../../types';
@@ -48,7 +49,9 @@ const emit = defineEmits<{
 	];
 }>();
 
-const { t, tShared } = useChatsV2I18n();
+const { t } = useChatsV2I18n();
+// the ui-sdk locale, registered by every host app
+const { t: tGlobal } = useI18n();
 
 const options = computed<
 	Array<{
@@ -65,7 +68,7 @@ const options = computed<
 	{
 		kind: 'files',
 		icon: 'docs',
-		text: tShared('vocabulary.file'),
+		text: tGlobal('vocabulary.file', 1),
 	},
 ]);
 </script>
