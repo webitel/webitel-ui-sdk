@@ -17,29 +17,28 @@ import {
 } from '../../transformers';
 import type { ApiId } from '../_shared/types';
 
-const getAgentAbsenceList = async (
-	params: AgentAbsenceServiceSearchAgentsAbsencesParams,
-) => {
-	const {
-		dateFrom,
-		dateTo,
-		teamId,
-		supervisorId,
-		skillId,
-		q,
-		page,
-		size,
-		sort,
-		fields,
-	} = applyTransform(params, [
-		merge(getDefaultGetParams()),
-	]);
+/** [Claude] `date` — the period, `{ from, to }`, as the datalist's `date` filter gives it. */
+type GetAgentAbsenceListParams = Omit<
+	AgentAbsenceServiceSearchAgentsAbsencesParams,
+	'dateFrom' | 'dateTo'
+> & {
+	date?: {
+		from?: string;
+		to?: string;
+	};
+};
+
+const getAgentAbsenceList = async (params: GetAgentAbsenceListParams) => {
+	const { date, teamId, supervisorId, skillId, q, page, size, sort, fields } =
+		applyTransform(params, [
+			merge(getDefaultGetParams()),
+		]);
 
 	try {
 		const response =
 			await getAgentAbsenceService().agentAbsenceServiceSearchAgentsAbsences({
-				'date.from': dateFrom,
-				'date.to': dateTo,
+				'date.from': date?.from,
+				'date.to': date?.to,
 				team_id: teamId,
 				supervisor_id: supervisorId,
 				skill_id: skillId,
