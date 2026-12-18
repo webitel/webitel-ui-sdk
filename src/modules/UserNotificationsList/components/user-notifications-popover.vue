@@ -61,8 +61,8 @@
         v-else-if="!items.length"
         :image="darkMode ? EmptyImageDark : EmptyImageLight"
         :size="ComponentSize.SM"
-        :title="t(`webitelUI.userNotificationsList.${emptyLocaleKey}Title`)"
-        :text="t(`webitelUI.userNotificationsList.${emptyLocaleKey}Text`)"
+        :title="emptyState.title"
+        :text="emptyState.text"
       />
       <ul
         v-else
@@ -126,9 +126,13 @@ const menuOptions = computed(() => [
 	},
 ]);
 
-const emptyLocaleKey = computed(() =>
-	search.value || isUnreadOnly.value ? 'emptySearch' : 'empty',
-);
+const emptyState = computed(() => {
+	const key = search.value || isUnreadOnly.value ? 'emptySearch' : 'empty';
+	return {
+		title: t(`webitelUI.userNotificationsList.${key}Title`),
+		text: t(`webitelUI.userNotificationsList.${key}Text`),
+	};
+});
 
 const onShow = () => {
 	loadUnreadCount();
