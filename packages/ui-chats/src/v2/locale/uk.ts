@@ -7,6 +7,11 @@ export default {
 		emoji: 'Емодзі',
 		send: 'Надіслати',
 	},
+	attach: {
+		photoVideo: 'Фото/відео',
+		selected: 'Вибрані файли ({count})',
+		captionPlaceholder: 'Додайте підпис',
+	},
 	history: {
 		today: 'Сьогодні',
 		waitingForOperator: 'Очікування, поки оператор прийме чат…',

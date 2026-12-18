@@ -7,6 +7,11 @@ export default {
 		emoji: 'Emoji',
 		send: 'Enviar',
 	},
+	attach: {
+		photoVideo: 'Foto/vídeo',
+		selected: 'Archivos seleccionados ({count})',
+		captionPlaceholder: 'Añade un pie de foto',
+	},
 	history: {
 		today: 'Hoy',
 		waitingForOperator: 'Esperando a que el operador acepte…',

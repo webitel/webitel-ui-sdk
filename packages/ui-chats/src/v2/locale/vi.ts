@@ -7,6 +7,11 @@ export default {
 		emoji: 'Biểu tượng cảm xúc',
 		send: 'Gửi',
 	},
+	attach: {
+		photoVideo: 'Ảnh/video',
+		selected: 'Tệp đã chọn ({count})',
+		captionPlaceholder: 'Thêm chú thích',
+	},
 	history: {
 		today: 'Hôm nay',
 		waitingForOperator: 'Đang chờ nhân viên tiếp nhận…',

@@ -5,6 +5,11 @@ const en = {
 		emoji: 'Emoji',
 		send: 'Send',
 	},
+	attach: {
+		photoVideo: 'Photo/video',
+		selected: 'Selected files ({count})',
+		captionPlaceholder: 'Add a caption',
+	},
 	history: {
 		today: 'Today',
 		waitingForOperator: 'Waiting for operator to accept…',

@@ -7,6 +7,11 @@ export default {
 		emoji: 'Emoji',
 		send: 'Trimite',
 	},
+	attach: {
+		photoVideo: 'Foto/video',
+		selected: 'Fișiere selectate ({count})',
+		captionPlaceholder: 'Adaugă o descriere',
+	},
 	history: {
 		today: 'Astăzi',
 		waitingForOperator: 'Se așteaptă acceptarea de către operator…',

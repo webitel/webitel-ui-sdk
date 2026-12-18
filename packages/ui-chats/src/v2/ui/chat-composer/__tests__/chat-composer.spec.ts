@@ -1,10 +1,19 @@
 import { flushPromises } from '@vue/test-utils';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+	afterEach,
+	beforeAll,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+} from 'vitest';
 import { nextTick } from 'vue';
 
 import { ChatComposerAction } from '../../../types';
 import { deferred, mountWithChats } from '../../__tests__/mountWithChats';
 import ChatComposer from '../chat-composer.vue';
+import AttachFilesModal from '../components/attach-files-modal.vue';
 
 vi.mock('@webitel/ui-sdk/components', async (importOriginal) => ({
 	...(await importOriginal<typeof import('@webitel/ui-sdk/components')>()),
@@ -162,34 +171,6 @@ describe('ChatComposer', () => {
 		expect(wrapper.find('.chat-composer__send').exists()).toBe(true);
 	});
 
-	it('passes picked files to onAttach', async () => {
-		const onAttach = vi.fn().mockResolvedValue(undefined);
-		const wrapper = setup({
-			onAttach,
-		});
-		const input = wrapper.find('.chat-composer__file-input');
-		const file = new File(
-			[
-				'x',
-			],
-			'a.txt',
-			{
-				type: 'text/plain',
-			},
-		);
-		Object.defineProperty(input.element, 'files', {
-			value: [
-				file,
-			],
-			configurable: true,
-		});
-		await input.trigger('change');
-		await flushPromises();
-		expect(onAttach).toHaveBeenCalledWith([
-			file,
-		]);
-	});
-
 	it('lets slot content insert text into the draft', async () => {
 		const wrapper = mountWithChats(ChatComposer, {
 			attachTo: document.body,
@@ -257,5 +238,455 @@ describe('ChatComposer', () => {
 		await nextTick();
 		expect(wrapper.props('draft')).toBe('');
 		expect(wrapper.find('textarea').element.value).toBe('');
+	});
+
+	describe('attaching files', () => {
+		const { createObjectURL, revokeObjectURL } = URL;
+		let urlCount = 0;
+		let mounted: ReturnType<typeof setupAttach> | null = null;
+
+		beforeEach(() => {
+			urlCount = 0;
+			URL.createObjectURL = vi.fn(() => `blob:test/${++urlCount}`);
+			URL.revokeObjectURL = vi.fn();
+		});
+
+		afterEach(() => {
+			mounted?.unmount();
+			mounted = null;
+			URL.createObjectURL = createObjectURL;
+			URL.revokeObjectURL = revokeObjectURL;
+		});
+
+		const setupAttach = (props = {}, options = {}) => {
+			mounted = mountWithChats(ChatComposer, {
+				props,
+				attachTo: document.body,
+				// the menu and the modal render in place, not in <body>
+				global: {
+					stubs: {
+						teleport: true,
+					},
+				},
+				...options,
+			});
+			return mounted;
+		};
+
+		const makeFile = (name = 'a.png', type = 'image/png') =>
+			new File(
+				[
+					'x',
+				],
+				name,
+				{
+					type,
+				},
+			);
+
+		const input = (wrapper: ReturnType<typeof setupAttach>) =>
+			wrapper.find<HTMLInputElement>('[data-test="chat-attach-input"]');
+
+		const pick = async (
+			wrapper: ReturnType<typeof setupAttach>,
+			files: File[],
+		) => {
+			Object.defineProperty(input(wrapper).element, 'files', {
+				value: files,
+				configurable: true,
+			});
+			await input(wrapper).trigger('change');
+		};
+
+		const modal = (wrapper: ReturnType<typeof setupAttach>) =>
+			wrapper.findComponent(AttachFilesModal);
+
+		const attachButton = async (wrapper: ReturnType<typeof setupAttach>) => {
+			// ui-sdk loads wt-context-menu (and its popover) lazily
+			await vi.waitFor(() => {
+				expect(wrapper.find('[data-test="chat-attach-button"]').exists()).toBe(
+					true,
+				);
+			});
+			return wrapper.find('[data-test="chat-attach-button"]');
+		};
+
+		const openMenu = async (wrapper: ReturnType<typeof setupAttach>) => {
+			await (await attachButton(wrapper)).trigger('click');
+			await flushPromises();
+		};
+
+		const sendFromModal = async (wrapper: ReturnType<typeof setupAttach>) => {
+			await wrapper.find('[data-test="chat-attach-send"]').trigger('click');
+			await flushPromises();
+		};
+
+		it('paperclip opens the menu', async () => {
+			const wrapper = setupAttach({
+				onAttach: vi.fn(),
+			});
+			expect(
+				wrapper.find('[data-test="chat-attach-menu-media"]').exists(),
+			).toBe(false);
+			await openMenu(wrapper);
+			expect(wrapper.find('[data-test="chat-attach-menu-media"]').text()).toBe(
+				'Photo/video',
+			);
+			expect(wrapper.find('[data-test="chat-attach-menu-files"]').text()).toBe(
+				'File',
+			);
+		});
+
+		it('photo/video sets accept to image/*,video/*, file sets none', async () => {
+			const wrapper = setupAttach({
+				onAttach: vi.fn(),
+			});
+			const click = vi.spyOn(input(wrapper).element, 'click');
+
+			await openMenu(wrapper);
+			await wrapper
+				.find('[data-test="chat-attach-menu-media"]')
+				.trigger('click');
+			await flushPromises();
+			expect(input(wrapper).attributes('accept')).toBe('image/*,video/*');
+			expect(input(wrapper).attributes('multiple')).toBeDefined();
+			expect(click).toHaveBeenCalledTimes(1);
+
+			await openMenu(wrapper);
+			await wrapper
+				.find('[data-test="chat-attach-menu-files"]')
+				.trigger('click');
+			await flushPromises();
+			expect(input(wrapper).attributes('accept')).toBeUndefined();
+			expect(click).toHaveBeenCalledTimes(2);
+		});
+
+		it('picked files open the modal with the draft as caption', async () => {
+			const wrapper = setupAttach({
+				onAttach: vi.fn(),
+			});
+			await type(wrapper, 'see attached');
+			await openMenu(wrapper);
+			await wrapper
+				.find('[data-test="chat-attach-menu-media"]')
+				.trigger('click');
+			await flushPromises();
+			const file = makeFile();
+			await pick(wrapper, [
+				file,
+			]);
+
+			expect(modal(wrapper).props()).toEqual({
+				kind: 'media',
+				files: [
+					file,
+				],
+				caption: 'see attached',
+				submitOnEnter: true,
+			});
+			expect(
+				(
+					wrapper.find('[data-test="chat-attach-caption"] textarea')
+						.element as HTMLTextAreaElement
+				).value,
+			).toBe('see attached');
+		});
+
+		// Review Focus #2
+		it('cancelled picker opens no modal', async () => {
+			const wrapper = setupAttach({
+				onAttach: vi.fn(),
+			});
+			await pick(wrapper, []);
+			expect(modal(wrapper).exists()).toBe(false);
+		});
+
+		// Review Focus #2
+		it('picking the same file twice opens the modal twice', async () => {
+			const onAttach = vi.fn().mockResolvedValue(undefined);
+			const wrapper = setupAttach({
+				onAttach,
+			});
+			const file = makeFile();
+
+			await pick(wrapper, [
+				file,
+			]);
+			// the input is reset, so the browser fires change for the same file
+			expect(input(wrapper).element.value).toBe('');
+			expect(modal(wrapper).exists()).toBe(true);
+			await sendFromModal(wrapper);
+			expect(modal(wrapper).exists()).toBe(false);
+
+			await pick(wrapper, [
+				file,
+			]);
+			expect(modal(wrapper).exists()).toBe(true);
+			await sendFromModal(wrapper);
+			expect(onAttach).toHaveBeenCalledTimes(2);
+		});
+
+		it('send calls onAttach with files and caption and clears the draft', async () => {
+			const onAttach = vi.fn().mockResolvedValue(undefined);
+			const onUpdateDraft = vi.fn();
+			const wrapper = setupAttach({
+				onAttach,
+				draft: 'hello',
+				'onUpdate:draft': onUpdateDraft,
+			});
+			const file = makeFile();
+			await pick(wrapper, [
+				file,
+			]);
+			await sendFromModal(wrapper);
+
+			expect(onAttach).toHaveBeenCalledWith({
+				files: [
+					file,
+				],
+				caption: 'hello',
+			});
+			expect(onUpdateDraft).toHaveBeenCalledWith('');
+			expect(modal(wrapper).exists()).toBe(false);
+			// back in the field, to type on while the files go out
+			expect(document.activeElement).toBe(wrapper.find('textarea').element);
+		});
+
+		it('cancel keeps the draft', async () => {
+			const onAttach = vi.fn();
+			const wrapper = setupAttach({
+				onAttach,
+			});
+			await type(wrapper, 'half-written');
+			await pick(wrapper, [
+				makeFile(),
+			]);
+			await wrapper.find('[data-test="chat-attach-cancel"]').trigger('click');
+
+			expect(modal(wrapper).exists()).toBe(false);
+			expect(onAttach).not.toHaveBeenCalled();
+			expect(wrapper.find('textarea').element.value).toBe('half-written');
+		});
+
+		// Review Focus #1: closing drops the modal, and its previews with it
+		it('revokes the previews when the modal closes', async () => {
+			const wrapper = setupAttach({
+				onAttach: vi.fn(),
+			});
+			await pick(wrapper, [
+				makeFile(),
+			]);
+			await wrapper.find('[data-test="chat-attach-cancel"]').trigger('click');
+			expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test/1');
+		});
+
+		it('while attaching the field stays editable but send, enter and the paperclip are disabled', async () => {
+			const pending = deferred();
+			const onAttach = vi.fn(() => pending.promise);
+			const onSend = vi.fn().mockResolvedValue(undefined);
+			const wrapper = setupAttach({
+				onAttach,
+				onSend,
+			});
+			await pick(wrapper, [
+				makeFile(),
+			]);
+			await sendFromModal(wrapper);
+
+			const field = wrapper.find('textarea');
+			expect(field.element.disabled).toBe(false);
+			await type(wrapper, 'typed meanwhile');
+			expect(
+				wrapper.find('.chat-composer__send').attributes('disabled'),
+			).toBeDefined();
+			expect(
+				(await attachButton(wrapper)).attributes('disabled'),
+			).toBeDefined();
+
+			await pressEnter(wrapper);
+			await wrapper.find('.chat-composer__send').trigger('click');
+			expect(onSend).not.toHaveBeenCalled();
+			expect(field.element.value).toBe('typed meanwhile');
+
+			pending.resolve();
+			await flushPromises();
+			expect(
+				wrapper.find('.chat-composer__send').attributes('disabled'),
+			).toBeUndefined();
+			expect(
+				(await attachButton(wrapper)).attributes('disabled'),
+			).toBeUndefined();
+			await pressEnter(wrapper);
+			await flushPromises();
+			expect(onSend).toHaveBeenCalledWith('typed meanwhile');
+		});
+
+		it('a rejected onAttach releases the lock and passes the error on', async () => {
+			const pending = deferred();
+			const errorHandler = vi.fn();
+			const wrapper = setupAttach(
+				{
+					onAttach: vi.fn(() => pending.promise),
+					onSend: vi.fn(),
+				},
+				{
+					global: {
+						stubs: {
+							teleport: true,
+						},
+						config: {
+							errorHandler,
+						},
+					},
+				},
+			);
+			await pick(wrapper, [
+				makeFile(),
+			]);
+			await sendFromModal(wrapper);
+			expect(
+				(await attachButton(wrapper)).attributes('disabled'),
+			).toBeDefined();
+
+			const error = new Error('upload failed');
+			pending.reject(error);
+			await flushPromises();
+			expect(
+				(await attachButton(wrapper)).attributes('disabled'),
+			).toBeUndefined();
+			expect(errorHandler).toHaveBeenCalledWith(
+				error,
+				expect.anything(),
+				expect.anything(),
+			);
+		});
+
+		// Review Focus #1
+		it('unmount during a pending attach does not throw', async () => {
+			const pending = deferred();
+			const errorHandler = vi.fn();
+			const wrapper = setupAttach(
+				{
+					onAttach: vi.fn(() => pending.promise),
+				},
+				{
+					global: {
+						stubs: {
+							teleport: true,
+						},
+						config: {
+							errorHandler,
+						},
+					},
+				},
+			);
+			await pick(wrapper, [
+				makeFile(),
+			]);
+			await sendFromModal(wrapper);
+			wrapper.unmount();
+			mounted = null;
+
+			pending.resolve();
+			await flushPromises();
+			expect(errorHandler).not.toHaveBeenCalled();
+		});
+
+		// Review Focus #1
+		it('unmount with the modal open revokes its previews', async () => {
+			const wrapper = setupAttach({
+				onAttach: vi.fn(),
+			});
+			await pick(wrapper, [
+				makeFile(),
+				makeFile('b.jpg', 'image/jpeg'),
+			]);
+			wrapper.unmount();
+			mounted = null;
+			expect(URL.revokeObjectURL).toHaveBeenCalledTimes(2);
+		});
+
+		it('does not send the draft from the field behind the open modal', async () => {
+			const onSend = vi.fn().mockResolvedValue(undefined);
+			const wrapper = setupAttach({
+				onAttach: vi.fn(),
+				onSend,
+			});
+			await type(wrapper, 'see attached');
+			await pick(wrapper, [
+				makeFile(),
+			]);
+			await pressEnter(wrapper);
+			await flushPromises();
+			expect(onSend).not.toHaveBeenCalled();
+		});
+
+		it('tells slot content an attach is pending', async () => {
+			const pending = deferred();
+			const wrapper = setupAttach(
+				{
+					onAttach: vi.fn(() => pending.promise),
+				},
+				{
+					global: {
+						stubs: {
+							teleport: true,
+						},
+					},
+					slots: {
+						actions: `<template #actions="{ attaching, disabled }"><span class="slot-state">{{ attaching }}/{{ disabled }}</span></template>`,
+					},
+				},
+			);
+			expect(wrapper.find('.slot-state').text()).toBe('false/false');
+			await pick(wrapper, [
+				makeFile(),
+			]);
+			await sendFromModal(wrapper);
+			expect(wrapper.find('.slot-state').text()).toBe('true/false');
+			pending.resolve();
+			await flushPromises();
+			expect(wrapper.find('.slot-state').text()).toBe('false/false');
+		});
+
+		it('passes submitOnEnter on to the modal', async () => {
+			const wrapper = setupAttach({
+				onAttach: vi.fn(),
+				submitOnEnter: false,
+			});
+			await pick(wrapper, [
+				makeFile(),
+			]);
+			expect(modal(wrapper).props('submitOnEnter')).toBe(false);
+		});
+
+		it('sends once however many times the modal asks', async () => {
+			const onAttach = vi.fn().mockResolvedValue(undefined);
+			const wrapper = setupAttach({
+				onAttach,
+			});
+			await pick(wrapper, [
+				makeFile(),
+			]);
+			const payload = {
+				files: [
+					makeFile(),
+				],
+				caption: '',
+			};
+			// both before the re-render that drops the modal
+			modal(wrapper).vm.$emit('send', payload);
+			modal(wrapper).vm.$emit('send', payload);
+			await flushPromises();
+			expect(onAttach).toHaveBeenCalledTimes(1);
+		});
+
+		it('opens no modal without an onAttach', async () => {
+			const wrapper = setupAttach();
+			await pick(wrapper, [
+				makeFile(),
+			]);
+			expect(modal(wrapper).exists()).toBe(false);
+		});
 	});
 });

@@ -39,7 +39,7 @@ import '@webitel/styleguide/agent-workspace-app';
     @load-more="timeline.loadOlder"
     @send="(body) => timeline.send({ body })"
     @retry="({ message }) => timeline.retry(message.id)"
-    @attach="chatSession.sendFiles"
+    @attach="({ files, caption }) => chatSession.sendFiles({ files, caption })"
     @seen="() => timeline.markRead()"
   >
     <template #actions="{ insertText, disabled }">
@@ -67,7 +67,7 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 | `hasMore` | `boolean` | `false` | чи є старіша історія |
 | `onLoadMore` | `() => Promise<unknown>` | — | біндиться через `@load-more` |
 | `onSend` | `(text: string) => Promise<unknown>` | — | біндиться через `@send` |
-| `onAttach` | `(files: File[]) => Promise<unknown>` | — | біндиться через `@attach` |
+| `onAttach` | `({ files, caption }: { files: File[]; caption: string }) => Promise<void>` | — | біндиться через `@attach`; без нього модалка не відкривається. Див. «Вкладення» |
 | `onRetry` | `({ message }: { message: ChatMessage }) => Promise<unknown>` | — | біндиться через `@retry`; без нього кнопки Retry немає. Див. «Невідправлене повідомлення» |
 | `actions` | `ChatComposerAction[]` | усі | `'attach' \| 'emoji' \| 'send'` |
 | `submitOnEnter` | `boolean` | `true` | як у v1 (мобільні, WTEL-10388) |
@@ -84,7 +84,7 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 
 | Слот | Props | Примітка |
 |---|---|---|
-| `actions` | `{ insertText(text), focus(), clear(), disabled }` | дії поля введення після attach / emoji |
+| `actions` | `{ insertText(text), focus(), clear(), disabled, attaching }` | дії поля введення після attach / emoji. `disabled` — поле заблоковане; `attaching` — `onAttach` у процесі: поле редагується, але те, що відправляє, має зачекати |
 | `history-end` | — | вміст після найновішого повідомлення, гортається разом з історією (напр. кнопка Snooze); не рахується ні якорем скролу, ні в `seen` |
 
 ### Методи (через ref)
@@ -107,9 +107,45 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 - resolve — чернетка очищується, фокус повертається в поле;
 - reject — чернетка лишається, помилка летить далі; показує її застосунок.
 
+`@attach` тримає менше: поле лишається доступним, вимкнені лише відправка
+(кнопка й Enter) та скріпка — див. «Вкладення».
+
 Так само `@load-more`: спінер угорі горить, поки проміс не завершиться.
 І `@retry`: поки проміс у процесі — Retry вимкнена й крутиться; reject знову її
 вмикає, а помилка летить далі.
+
+## Вкладення
+
+US_30.01 (AC_30.01.01–03, 11). Скріпка відкриває меню:
+
+| Пункт | Що вибирає браузер | Модалка «Attach files» |
+|---|---|---|
+| Photo/video | `accept="image/*,video/*"`, кілька файлів | сітка прев'ю; на відео — тривалість, на кожній плитці — ✕ |
+| File | будь-які файли, кілька | список: мініатюра (для зображень) або іконка типу, як у картках історії (`getFileIconName`), назва, «582 Kb • pdf», кошик |
+
+- Скасований вибір (нуль файлів) модалку не відкриває; той самий файл можна
+  вибрати двічі поспіль.
+- У модалці: «Selected files (N)», підпис, SEND / CANCEL. Підпис стартує з
+  чернетки поля введення. Enter — SEND (з `submitOnEnter: false` — новий
+  рядок, як і в полі введення), Shift+Enter — новий рядок, Esc / ✕ /
+  CANCEL закривають без відправки, чернетка лишається. Видалення останнього
+  файлу закриває модалку.
+- Прев'ю — object URL'и, які створює й відкликає сама модалка (на закриття,
+  видалення файлу, перемикання чату). Поки прев'ю вантажиться — розмиття й
+  спінер. Відео в сітці — нативний `<video>`, не плеєр:
+  [ADR 0005](https://github.com/webitel/webitel-ui-sdk/blob/main/docs/adr/0005-ui-chats-attach-previews-use-native-video.md).
+- SEND закриває модалку, очищує чернетку й викликає
+  `onAttach({ files, caption })`; `caption` — `''`, якщо підпису немає (або
+  лише пробіли). Відправляє застосунок, напр.
+  `timeline.send({ body: caption || undefined, attachments })`: v2 сам у
+  таймлайн не ходить.
+- Поки проміс `onAttach` у процесі: поле редагується, а кнопка відправки,
+  Enter-відправка й скріпка вимкнені, щоб текст не обігнав файли. Resolve чи
+  reject знімає блокування; reject летить далі, а невдале повідомлення лишається
+  в історії з Retry. Блокування належить полю введення свого чату: перемикання
+  чату його не переносить.
+
+Поле введення росте до чотирьох рядків, далі — скрол.
 
 ## Статуси власних повідомлень
 

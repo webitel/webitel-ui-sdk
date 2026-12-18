@@ -7,6 +7,11 @@ export default {
 		emoji: 'Эмодзи',
 		send: 'Жіберу',
 	},
+	attach: {
+		photoVideo: 'Фото/бейне',
+		selected: 'Таңдалған файлдар ({count})',
+		captionPlaceholder: 'Қолтаңба қосыңыз',
+	},
 	history: {
 		today: 'Бүгін',
 		waitingForOperator: 'Оператордың қабылдауы күтілуде…',

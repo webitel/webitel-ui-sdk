@@ -7,6 +7,11 @@ export default {
 		emoji: 'Emoji',
 		send: 'Yuborish',
 	},
+	attach: {
+		photoVideo: 'Foto/video',
+		selected: 'Tanlangan fayllar ({count})',
+		captionPlaceholder: "Izoh qo'shing",
+	},
 	history: {
 		today: 'Bugun',
 		waitingForOperator: 'Operator qabul qilishi kutilmoqda…',

@@ -7,6 +7,11 @@ export default {
 		emoji: 'Emoji',
 		send: 'Wyślij',
 	},
+	attach: {
+		photoVideo: 'Zdjęcie/wideo',
+		selected: 'Wybrane pliki ({count})',
+		captionPlaceholder: 'Dodaj podpis',
+	},
 	history: {
 		today: 'Dzisiaj',
 		waitingForOperator: 'Oczekiwanie na przyjęcie przez operatora…',
