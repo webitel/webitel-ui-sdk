@@ -1,3 +1,4 @@
+import { getUserTimeZone } from '@webitel/api-services/utils';
 import {
 	addDays,
 	addMonths,
@@ -17,6 +18,8 @@ import {
 } from 'date-fns';
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
 
+import { FormatDateMode } from '../../../enums';
+import { formatDate as formatUserDate } from '../../../utils';
 import { SchedulerView } from '../enums/SchedulerView';
 
 // [Claude] The week starts on Sunday, as in QCalendar.
@@ -69,6 +72,26 @@ export const fromUtcDayTimestamp = (timestamp?: string) =>
  */
 export const toUtcDayTimestamp = (day: Date) =>
 	String(fromZonedTime(toIsoDay(day), 'UTC').getTime());
+
+/**
+ * [Claude] A time on the user's clock → the moment it is: `new Date(2026, 9, 1, 14)` (14:00) → 14:00 in the user's time zone,
+ * whatever the browser's zone is. `getHourDay`: the hour cells of the Day view.
+ */
+export const fromUserTime = (time: Date) =>
+	fromZonedTime(time, getUserTimeZone());
+
+/**
+ * [Claude] A shift or a pause → its time in the user's time zone: `{ startAt: '1791277200000', endAt: '1791309600000' }`
+ * → `'9:00–18:00'` (a user in UTC). `wt-scheduler-shift-cell`, `wt-scheduler-pause-chip`.
+ */
+export const formatTimeRange = ({
+	startAt,
+	endAt,
+}: {
+	startAt?: string;
+	endAt?: string;
+}) =>
+	`${formatUserDate(startAt, FormatDateMode.TIME)}–${formatUserDate(endAt, FormatDateMode.TIME)}`;
 
 /** [Claude] `'2026-10-06'`, `{ day: 'numeric', weekday: 'short' }` → `'6 Tue'`. `wt-scheduler-header`*/
 export const formatDayLabel = (
