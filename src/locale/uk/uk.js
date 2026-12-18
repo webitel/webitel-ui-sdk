@@ -996,6 +996,13 @@ export default {
 		select: {
 			selectedItemsLabel: 'елементів вибрано',
 		},
+		userNotificationsList: {
+			markAllAsRead: 'Позначити всі як прочитані',
+			emptyTitle: 'Поки що немає сповіщень',
+			emptyText: 'Ми повідомимо вас, коли станеться щось важливе.',
+			emptySearchTitle: 'Сповіщень не знайдено',
+			emptySearchText: "Усе прочитано — нові сповіщення з'являться тут.",
+		},
 	},
 	systemNotifications: {
 		download: {

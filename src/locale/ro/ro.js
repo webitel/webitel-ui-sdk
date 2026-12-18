@@ -1011,6 +1011,13 @@ export default {
 		select: {
 			selectedItemsLabel: 'elemente selectate',
 		},
+		userNotificationsList: {
+			markAllAsRead: 'Marchează toate ca citite',
+			emptyTitle: 'Nicio notificare încă',
+			emptyText: 'Te vom anunța când se întâmplă ceva important.',
+			emptySearchTitle: 'Nu au fost găsite notificări',
+			emptySearchText: 'Ești la zi — notificările noi vor apărea aici.',
+		},
 	},
 	systemNotifications: {
 		download: {

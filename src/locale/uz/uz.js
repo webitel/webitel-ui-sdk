@@ -1011,6 +1011,14 @@ export default {
 		select: {
 			selectedItemsLabel: 'ta element tanlandi',
 		},
+		userNotificationsList: {
+			markAllAsRead: "Hammasini o'qilgan deb belgilash",
+			emptyTitle: "Hozircha bildirishnomalar yo'q",
+			emptyText: "Muhim narsa sodir bo'lganda sizga xabar beramiz.",
+			emptySearchTitle: 'Bildirishnomalar topilmadi',
+			emptySearchText:
+				"Hammasi ko'rib chiqildi — yangi bildirishnomalar shu yerda paydo bo'ladi.",
+		},
 	},
 	systemNotifications: {
 		download: {

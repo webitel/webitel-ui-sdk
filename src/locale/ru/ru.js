@@ -999,6 +999,14 @@ export default {
 		select: {
 			selectedItemsLabel: 'элементов выбрано',
 		},
+		userNotificationsList: {
+			markAllAsRead: 'Отметить все как прочитанные',
+			emptyTitle: 'Пока нет уведомлений',
+			emptyText: 'Мы сообщим вам, когда произойдет что-то важное.',
+			emptySearchTitle: 'Уведомления не найдены',
+			emptySearchText:
+				'Вы всё посмотрели — новые уведомления будут появляться здесь.',
+		},
 	},
 	systemNotifications: {
 		download: {
