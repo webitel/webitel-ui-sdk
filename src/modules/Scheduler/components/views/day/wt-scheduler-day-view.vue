@@ -33,19 +33,21 @@
         name="day"
         :agent="resource"
         :date="date"
-      />
+      >
+        <wt-scheduler-cell :day="resource.days[date]" />
+      </slot>
     </template>
   </q-calendar-resource>
 </template>
 
 <script setup lang="ts">
 import { QCalendarResource } from '@quasar/quasar-ui-qcalendar/QCalendarResource';
-import type { WfmLookupEntity } from '@webitel/api-services/gen/models';
 import { minutesInDay, minutesInHour } from 'date-fns/constants';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-
+import { getAgentDays } from '../../../scripts/agentDays';
 import type { SchedulerViewProps } from '../../../types/Scheduler';
+import WtSchedulerCell from '../../cell/wt-scheduler-cell.vue';
 import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
 import WtSchedulerDayHeader from './wt-scheduler-day-header.vue';
 
@@ -58,20 +60,15 @@ const date = defineModel<string>('date', {
 
 const { t, locale } = useI18n();
 
-/** [Claude] The calendar's resources: the agents of the schedules, without the schedules that have no agent. */
-const getAgents = computed(() =>
-	props.agents
-		.map(({ agent }) => agent)
-		.filter((agent): agent is WfmLookupEntity => !!agent),
-);
+const getAgents = computed(() => getAgentDays(props.agents));
 
 /** [Claude] `startTimeAt – endTimeAt`: `540 – 1260` → `{ start: 9, count: 12 }`, none → `{ start: 0, count: 24 }`, `1320 – 360` → `{ start: 22, count: 8 }`. */
 const hours = computed(() => {
 	const start = Math.floor(
-		Number(props.schedule.startTimeAt ?? 0) / minutesInHour,
+		Number(props.schedule?.startTimeAt ?? 0) / minutesInHour,
 	);
 	const end = Math.ceil(
-		Number(props.schedule.endTimeAt ?? minutesInDay) / minutesInHour,
+		Number(props.schedule?.endTimeAt ?? minutesInDay) / minutesInHour,
 	);
 	return {
 		start,

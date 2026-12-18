@@ -33,16 +33,25 @@
 
 <script setup lang="ts">
 import { SchedulerView } from '../enums/SchedulerView';
-import type { SchedulerProps } from '../types/Scheduler';
+import type { SchedulerViewProps } from '../types/Scheduler';
 import WtSchedulerDateNavigator from './navigation/wt-scheduler-date-navigator.vue';
 import WtSchedulerViewSwitcher from './navigation/wt-scheduler-view-switcher.vue';
 import WtSchedulerDayView from './views/day/wt-scheduler-day-view.vue';
 import WtSchedulerMonthView from './views/month/wt-scheduler-month-view.vue';
 import WtSchedulerWeekView from './views/week/wt-scheduler-week-view.vue';
 
-withDefaults(defineProps<SchedulerProps>(), {
-	views: () => Object.values(SchedulerView),
-});
+// [Claude] `view` and `date` are models, not props.
+withDefaults(
+	defineProps<
+		SchedulerViewProps & {
+			/** [Claude] The views the switcher offers, in order; all of them by default. */
+			views?: SchedulerView[];
+		}
+	>(),
+	{
+		views: () => Object.values(SchedulerView),
+	},
+);
 
 const view = defineModel<SchedulerView>('view', {
 	default: SchedulerView.Week,
@@ -73,11 +82,10 @@ const viewComponents = {
 .wt-scheduler__navigation {
   display: flex;
   justify-content: space-between;
-  padding-bottom: var(--spacing-2xs);
+  padding-bottom: var(--wt-scheduler-controls-padding-bottom);
   border-bottom: var(--calendar-border);
 }
 
-/* [Claude] QCalendar's header cell: the header draws its own lines, and the month label spans the next columns. */
 .wt-scheduler .q-calendar-scheduler__head--day,
 .wt-scheduler .q-calendar-resource__head--interval {
   display: block;
@@ -85,7 +93,6 @@ const viewComponents = {
   border-right: none;
 }
 
-/* [Claude] QCalendar's wrapper of the agent row is as wide as its content and indented, so the delete icon would jump with the name. */
 .wt-scheduler .q-calendar-scheduler__resource--text,
 .wt-scheduler .q-calendar-resource__resource--text {
   flex: 1;
