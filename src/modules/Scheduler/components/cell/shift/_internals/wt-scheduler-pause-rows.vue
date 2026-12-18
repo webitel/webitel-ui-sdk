@@ -62,7 +62,7 @@ const hiddenPauses = computed(() =>
 <style>
 .wt-scheduler-pause-rows {
   display: flex;
-  gap: var(--spacing-3xs);
+  gap: var(--wt-scheduler-cell-pauses-gap) var(--wt-scheduler-cell-pauses-row-gap);
 }
 
 .wt-scheduler-pause-rows--day {

@@ -4,11 +4,10 @@
 @import "@quasar/quasar-ui-qcalendar/QCalendarResource.css";
 @import "./_colors.css";
 @import "./_typography.css";
+@import "./_sizes.css";
 
 :root {
 	/* [Claude] The agents column (Figma). QCalendar also reads it in JS to size the day columns. */
 	--calendar-resources-width: 256px;
 	--calendar-border: 1px solid var(--p-content-border-color);
-	/* [Claude] Figma Components/Scheduler/Sizes/Cell/height: a cell and each half of a Split (2 × 58). */
-	--wt-scheduler-cell-height: 58px;
 }

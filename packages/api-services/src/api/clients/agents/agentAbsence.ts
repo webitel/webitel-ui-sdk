@@ -2,7 +2,11 @@ import type {
 	AgentAbsenceServiceCreateAgentAbsenceBody,
 	AgentAbsenceServiceSearchAgentsAbsencesParams,
 } from '@webitel/api-services/gen/models';
-import { getAgentAbsenceService } from '../../../gen-wire';
+import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
+import {
+	AgentAbsenceServiceSearchAgentsAbsencesQueryParams,
+	getAgentAbsenceService,
+} from '../../../gen-wire';
 import type {
 	AgentAbsenceServiceCreateAgentAbsenceBody as AgentAbsenceCreateWireBody,
 	AgentAbsenceServiceUpdateAgentAbsenceBody as AgentAbsenceUpdateWireBody,
@@ -13,42 +17,43 @@ import {
 	camelToSnake,
 	merge,
 	notify,
+	sanitizeToWire,
 	snakeToCamel,
 } from '../../transformers';
 import type { ApiId } from '../_shared/types';
 
-const getAgentAbsenceList = async (
-	params: AgentAbsenceServiceSearchAgentsAbsencesParams,
-) => {
-	const {
-		dateFrom,
-		dateTo,
-		teamId,
-		supervisorId,
-		skillId,
-		q,
-		page,
-		size,
-		sort,
-		fields,
-	} = applyTransform(params, [
+/** [Claude] `date` — the period, `{ from, to }`, as the datalist's `date` filter gives it. */
+type GetAgentAbsenceListParams = Omit<
+	AgentAbsenceServiceSearchAgentsAbsencesParams,
+	'dateFrom' | 'dateTo'
+> & {
+	date?: {
+		from?: string;
+		to?: string;
+	};
+};
+
+const getAgentAbsenceList = async (params: GetAgentAbsenceListParams) => {
+	const requestParams = applyTransform(params, [
 		merge(getDefaultGetParams()),
+		({ date, ...rest }: GetAgentAbsenceListParams) => ({
+			...rest,
+			dateFrom: date?.from,
+			dateTo: date?.to,
+		}),
+		sanitizeToWire(
+			getShallowFieldsToSendFromZodSchema(
+				AgentAbsenceServiceSearchAgentsAbsencesQueryParams,
+			),
+		),
+		camelToSnake(),
 	]);
 
 	try {
 		const response =
-			await getAgentAbsenceService().agentAbsenceServiceSearchAgentsAbsences({
-				'date.from': dateFrom,
-				'date.to': dateTo,
-				team_id: teamId,
-				supervisor_id: supervisorId,
-				skill_id: skillId,
-				q,
-				page,
-				size,
-				sort,
-				fields,
-			});
+			await getAgentAbsenceService().agentAbsenceServiceSearchAgentsAbsences(
+				requestParams,
+			);
 		const { items, next } = applyTransform(response.data, [
 			snakeToCamel(),
 		]);

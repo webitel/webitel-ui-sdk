@@ -2,7 +2,6 @@ import type {
 	WfmAgentSchedule,
 	WfmAgentScheduleShift,
 } from '@webitel/api-services/gen/models';
-import { getUserTimeZone } from '@webitel/api-services/utils';
 import {
 	addHours,
 	areIntervalsOverlapping,
@@ -10,17 +9,15 @@ import {
 	parseISO,
 	setHours,
 } from 'date-fns';
-import { fromZonedTime } from 'date-fns-tz';
+
+import { fromUserTime } from './period';
 
 /**
  * [Claude] One hour of the day, in the user's time zone.
  * `getHour('2026-10-01', 14)` → `{ start: 1 Oct 14:00, end: 1 Oct 15:00 }`.
  */
 const getHour = (date: string, hour: number): Interval<Date> => {
-	const start = fromZonedTime(
-		setHours(parseISO(date), hour),
-		getUserTimeZone(),
-	);
+	const start = fromUserTime(setHours(parseISO(date), hour));
 	return {
 		start,
 		end: addHours(start, 1),

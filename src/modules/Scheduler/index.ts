@@ -3,8 +3,8 @@ export { default as WtSchedulerViewSwitcher } from './components/navigation/wt-s
 export { default as WtScheduler } from './components/wt-scheduler.vue';
 export { SchedulerView } from './enums/SchedulerView';
 export {
-	formatDate,
-	formatUtcDay,
+	fromUtcDayTimestamp,
 	periods,
-	toUtcDay,
+	toIsoDay,
+	toUtcDayTimestamp,
 } from './scripts/period';

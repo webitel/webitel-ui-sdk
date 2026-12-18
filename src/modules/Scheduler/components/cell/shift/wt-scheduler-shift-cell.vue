@@ -62,10 +62,10 @@ const cellPauses = computed(
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--spacing-3xs);
+  gap: var(--wt-scheduler-cell-gap);
   min-width: 0;
   min-height: var(--wt-scheduler-cell-height);
-  padding: var(--spacing-3xs);
+  padding: var(--wt-scheduler-cell-padding-y) var(--wt-scheduler-cell-padding-x);
   background: var(--wt-scheduler-cell-working-background-color);
 }
 
@@ -74,7 +74,7 @@ const cellPauses = computed(
 }
 
 .wt-scheduler-shift-cell__time {
-  padding-block: var(--spacing-3xs);
+  padding-block: var(--wt-scheduler-cell-label-padding-y);
   color: var(--wt-scheduler-cell-working-text-color);
   font: var(--wt-scheduler-caption-font);
 }
