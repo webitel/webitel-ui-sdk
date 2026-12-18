@@ -2,7 +2,14 @@ import { onMounted, onUnmounted } from 'vue';
 import { Client } from 'webitel-sdk';
 import { useUserNotificationsListStore } from '../stores/userNotificationsListStore';
 
-export const useUserNotificationsSocket = (endpoint: string) => {
+const { hostname, protocol } = window.location;
+
+const endpoint =
+	import.meta.env.MODE === 'production'
+		? `${protocol}//${hostname}/ws`.replace(/^http/, 'ws')
+		: import.meta.env.VITE_WEB_SOCKET_URL;
+
+export const useUserNotificationsSocket = () => {
 	const { addIncoming } = useUserNotificationsListStore();
 	let client: Client | null = null;
 
