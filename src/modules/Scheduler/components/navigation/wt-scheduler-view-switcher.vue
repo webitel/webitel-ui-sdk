@@ -35,6 +35,6 @@ const { t } = useI18n();
 .wt-scheduler-view-switcher {
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
+  gap: var(--wt-scheduler-controls-group-gap);
 }
 </style>

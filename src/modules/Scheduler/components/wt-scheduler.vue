@@ -82,11 +82,10 @@ const viewComponents = {
 .wt-scheduler__navigation {
   display: flex;
   justify-content: space-between;
-  padding-bottom: var(--spacing-2xs);
+  padding-bottom: var(--wt-scheduler-controls-padding-bottom);
   border-bottom: var(--calendar-border);
 }
 
-/* [Claude] QCalendar's header cell: the header draws its own lines, and the month label spans the next columns. */
 .wt-scheduler .q-calendar-scheduler__head--day,
 .wt-scheduler .q-calendar-resource__head--interval {
   display: block;
@@ -94,7 +93,6 @@ const viewComponents = {
   border-right: none;
 }
 
-/* [Claude] QCalendar's wrapper of the agent row is as wide as its content and indented, so the delete icon would jump with the name. */
 .wt-scheduler .q-calendar-scheduler__resource--text,
 .wt-scheduler .q-calendar-resource__resource--text {
   flex: 1;

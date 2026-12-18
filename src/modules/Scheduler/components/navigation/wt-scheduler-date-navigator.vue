@@ -82,6 +82,6 @@ const goToNext = () => {
 .wt-scheduler-date-navigator {
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
+  gap: var(--wt-scheduler-controls-group-gap);
 }
 </style>

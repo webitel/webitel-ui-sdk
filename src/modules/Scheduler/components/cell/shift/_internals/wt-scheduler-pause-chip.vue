@@ -62,9 +62,9 @@ const time = computed(
 .wt-scheduler-pause-chip {
   display: flex;
   align-items: center;
-  gap: var(--spacing-2xs);
-  padding: var(--spacing-3xs) var(--spacing-2xs);
-  border-radius: var(--border-radius);
+  gap: var(--wt-scheduler-pause-chip-gap);
+  padding: var(--wt-scheduler-pause-chip-padding-y) var(--wt-scheduler-pause-chip-padding-x);
+  border-radius: var(--wt-scheduler-pause-chip-border-radius);
   background: var(--wt-scheduler-pause-chip-background-color);
   color: var(--wt-scheduler-pause-chip-time-color);
 }
@@ -80,8 +80,8 @@ const time = computed(
 
 .wt-scheduler-pause-chip__dot {
   flex: none;
-  width: var(--spacing-2xs);
-  height: var(--spacing-2xs);
+  width: var(--wt-scheduler-pause-chip-dot-size);
+  height: var(--wt-scheduler-pause-chip-dot-size);
   border-radius: 50%;
   background: var(--wt-scheduler-pause-chip-dot-color);
 }

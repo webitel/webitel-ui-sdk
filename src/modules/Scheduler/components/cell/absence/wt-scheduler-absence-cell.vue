@@ -32,7 +32,7 @@ const modifier = computed(() =>
   flex: 1;
   align-items: flex-start;
   min-width: 0;
-  padding: var(--spacing-2xs);
+  padding: var(--wt-scheduler-cell-absence-padding-y) var(--wt-scheduler-cell-absence-padding-x);
   background:
     repeating-linear-gradient(
       135deg,
@@ -45,8 +45,8 @@ const modifier = computed(() =>
 .wt-scheduler-absence-cell__label {
   flex: 1;
   min-width: 0;
-  padding: var(--spacing-2xs);
-  border-radius: var(--border-radius);
+  padding: var(--wt-scheduler-cell-absence-label-padding-y) var(--wt-scheduler-cell-absence-label-padding-x);
+  border-radius: var(--wt-scheduler-cell-absence-label-border-radius);
   background: var(--wt-scheduler-absence-cell-background-color);
   color: var(--wt-scheduler-absence-cell-text-color);
 }
