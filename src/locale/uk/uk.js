@@ -734,6 +734,9 @@ export default {
 			label: 'Щось пішло не так. Будь ласка, спробуйте ще раз',
 			exportToJson: 'Експортувати в JSON',
 		},
+		displayChipItems: {
+			moreCount: '+ ще {count}',
+		},
 		filters: {
 			datetime: {
 				[RelativeDatetimeValue.Today]: 'Сьогодні',

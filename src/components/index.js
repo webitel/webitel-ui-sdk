@@ -52,6 +52,7 @@ import WtTextarea from './wt-textarea/wt-textarea.vue';
 import WtTimeTooltip from './wt-time-tooltip/wt-time-tooltip.vue';
 import WtToast from './wt-toast/wt-toast.vue';
 import WtTooltip from './wt-tooltip/wt-tooltip.vue';
+import WtTooltipNew from './wt-tooltip-new/wt-tooltip-new.vue';
 
 // Async components - heavy or rarely used components
 /** @type {typeof import('./wt-action-bar/wt-action-bar.vue').default} */
@@ -69,6 +70,10 @@ const WtConfirmDialog = defineAsyncComponent(
 /** @type {typeof import('./wt-context-menu/wt-context-menu.vue').default} */
 const WtContextMenu = defineAsyncComponent(
 	() => import('./wt-context-menu/wt-context-menu.vue'),
+);
+/** @type {typeof import('./wt-context-menu-new/wt-context-menu-new.vue').default} */
+const WtContextMenuNew = defineAsyncComponent(
+	() => import('./wt-context-menu-new/wt-context-menu-new.vue'),
 );
 /** @type {typeof import('./wt-copy-action/wt-copy-action.vue').default} */
 const WtCopyAction = defineAsyncComponent(
@@ -123,6 +128,10 @@ const WtPlayer = defineAsyncComponent(
 /** @type {typeof import('./wt-popover/wt-popover.vue').default} */
 const WtPopover = defineAsyncComponent(
 	() => import('./wt-popover/wt-popover.vue'),
+);
+/** @type {typeof import('./wt-popover-new/wt-popover-new.vue').default} */
+const WtPopoverNew = defineAsyncComponent(
+	() => import('./wt-popover-new/wt-popover-new.vue'),
 );
 /** @type {typeof import('./wt-collapsible-search-bar/wt-collapsible-search-bar.vue').default} */
 const WtCollapsibleSearchBar = defineAsyncComponent(
@@ -185,6 +194,13 @@ const WtChatEmoji = defineAsyncComponent(
 /** @type {typeof import('./on-demand/wt-display-chip-items/wt-display-chip-items.vue').default} */
 const WtDisplayChipItems = defineAsyncComponent(
 	() => import('./on-demand/wt-display-chip-items/wt-display-chip-items.vue'),
+);
+/** @type {typeof import('./on-demand/wt-display-chip-items-new/wt-display-chip-items-new.vue').default} */
+const WtDisplayChipItemsNew = defineAsyncComponent(
+	() =>
+		import(
+			'./on-demand/wt-display-chip-items-new/wt-display-chip-items-new.vue'
+		),
 );
 /** @type {typeof import('./on-demand/wt-navigation-menu/components/wt-navigation-menu.vue').default} */
 const WtNavigationMenu = defineAsyncComponent(
@@ -257,6 +273,7 @@ const Components = {
 	WtContentWrapper,
 	WtDivider,
 	WtTooltip,
+	WtTooltipNew,
 	WtLabel,
 	WtLayout,
 	WtLoader,
@@ -298,6 +315,7 @@ const Components = {
 	WtPagination,
 	WtPlayer,
 	WtPopover,
+	WtPopoverNew,
 	WtStatusSelect,
 	WtTable,
 	WtTree,
@@ -306,6 +324,7 @@ const Components = {
 	WtTableColumnSelect,
 	WtButtonSelect,
 	WtContextMenu,
+	WtContextMenuNew,
 	WtCopyAction,
 	WtLoadBar,
 	WtIconAction,
@@ -318,6 +337,7 @@ const Components = {
 	WtStartPage,
 	WtSelectionPopup,
 	WtDisplayChipItems,
+	WtDisplayChipItemsNew,
 	WtGalleria,
 	WtVidstackPlayer,
 	WtChatEmoji,
@@ -355,10 +375,12 @@ export {
 	WtConfirmDialog,
 	WtContentWrapper,
 	WtContextMenu,
+	WtContextMenuNew,
 	WtCopyAction,
 	WtDatepicker,
 	WtDatetimeText,
 	WtDisplayChipItems,
+	WtDisplayChipItemsNew,
 	WtDivider,
 	WtDualPanel,
 	WtDummy,
@@ -400,6 +422,7 @@ export {
 	WtPassword,
 	WtPlayer,
 	WtPopover,
+	WtPopoverNew,
 	WtPopup,
 	WtProgressBar,
 	WtRadio,
@@ -426,6 +449,7 @@ export {
 	WtTimeTooltip,
 	WtToast,
 	WtTooltip,
+	WtTooltipNew,
 	WtTree,
 	WtTreeTable,
 	WtTypeExtensionValueInput,

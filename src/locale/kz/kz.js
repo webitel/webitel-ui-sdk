@@ -745,6 +745,9 @@ export default {
 			label: 'Бір нәрсе дұрыс болмады, қайталап көріңіз',
 			exportToJson: 'JSON форматында экспорттау',
 		},
+		displayChipItems: {
+			moreCount: '+ тағы {count}',
+		},
 		filters: {
 			datetime: {
 				[RelativeDatetimeValue.Today]: 'Бүгін',

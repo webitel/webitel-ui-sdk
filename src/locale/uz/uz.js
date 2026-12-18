@@ -750,6 +750,9 @@ export default {
 			label: "Xatolik yuz berdi, iltimos qayta urinib ko'ring",
 			exportToJson: 'JSONga eksport qilish',
 		},
+		displayChipItems: {
+			moreCount: '+ yana {count}',
+		},
 		filters: {
 			datetime: {
 				[RelativeDatetimeValue.Today]: 'Bugun',
