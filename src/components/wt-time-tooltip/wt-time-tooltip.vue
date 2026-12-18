@@ -17,6 +17,8 @@ import { computed } from 'vue';
 
 import { formatTimeZoneLabel } from '../../utils/timeZoneLabel';
 
+import WtTooltip from '../wt-tooltip/wt-tooltip.vue';
+
 const props = defineProps<{
 	text?: string | null;
 	label?: string;

@@ -27,6 +27,8 @@
 </template>
 
 <script setup>
+import WtPopover from '../wt-popover/wt-popover.vue';
+
 const props = defineProps({
 	options: {
 		type: Array,

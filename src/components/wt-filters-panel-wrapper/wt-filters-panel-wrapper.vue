@@ -10,8 +10,13 @@
 </template>
 
 <script>
+import WtTableActions from '../wt-table-actions/wt-table-actions.vue';
+
 export default {
 	name: 'FiltersPanelWrapper',
+	components: {
+		WtTableActions,
+	},
 	/**
 	 * @emits {void} reset - Filters reset click event
 	 */

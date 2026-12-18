@@ -42,7 +42,7 @@ import {
 	useFloating,
 } from '@floating-ui/vue';
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
-
+import vClickaway from '../../directives/clickaway/clickaway.js';
 import { useTooltipTriggerSubscriptions } from './_internals/useTooltipTriggerSubscriptions.js';
 import WtTooltipFloating from './_internals/wt-tooltip-floating.vue';
 

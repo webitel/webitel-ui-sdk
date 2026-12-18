@@ -2,7 +2,7 @@
   <div
     class="wt-datepicker"
   >
-    <wt-label :disabled="disabled" v-bind="labelProps" :for="datepickerId" :invalid="invalid">
+    <wt-label :disabled="disabled" v-bind="labelProps" :for="datepickerId" :invalid="invalid ?? undefined">
       <!-- @slot Custom input label -->
       <slot name="label" v-bind="{ label }">
         {{ requiredLabel }}
@@ -153,6 +153,10 @@ import type {
 	VuelidateFieldLike,
 } from '../../mixins/validationMixin/vuelidate/useVuelidateValidation';
 import type { PrimevueOverlayInstance } from '../_internals/types/PrimevueInstance';
+import WtButton from '../wt-button/wt-button.vue';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
+import WtLabel from '../wt-label/wt-label.vue';
+import WtMessage from '../wt-message/wt-message.vue';
 import { useDatepicker } from './_internals/composables/useDatepicker';
 
 interface Props extends DatePickerProps {

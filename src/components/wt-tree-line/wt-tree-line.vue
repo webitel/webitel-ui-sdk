@@ -85,6 +85,8 @@ import deepEqual from 'deep-equal';
 import { computed, onMounted, ref, watch } from 'vue';
 
 import WtExpandTransition from '../transitions/wt-expand-transition.vue';
+import WtIcon from '../wt-icon/wt-icon.vue';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 import type { WtTreeNestedIcons } from './types/wt-tree-nested-icons.ts';
 import type { WtTreeNode } from './types/wt-tree-node.ts';
 

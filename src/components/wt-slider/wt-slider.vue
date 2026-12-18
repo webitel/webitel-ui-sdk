@@ -16,6 +16,7 @@
 
 <script setup lang="ts">
 import type { SliderProps } from 'primevue/slider';
+import PSlider from 'primevue/slider';
 import { computed } from 'vue';
 
 /**

@@ -105,12 +105,15 @@
 <script setup lang="ts">
 import { useDeleteConfirmationPopup } from '@webitel/ui-sdk/src/modules/DeleteConfirmationPopup/composables/useDeleteConfirmationPopup';
 import type { GalleriaProps } from 'primevue';
+import PGalleria from 'primevue/galleria';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import DeleteConfirmationPopup from '../../modules/DeleteConfirmationPopup/components/delete-confirmation-popup.vue';
 import {
 	useGalleriaFullscreen,
 	useGalleriaMaskClick,
 } from '../_internals/composables';
+import WtIcon from '../wt-icon/wt-icon.vue';
+import WtLoader from '../wt-loader/wt-loader.vue';
 import type { WtGalleriaItem } from './types/WtGalleria';
 
 /**

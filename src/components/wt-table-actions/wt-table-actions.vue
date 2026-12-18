@@ -52,7 +52,10 @@
 </template>
 
 <script setup lang="ts">
+import vTooltip from 'primevue/tooltip';
 import { computed } from 'vue';
+import WtBadge from '../wt-badge/wt-badge.vue';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 
 /**
  * @emits {string} input - Fires when action button is clicked. Emits button name: [import, export, filter-reset, column-select, refresh, settings]

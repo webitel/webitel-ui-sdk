@@ -8,10 +8,10 @@
       :append-to="appendTo"
       :base-z-index="baseZIndex"
       :auto-z-index="autoZIndex"
-      :breakpoints="breakpoints"
+      :breakpoints="breakpoints ?? undefined"
       :dt="dt"
-      :pt="pt"
-      :pt-options="ptOptions"
+      :pt="pt ?? undefined"
+      :pt-options="ptOptions ?? undefined"
       :close-on-escape="closeOnEscape"
       :unstyled="unstyled"
       v-on="attrs"
@@ -23,6 +23,7 @@
 
 <script setup lang="ts">
 import type { PopoverEmitsOptions, PopoverProps } from 'primevue';
+import PPopover from 'primevue/popover';
 import { useAttrs, useTemplateRef } from 'vue';
 import { usePopoverOverlayFix } from './_internals/composables/usePopoverOverlayFix';
 
@@ -56,7 +57,8 @@ usePopoverOverlayFix(innerPopover, wrapper);
 const toggle = (event?: Event, target?: HTMLElement | null | undefined) => {
 	if (props.disabled) return;
 
-	innerPopover.value?.toggle(event, target ?? undefined);
+	// [Claude] PrimeVue reads `event.currentTarget`, so callers pass the triggering event; the optional type is kept for them.
+	innerPopover.value?.toggle(event as Event, target ?? undefined);
 };
 
 const show = (event?: Event, target?: HTMLElement | null | undefined) => {
@@ -65,11 +67,12 @@ const show = (event?: Event, target?: HTMLElement | null | undefined) => {
 	// `target` is the element the popover will be positioned relative to.
 	// If not provided, the popover will be positioned relative to the `activator` slot element by default.
 	//https://webitel.atlassian.net/browse/WTEL-7349
-	innerPopover.value?.show(event, target ?? undefined);
+	innerPopover.value?.show(event as Event, target ?? undefined);
 };
 
-const hide = (event?: Event) => {
-	innerPopover.value?.hide(event);
+const hide = (_event?: Event) => {
+	// [Claude] PrimeVue's hide() takes no arguments.
+	innerPopover.value?.hide();
 };
 
 // Expose useful Popover methods

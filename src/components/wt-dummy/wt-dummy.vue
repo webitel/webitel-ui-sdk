@@ -17,6 +17,7 @@ import { computed } from 'vue';
 
 import dummyDark from '../../assets/components/molecules/wt-dummy/dummyDark.svg';
 import dummyLight from '../../assets/components/molecules/wt-dummy/dummyLight.svg';
+import WtButton from '../wt-button/wt-button.vue';
 
 /**
  * @emits {void} create - Fires when create button is clicked

@@ -13,7 +13,7 @@ class="wt-image" :style="{
             @scope `{ alt, src }`
      -->
     <slot v-bind="{ alt, src }">
-      <p-image :alt="alt" :src="src" class="wt-image__img" />
+      <p-image :alt="alt" :src="src as string" class="wt-image__img" />
       <div v-if="overlayIcon" class="wt-image__overlay-icon">
         <wt-icon :icon="overlayIcon" :icon-prefix="overlayIconPrefix" :color="IconColor.ON_DARK" />
       </div>
@@ -22,9 +22,10 @@ class="wt-image" :style="{
 </template>
 
 <script setup lang="ts">
+import PImage from 'primevue/image';
 import { computed } from 'vue';
-
 import { IconColor } from '../../enums';
+import WtIcon from '../wt-icon/wt-icon.vue';
 
 const sizeToUnits = {
 	'3xs': '32px',

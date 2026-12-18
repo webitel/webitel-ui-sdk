@@ -91,6 +91,9 @@ import {
 import type { VuelidateFieldLike } from '../../../mixins/validationMixin/vuelidate/useVuelidateValidation';
 import { useLookupFieldReadAccess } from '../../../modules/Userinfo';
 
+import WtInputNumber from '../../wt-input-number/wt-input-number.vue';
+import WtInputText from '../../wt-input-text/wt-input-text.vue';
+
 const model = defineModel<unknown>();
 
 const props = defineProps<{

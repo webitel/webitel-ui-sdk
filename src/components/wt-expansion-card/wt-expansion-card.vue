@@ -37,6 +37,7 @@ import { toRef } from 'vue';
 import { ComponentSize } from '../../enums';
 import { useExpansion } from '../_internals/composables';
 import WtExpandTransition from '../transitions/wt-expand-transition.vue';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 
 const props = withDefaults(
 	defineProps<{

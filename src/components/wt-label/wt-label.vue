@@ -14,6 +14,8 @@
 </template>
 
 <script lang="ts" setup>
+import WtHint from '../wt-hint/wt-hint.vue';
+
 defineProps<{
 	/**
 	 * Disables the label

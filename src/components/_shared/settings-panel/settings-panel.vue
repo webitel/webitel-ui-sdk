@@ -18,6 +18,7 @@
 
 <script setup lang="ts">
 import { ComponentSize } from '../../../enums';
+import WtIconBtn from '../../wt-icon-btn/wt-icon-btn.vue';
 import WtPopover from '../../wt-popover/wt-popover.vue';
 import SpeedSettings from './components/speed-settings/speed-settings.vue';
 

@@ -34,6 +34,9 @@
 <script setup>
 import { computed } from 'vue';
 
+import WtButton from '../wt-button/wt-button.vue';
+import WtHeadline from '../wt-headline/wt-headline.vue';
+
 const props = defineProps({
 	/**
 	 * Hides primary button

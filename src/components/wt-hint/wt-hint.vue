@@ -12,8 +12,15 @@
 </template>
 
 <script>
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
+import WtTooltip from '../wt-tooltip/wt-tooltip.vue';
+
 export default {
 	name: 'WtHint',
+	components: {
+		WtIconBtn,
+		WtTooltip,
+	},
 	props: {
 		iconColor: {
 			type: String,

@@ -25,6 +25,10 @@
 
 <script setup>
 import { ref, useTemplateRef } from 'vue';
+import vClickaway from '../../directives/clickaway/clickaway.js';
+import WtButton from '../wt-button/wt-button.vue';
+import WtContextMenu from '../wt-context-menu/wt-context-menu.vue';
+import WtIcon from '../wt-icon/wt-icon.vue';
 
 const props = defineProps({
 	/**
