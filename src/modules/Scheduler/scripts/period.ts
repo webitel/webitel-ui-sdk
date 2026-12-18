@@ -17,6 +17,8 @@ import {
 } from 'date-fns';
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
 
+import { FormatDateMode } from '../../../enums';
+import { formatDate as formatUserDate } from '../../../utils';
 import { SchedulerView } from '../enums/SchedulerView';
 
 // [Claude] The week starts on Sunday, as in QCalendar.
@@ -66,6 +68,19 @@ export const formatUtcDay = (timestamp?: string) =>
  */
 export const toUtcDay = (day: Date) =>
 	String(fromZonedTime(formatDate(day), 'UTC').getTime());
+
+/**
+ * [Claude] A shift or a pause → its time in the user's time zone: `{ startAt: '1791277200000', endAt: '1791309600000' }`
+ * → `'9:00–18:00'` (a user in UTC). `wt-scheduler-shift-cell`, `wt-scheduler-pause-chip`.
+ */
+export const formatTimeRange = ({
+	startAt,
+	endAt,
+}: {
+	startAt?: string;
+	endAt?: string;
+}) =>
+	`${formatUserDate(startAt, FormatDateMode.TIME)}–${formatUserDate(endAt, FormatDateMode.TIME)}`;
 
 /** [Claude] `'2026-10-06'`, `{ day: 'numeric', weekday: 'short' }` → `'6 Tue'`. `wt-scheduler-header`*/
 export const formatDayLabel = (

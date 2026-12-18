@@ -5,6 +5,7 @@
     :locale="locale"
     :view="SchedulerView.Month"
     no-active-date
+    :resource-min-height="0"
     class="wt-scheduler-month-view"
   >
     <template #head-resources>
@@ -28,7 +29,10 @@
         :agent="resource"
         :date="timestamp.date"
       >
-        <wt-scheduler-cell :day="resource.days[timestamp.date]" />
+        <wt-scheduler-cell
+          :day="resource.days[timestamp.date]"
+          :view="SchedulerView.Month"
+        />
       </slot>
     </template>
   </q-calendar-scheduler>

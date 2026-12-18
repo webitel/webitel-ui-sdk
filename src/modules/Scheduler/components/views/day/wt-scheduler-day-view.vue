@@ -10,6 +10,7 @@
     :interval-header-height="HEADER_HEIGHT"
     short-interval-label
     no-active-date
+    :resource-min-height="0"
     class="wt-scheduler-day-view"
   >
     <template #head-resources>
@@ -28,13 +29,18 @@
       <wt-scheduler-agent :agent="agent" />
     </template>
 
-    <template #resource-intervals="{ scope: { resource } }">
+    <!-- [Claude] A cell per hour, as in Figma Day: an hour of a shift is filled whole, with the pauses that start in it. -->
+    <template #resource-interval="{ scope: { timestamp, resource } }">
       <slot
         name="day"
         :agent="resource"
-        :date="date"
+        :date="timestamp.date"
+        :hour="timestamp.hour"
       >
-        <wt-scheduler-cell :day="resource.days[date]" />
+        <wt-scheduler-cell
+          v-bind="getHourDay(resource.days, timestamp)"
+          :view="SchedulerView.Day"
+        />
       </slot>
     </template>
   </q-calendar-resource>
@@ -45,7 +51,10 @@ import { QCalendarResource } from '@quasar/quasar-ui-qcalendar/QCalendarResource
 import { minutesInDay, minutesInHour } from 'date-fns/constants';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+
+import { SchedulerView } from '../../../enums/SchedulerView';
 import { getAgentDays } from '../../../scripts/agentDays';
+import { getHourDay } from '../../../scripts/hourDay';
 import type { SchedulerViewProps } from '../../../types/Scheduler';
 import WtSchedulerCell from '../../cell/wt-scheduler-cell.vue';
 import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
