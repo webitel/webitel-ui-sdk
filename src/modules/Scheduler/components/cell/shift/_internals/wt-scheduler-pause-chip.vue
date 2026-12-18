@@ -8,7 +8,10 @@
   <div
     v-else
     class="wt-scheduler-pause-chip typo-caption"
-    :class="`wt-scheduler-pause-chip--${size}`"
+    :class="[
+      `wt-scheduler-pause-chip--${size}`,
+      `wt-scheduler-pause-chip--${color}`,
+    ]"
   >
     <span class="wt-scheduler-pause-chip__dot" />
     <span
@@ -49,15 +52,6 @@ const color = computed(
 	() => colors[Number(props.pause?.cause?.id ?? 0) % colors.length],
 );
 
-const colorVariable = computed(
-	() => `--wt-scheduler-pause-chip-${color.value}`,
-);
-
-const background = computed(
-	() => `var(${colorVariable.value}-background-color)`,
-);
-const dot = computed(() => `var(${colorVariable.value}-dot-color)`);
-
 const time = computed(
 	() =>
 		`${formatDate(props.pause?.startAt, FormatDateMode.TIME)}–${formatDate(props.pause?.endAt, FormatDateMode.TIME)}`,
@@ -71,7 +65,7 @@ const time = computed(
   gap: var(--spacing-2xs);
   padding: var(--spacing-3xs) var(--spacing-2xs);
   border-radius: var(--border-radius);
-  background: v-bind(background);
+  background: var(--wt-scheduler-pause-chip-background-color);
   color: var(--wt-scheduler-pause-chip-time-color);
 }
 
@@ -89,7 +83,7 @@ const time = computed(
   width: var(--spacing-2xs);
   height: var(--spacing-2xs);
   border-radius: 50%;
-  background: v-bind(dot);
+  background: var(--wt-scheduler-pause-chip-dot-color);
 }
 
 .wt-scheduler-pause-chip__time {
@@ -102,5 +96,55 @@ const time = computed(
   color: var(--wt-scheduler-pause-chip-name-color);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.wt-scheduler-pause-chip--amber {
+  --wt-scheduler-pause-chip-background-color: var(--wt-scheduler-pause-chip-amber-background-color);
+  --wt-scheduler-pause-chip-dot-color: var(--wt-scheduler-pause-chip-amber-dot-color);
+}
+
+.wt-scheduler-pause-chip--blue {
+  --wt-scheduler-pause-chip-background-color: var(--wt-scheduler-pause-chip-blue-background-color);
+  --wt-scheduler-pause-chip-dot-color: var(--wt-scheduler-pause-chip-blue-dot-color);
+}
+
+.wt-scheduler-pause-chip--teal {
+  --wt-scheduler-pause-chip-background-color: var(--wt-scheduler-pause-chip-teal-background-color);
+  --wt-scheduler-pause-chip-dot-color: var(--wt-scheduler-pause-chip-teal-dot-color);
+}
+
+.wt-scheduler-pause-chip--purple {
+  --wt-scheduler-pause-chip-background-color: var(--wt-scheduler-pause-chip-purple-background-color);
+  --wt-scheduler-pause-chip-dot-color: var(--wt-scheduler-pause-chip-purple-dot-color);
+}
+
+.wt-scheduler-pause-chip--light-blue {
+  --wt-scheduler-pause-chip-background-color: var(--wt-scheduler-pause-chip-light-blue-background-color);
+  --wt-scheduler-pause-chip-dot-color: var(--wt-scheduler-pause-chip-light-blue-dot-color);
+}
+
+.wt-scheduler-pause-chip--green {
+  --wt-scheduler-pause-chip-background-color: var(--wt-scheduler-pause-chip-green-background-color);
+  --wt-scheduler-pause-chip-dot-color: var(--wt-scheduler-pause-chip-green-dot-color);
+}
+
+.wt-scheduler-pause-chip--orange {
+  --wt-scheduler-pause-chip-background-color: var(--wt-scheduler-pause-chip-orange-background-color);
+  --wt-scheduler-pause-chip-dot-color: var(--wt-scheduler-pause-chip-orange-dot-color);
+}
+
+.wt-scheduler-pause-chip--red {
+  --wt-scheduler-pause-chip-background-color: var(--wt-scheduler-pause-chip-red-background-color);
+  --wt-scheduler-pause-chip-dot-color: var(--wt-scheduler-pause-chip-red-dot-color);
+}
+
+.wt-scheduler-pause-chip--pink {
+  --wt-scheduler-pause-chip-background-color: var(--wt-scheduler-pause-chip-pink-background-color);
+  --wt-scheduler-pause-chip-dot-color: var(--wt-scheduler-pause-chip-pink-dot-color);
+}
+
+.wt-scheduler-pause-chip--indigo {
+  --wt-scheduler-pause-chip-background-color: var(--wt-scheduler-pause-chip-indigo-background-color);
+  --wt-scheduler-pause-chip-dot-color: var(--wt-scheduler-pause-chip-indigo-dot-color);
 }
 </style>

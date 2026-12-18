@@ -48,15 +48,18 @@ export const periods = {
 	},
 } as const;
 
-/** [Claude] `new Date(2026, 9, 6)` → `'2026-10-06'`. `wt-scheduler-date-navigator`: bounds, prev/next. */
-export const formatDate = (day: Date) => format(day, 'yyyy-MM-dd');
+/**
+ * [Claude] `new Date(2026, 9, 6)` → `'2026-10-06'`. `wt-scheduler-date-navigator`: bounds, prev/next.
+ * ISO `YYYY-MM-DD` is QCalendar's day key, not a label, so it does not follow the locale; labels go through `formatDayLabel`.
+ */
+export const toIsoDay = (day: Date) => format(day, 'yyyy-MM-dd');
 
 /**
  * [Claude] The backend's day → `YYYY-MM-DD`: `'1791244800000'` → `'2026-10-06'`, none → `''`.
  * The backend sends a day (`date`, `absentAt`, `startDateAt`…) as 00:00 UTC of it in epoch ms, so its UTC day is the day itself.
  * `wt-scheduler-date-navigator`: bounds; `getAgentDays`: the days of the agents.
  */
-export const formatUtcDay = (timestamp?: string) =>
+export const fromUtcDayTimestamp = (timestamp?: string) =>
 	timestamp ? formatInTimeZone(Number(timestamp), 'UTC', 'yyyy-MM-dd') : '';
 
 /**
@@ -64,8 +67,8 @@ export const formatUtcDay = (timestamp?: string) =>
  * `new Date(2026, 9, 6, 23, 59)` → `'1791244800000'`: the time is dropped, so the period's end (23:59) gives its day,
  * and the local time zone does not shift it to the day before.
  */
-export const toUtcDay = (day: Date) =>
-	String(fromZonedTime(formatDate(day), 'UTC').getTime());
+export const toUtcDayTimestamp = (day: Date) =>
+	String(fromZonedTime(toIsoDay(day), 'UTC').getTime());
 
 /** [Claude] `'2026-10-06'`, `{ day: 'numeric', weekday: 'short' }` → `'6 Tue'`. `wt-scheduler-header`*/
 export const formatDayLabel = (

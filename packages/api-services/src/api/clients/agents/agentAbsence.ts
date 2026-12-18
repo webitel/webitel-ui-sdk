@@ -2,7 +2,11 @@ import type {
 	AgentAbsenceServiceCreateAgentAbsenceBody,
 	AgentAbsenceServiceSearchAgentsAbsencesParams,
 } from '@webitel/api-services/gen/models';
-import { getAgentAbsenceService } from '../../../gen-wire';
+import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
+import {
+	AgentAbsenceServiceSearchAgentsAbsencesQueryParams,
+	getAgentAbsenceService,
+} from '../../../gen-wire';
 import type {
 	AgentAbsenceServiceCreateAgentAbsenceBody as AgentAbsenceCreateWireBody,
 	AgentAbsenceServiceUpdateAgentAbsenceBody as AgentAbsenceUpdateWireBody,
@@ -13,6 +17,7 @@ import {
 	camelToSnake,
 	merge,
 	notify,
+	sanitizeToWire,
 	snakeToCamel,
 } from '../../transformers';
 import type { ApiId } from '../_shared/types';
@@ -29,25 +34,26 @@ type GetAgentAbsenceListParams = Omit<
 };
 
 const getAgentAbsenceList = async (params: GetAgentAbsenceListParams) => {
-	const { date, teamId, supervisorId, skillId, q, page, size, sort, fields } =
-		applyTransform(params, [
-			merge(getDefaultGetParams()),
-		]);
+	const requestParams = applyTransform(params, [
+		merge(getDefaultGetParams()),
+		({ date, ...rest }: GetAgentAbsenceListParams) => ({
+			...rest,
+			dateFrom: date?.from,
+			dateTo: date?.to,
+		}),
+		sanitizeToWire(
+			getShallowFieldsToSendFromZodSchema(
+				AgentAbsenceServiceSearchAgentsAbsencesQueryParams,
+			),
+		),
+		camelToSnake(),
+	]);
 
 	try {
 		const response =
-			await getAgentAbsenceService().agentAbsenceServiceSearchAgentsAbsences({
-				'date.from': date?.from,
-				'date.to': date?.to,
-				team_id: teamId,
-				supervisor_id: supervisorId,
-				skill_id: skillId,
-				q,
-				page,
-				size,
-				sort,
-				fields,
-			});
+			await getAgentAbsenceService().agentAbsenceServiceSearchAgentsAbsences(
+				requestParams,
+			);
 		const { items, next } = applyTransform(response.data, [
 			snakeToCamel(),
 		]);

@@ -29,7 +29,7 @@ import { useI18n } from 'vue-i18n';
 
 import { ButtonColor, ButtonVariant, ComponentSize } from '../../../../enums';
 import { SchedulerView } from '../../enums/SchedulerView';
-import { formatDate, formatUtcDay, periods } from '../../scripts/period';
+import { fromUtcDayTimestamp, periods, toIsoDay } from '../../scripts/period';
 import type { SchedulerScheduleProps } from '../../types/Scheduler';
 
 const props = defineProps<
@@ -62,19 +62,19 @@ const label = computed(() =>
 const isPrevDisabled = computed(
 	() =>
 		!!props.schedule?.startDateAt &&
-		formatDate(start.value) <= formatUtcDay(props.schedule.startDateAt),
+		toIsoDay(start.value) <= fromUtcDayTimestamp(props.schedule.startDateAt),
 );
 const isNextDisabled = computed(
 	() =>
 		!!props.schedule?.endDateAt &&
-		formatDate(end.value) >= formatUtcDay(props.schedule.endDateAt),
+		toIsoDay(end.value) >= fromUtcDayTimestamp(props.schedule.endDateAt),
 );
 
 const goToPrev = () => {
-	date.value = formatDate(period.value.add(day.value, -1));
+	date.value = toIsoDay(period.value.add(day.value, -1));
 };
 const goToNext = () => {
-	date.value = formatDate(period.value.add(day.value, 1));
+	date.value = toIsoDay(period.value.add(day.value, 1));
 };
 </script>
 
