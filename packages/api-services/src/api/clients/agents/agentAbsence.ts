@@ -38,8 +38,8 @@ const getAgentAbsenceList = async (params: GetAgentAbsenceListParams) => {
 		merge(getDefaultGetParams()),
 		({ date, ...rest }: GetAgentAbsenceListParams) => ({
 			...rest,
-			dateFrom: date?.from,
-			dateTo: date?.to,
+			'date.from': date?.from,
+			'date.to': date?.to,
 		}),
 		sanitizeToWire(
 			getShallowFieldsToSendFromZodSchema(
