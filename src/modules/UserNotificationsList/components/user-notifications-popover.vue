@@ -1,0 +1,180 @@
+<template>
+  <wt-popover
+    class="user-notifications-popover"
+    @show="onShow"
+  >
+    <template #activator="{ toggle }">
+      <wt-button
+        :badge="badge"
+        badge-absolute-position
+        badge-severity="error"
+        icon="bell"
+        :color="ButtonColor.SECONDARY"
+        :variant="ButtonVariant.TEXT"
+        @click="toggle"
+      />
+    </template>
+
+    <div class="user-notifications-popover__content">
+      <header class="user-notifications-popover__header">
+        <h3 class="typo-body-1-bold">{{ $t('vocabulary.notification', 1) }}</h3>
+        <wt-badge-new
+          v-if="unreadCount"
+          :value="unreadCount"
+          severity="info"
+          class="user-notifications-popover__counter"
+        />
+        <div class="user-notifications-popover__actions">
+          <wt-button
+            icon="chat-badged"
+            :color="isUnreadOnly ? ButtonColor.PRIMARY : ButtonColor.SECONDARY"
+            :variant="ButtonVariant.TEXT"
+            :size="ComponentSize.SM"
+            @click="toggleUnreadOnly"
+          />
+          <wt-context-menu
+            :options="menuOptions"
+            @click="markAllRead"
+          >
+            <template #activator="{ toggle }">
+              <wt-button
+                icon="options"
+                :color="ButtonColor.SECONDARY"
+                :variant="ButtonVariant.TEXT"
+                :size="ComponentSize.SM"
+                @click="toggle"
+              />
+            </template>
+          </wt-context-menu>
+        </div>
+      </header>
+
+      <wt-search-bar
+        :value="searchValue"
+        full-width
+        @input="searchValue = $event"
+        @search="setSearch"
+      />
+
+      <wt-loader v-if="isLoading && !items.length" />
+      <wt-empty
+        v-else-if="!items.length"
+        :image="darkMode ? EmptyImageDark : EmptyImageLight"
+        :size="ComponentSize.SM"
+        :title="emptyState.title"
+        :text="emptyState.text"
+      />
+      <ul
+        v-else
+        class="user-notifications-popover__list"
+      >
+        <li
+          v-for="notification of items"
+          :key="notification.id"
+        >
+          <user-notification-item
+            :notification="notification"
+            @click="markRead(notification)"
+          />
+        </li>
+        <wt-intersection-observer
+          :can-load-more="next"
+          :loading="isLoading"
+          @next="loadNextPage"
+        />
+      </ul>
+    </div>
+  </wt-popover>
+</template>
+
+<script setup lang="ts">
+import { storeToRefs } from 'pinia';
+import { computed, inject, onMounted, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { ButtonColor, ButtonVariant, ComponentSize } from '../../../enums';
+import EmptyImageDark from '../../TableComponentModule/_internals/assets/empty-filters-dark.svg';
+import EmptyImageLight from '../../TableComponentModule/_internals/assets/empty-filters-light.svg';
+import { useUserNotificationsListStore } from '../stores/userNotificationsListStore';
+import UserNotificationItem from './_internals/user-notification-item.vue';
+
+const { t } = useI18n();
+const darkMode = inject('darkMode');
+
+const store = useUserNotificationsListStore();
+const { unreadCount, items, next, isLoading, search, isUnreadOnly } =
+	storeToRefs(store);
+const {
+	loadUnreadCount,
+	loadList,
+	loadNextPage,
+	setSearch,
+	toggleUnreadOnly,
+	markRead,
+	markAllRead,
+} = store;
+
+const searchValue = ref(search.value);
+
+const badge = computed(() => {
+	if (!unreadCount.value) return undefined;
+	return unreadCount.value > 10 ? '10+' : String(unreadCount.value);
+});
+
+const menuOptions = computed(() => [
+	{
+		text: t('webitelUI.userNotificationsList.markAllAsRead'),
+	},
+]);
+
+const emptyState = computed(() => {
+	const key = search.value || isUnreadOnly.value ? 'emptySearch' : 'empty';
+	return {
+		title: t(`webitelUI.userNotificationsList.${key}Title`),
+		text: t(`webitelUI.userNotificationsList.${key}Text`),
+	};
+});
+
+const onShow = () => {
+	loadUnreadCount();
+	loadList();
+};
+
+onMounted(loadUnreadCount);
+</script>
+
+<style scoped>
+.user-notifications-popover__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  width: 304px;
+  max-height: calc(100vh - 2 * var(--spacing-2xl));
+}
+
+.user-notifications-popover__header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.user-notifications-popover__counter {
+  width: auto;
+  min-width: 0;
+  padding: 0 var(--spacing-2xs);
+  border-radius: 50px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.user-notifications-popover__actions {
+  display: flex;
+  margin-left: auto;
+}
+
+.user-notifications-popover__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  overflow-y: auto;
+}
+</style>
