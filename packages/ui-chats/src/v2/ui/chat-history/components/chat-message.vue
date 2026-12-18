@@ -13,6 +13,7 @@
           size="sm"
           :src="avatarUrl"
           :username="authorName"
+          :bot="isBot"
         />
       </template>
       {{ authorName }}
@@ -75,7 +76,10 @@ import { formatMessageTime } from '../../../scripts/formatDate';
 import { getMessageSender } from '../../../scripts/getMessageSender';
 import { getMessageStatus } from '../../../scripts/getMessageStatus';
 import { isOutgoingMessage } from '../../../scripts/isOutgoingMessage';
-import { participantName } from '../../../scripts/resolveSystemNotice';
+import {
+	isBotParticipant,
+	participantName,
+} from '../../../scripts/resolveSystemNotice';
 import {
 	type ChatMessage,
 	type ChatReadStates,
@@ -118,6 +122,8 @@ const sender = computed(() =>
 );
 
 const authorName = computed(() => participantName(sender.value));
+
+const isBot = computed(() => isBotParticipant(sender.value));
 
 const avatarUrl = computed(() =>
 	sender.value ? props.resolveAvatarUrl?.(sender.value) : undefined,

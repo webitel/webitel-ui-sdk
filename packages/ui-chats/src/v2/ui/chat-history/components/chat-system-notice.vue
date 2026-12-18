@@ -16,6 +16,7 @@
             size="2xs"
             :src="props.resolveAvatarUrl?.(notice.actor)"
             :username="actorName"
+            :bot="isBotParticipant(notice.actor)"
           />
         </template>
         {{ actorRealName }}
@@ -37,6 +38,7 @@ import { computed } from 'vue';
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import { formatMessageTime } from '../../../scripts/formatDate';
 import {
+	isBotParticipant,
 	participantName,
 	resolveSystemNotice,
 } from '../../../scripts/resolveSystemNotice';
