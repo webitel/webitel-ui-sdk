@@ -50,6 +50,7 @@ import caseDone from './case-done.svg?raw';
 import cases from './cases.svg?raw';
 import chat from './chat.svg?raw';
 import chatFilled from './chat--filled.svg?raw';
+import chatBadged from './chat-badged.svg?raw';
 import chatEmoji from './chat-emoji.svg?raw';
 import chatEnd from './chat-end.svg?raw';
 import chatEndFilled from './chat-end--filled.svg?raw';
@@ -327,6 +328,7 @@ export default objCamelToKebab({
 	caseDone,
 	chat,
 	'chat--filled': chatFilled,
+	chatBadged,
 	chatEmoji,
 	chatEnd,
 	'chat-end--filled': chatEndFilled,
