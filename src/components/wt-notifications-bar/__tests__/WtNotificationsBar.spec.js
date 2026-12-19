@@ -10,13 +10,28 @@ vi.mock('primevue/usetoast');
 
 describe('WtNotificationsBar', () => {
 	let toastAdd;
+	let toastRemove;
 
 	beforeEach(() => {
 		toastAdd = vi.fn();
+		toastRemove = vi.fn();
 		useToast.mockReturnValue({
 			add: toastAdd,
+			remove: toastRemove,
 		});
 	});
+
+	const clickMessage = (
+		wrapper,
+		message,
+		target = document.createElement('div'),
+	) =>
+		wrapper.findComponent(WtToast).vm.$emit('message-click', {
+			originalEvent: {
+				target,
+			},
+			message,
+		});
 
 	function mountComponent() {
 		return shallowMount(WtNotificationsBar, {
@@ -62,6 +77,67 @@ describe('WtNotificationsBar', () => {
 			detail: 'Done',
 			life: 10000,
 		});
+		wrapper.unmount();
+	});
+
+	it('marks a notification with onClick as clickable', () => {
+		const wrapper = mountComponent();
+		const onClick = vi.fn();
+		eventBus.$emit('notification', {
+			type: 'info',
+			text: 'Chat ended',
+			onClick,
+		});
+		expect(toastAdd).toHaveBeenCalledWith({
+			severity: TypeToSeverityMap.info,
+			detail: 'Chat ended',
+			life: 4000,
+			onClick,
+			styleClass: 'wt-toast-message--clickable',
+		});
+		wrapper.unmount();
+	});
+
+	it('runs onClick and closes the toast when the message is clicked', () => {
+		const wrapper = mountComponent();
+		const message = {
+			id: 1,
+			onClick: vi.fn(),
+		};
+
+		clickMessage(wrapper, message);
+
+		expect(message.onClick).toHaveBeenCalledTimes(1);
+		expect(toastRemove).toHaveBeenCalledWith(message);
+		wrapper.unmount();
+	});
+
+	it('ignores a click on the close button', () => {
+		const wrapper = mountComponent();
+		const message = {
+			id: 1,
+			onClick: vi.fn(),
+		};
+		const closeButton = document.createElement('button');
+		closeButton.className = 'p-toast-close-button';
+		const closeIcon = document.createElement('span');
+		closeButton.append(closeIcon);
+
+		clickMessage(wrapper, message, closeIcon);
+
+		expect(message.onClick).not.toHaveBeenCalled();
+		expect(toastRemove).not.toHaveBeenCalled();
+		wrapper.unmount();
+	});
+
+	it('leaves a notification without onClick open on click', () => {
+		const wrapper = mountComponent();
+
+		clickMessage(wrapper, {
+			id: 1,
+		});
+
+		expect(toastRemove).not.toHaveBeenCalled();
 		wrapper.unmount();
 	});
 

@@ -1,5 +1,8 @@
 <template>
-  <p-toast v-bind="attrs">
+  <p-toast
+    v-bind="attrs"
+    :on-click="handleMessageClick"
+  >
     <template #message="{ message }">
       <template v-if="message">
         <wt-icon
@@ -20,6 +23,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ToastMessageOptions } from 'primevue/toast';
 import { useAttrs } from 'vue';
 import { ComponentSize, MessageColor } from '../../enums';
 import WtIcon from '../wt-icon/wt-icon.vue';
@@ -30,6 +34,20 @@ defineOptions({
 	name: 'WtToast',
 	inheritAttrs: false,
 });
+
+const emit = defineEmits<{
+	'message-click': [
+		event: {
+			originalEvent: Event;
+			message: ToastMessageOptions;
+		},
+	];
+}>();
+
+const handleMessageClick = (event: {
+	originalEvent: Event;
+	message: ToastMessageOptions;
+}) => emit('message-click', event);
 
 const severityToIconNameMap: Record<string, string> = {
 	success: 'done',
@@ -57,5 +75,8 @@ const getIconColor = (message: { severity?: string }) =>
 }
 .p-toast-close-button:focus-visible {
   outline: none;
+}
+.wt-toast-message--clickable {
+  cursor: pointer;
 }
 </style>
