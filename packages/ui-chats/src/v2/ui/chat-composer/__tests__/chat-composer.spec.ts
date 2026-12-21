@@ -482,14 +482,23 @@ describe('ChatComposer', () => {
 
 		const attachPending = async ({
 			onSend = vi.fn().mockResolvedValue(undefined),
+			slots,
 		}: {
 			onSend?: ReturnType<typeof vi.fn>;
+			slots?: Record<string, string>;
 		} = {}) => {
 			const pending = deferred();
-			const wrapper = setupAttach({
-				onAttach: vi.fn(() => pending.promise),
-				onSend,
-			});
+			const wrapper = setupAttach(
+				{
+					onAttach: vi.fn(() => pending.promise),
+					onSend,
+				},
+				slots
+					? {
+							slots,
+						}
+					: {},
+			);
 			await pick(wrapper, [
 				makeFile(),
 			]);
@@ -545,23 +554,68 @@ describe('ChatComposer', () => {
 			expect(wrapper.find('textarea').element.value).toBe('');
 		});
 
-		it('sends the draft as it is when the files are out, and nothing if it was emptied', async () => {
-			const edited = await attachPending();
-			await type(edited.wrapper, 'first');
-			await pressEnter(edited.wrapper);
-			await type(edited.wrapper, 'first, edited');
-			edited.pending.resolve();
-			await flushPromises();
-			expect(edited.onSend).toHaveBeenCalledWith('first, edited');
-			edited.wrapper.unmount();
+		const sendButton = (wrapper: ReturnType<typeof setupAttach>) =>
+			wrapper.findComponent('.chat-composer__send');
 
-			const emptied = await attachPending();
-			await type(emptied.wrapper, 'gone');
-			await pressEnter(emptied.wrapper);
-			await type(emptied.wrapper, '');
-			emptied.pending.resolve();
+		it('sends nothing queued once the draft was edited, and leaves it for a manual send', async () => {
+			const { wrapper, pending, onSend } = await attachPending();
+			await type(wrapper, 'first');
+			await pressEnter(wrapper);
+			expect(sendButton(wrapper).props('loading')).toBe(true);
+
+			await type(wrapper, 'first, half-typ');
+			expect(sendButton(wrapper).props('loading')).toBe(false);
+			pending.resolve();
 			await flushPromises();
-			expect(emptied.onSend).not.toHaveBeenCalled();
+			expect(onSend).not.toHaveBeenCalled();
+			expect(wrapper.find('textarea').element.value).toBe('first, half-typ');
+			expect(wrapper.find('textarea').element.disabled).toBe(false);
+
+			await pressEnter(wrapper);
+			await flushPromises();
+			expect(onSend).toHaveBeenCalledWith('first, half-typ');
+		});
+
+		it('sends nothing queued once a quick reply changed the draft', async () => {
+			const { wrapper, pending, onSend } = await attachPending({
+				slots: {
+					actions: `<template #actions="{ insertText }"><button class="quick-reply" @click="insertText(' Thanks!')" /></template>`,
+				},
+			});
+			await type(wrapper, 'Hello');
+			await pressEnter(wrapper);
+			await wrapper.find('.quick-reply').trigger('click');
+			pending.resolve();
+			await flushPromises();
+			expect(onSend).not.toHaveBeenCalled();
+			expect(wrapper.find('textarea').element.value).toContain('Thanks!');
+		});
+
+		it('leaves the focus where the operator is when the queued draft goes', async () => {
+			const { wrapper, pending, onSend } = await attachPending();
+			await type(wrapper, 'see the file');
+			await pressEnter(wrapper);
+			const elsewhere = document.createElement('input');
+			document.body.append(elsewhere);
+			elsewhere.focus();
+
+			pending.resolve();
+			await flushPromises();
+			expect(onSend).toHaveBeenCalledWith('see the file');
+			expect(document.activeElement).toBe(elsewhere);
+			elsewhere.remove();
+		});
+
+		it('keeps the focus in the field when it was there as the queued draft goes', async () => {
+			const { wrapper, pending, onSend } = await attachPending();
+			await type(wrapper, 'see the file');
+			await pressEnter(wrapper);
+			wrapper.find('textarea').element.focus();
+
+			pending.resolve();
+			await flushPromises();
+			expect(onSend).toHaveBeenCalledWith('see the file');
+			expect(document.activeElement).toBe(wrapper.find('textarea').element);
 		});
 
 		it('a composer unmounted while attaching does not send the queued draft', async () => {
