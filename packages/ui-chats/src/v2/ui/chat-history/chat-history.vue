@@ -69,7 +69,7 @@
 
     <scroll-to-bottom-btn
       v-if="showScrollToBottomBtn"
-      :new-message-count="newUnseenMessagesCount"
+      :unread-count="isActive ? props.unreadCount : undefined"
       @scroll="scrollToBottom('smooth')"
     />
 
@@ -133,6 +133,8 @@ const { t } = useChatsV2I18n();
 const scrollContainer = useTemplateRef<HTMLElement>('scroll-container');
 const scrollContent = useTemplateRef<HTMLElement>('scroll-content');
 
+const isActive = computed(() => props.mode === ChatThreadMode.Active);
+
 const items = computed(() => toHistoryItems(props.messages));
 
 // a timeline keeps them live; without one, the thread's as fetched
@@ -153,7 +155,6 @@ function handleSeen() {
 
 const {
 	showScrollToBottomBtn,
-	newUnseenMessagesCount,
 	scrollToBottom,
 	loadNextMessages,
 	handleChatScroll,

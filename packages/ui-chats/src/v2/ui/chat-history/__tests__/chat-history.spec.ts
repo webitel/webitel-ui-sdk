@@ -12,6 +12,7 @@ import {
 } from '../../../scripts/__tests__/fixtures';
 import { ChatThreadMode } from '../../../types';
 import { deferred, mountWithChats } from '../../__tests__/mountWithChats';
+import { mockScrollMetrics } from '../../__tests__/scrollMetrics';
 import ChatHistory from '../chat-history.vue';
 
 vi.mock('@webitel/ui-sdk/components', async (importOriginal) => ({
@@ -827,5 +828,61 @@ describe('ChatHistory', () => {
 		expect(last?.querySelector('.snooze')).not.toBeNull();
 		// not an entry: the scroll anchor and the seen tracking skip it
 		expect(last?.classList.contains('chat-history__entry')).toBe(false);
+	});
+
+	describe('the scroll-to-bottom badge', () => {
+		// two screens above the end: far enough up for the button to show
+		const scrolledUp = async (props: Record<string, unknown>) => {
+			const scroller = mockScrollMetrics({
+				scrollHeight: 2000,
+				clientHeight: 400,
+				scrollTop: 800,
+			});
+			const wrapper = setup({
+				messages: [
+					message(),
+				],
+				...props,
+			});
+			await flushPromises();
+			scroller.scrollTo(wrapper.find('.chat-history__scroll').element, 800);
+			await flushPromises();
+			return wrapper;
+		};
+
+		afterEach(() => {
+			vi.restoreAllMocks();
+		});
+
+		it('shows the unread count it is given', async () => {
+			const wrapper = await scrolledUp({
+				unreadCount: 120,
+			});
+			expect(wrapper.find('.scroll-to-bottom-btn__badge').text()).toBe('99+');
+		});
+
+		it.each([
+			ChatThreadMode.Readonly,
+			ChatThreadMode.Awaiting,
+		])('shows none in %s mode', async (mode) => {
+			const wrapper = await scrolledUp({
+				unreadCount: 3,
+				mode,
+			});
+			expect(wrapper.find('.scroll-to-bottom-btn').exists()).toBe(true);
+			expect(wrapper.find('.scroll-to-bottom-btn__badge').exists()).toBe(false);
+		});
+
+		// the thread timeline counts unread messages; the history no longer does
+		it('does not count arrivals itself', async () => {
+			const wrapper = await scrolledUp({});
+			await wrapper.setProps({
+				messages: [
+					...wrapper.props('messages'),
+					message(),
+				],
+			});
+			expect(wrapper.find('.scroll-to-bottom-btn__badge').exists()).toBe(false);
+		});
 	});
 });

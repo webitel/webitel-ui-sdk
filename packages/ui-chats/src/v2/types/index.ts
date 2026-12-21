@@ -119,6 +119,11 @@ export interface ChatHistoryProps {
 	 */
 	readStates?: ChatReadStates;
 	mode?: ChatThreadMode;
+	/**
+	 * Unread messages for the badge on the scroll-to-bottom button, as the
+	 * thread timeline counts them (`unreadCount`); "99+" from 100. Active mode only.
+	 */
+	unreadCount?: number;
 	hasMore?: boolean;
 	onLoadMore?: ChatLoadMoreHandler;
 	/**

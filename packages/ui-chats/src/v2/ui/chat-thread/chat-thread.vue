@@ -7,6 +7,7 @@
       :self-member-id="props.selfMemberId"
       :read-states="props.readStates"
       :mode="props.mode"
+      :unread-count="props.unreadCount"
       :has-more="props.hasMore"
       :on-load-more="props.onLoadMore"
       :on-retry="props.onRetry"
