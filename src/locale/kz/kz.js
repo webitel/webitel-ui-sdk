@@ -610,7 +610,7 @@ export default {
 			absence: 'Болмау',
 			startDate: 'Басталу күні',
 			endDate: 'Аяқталу күні',
-			selectedOf: '{total} ішінен {selected} таңдалды',
+			selectedOf: 'таңдалды, барлығы',
 		},
 		pagination: {
 			sizeText: 'Бетке жолдар:',

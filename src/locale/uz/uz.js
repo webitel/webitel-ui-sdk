@@ -616,7 +616,7 @@ export default {
 			absence: "Yo'qlik",
 			startDate: 'Boshlanish sanasi',
 			endDate: 'Tugash sanasi',
-			selectedOf: '{total} tadan {selected} tasi tanlangan',
+			selectedOf: 'ta tanlangan, jami',
 		},
 		pagination: {
 			sizeText: 'Sahifadagi qatorlar soni:',
