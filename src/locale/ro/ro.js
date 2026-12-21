@@ -610,6 +610,11 @@ export default {
 				[SchedulerView.Week]: 'Săptămână',
 				[SchedulerView.Month]: 'Lună',
 			},
+			shift: 'Tură',
+			emptyPauses: 'Nicio pauză încă',
+			absence: 'Absență',
+			startDate: 'Data de început',
+			endDate: 'Data de sfârșit',
 		},
 		pagination: {
 			sizeText: 'Rânduri pe pagină:',

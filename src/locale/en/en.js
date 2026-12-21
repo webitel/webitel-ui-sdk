@@ -612,6 +612,11 @@ export default deepmerge(
 					[SchedulerView.Week]: 'Week',
 					[SchedulerView.Month]: 'Month',
 				},
+				shift: 'Shift',
+				emptyPauses: 'No pauses yet',
+				absence: 'Absence',
+				startDate: 'Start date',
+				endDate: 'End date',
 			},
 			pagination: {
 				sizeText: 'Rows per page:',

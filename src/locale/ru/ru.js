@@ -602,6 +602,11 @@ export default {
 				[SchedulerView.Week]: 'Неделя',
 				[SchedulerView.Month]: 'Месяц',
 			},
+			shift: 'Смена',
+			emptyPauses: 'Пауз пока нет',
+			absence: 'Отсутствие',
+			startDate: 'Дата начала',
+			endDate: 'Дата окончания',
 		},
 		pagination: {
 			sizeText: 'Записей на странице:',

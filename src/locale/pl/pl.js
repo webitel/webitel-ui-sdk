@@ -605,6 +605,11 @@ export default {
 				[SchedulerView.Week]: 'Tydzień',
 				[SchedulerView.Month]: 'Miesiąc',
 			},
+			shift: 'Zmiana',
+			emptyPauses: 'Brak przerw',
+			absence: 'Nieobecność',
+			startDate: 'Data rozpoczęcia',
+			endDate: 'Data zakończenia',
 		},
 		pagination: {
 			sizeText: 'Wierszy na stronę:',

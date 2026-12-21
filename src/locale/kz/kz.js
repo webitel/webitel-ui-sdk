@@ -605,6 +605,11 @@ export default {
 				[SchedulerView.Week]: 'Апта',
 				[SchedulerView.Month]: 'Ай',
 			},
+			shift: 'Ауысым',
+			emptyPauses: 'Үзілістер әлі жоқ',
+			absence: 'Болмау',
+			startDate: 'Басталу күні',
+			endDate: 'Аяқталу күні',
 		},
 		pagination: {
 			sizeText: 'Бетке жолдар:',

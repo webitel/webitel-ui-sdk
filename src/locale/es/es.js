@@ -603,6 +603,11 @@ export default {
 				[SchedulerView.Week]: 'Semana',
 				[SchedulerView.Month]: 'Mes',
 			},
+			shift: 'Turno',
+			emptyPauses: 'Aún no hay pausas',
+			absence: 'Ausencia',
+			startDate: 'Fecha de inicio',
+			endDate: 'Fecha de fin',
 		},
 		pagination: {
 			sizeText: 'Filas por página:',

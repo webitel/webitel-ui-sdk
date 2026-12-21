@@ -599,6 +599,11 @@ export default {
 				[SchedulerView.Week]: 'Тиждень',
 				[SchedulerView.Month]: 'Місяць',
 			},
+			shift: 'Зміна',
+			emptyPauses: 'Пауз ще немає',
+			absence: 'Відсутність',
+			startDate: 'Дата початку',
+			endDate: 'Дата кінця',
 		},
 		pagination: {
 			sizeText: 'Записів на сторінці:',
