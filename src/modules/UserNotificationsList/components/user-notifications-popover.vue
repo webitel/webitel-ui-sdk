@@ -1,8 +1,5 @@
 <template>
-  <wt-popover
-    class="user-notifications-popover"
-    @show="onShow"
-  >
+  <wt-popover class="user-notifications-popover">
     <template #activator="{ toggle }">
       <wt-button
         :badge="badge"
@@ -11,7 +8,7 @@
         icon="bell"
         :color="ButtonColor.SECONDARY"
         :variant="ButtonVariant.TEXT"
-        @click="toggle"
+        @click="openPopover($event, toggle)"
       />
     </template>
 
@@ -134,9 +131,10 @@ const emptyState = computed(() => {
 	};
 });
 
-const onShow = () => {
+const openPopover = (event: Event, toggle: (event: Event) => void) => {
 	loadUnreadCount();
 	loadList();
+	toggle(event);
 };
 
 onMounted(loadUnreadCount);
