@@ -11,11 +11,11 @@ export function useQueueTypeOptions() {
 	const options = computed(() =>
 		Object.entries(QueueType)
 			// staging only https://webitel.atlassian.net/browse/WS-2
-			.filter(
-				([, value]) =>
-					import.meta.env.VITE_STAGING_ENV === 'true' ||
-					value !== QueueType.IM_CHAT_QUEUE,
-			)
+			// .filter(
+			// 	([, value]) =>
+			// 		import.meta.env.VITE_STAGING_ENV === 'true' ||
+			// 		value !== QueueType.IM_CHAT_QUEUE,
+			// )
 			.map(([, value]) => ({
 				value,
 				label: mapQueueTypeToLabel(value),
