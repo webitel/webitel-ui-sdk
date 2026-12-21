@@ -88,6 +88,15 @@ A disabled `wt-button` still gets hover, so without `disabled` its tooltip would
 
 ## Only when the text is truncated
 
+`wt-input-text`, `wt-input-number`, `wt-password` (placeholder only) and the selects already show their full
+value or placeholder this way. For your own elements use `useOverflowTooltip` — the text must really be cut
+(`overflow: hidden`, `text-overflow: ellipsis`, `white-space: nowrap`).
+
+```js
+const { overflowTooltip, checkOverflow } = useOverflowTooltip(() => name, (el) => el);
+// <span v-tooltip="overflowTooltip" @pointerenter="checkOverflow">{{ name }}</span>
+```
+
 ::: raw
 <ExampleTooltipTruncated />
 :::

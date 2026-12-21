@@ -1,28 +1,20 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { useOverflowTooltip } from '@webitel/ui-sdk/composables';
 
 const text = 'A long queue name that does not fit into the cell';
 
-const textRef = ref(null);
-const isTruncated = ref(false);
-
-const checkTruncated = () => {
-	isTruncated.value = textRef.value.scrollWidth > textRef.value.clientWidth;
-};
-
-const tooltip = computed(() => ({
-	value: text,
-	disabled: !isTruncated.value,
-}));
+const { overflowTooltip, checkOverflow } = useOverflowTooltip(
+	() => text,
+	(el) => el,
+);
 </script>
 
 <template>
   <div class="example-tooltip-truncated">
     <span
-      ref="textRef"
-      v-tooltip="tooltip"
+      v-tooltip="overflowTooltip"
       class="example-tooltip-truncated__text"
-      @mouseenter="checkTruncated"
+      @pointerenter="checkOverflow"
     >
       {{ text }}
     </span>
