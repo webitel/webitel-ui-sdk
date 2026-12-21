@@ -50,6 +50,11 @@ export const uiSdkRoutes = [
 				collapsed: true,
 			},
 			{
+				text: 'Directives',
+				items: resolveItems('directives/**/*.md'),
+				collapsed: true,
+			},
+			{
 				text: 'Composables',
 				items: resolveItems('composables/**/*.md'),
 				collapsed: true,

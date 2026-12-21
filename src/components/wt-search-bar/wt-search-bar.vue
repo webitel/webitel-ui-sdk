@@ -32,9 +32,8 @@
         <wt-hint
           v-if="hint"
           :icon-color="invalidColorProvider"
-        >
-          {{ hint }}
-        </wt-hint>
+          :text="hint"
+        />
 
         <wt-context-menu
           v-if="searchMode"

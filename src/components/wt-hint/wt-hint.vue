@@ -1,26 +1,22 @@
 <template>
-  <wt-tooltip class="wt-hint">
-    <template #activator>
-      <wt-icon-btn
-        :color="iconColor"
-        icon="rounded-info"
-        size="sm"
-      />
-    </template>
-    <slot />
-  </wt-tooltip>
+  <wt-icon-btn
+    v-tooltip="text"
+    :color="iconColor"
+    class="wt-hint"
+    icon="rounded-info"
+    size="sm"
+  />
 </template>
 
-<script>
-export default {
-	name: 'WtHint',
-	props: {
-		iconColor: {
-			type: String,
-			default: 'info',
-		},
+<script setup lang="ts">
+withDefaults(
+	defineProps<{
+		text?: string;
+		iconColor?: string;
+	}>(),
+	{
+		text: '',
+		iconColor: 'info',
 	},
-};
+);
 </script>
-
-
