@@ -149,6 +149,11 @@ onMounted(loadUnreadCount);
   max-height: calc(100vh - 2 * var(--spacing-2xl));
 }
 
+.user-notifications-popover__content .wt-empty {
+  width: 100%;
+  min-width: 0;
+}
+
 .user-notifications-popover__header {
   display: flex;
   align-items: center;
