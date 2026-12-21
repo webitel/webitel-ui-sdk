@@ -1,26 +1,22 @@
 <template>
-  <wt-tooltip :disabled="!item.label" placement="right">
-    <template #activator>
-      <wt-button
-        :class="{ 'navigation-rail-button--active': active }"
-        :aria-label="item.label"
-        :aria-current="active ? 'page' : undefined"
-        :badge="item.badge ? String(item.badge.value) : undefined"
-        :badge-severity="item.badge?.severity ?? 'success'"
-        :disabled="item.disabled"
-        :icon="item.icon"
-        :size="ComponentSize.SM"
-        :variant="ButtonVariant.TEXT"
-        class="navigation-rail-button"
-        @click="emit('select', item)"
-      />
-    </template>
-    {{ item.label }}
-  </wt-tooltip>
+  <wt-button
+    v-tooltip.right="{ value: item.label, disabled: !item.label || item.disabled }"
+    :class="{ 'navigation-rail-button--active': active }"
+    :aria-label="item.label"
+    :aria-current="active ? 'page' : undefined"
+    :badge="item.badge ? String(item.badge.value) : undefined"
+    :badge-severity="item.badge?.severity ?? 'success'"
+    :disabled="item.disabled"
+    :icon="item.icon"
+    :size="ComponentSize.SM"
+    :variant="ButtonVariant.TEXT"
+    class="navigation-rail-button"
+    @click="emit('select', item)"
+  />
 </template>
 
 <script setup lang="ts">
-import { WtButton, WtTooltip } from '@webitel/ui-sdk/components';
+import { WtButton } from '@webitel/ui-sdk/components';
 import { ButtonVariant, ComponentSize } from '@webitel/ui-sdk/enums';
 import type { NavigationRailItem } from '../types/WtNavigationRail';
 

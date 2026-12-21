@@ -1,6 +1,6 @@
 import { flushPromises } from '@vue/test-utils';
 import { WtIcon } from '@webitel/ui-sdk/components';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
 	bot,
@@ -228,14 +228,22 @@ describe('ChatHistory', () => {
 		expect(rows[2].find('.chat-message__edited').exists()).toBe(false);
 	});
 
-	describe('avatar tooltips', () => {
-		const hover = async (
-			activator: ReturnType<ReturnType<typeof setup>['find']>,
-		) => {
-			await activator.trigger('mouseenter');
-			await flushPromises();
-		};
+	// [Claude] v-tooltip renders its bubble into document.body, in a setTimeout
+	const hover = async (
+		activator: ReturnType<ReturnType<typeof setup>['find']>,
+	) => {
+		await activator.trigger('mouseenter');
+		await new Promise((resolve) => setTimeout(resolve));
+	};
 
+	const tooltipText = () =>
+		document.body.querySelector('.p-tooltip-text')?.textContent ?? null;
+
+	afterEach(() => {
+		document.body.innerHTML = '';
+	});
+
+	describe('avatar tooltips', () => {
 		it('names the author of a message on hover', async () => {
 			const wrapper = setup({
 				messages: [
@@ -244,14 +252,10 @@ describe('ChatHistory', () => {
 					}),
 				],
 			});
-			const activator = wrapper.find('.chat-message .wt-tooltip__activator');
+			expect(tooltipText()).toBeNull();
+			await hover(wrapper.find('.chat-message__avatar'));
 
-			expect(wrapper.find('.wt-tooltip__floating').exists()).toBe(false);
-			await hover(activator);
-
-			expect(wrapper.find('.wt-tooltip__floating').text()).toBe(
-				'Emily Johnson',
-			);
+			expect(tooltipText()).toBe('Emily Johnson');
 		});
 
 		it('names the actor of a system notice on hover', async () => {
@@ -265,11 +269,9 @@ describe('ChatHistory', () => {
 					}),
 				],
 			});
-			await hover(wrapper.find('.chat-system-notice .wt-tooltip__activator'));
+			await hover(wrapper.find('.chat-system-notice__avatar'));
 
-			expect(wrapper.find('.wt-tooltip__floating').text()).toBe(
-				'Alina Timoshenko',
-			);
+			expect(tooltipText()).toBe('Alina Timoshenko');
 		});
 
 		// the SDK gives a message the server does not have yet no sender
@@ -293,11 +295,9 @@ describe('ChatHistory', () => {
 					})
 					.props('username'),
 			).toBe('Alina Timoshenko');
-			await hover(wrapper.find('.chat-message .wt-tooltip__activator'));
+			await hover(wrapper.find('.chat-message__avatar'));
 
-			expect(wrapper.find('.wt-tooltip__floating').text()).toBe(
-				'Alina Timoshenko',
-			);
+			expect(tooltipText()).toBe('Alina Timoshenko');
 		});
 
 		// an empty tooltip bubble is worse than none
@@ -315,9 +315,9 @@ describe('ChatHistory', () => {
 					}),
 				],
 			});
-			await hover(wrapper.find('.chat-message .wt-tooltip__activator'));
+			await hover(wrapper.find('.chat-message__avatar'));
 
-			expect(wrapper.find('.wt-tooltip__floating').exists()).toBe(false);
+			expect(tooltipText()).toBeNull();
 		});
 	});
 
@@ -397,12 +397,10 @@ describe('ChatHistory', () => {
 		const retryButton = (wrapper: ReturnType<typeof setupFailed>) =>
 			wrapper.find('.message-failure__retry');
 
-		const reasonTooltip = (wrapper: ReturnType<typeof setupFailed>) =>
-			wrapper
-				.findAllComponents({
-					name: 'WtTooltip',
-				})
-				.find((wtTooltip) => wtTooltip.classes('message-failure__reason'));
+		const reasonTooltip = async (wrapper: ReturnType<typeof setupFailed>) => {
+			await hover(wrapper.find('.message-failure__reason'));
+			return tooltipText();
+		};
 
 		it('shows the error and Retry in place of the time and ticks', () => {
 			const meta = setupFailed().find('.chat-message__meta');
@@ -448,7 +446,7 @@ describe('ChatHistory', () => {
 			expect(wrapper.find('.message-failure__reason').text()).toBe(text);
 		});
 
-		it('keeps the channel’s own words for the tooltip', () => {
+		it('keeps the channel’s own words for the tooltip', async () => {
 			const withWords = setupFailed({
 				message: {
 					failure: {
@@ -457,12 +455,15 @@ describe('ChatHistory', () => {
 					},
 				},
 			});
-			expect(reasonTooltip(withWords)?.props('disabled')).toBe(false);
 			expect(withWords.find('.message-failure__reason').text()).toBe(
 				'Recipient is unreachable',
 			);
+			expect(await reasonTooltip(withWords)).toBe(
+				'Forbidden: bot was blocked by the user',
+			);
 
-			expect(reasonTooltip(setupFailed())?.props('disabled')).toBe(true);
+			document.body.innerHTML = '';
+			expect(await reasonTooltip(setupFailed())).toBeNull();
 		});
 
 		it.each([
