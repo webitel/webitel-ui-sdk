@@ -187,7 +187,7 @@ describe('ChatHistory', () => {
 				status: 'sending' as const,
 			},
 			{},
-			'history',
+			'clock',
 		],
 		[
 			'sent',
