@@ -2,6 +2,7 @@
   <div
     :class="{ 'user-notification-item--unread': isUnread }"
     class="user-notification-item"
+    @click="emit('click', $event)"
   >
     <div
       :class="`user-notification-item__toast--${color}`"
@@ -40,6 +41,10 @@ import './user-notification-item-tokens.css';
 const props = defineProps<{
 	notification: EngineUserNotification;
 }>();
+
+const emit = defineEmits([
+	'click',
+]);
 
 const isUnread = computed(() => !props.notification.readAt);
 
