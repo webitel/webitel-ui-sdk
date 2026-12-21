@@ -3,21 +3,14 @@
     class="chat-message"
     :class="{ 'chat-message--outgoing': isOutgoing }"
   >
-    <wt-tooltip
+    <wt-avatar
+      v-tooltip.top="{ value: authorName, disabled: !authorName }"
       class="chat-message__avatar"
-      placement="top"
-      :disabled="!authorName"
-    >
-      <template #activator>
-        <wt-avatar
-          size="sm"
-          :src="avatarUrl"
-          :username="authorName"
-          :bot="isBot"
-        />
-      </template>
-      {{ authorName }}
-    </wt-tooltip>
+      size="sm"
+      :src="avatarUrl"
+      :username="authorName"
+      :bot="isBot"
+    />
     <div class="chat-message__bubble">
       <p
         v-if="props.message.deleted"
@@ -67,7 +60,7 @@
 
 <script setup lang="ts">
 import { canRetryMessage } from '@webitel/chat-web-sdk';
-import { WtAvatar, WtTooltip } from '@webitel/ui-sdk/components';
+import { WtAvatar } from '@webitel/ui-sdk/components';
 import { computed } from 'vue';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';

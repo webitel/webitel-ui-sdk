@@ -5,22 +5,15 @@
   >
     <span class="chat-system-notice__line" />
     <span class="chat-system-notice__content typo-caption">
-      <wt-tooltip
+      <wt-avatar
         v-if="notice.actor"
+        v-tooltip.top="{ value: actorRealName, disabled: !actorRealName }"
         class="chat-system-notice__avatar"
-        placement="top"
-        :disabled="!actorRealName"
-      >
-        <template #activator>
-          <wt-avatar
-            size="2xs"
-            :src="props.resolveAvatarUrl?.(notice.actor)"
-            :username="actorName"
-            :bot="isBot"
-          />
-        </template>
-        {{ actorRealName }}
-      </wt-tooltip>
+        size="2xs"
+        :src="props.resolveAvatarUrl?.(notice.actor)"
+        :username="actorName"
+        :bot="isBot"
+      />
       <span class="chat-system-notice__text">{{ text }}</span>
       <span
         v-if="time"
@@ -32,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { WtAvatar, WtTooltip } from '@webitel/ui-sdk/components';
+import { WtAvatar } from '@webitel/ui-sdk/components';
 import { computed } from 'vue';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
@@ -94,6 +87,10 @@ const time = computed(() => {
   flex: 1;
   height: 1px;
   background: var(--p-divider-border-color);
+}
+
+.chat-system-notice__avatar {
+  flex-shrink: 0;
 }
 
 .chat-system-notice__content {
