@@ -51,7 +51,6 @@ import WtSwitcher from './wt-switcher/wt-switcher.vue';
 import WtTextarea from './wt-textarea/wt-textarea.vue';
 import WtTimeTooltip from './wt-time-tooltip/wt-time-tooltip.vue';
 import WtToast from './wt-toast/wt-toast.vue';
-import WtTooltip from './wt-tooltip/wt-tooltip.vue';
 
 // Async components - heavy or rarely used components
 /** @type {typeof import('./wt-action-bar/wt-action-bar.vue').default} */
@@ -256,7 +255,6 @@ const Components = {
 	WtConfirmDialog,
 	WtContentWrapper,
 	WtDivider,
-	WtTooltip,
 	WtLabel,
 	WtLayout,
 	WtLoader,
@@ -425,7 +423,6 @@ export {
 	WtTimepicker,
 	WtTimeTooltip,
 	WtToast,
-	WtTooltip,
 	WtTree,
 	WtTreeTable,
 	WtTypeExtensionValueInput,
