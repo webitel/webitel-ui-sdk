@@ -3,10 +3,10 @@
     :date="date"
     :month-days="monthDays"
   >
-    <div class="wt-scheduler-header__cell wt-scheduler-month-header__cell typo-body-2-bold">
+    <div class="wt-scheduler-header__cell wt-scheduler-header__date wt-scheduler-month-header__cell typo-body-2-bold">
       {{ weekday }}
     </div>
-    <div class="wt-scheduler-header__cell wt-scheduler-month-header__cell">
+    <div class="wt-scheduler-header__cell wt-scheduler-header__date wt-scheduler-month-header__cell">
       {{ day }}
     </div>
   </wt-scheduler-header>

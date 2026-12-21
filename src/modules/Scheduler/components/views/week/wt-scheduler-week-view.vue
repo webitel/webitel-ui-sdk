@@ -4,6 +4,9 @@
     :model-resources="getAgents"
     :locale="locale"
     :view="SchedulerView.Week"
+    :weekdays="weekdays"
+    :weekday-class="getDayClass"
+    :day-class="getDayClass"
     no-active-date
     @click-day-resource="emit('select', $event.event, getCellSelection($event))"
     @change="emit('change', $event)"
@@ -61,8 +64,14 @@ import { useI18n } from 'vue-i18n';
 import { SchedulerView } from '../../../enums/SchedulerView';
 import { getAgentDays } from '../../../scripts/agentDays';
 import { getCellSelection, isActiveCell } from '../../../scripts/cell';
-import { getMonthDays } from '../../../scripts/period';
+import {
+	getMonthDays,
+	getToday,
+	isWeekend,
+	weekdays,
+} from '../../../scripts/period';
 import type {
+	SchedulerDayScope,
 	SchedulerGridEmits,
 	SchedulerGridProps,
 } from '../../../types/Scheduler';
@@ -88,6 +97,21 @@ const selected = defineModel<string[]>('selected', {
 const { locale } = useI18n();
 
 const getAgents = computed(() => getAgentDays(props.agents));
+
+const today = getToday();
+
+/** [Claude] QCalendar's `weekday-class` (the header) and `day-class` (the cells): a weekend is red, today's date is blue. */
+const getDayClass = ({ scope }: SchedulerDayScope) => {
+	const { date } = scope.timestamp;
+	return {
+		'wt-scheduler-weekend': isWeekend({
+			date,
+			calendar: props.calendar,
+			holidays: props.holidays,
+		}),
+		'wt-scheduler-today': date === today,
+	};
+};
 </script>
 
 <style scoped>

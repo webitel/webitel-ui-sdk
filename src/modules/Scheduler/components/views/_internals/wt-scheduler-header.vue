@@ -56,3 +56,13 @@ const month = computed(() =>
   border-right: var(--calendar-border);
 }
 </style>
+
+<style>
+.wt-scheduler-weekend .wt-scheduler-header__cell {
+  background: var(--wt-scheduler-weekend-background-color);
+}
+
+.wt-scheduler-today .wt-scheduler-header__date {
+  background: var(--wt-scheduler-header-today-background-color);
+}
+</style>

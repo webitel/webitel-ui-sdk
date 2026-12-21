@@ -13,6 +13,10 @@
     @click-time="select"
     @change="emit('change', $event)"
     :resource-min-height="0"
+    :class="{
+      'wt-scheduler-weekend': isWeekend({ date, calendar, holidays }),
+      'wt-scheduler-today': date === getToday(),
+    }"
     class="wt-scheduler-day-view"
   >
     <template #head-resources>
@@ -72,6 +76,7 @@ import { SchedulerView } from '../../../enums/SchedulerView';
 import { getAgentDays } from '../../../scripts/agentDays';
 import { getCellSelection, isActiveCell } from '../../../scripts/cell';
 import { getHourDay } from '../../../scripts/hourDay';
+import { getToday, isWeekend } from '../../../scripts/period';
 import type {
 	SchedulerCellClick,
 	SchedulerGridEmits,

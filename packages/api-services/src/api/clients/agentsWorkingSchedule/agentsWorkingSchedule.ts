@@ -2,6 +2,7 @@ import type {
 	AgentWorkingScheduleServiceSearchAgentsWorkingScheduleParams,
 	WfmAgentWorkingSchedule,
 	WfmDateRange,
+	WfmSearchAgentsWorkingScheduleResponse,
 } from '@webitel/api-services/gen/models';
 import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
 import {
@@ -59,15 +60,20 @@ const getAgentsWorkingScheduleList = async ({
 				String(parentId),
 				requestParams,
 			);
-		const { items, next, total } = applyTransform(response.data, [
-			snakeToCamel(),
-			merge(getDefaultGetListResponse()),
-		]);
+		const { items, next, total, calendar, holidays } = applyTransform(
+			response.data,
+			[
+				snakeToCamel(),
+				merge(getDefaultGetListResponse()),
+			],
+		) as WfmSearchAgentsWorkingScheduleResponse;
 		return {
 			items: items as WfmAgentWorkingSchedule[],
 			next,
 			aggs: {
 				total,
+				calendar,
+				holidays,
 			},
 		};
 	} catch (err) {

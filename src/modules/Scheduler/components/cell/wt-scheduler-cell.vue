@@ -50,4 +50,8 @@ defineProps<{
 .wt-scheduler-cell--day {
   flex: 1;
 }
+
+.wt-scheduler-weekend .wt-scheduler-cell {
+  background: var(--wt-scheduler-weekend-background-color);
+}
 </style>

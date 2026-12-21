@@ -46,6 +46,12 @@
 	--wt-scheduler-cell-working-text-color: var(--p-green-800);
 	--wt-scheduler-cell-working-border-color: var(--p-green-400);
 
+	/* [Claude] Weekend (Figma «Weekend»): a day off by the calendar or a holiday, its header cells and its cells. */
+	--wt-scheduler-weekend-background-color: var(--p-red-50);
+
+	/* [Claude] Header: the date cells of today. */
+	--wt-scheduler-header-today-background-color: var(--p-light-blue-50);
+
 	/* [Claude] Shift popover and Absence popover: the text under the title. */
 	--wt-scheduler-popover-subtitle-color: var(--p-gray-550);
 }

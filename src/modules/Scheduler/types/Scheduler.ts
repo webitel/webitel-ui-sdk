@@ -3,7 +3,9 @@ import type {
 	WfmAgentSchedule,
 	WfmAgentWorkingSchedule,
 	WfmDateRange,
+	WfmHoliday,
 	WfmLookupEntity,
+	WfmScheduleCalendar,
 	WfmWorkingSchedule,
 } from '@webitel/api-services/gen/models';
 
@@ -21,6 +23,10 @@ export interface SchedulerViewProps extends SchedulerScheduleProps {
 	total?: string;
 	/** [Claude] There is another page of agents: scrolling to the last one emits `next`. */
 	next?: boolean;
+	/** [Claude] The schedule's calendar: a day of the week without working hours is a weekend; none — Saturday and Sunday (the Agents page). */
+	calendar?: WfmScheduleCalendar;
+	/** [Claude] The holidays of the shown period: colored as a weekend. */
+	holidays?: WfmHoliday[];
 }
 
 /** [Claude] `wt-scheduler-{day,week,month}-view`: what `wt-scheduler` gives them besides its own props. */
@@ -84,6 +90,13 @@ export interface SchedulerAbsenceChange {
 export interface SchedulerCellTimestamp {
 	date: string;
 	hour: number;
+}
+
+/** [Claude] What QCalendar gives `weekday-class` (the header) and `day-class` (the cells) of `wt-scheduler-{week,month}-view`. */
+export interface SchedulerDayScope {
+	scope: {
+		timestamp: SchedulerCellTimestamp;
+	};
 }
 
 /**

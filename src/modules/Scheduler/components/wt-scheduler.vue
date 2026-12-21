@@ -20,6 +20,8 @@
       :total="total"
       :next="next"
       :schedule="schedule"
+      :calendar="calendar"
+      :holidays="holidays"
       :active-cell="cell"
       @select="select"
       @next="emit('next')"
