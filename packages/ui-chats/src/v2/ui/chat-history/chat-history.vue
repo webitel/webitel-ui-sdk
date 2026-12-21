@@ -150,8 +150,8 @@ const emit = defineEmits<{
 	/** the "New messages" divider has been fully in view for 1.5 s; once per `unreadFromId` */
 	'unread-seen': [];
 	/**
-	 * The view reached or left the bottom. The state after (re)opening comes
-	 * once the opening settles, then every change.
+	 * The view reached or left the bottom: on (re)opening where the opening
+	 * pins it (the bottom, or the New messages divider), then every change.
 	 */
 	'bottom-change': [
 		atBottom: boolean,
@@ -210,6 +210,7 @@ const {
 		startOpening();
 		scrollToBottom();
 		holdUnreadIfAbove();
+		reportBottom();
 		startObserve();
 	},
 	shouldStickToBottom: () => !isHoldingUnread,
@@ -300,6 +301,7 @@ function holdUnreadIfAbove() {
 	isHoldingUnread = true;
 	scrollToUnread();
 	startObserveContent();
+	reportBottom();
 }
 
 function releaseUnreadHold() {
@@ -324,12 +326,18 @@ function isAtBottom(container: HTMLElement) {
 	);
 }
 
-function reportBottom() {
+/** while the opening pins the view, where it is pinned; then where it is */
+function viewAtBottom(): boolean | null {
+	if (isOpening && !hasViewerScrolled) return !isHoldingUnread;
 	const container = scrollContainer.value;
 	// hidden (no layout) says nothing about the bottom
-	if (isOpening || !container || container.clientHeight === 0) return;
-	const atBottom = isAtBottom(container);
-	if (atBottom === reportedAtBottom) return;
+	if (!container || container.clientHeight === 0) return null;
+	return isAtBottom(container);
+}
+
+function reportBottom() {
+	const atBottom = viewAtBottom();
+	if (atBottom === null || atBottom === reportedAtBottom) return;
 	reportedAtBottom = atBottom;
 	emit('bottom-change', atBottom);
 }

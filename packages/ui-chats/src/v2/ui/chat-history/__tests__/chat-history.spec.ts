@@ -1106,6 +1106,14 @@ describe('ChatHistory', () => {
 					unreadFromId: messages[1].id,
 				});
 				expect(scroller.metrics.scrollTop).toBe(900);
+				expect(wrapper.emitted('bottom-change')).toEqual([
+					[
+						true,
+					],
+					[
+						false,
+					],
+				]);
 			});
 
 			it('stays put when it arrives after the opening settled', async () => {
@@ -1131,19 +1139,16 @@ describe('ChatHistory', () => {
 		});
 
 		describe('bottom-change', () => {
-			it('reports the state once the opening settles, then changes only', async () => {
+			// the timeline treats the view as away until told, so it hears at once
+			it('reports the bottom on opening, then changes only', async () => {
 				const { wrapper, scroller, el } = await open();
-				scroller.scrollTo(el, 2000);
-				scroller.scrollTo(el, 2600);
-				expect(wrapper.emitted('bottom-change')).toBeUndefined();
-
-				vi.advanceTimersByTime(2000);
 				expect(wrapper.emitted('bottom-change')).toEqual([
 					[
 						true,
 					],
 				]);
 
+				vi.advanceTimersByTime(2000);
 				scroller.scrollTo(el, 2599);
 				expect(wrapper.emitted('bottom-change')).toHaveLength(1);
 				scroller.scrollTo(el, 2500);
@@ -1162,17 +1167,55 @@ describe('ChatHistory', () => {
 				]);
 			});
 
+			it('takes scroll events while the opening pins the view for no change', async () => {
+				const { wrapper, scroller, el } = await open();
+				scroller.scrollTo(el, 2000);
+				expect(wrapper.emitted('bottom-change')).toHaveLength(1);
+			});
+
+			it('reports at once when the viewer scrolls away while opening', async () => {
+				const { wrapper, scroller, el } = await open();
+				el.dispatchEvent(new Event('wheel'));
+				scroller.scrollTo(el, 2000);
+				expect(wrapper.emitted('bottom-change')).toEqual([
+					[
+						true,
+					],
+					[
+						false,
+					],
+				]);
+			});
+
+			it('reports the true state once the opening settles', async () => {
+				const { wrapper, scroller } = await open();
+				// [Claude] no ResizeObserver here to re-pin the bottom after this shift
+				scroller.layout({
+					scrollHeight: 3500,
+				});
+				vi.advanceTimersByTime(2000);
+				expect(wrapper.emitted('bottom-change')).toEqual([
+					[
+						true,
+					],
+					[
+						false,
+					],
+				]);
+			});
+
 			it('reports not at the bottom after opening at the divider', async () => {
 				dividerOffset = 1000;
 				const { wrapper } = await open({
 					unreadFromId: messages[1].id,
 				});
-				vi.advanceTimersByTime(2000);
 				expect(wrapper.emitted('bottom-change')).toEqual([
 					[
 						false,
 					],
 				]);
+				vi.advanceTimersByTime(2000);
+				expect(wrapper.emitted('bottom-change')).toHaveLength(1);
 			});
 
 			it('reports afresh for the next thread', async () => {
@@ -1184,7 +1227,6 @@ describe('ChatHistory', () => {
 					}),
 				});
 				await nextTick();
-				vi.advanceTimersByTime(2000);
 				expect(wrapper.emitted('bottom-change')).toEqual([
 					[
 						true,

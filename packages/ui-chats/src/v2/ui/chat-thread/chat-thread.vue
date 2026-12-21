@@ -83,7 +83,7 @@ const emit = defineEmits<{
 	];
 	/** the "New messages" divider has been fully in view for 1.5 s; once per `unreadFromId` */
 	'unread-seen': [];
-	/** the history reached or left the bottom; first once the opening settles */
+	/** the history reached or left the bottom; first on (re)opening */
 	'bottom-change': [
 		atBottom: boolean,
 	];
