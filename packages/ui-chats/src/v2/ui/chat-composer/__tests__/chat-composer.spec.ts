@@ -480,54 +480,109 @@ describe('ChatComposer', () => {
 			expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test/1');
 		});
 
-		it('while attaching the field stays editable but send, enter and the paperclip are disabled', async () => {
+		const attachPending = async ({
+			onSend = vi.fn().mockResolvedValue(undefined),
+		}: {
+			onSend?: ReturnType<typeof vi.fn>;
+		} = {}) => {
 			const pending = deferred();
-			const onAttach = vi.fn(() => pending.promise);
-			const onSend = vi.fn().mockResolvedValue(undefined);
 			const wrapper = setupAttach({
-				onAttach,
+				onAttach: vi.fn(() => pending.promise),
 				onSend,
 			});
 			await pick(wrapper, [
 				makeFile(),
 			]);
 			await sendFromModal(wrapper);
+			return {
+				wrapper,
+				pending,
+				onSend,
+			};
+		};
+
+		it('while attaching the field stays editable and the paperclip is disabled', async () => {
+			const { wrapper, pending } = await attachPending();
 
 			const field = wrapper.find('textarea');
 			expect(field.element.disabled).toBe(false);
 			await type(wrapper, 'typed meanwhile');
-			expect(
-				wrapper.find('.chat-composer__send').attributes('disabled'),
-			).toBeDefined();
+			expect(field.element.value).toBe('typed meanwhile');
 			expect(
 				(await attachButton(wrapper)).attributes('disabled'),
 			).toBeDefined();
-
-			await pressEnter(wrapper);
-			await wrapper.find('.chat-composer__send').trigger('click');
-			expect(onSend).not.toHaveBeenCalled();
-			expect(field.element.value).toBe('typed meanwhile');
 
 			pending.resolve();
 			await flushPromises();
 			expect(
-				wrapper.find('.chat-composer__send').attributes('disabled'),
-			).toBeUndefined();
-			expect(
 				(await attachButton(wrapper)).attributes('disabled'),
 			).toBeUndefined();
-			await pressEnter(wrapper);
-			await flushPromises();
-			expect(onSend).toHaveBeenCalledWith('typed meanwhile');
 		});
 
-		it('a rejected onAttach releases the lock and passes the error on', async () => {
+		it.each([
+			[
+				'Enter',
+				pressEnter,
+			],
+			[
+				'Send',
+				(wrapper: ReturnType<typeof setupAttach>) =>
+					wrapper.find('.chat-composer__send').trigger('click'),
+			],
+		])('%s while attaching sends the draft once the files are out', async (_key, press) => {
+			const { wrapper, pending, onSend } = await attachPending();
+			await type(wrapper, 'typed meanwhile');
+
+			await press(wrapper);
+			await flushPromises();
+			expect(onSend).not.toHaveBeenCalled();
+			expect(wrapper.find('textarea').element.value).toBe('typed meanwhile');
+
+			pending.resolve();
+			await flushPromises();
+			expect(onSend).toHaveBeenCalledTimes(1);
+			expect(onSend).toHaveBeenCalledWith('typed meanwhile');
+			expect(wrapper.find('textarea').element.value).toBe('');
+		});
+
+		it('sends the draft as it is when the files are out, and nothing if it was emptied', async () => {
+			const edited = await attachPending();
+			await type(edited.wrapper, 'first');
+			await pressEnter(edited.wrapper);
+			await type(edited.wrapper, 'first, edited');
+			edited.pending.resolve();
+			await flushPromises();
+			expect(edited.onSend).toHaveBeenCalledWith('first, edited');
+			edited.wrapper.unmount();
+
+			const emptied = await attachPending();
+			await type(emptied.wrapper, 'gone');
+			await pressEnter(emptied.wrapper);
+			await type(emptied.wrapper, '');
+			emptied.pending.resolve();
+			await flushPromises();
+			expect(emptied.onSend).not.toHaveBeenCalled();
+		});
+
+		it('a composer unmounted while attaching does not send the queued draft', async () => {
+			const { wrapper, pending, onSend } = await attachPending();
+			await type(wrapper, 'left behind');
+			await pressEnter(wrapper);
+			wrapper.unmount();
+			mounted = null;
+			pending.resolve();
+			await flushPromises();
+			expect(onSend).not.toHaveBeenCalled();
+		});
+
+		it('a rejected onAttach releases the lock, keeps a queued draft unsent and passes the error on', async () => {
 			const pending = deferred();
 			const errorHandler = vi.fn();
+			const onSend = vi.fn();
 			const wrapper = setupAttach(
 				{
 					onAttach: vi.fn(() => pending.promise),
-					onSend: vi.fn(),
+					onSend,
 				},
 				{
 					global: {
@@ -547,6 +602,8 @@ describe('ChatComposer', () => {
 			expect(
 				(await attachButton(wrapper)).attributes('disabled'),
 			).toBeDefined();
+			await type(wrapper, 'about the file');
+			await pressEnter(wrapper);
 
 			const error = new Error('upload failed');
 			pending.reject(error);
@@ -554,6 +611,8 @@ describe('ChatComposer', () => {
 			expect(
 				(await attachButton(wrapper)).attributes('disabled'),
 			).toBeUndefined();
+			expect(onSend).not.toHaveBeenCalled();
+			expect(wrapper.find('textarea').element.value).toBe('about the file');
 			expect(errorHandler).toHaveBeenCalledWith(
 				error,
 				expect.anything(),

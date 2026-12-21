@@ -60,8 +60,8 @@
         icon="chat-send"
         color="secondary"
         size="sm"
-        :loading="isSending"
-        :disabled="isLocked || isAttachingInProgress || !canSend"
+        :loading="isSending || isSendQueued"
+        :disabled="isLocked || !canSend"
         :title="t('composer.send')"
         @mousedown.prevent
         @click="send"
@@ -73,7 +73,14 @@
 <script setup lang="ts">
 import { WtButton, WtChatEmoji, WtTextarea } from '@webitel/ui-sdk/components';
 import insertTextAtCursor from 'insert-text-at-cursor';
-import { computed, nextTick, ref, useId, useTemplateRef } from 'vue';
+import {
+	computed,
+	nextTick,
+	onBeforeUnmount,
+	ref,
+	useId,
+	useTemplateRef,
+} from 'vue';
 
 import { useChatsV2I18n } from '../../locale/useChatsV2I18n';
 import {
@@ -114,6 +121,8 @@ const fileInput = useTemplateRef<HTMLInputElement>('file-input');
 const isSending = ref(false);
 /** `onAttach` pending: typing stays open, sending waits so text follows the files */
 const isAttachingInProgress = ref(false);
+/** Enter or Send pressed while attaching: the draft goes once the files are out */
+const isSendQueued = ref(false);
 
 /** which picker the menu opened last: the kind of the modal it opens */
 const pickKind = ref<AttachKind>('files');
@@ -166,12 +175,15 @@ async function send() {
 	if (
 		!props.onSend ||
 		isLocked.value ||
-		isAttachingInProgress.value ||
 		// the modal took the draft as its caption; Tab can still reach the field
 		picked.value ||
 		!canSend.value
 	)
 		return;
+	if (isAttachingInProgress.value) {
+		isSendQueued.value = true;
+		return;
+	}
 
 	isSending.value = true;
 	try {
@@ -235,12 +247,26 @@ async function attach(payload: { files: File[]; caption: string }) {
 	isAttachingInProgress.value = true;
 	try {
 		await props.onAttach(payload);
+	} catch (error) {
+		// the text is not sent after files that failed: the draft stays
+		isSendQueued.value = false;
+		throw error;
 	} finally {
 		// on reject the failed message stays in the history with Retry, and
 		// the error propagates to the app
 		isAttachingInProgress.value = false;
 	}
+	if (isSendQueued.value) {
+		isSendQueued.value = false;
+		// the draft as it is now; send() drops it if it was emptied meanwhile
+		await send();
+	}
 }
+
+// a composer that is gone sends nothing; its draft stays with the v-model
+onBeforeUnmount(() => {
+	isSendQueued.value = false;
+});
 
 const slotProps = computed<ChatComposerSlotProps>(() => ({
 	insertText,
