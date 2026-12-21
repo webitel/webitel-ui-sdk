@@ -1,4 +1,4 @@
-import { AccessMode } from '@webitel/api-services/enums';
+import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
@@ -233,6 +233,11 @@ export default {
 		leavingAt: 'Părăsit la',
 		offeringAt: 'Ofertat la',
 		startedAt: 'Începe',
+		userStatus: {
+			userStatus: 'Starea utilizatorului',
+			[UserStatus.Active]: 'Activ',
+			[UserStatus.Deactivated]: 'Dezactivat',
+		},
 		triggerJobState: {
 			[EngineTriggerJobState.Idle]: 'Inactiv',
 			[EngineTriggerJobState.Active]: 'Activ',
@@ -478,6 +483,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Orele trebuie să fie între 00 și 23',
+		timerangeEndNotEqualStart:
+			'Ora de sfârșit nu poate fi egală cu ora de început',
 		timerangeStartLessThanEnd:
 			'Ora "De la" nu poate fi mai târzie decât "Până la"',
 		timerangeNotIntersect:
@@ -831,6 +838,9 @@ export default {
 			},
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
+			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
 			},
 			action: 'Operațiune',
 			object: ({ linked }) => {

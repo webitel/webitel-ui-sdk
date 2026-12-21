@@ -30,6 +30,8 @@ export const SearchAgentQueryParams = zod.object({
 	not_team_id: zod.array(zod.int()).optional(),
 	not_skill_id: zod.array(zod.int()).optional(),
 	not_user_id: zod.array(zod.string()).optional(),
+	user_deactivated: zod.boolean().optional(),
+	any: zod.boolean().optional(),
 });
 
 export const SearchAgentResponse = zod.object({
@@ -110,6 +112,7 @@ export const SearchAgentResponse = zod.object({
 						name: zod.string().optional(),
 					})
 					.optional(),
+				user_deactivated: zod.boolean().optional(),
 				user_presence_status: zod
 					.object({
 						status: zod.string().optional(),
@@ -251,6 +254,7 @@ export const CreateAgentResponse = zod.object({
 			name: zod.string().optional(),
 		})
 		.optional(),
+	user_deactivated: zod.boolean().optional(),
 	user_presence_status: zod
 		.object({
 			status: zod.string().optional(),
@@ -315,6 +319,8 @@ export const SearchAgentStatusStatisticQueryParams = zod.object({
 	region_id: zod.array(zod.int()).optional(),
 	supervisor_id: zod.array(zod.int()).optional(),
 	auditor_id: zod.array(zod.string()).optional(),
+	user_deactivated: zod.boolean().optional(),
+	any: zod.boolean().optional(),
 });
 
 export const SearchAgentStatusStatisticResponse = zod.object({
@@ -387,6 +393,7 @@ export const SearchAgentStatusStatisticResponse = zod.object({
 						name: zod.string().optional(),
 					})
 					.optional(),
+				user_deactivated: zod.boolean().optional(),
 				utilization: zod.number().optional(),
 			}),
 		)
@@ -455,6 +462,7 @@ export const SearchAgentStatusStatisticItemResponse = zod.object({
 			name: zod.string().optional(),
 		})
 		.optional(),
+	user_deactivated: zod.boolean().optional(),
 });
 
 export const SearchAgentStateHistoryQueryParams = zod.object({
@@ -735,6 +743,7 @@ export const DeleteAgentResponse = zod.object({
 			name: zod.string().optional(),
 		})
 		.optional(),
+	user_deactivated: zod.boolean().optional(),
 	user_presence_status: zod
 		.object({
 			status: zod.string().optional(),
@@ -828,6 +837,7 @@ export const ReadAgentResponse = zod.object({
 			name: zod.string().optional(),
 		})
 		.optional(),
+	user_deactivated: zod.boolean().optional(),
 	user_presence_status: zod
 		.object({
 			status: zod.string().optional(),
@@ -968,6 +978,7 @@ export const PatchAgentResponse = zod.object({
 			name: zod.string().optional(),
 		})
 		.optional(),
+	user_deactivated: zod.boolean().optional(),
 	user_presence_status: zod
 		.object({
 			status: zod.string().optional(),
@@ -1109,6 +1120,7 @@ export const UpdateAgentResponse = zod.object({
 			name: zod.string().optional(),
 		})
 		.optional(),
+	user_deactivated: zod.boolean().optional(),
 	user_presence_status: zod
 		.object({
 			status: zod.string().optional(),

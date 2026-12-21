@@ -1,25 +1,14 @@
 <template>
-  <div class="message-attachments">
-    <div
+  <div
+    class="message-attachments"
+    :class="{ 'message-attachments--media': attachments.images.length || media.length }"
+  >
+    <message-image-grid
       v-if="attachments.images.length"
-      class="message-attachments__images"
-      :class="{ 'message-attachments__images--single': attachments.images.length === 1 }"
-    >
-      <button
-        v-for="{ key, image } of attachments.images"
-        :key="key"
-        type="button"
-        class="message-attachments__image"
-        :style="aspectRatio(image)"
-        @click="gallery?.open(key)"
-      >
-        <img
-          :src="toSafeAttachmentUrl(image.url)"
-          alt=""
-          loading="lazy"
-        >
-      </button>
-    </div>
+      :cells="attachments.images"
+      :sending="isSending"
+      :failed="props.failed"
+    />
 
     <template
       v-for="{ key, document, kind, playerSrc } of media"
@@ -49,50 +38,58 @@
       />
     </template>
 
-    <a
-      v-for="file of attachments.files"
-      :key="file.key"
-      class="message-attachments__file"
-      :href="toSafeAttachmentUrl(file.url)"
-      target="_blank"
-      rel="noopener noreferrer"
-      download
-      :title="t('history.download')"
+    <div
+      v-if="attachments.files.length"
+      class="message-attachments__files"
     >
-      <wt-icon icon="docs" />
-      <span class="message-attachments__file-name typo-body-2">{{ file.name }}</span>
-      <span
-        v-if="file.size"
-        class="message-attachments__file-size typo-caption"
-      >{{ prettifyFileSize(file.size) }}</span>
-      <wt-icon icon="download" />
-    </a>
+      <message-file-card
+        v-for="file of attachments.files"
+        :key="file.key"
+        :file="file"
+        :sending="isSending"
+        :failure-reason="props.failed ? failureReason : undefined"
+      />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { WtIcon, WtPlayer, WtVidstackPlayer } from '@webitel/ui-sdk/components';
+import { ChatMessageFailureCode } from '@webitel/chat-web-sdk';
+import { WtPlayer, WtVidstackPlayer } from '@webitel/ui-sdk/components';
 import { ComponentSize } from '@webitel/ui-sdk/enums';
-import { prettifyFileSize } from '@webitel/ui-sdk/scripts';
-import { computed, inject } from 'vue';
-import {
-	toPlayableAttachmentUrl,
-	toSafeAttachmentUrl,
-} from '../../../../shared/scripts/isSafeAttachmentUrl';
+import { computed } from 'vue';
+
+import { toPlayableAttachmentUrl } from '../../../../shared/scripts/isSafeAttachmentUrl';
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import { classifyAttachments } from '../../../scripts/attachments';
-import type { ChatImage, MessageModel } from '../../../types';
-import { ChatGalleryKey } from '../gallery';
+import type { ChatMessage } from '../../../types';
+import MessageFileCard from './message-file-card.vue';
+import MessageImageGrid from './message-image-grid.vue';
 
 const props = defineProps<{
-	message: MessageModel;
+	message: ChatMessage;
+	/** the message was not sent: its not-sent tiles and file cards */
+	failed?: boolean;
 }>();
 
 const { t } = useChatsV2I18n();
-const gallery = inject(ChatGalleryKey, null);
+
+// the SDK's pending message: its attachments are still uploading
+const isSending = computed(() => props.message.status === 'sending');
 
 // classifyAttachments already filters; the template re-checks on purpose
-const attachments = computed(() => classifyAttachments(props.message));
+const attachments = computed(() =>
+	classifyAttachments({
+		message: props.message,
+		failed: props.failed,
+	}),
+);
+
+const failureReason = computed(() =>
+	t(
+		`history.failure.${props.message.failure?.code ?? ChatMessageFailureCode.SendFailed}`,
+	),
+);
 
 // typed source: with no MIME Vidstack would turn a youtube url into an embed
 const media = computed(() =>
@@ -104,74 +101,24 @@ const media = computed(() =>
 		},
 	})),
 );
-
-// Reserve the box before the image loads, so a late load cannot shift the
-// scroll position.
-const aspectRatio = (image: ChatImage) => ({
-	aspectRatio:
-		image.width && image.height ? `${image.width} / ${image.height}` : '1 / 1',
-});
 </script>
 
 <style scoped>
+/* grid, then players, then files (Figma: media 256 wide, 4px apart) */
 .message-attachments {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
-}
-
-.message-attachments__images {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--spacing-3xs);
-}
-
-.message-attachments__images--single {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.message-attachments__image {
-  display: block;
-  width: 100%;
-  max-height: 320px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--border-radius);
-  overflow: hidden;
-  cursor: zoom-in;
-  background: none;
-}
-
-.message-attachments__image img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  gap: var(--spacing-2xs);
 }
 
 .message-attachments__media {
-  width: 100%;
+  width: 256px;
+  max-width: 100%;
 }
 
-.message-attachments__file {
+.message-attachments__files {
   display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs);
-  border-radius: var(--border-radius);
-  color: inherit;
-  text-decoration: none;
-}
-
-.message-attachments__file-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.message-attachments__file-size {
-  color: var(--text-disabled-color);
+  flex-direction: column;
+  gap: var(--spacing-2xs);
 }
 </style>

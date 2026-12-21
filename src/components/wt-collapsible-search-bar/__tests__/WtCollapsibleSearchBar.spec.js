@@ -182,7 +182,7 @@ describe('WtCollapsibleSearchBar', () => {
 		expect(wrapper.classes()).toContain(EXPANDED);
 	});
 
-	it('does not emit a stale debounced search after Escape', async () => {
+	it('emits one empty search at once on Escape, not a stale debounced one', async () => {
 		vi.useFakeTimers();
 		wrapper = mountControlled();
 		await wrapper.find(TOGGLE).trigger('click');
@@ -193,8 +193,37 @@ describe('WtCollapsibleSearchBar', () => {
 		await input.trigger('keydown', {
 			key: 'Escape',
 		});
+		expect(wrapper.emitted().search).toEqual([
+			[
+				'',
+			],
+		]);
+
+		vi.advanceTimersByTime(1000);
+		expect(wrapper.emitted().search).toEqual([
+			[
+				'',
+			],
+		]);
+	});
+
+	it('clears the value only once on Escape', async () => {
+		vi.useFakeTimers();
+		wrapper = mountControlled({
+			value: 'abc',
+		});
+
+		await wrapper.find('input').trigger('keydown', {
+			key: 'Escape',
+		});
+		await flush();
 		vi.advanceTimersByTime(1000);
 
+		expect(wrapper.emitted().input).toEqual([
+			[
+				'',
+			],
+		]);
 		expect(wrapper.emitted().search).toEqual([
 			[
 				'',

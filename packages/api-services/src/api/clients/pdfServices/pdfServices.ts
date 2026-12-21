@@ -9,6 +9,7 @@ import {
 	CreateScreenrecordingExportBody,
 	DownloadCallArchiveQueryParams,
 	DownloadCallScreenrecordingArchiveQueryParams,
+	DownloadPdfArchiveQueryParams,
 	DownloadScreenrecordingArchiveQueryParams,
 	DownloadScreenshotArchiveQueryParams,
 	getPdfService,
@@ -336,6 +337,44 @@ const downloadScreenshotArchive = async ({
 	}
 };
 
+const downloadPdfArchive = async ({
+	agentId,
+	fileIds,
+	from,
+	to,
+}: {
+	agentId: ApiId;
+	fileIds?: (string | number)[];
+	from?: string | number;
+	to?: string | number;
+}) => {
+	const fieldsToSend = getShallowFieldsToSendFromZodSchema(
+		DownloadPdfArchiveQueryParams,
+	);
+
+	const params = applyTransform(
+		{
+			fileIds,
+			from,
+			to,
+		},
+		[
+			sanitizeToWire(fieldsToSend),
+			camelToSnake(),
+		],
+	);
+
+	try {
+		return await getPdfService().downloadPdfArchive(String(agentId), params, {
+			responseType: 'blob',
+		});
+	} catch (err) {
+		throw applyTransform(err, [
+			notify,
+		]);
+	}
+};
+
 const deleteExport = async (id: ApiId) => {
 	try {
 		const response = await getPdfService().deleteExport(String(id));
@@ -358,5 +397,6 @@ export const PdfServicesAPI = {
 	downloadCallScreenrecordingArchive,
 	downloadScreenrecordingArchive,
 	downloadScreenshotArchive,
+	downloadPdfArchive,
 	delete: deleteExport,
 };

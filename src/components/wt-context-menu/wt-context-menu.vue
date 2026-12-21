@@ -93,10 +93,6 @@ function handleOptionClick({ option, index, hide }) {
   line-height: 0;
 }
 
-.wt-context-menu.wt-tooltip :deep(.wt-context-menu__floating-wrapper) {
-  padding: 0;
-}
-
 .wt-context-menu__menu {
   z-index: 1;
   transition: var(--transition);

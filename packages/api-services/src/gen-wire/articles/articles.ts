@@ -13,6 +13,7 @@ import type {
 	ArticleVersionsListParams,
 	CreateArticleArticlesParams,
 	DeleteArticleArticlesParams,
+	GetTreeParams,
 	KnowledgebaseArticle,
 	KnowledgebaseArticleList,
 	KnowledgebaseArticleVersion,
@@ -343,9 +344,16 @@ export const // --- title start
 			 */
 			const getTree = (
 				spaceId: string,
+				params?: GetTreeParams,
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelKbGetTreeResponse>> => {
-				return axiosInstance.get(`/v1/kb/spaces/${spaceId}/tree`, options);
+				return axiosInstance.get(`/v1/kb/spaces/${spaceId}/tree`, {
+					...options,
+					params: {
+						...params,
+						...options?.params,
+					},
+				});
 			};
 
 			// --- footer start

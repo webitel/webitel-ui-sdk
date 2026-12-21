@@ -42,6 +42,9 @@
             :message="item.message"
             :thread="props.thread"
             :self-member-id="props.selfMemberId"
+            :read-states="readStates"
+            :mode="props.mode"
+            :on-retry="props.onRetry"
             :resolve-avatar-url="props.resolveAvatarUrl"
           />
         </div>
@@ -84,6 +87,7 @@
 </template>
 
 <script setup lang="ts">
+import { toReadStates } from '@webitel/chat-web-sdk';
 import { WtGalleria, WtIntersectionObserver } from '@webitel/ui-sdk/components';
 import { computed, provide, ref, useTemplateRef, watch } from 'vue';
 
@@ -97,7 +101,8 @@ import { toHistoryItems } from '../../scripts/toHistoryItems';
 import {
 	type ChatHistoryProps,
 	ChatThreadMode,
-	type MessageModel,
+	// the bubble component below takes the name
+	type ChatMessage as HistoryMessage,
 } from '../../types';
 import ChatDateDivider from './components/chat-date-divider.vue';
 import ChatMessage from './components/chat-message.vue';
@@ -115,7 +120,7 @@ const props = withDefaults(defineProps<ChatHistoryProps>(), {
 
 const emit = defineEmits<{
 	seen: [
-		message: MessageModel,
+		message: HistoryMessage,
 	];
 }>();
 
@@ -129,6 +134,11 @@ const scrollContainer = useTemplateRef<HTMLElement>('scroll-container');
 const scrollContent = useTemplateRef<HTMLElement>('scroll-content');
 
 const items = computed(() => toHistoryItems(props.messages));
+
+// a timeline keeps them live; without one, the thread's as fetched
+const readStates = computed(
+	() => props.readStates ?? toReadStates(props.thread),
+);
 
 const isLoadingMore = ref(false);
 
@@ -147,7 +157,7 @@ const {
 	scrollToBottom,
 	loadNextMessages,
 	handleChatScroll,
-} = useChatScroll<MessageModel>({
+} = useChatScroll<HistoryMessage>({
 	chatContainer: scrollContainer,
 	chatContent: scrollContent,
 	messages: computed(() => props.messages),

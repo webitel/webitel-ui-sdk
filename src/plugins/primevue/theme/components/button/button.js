@@ -174,12 +174,14 @@ const button = {
         }
         .p-button {
             min-width: var(--btn-min-width);
+            max-width: ${dt('button.maxWidth')};
             border: none !important;
         }
         .p-button--size-${ComponentSize.XS},
         .p-button--size-${ComponentSize.SM},
         .p-button.p-button-sm {
             min-width: var(--btn-min-width--size-sm);
+            max-width: ${dt('button.sm.maxWidth')};
         }
         .p-button:hover {
             border: none !important;
@@ -189,6 +191,7 @@ const button = {
         }
         .p-button.p-button--wide {
             width: 100%;
+            max-width: none;
         }
         .p-button.p-button--loading {
             pointer-events: none;

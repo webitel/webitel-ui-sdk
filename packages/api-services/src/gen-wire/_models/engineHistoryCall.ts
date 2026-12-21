@@ -10,7 +10,9 @@ import type { EngineCallHold } from './engineCallHold';
 import type { EngineEndpoint } from './engineEndpoint';
 import type { EngineHistoryCallBlindTransfer } from './engineHistoryCallBlindTransfer';
 import type { EngineHistoryCallCallForm } from './engineHistoryCallCallForm';
+import type { EngineHistoryCallEvaluationAgent } from './engineHistoryCallEvaluationAgent';
 import type { EngineHistoryCallQualityMetrics } from './engineHistoryCallQualityMetrics';
+import type { EngineHistoryCallRate } from './engineHistoryCallRate';
 import type { EngineHistoryCallVariables } from './engineHistoryCallVariables';
 import type { EngineHistoryFileJob } from './engineHistoryFileJob';
 import type { EngineLookup } from './engineLookup';
@@ -20,6 +22,7 @@ export interface EngineHistoryCall {
 	tags?: string[];
 	agent?: EngineLookup;
 	agent_description?: string;
+	/** True when this leg is in the list of agents that can be scored for the call. */
 	allow_evaluation?: boolean;
 	amd_ai_logs?: string[];
 	amd_ai_result?: string;
@@ -42,6 +45,11 @@ export interface EngineHistoryCall {
 	direction?: string;
 	display?: string;
 	duration?: number;
+	/**
+	 * Agents that can be scored for the call, in bridge order.
+	 * Filled only on a root leg (no parent); empty on child legs.
+	 */
+	evaluation_agents?: EngineHistoryCallEvaluationAgent[];
 	extension?: string;
 	files?: EngineCallFile[];
 	files_job?: EngineHistoryFileJob[];
@@ -70,9 +78,18 @@ export interface EngineHistoryCall {
 	queue_bridged_at?: string;
 	queue_duration_sec?: number;
 	queue_wait_sec?: number;
+	/**
+	 * Latest score: on a root leg (no parent) it is the latest score of the whole
+	 * call including transferred legs; on a child leg it is the score of that leg only.
+	 */
 	rate_id?: string;
 	rated_by?: EngineLookup;
 	rated_user?: EngineLookup;
+	/**
+	 * All scores, oldest first: of the whole call on a root leg,
+	 * of this leg only on a child leg.
+	 */
+	rates?: EngineHistoryCallRate[];
 	reporting_at?: string;
 	reporting_sec?: number;
 	result?: string;
@@ -91,6 +108,13 @@ export interface EngineHistoryCall {
 	type?: string;
 	user?: EngineLookup;
 	user_agent?: string;
+	/**
+	 * Current team of the call user's agent, resolved on read: the call
+	 * keeps no team of its own, so a later team change shows up here.
+	 * Empty when the user is not an agent. Lets a missed outbound call be
+	 * routed back to the same team.
+	 */
+	user_team?: EngineLookup;
 	variables?: EngineHistoryCallVariables;
 	wait_sec?: number;
 }

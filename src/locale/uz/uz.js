@@ -1,4 +1,4 @@
-import { AccessMode } from '@webitel/api-services/enums';
+import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
@@ -233,6 +233,11 @@ export default {
 		leavingAt: 'Chiqilgan sana',
 		offeringAt: 'Taklif qilingan sana',
 		startedAt: 'Boshlanish',
+		userStatus: {
+			userStatus: 'Foydalanuvchi holati',
+			[UserStatus.Active]: 'Faol',
+			[UserStatus.Deactivated]: 'Faolsizlantirilgan',
+		},
 		triggerJobState: {
 			[EngineTriggerJobState.Idle]: 'Uzilgan',
 			[EngineTriggerJobState.Active]: 'Aktiv',
@@ -478,6 +483,8 @@ export default {
 	},
 	validation: {
 		hourRange: "Soatlar 00 dan 23 gacha bo'lishi kerak",
+		timerangeEndNotEqualStart:
+			"Tugash vaqti boshlanish vaqtiga teng bo'lishi mumkin emas",
 		timerangeStartLessThanEnd:
 			'"Dan" vaqti "Gacha" vaqtidan kech bo\'lishi mumkin emas',
 		timerangeNotIntersect:
@@ -831,6 +838,9 @@ export default {
 			},
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
+			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
 			},
 			action: 'Amal',
 			object: ({ linked }) => {

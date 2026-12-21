@@ -1,7 +1,9 @@
+import { toMemberChange } from '@webitel/chat-web-sdk';
+
 import type {
+	ChatMessage,
 	ChatNoticeTone,
 	ChatParticipant,
-	MessageModel,
 	ThreadModel,
 } from '../types';
 
@@ -12,9 +14,16 @@ export interface SystemNoticeDefinition {
 }
 
 /**
- * ⚠ WS-22 (backend, "Need info"): only `member_added`, `member_removed` and
- * `transferred` are documented. The started / accepted / closed type strings
- * are assumed — confirm them there and change only this table.
+ * WS-22 (backend): the only system events are `member_added`, `member_removed`
+ * and `transferred`, plus custom flow messages with a free-form `type`, which
+ * fall through to the backend's own text below. A chat has no start or end
+ * (it lives on), so the backend writes no started / accepted / closed
+ * message: `thread_started`, `thread_accepted` and `thread_closed` are
+ * unconfirmed guesses that probably never arrive. They stay until the locale
+ * keys behind them (`systemNotice.started` / `accepted` / `ended`) can go.
+ *
+ * TODO(WS-218): BE confirmation pending (question 3): drop the three entries
+ * and those locale keys, or keep them.
  */
 export const SYSTEM_NOTICES: Record<string, SystemNoticeDefinition> = {
 	thread_started: {
@@ -43,19 +52,6 @@ export const SYSTEM_NOTICES: Record<string, SystemNoticeDefinition> = {
 	},
 };
 
-/** ⚠ WS-22: the metadata key carrying the acting member's id is unconfirmed. */
-const ACTOR_METADATA_KEYS = [
-	// chat-web-sdk's memberAdded / memberLeft socket payloads use these
-	'newMemberId',
-	'new_member_id',
-	'removedMemberId',
-	'removed_member_id',
-	'memberId',
-	'member_id',
-	'actorId',
-	'actor_id',
-] as const;
-
 export interface ResolvedSystemNotice {
 	/** null when `fallbackText` should be shown instead */
 	textKey: string | null;
@@ -65,32 +61,45 @@ export interface ResolvedSystemNotice {
 	actor: ChatParticipant | undefined;
 }
 
+/**
+ * The member a notice is about. When its metadata names one, the member
+ * chat-web-sdk's `toMemberChange` reads (who joined, who left, who took a
+ * transfer over), with the contact it found; nobody when it found none, so
+ * whoever made the change is not credited with it. Any other notice is
+ * about its sender.
+ *
+ * TODO(WS-218): the metadata has member ids only; ask BE for a name / contact
+ * id (question 2) to show "Ann left" for a member the thread no longer lists.
+ */
 const findActor = (
-	message: MessageModel,
+	message: ChatMessage,
 	thread: ThreadModel,
 ): ChatParticipant | undefined => {
-	const metadata = (message.system?.metadata ?? {}) as Record<string, unknown>;
 	const members = thread.members ?? [];
-
-	const actorId = ACTOR_METADATA_KEYS.map((key) => metadata[key]).find(
-		(value): value is string => typeof value === 'string' && value !== '',
-	);
-	const byActorId = actorId
-		? members.find((member) => member.id === actorId)
-		: undefined;
-	if (byActorId) return byActorId;
+	const change = toMemberChange(message, {
+		members,
+	});
+	const { id: memberId, contact } = change?.member ?? {};
+	if (memberId) {
+		return contact
+			? {
+					id: memberId,
+					contact,
+				}
+			: undefined;
+	}
 
 	const senderId = message.sender?.id;
-	const bySender = senderId
-		? members.find((member) => member.id === senderId)
-		: undefined;
-	// a member who has left is no longer in thread.members — the sender's own
-	// enriched contact still carries the name
-	return bySender ?? message.sender;
+	// a sender who has left is no longer in thread.members; their own
+	// contact still carries the name
+	return (
+		(senderId && members.find((member) => member.id === senderId)) ||
+		message.sender
+	);
 };
 
 export const resolveSystemNotice = (
-	message: MessageModel,
+	message: ChatMessage,
 	thread: ThreadModel,
 ): ResolvedSystemNotice => {
 	const type = message.system?.type;

@@ -10,4 +10,8 @@ export type LocateArticleParams = {
 	 * Set of fields to return.
 	 */
 	fields?: string[];
+	/**
+	 * Agent team; an article outside its binding is not found.
+	 */
+	team_id?: string;
 };

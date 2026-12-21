@@ -17,15 +17,9 @@
     <div class="chat-composer__actions">
       <div class="chat-composer__actions-start">
         <template v-if="hasAction(ChatComposerAction.Attach)">
-          <wt-button
-            class="chat-composer__attach"
-            icon="attach"
-            color="secondary"
-            variant="text"
-            size="sm"
-            :disabled="isLocked"
-            :title="t('composer.attach')"
-            @click="fileInput?.click()"
+          <attach-menu
+            :disabled="isLocked || isAttachingInProgress"
+            @select="pickFiles"
           />
           <input
             ref="file-input"
@@ -33,8 +27,18 @@
             type="file"
             multiple
             hidden
+            data-test="chat-attach-input"
             @change="handleFilesPicked"
           >
+          <attach-files-modal
+            v-if="picked"
+            :kind="picked.kind"
+            :files="picked.files"
+            :caption="draft"
+            :submit-on-enter="props.submitOnEnter"
+            @send="attach"
+            @close="closeModal"
+          />
         </template>
         <wt-chat-emoji
           v-if="hasAction(ChatComposerAction.Emoji)"
@@ -57,7 +61,7 @@
         color="secondary"
         size="sm"
         :loading="isSending"
-        :disabled="isLocked || !canSend"
+        :disabled="isLocked || isAttachingInProgress || !canSend"
         :title="t('composer.send')"
         @mousedown.prevent
         @click="send"
@@ -73,10 +77,13 @@ import { computed, nextTick, ref, useId, useTemplateRef } from 'vue';
 
 import { useChatsV2I18n } from '../../locale/useChatsV2I18n';
 import {
+	type AttachKind,
 	ChatComposerAction,
 	type ChatComposerProps,
 	type ChatComposerSlotProps,
 } from '../../types';
+import AttachFilesModal from './components/attach-files-modal.vue';
+import AttachMenu from './components/attach-menu.vue';
 
 const props = withDefaults(defineProps<ChatComposerProps>(), {
 	actions: () => [
@@ -105,11 +112,19 @@ const field = useTemplateRef<InstanceType<typeof WtTextarea>>('field');
 const fileInput = useTemplateRef<HTMLInputElement>('file-input');
 
 const isSending = ref(false);
-const isAttaching = ref(false);
+/** `onAttach` pending: typing stays open, sending waits so text follows the files */
+const isAttachingInProgress = ref(false);
 
-const isLocked = computed(
-	() => props.disabled || isSending.value || isAttaching.value,
-);
+/** which picker the menu opened last: the kind of the modal it opens */
+const pickKind = ref<AttachKind>('files');
+/** files picked and waiting in the "Attach files" modal */
+const picked = ref<{
+	kind: AttachKind;
+	files: File[];
+} | null>(null);
+
+/** holds the field: disabled, or a text send in flight */
+const isLocked = computed(() => props.disabled || isSending.value);
 const canSend = computed(() => draft.value.trim().length > 0);
 
 const hasAction = (action: ChatComposerAction) =>
@@ -123,6 +138,11 @@ function focus() {
 	textarea()?.focus();
 }
 
+function isFocused(): boolean {
+	const el = textarea();
+	return Boolean(el) && document.activeElement === el;
+}
+
 function insertText(text: string) {
 	const el = textarea();
 	if (!el || el.disabled) {
@@ -134,8 +154,24 @@ function insertText(text: string) {
 	insertTextAtCursor(el, text);
 }
 
+/**
+ * Empties the draft and leaves the focus where it is.
+ * Not undoable: Ctrl+Z does not bring the text back.
+ */
+function clear() {
+	draft.value = '';
+}
+
 async function send() {
-	if (!props.onSend || isLocked.value || !canSend.value) return;
+	if (
+		!props.onSend ||
+		isLocked.value ||
+		isAttachingInProgress.value ||
+		// the modal took the draft as its caption; Tab can still reach the field
+		picked.value ||
+		!canSend.value
+	)
+		return;
 
 	isSending.value = true;
 	try {
@@ -150,31 +186,75 @@ async function send() {
 	}
 }
 
-async function handleFilesPicked(event: Event) {
+function pickFiles(kind: AttachKind) {
+	const input = fileInput.value;
+	if (!input) return;
+	pickKind.value = kind;
+	// set by hand and clicked in the same tick: Safari opens a picker only
+	// while the menu click is still being handled, not after an await
+	if (kind === 'media') input.accept = 'image/*,video/*';
+	else input.removeAttribute('accept');
+	input.click();
+}
+
+function handleFilesPicked(event: Event) {
 	const input = event.target as HTMLInputElement;
 	const files = Array.from(input.files ?? []);
 	// reset so picking the same file again still fires change
 	input.value = '';
 
-	if (!files.length || !props.onAttach || isLocked.value) return;
+	// a cancelled picker picks nothing and opens nothing
+	if (
+		!files.length ||
+		!props.onAttach ||
+		isLocked.value ||
+		isAttachingInProgress.value
+	)
+		return;
 
-	isAttaching.value = true;
+	picked.value = {
+		kind: pickKind.value,
+		files,
+	};
+}
+
+/** back to the field, to type on while the files go out (or after a cancel) */
+function closeModal() {
+	picked.value = null;
+	nextTick(focus);
+}
+
+async function attach(payload: { files: File[]; caption: string }) {
+	// one send per modal, however many clicks or Enters reach it; the modal
+	// never opens without onAttach, the check narrows its type
+	if (!picked.value || !props.onAttach) return;
+	closeModal();
+	// the caption took the draft along with it
+	draft.value = '';
+
+	isAttachingInProgress.value = true;
 	try {
-		await props.onAttach(files);
+		await props.onAttach(payload);
 	} finally {
-		isAttaching.value = false;
+		// on reject the failed message stays in the history with Retry, and
+		// the error propagates to the app
+		isAttachingInProgress.value = false;
 	}
 }
 
 const slotProps = computed<ChatComposerSlotProps>(() => ({
 	insertText,
 	focus,
+	clear,
 	disabled: isLocked.value,
+	attaching: isAttachingInProgress.value,
 }));
 
 defineExpose({
 	focus,
+	isFocused,
 	insertText,
+	clear,
 });
 </script>
 
@@ -193,8 +273,9 @@ defineExpose({
   min-height: 0;
 }
 
+/* grows to four lines, then scrolls */
 .chat-composer__field :deep(textarea) {
-  max-height: 30vh;
+  max-height: calc(4lh + 2 * var(--p-textarea-padding-y) + 2px);
   min-height: auto;
   overflow: auto !important;
 }

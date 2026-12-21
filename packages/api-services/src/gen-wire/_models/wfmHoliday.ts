@@ -6,6 +6,7 @@
  */
 
 export interface WfmHoliday {
+	/** A date as in DateRange: 00:00 UTC of the day, epoch milliseconds. */
 	date?: string;
 	name?: string;
 }

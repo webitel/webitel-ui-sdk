@@ -147,8 +147,4 @@ function selectOption(option) {
 .wt-selection-popup__item-wrapper :deep(.wt-icon) {
   margin-right: var(--spacing-xs);
 }
-
-.wt-selection-popup__item-wrapper :deep(.wt-tooltip) {
-  margin-left: auto;
-}
 </style>

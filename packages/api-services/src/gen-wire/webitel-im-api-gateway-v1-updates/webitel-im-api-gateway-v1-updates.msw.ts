@@ -16,6 +16,7 @@ import {
 	WebitelImApiGatewayV1ThreadKind,
 	WebitelImApiGatewayV1ThreadMemberChangeAction,
 	WebitelImApiGatewayV1ThreadRole,
+	WebitelImApiGatewayV1VariableScope,
 } from '../_models';
 
 export const getUpdatesGetUpdatesResponseMock = (
@@ -68,6 +69,10 @@ export const getUpdatesGetUpdatesResponseMock = (
 						undefined,
 					]),
 				},
+				undefined,
+			]),
+			contact_candidates_changed: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
 				undefined,
 			]),
 			deleted_message_ids: faker.helpers.arrayElement([
@@ -378,6 +383,15 @@ export const getUpdatesGetUpdatesResponseMock = (
 						}),
 						undefined,
 					]),
+					replaced_by: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
 				})),
 				undefined,
 			]),
@@ -506,7 +520,16 @@ export const getUpdatesGetUpdatesResponseMock = (
 						}),
 						undefined,
 					]),
-					last_msg: faker.helpers.arrayElement([
+					joined_at: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					last_content_msg: faker.helpers.arrayElement([
 						{
 							body: faker.helpers.arrayElement([
 								faker.string.alpha({
@@ -547,6 +570,15 @@ export const getUpdatesGetUpdatesResponseMock = (
 										undefined,
 									]),
 								},
+								undefined,
+							]),
+							conversation_id: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
 								undefined,
 							]),
 							created_at: faker.helpers.arrayElement([
@@ -1740,6 +1772,2302 @@ export const getUpdatesGetUpdatesResponseMock = (
 							]),
 							metadata: faker.helpers.arrayElement([
 								{},
+								undefined,
+							]),
+							origin_thread_id: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							reacted_metadata: faker.helpers.arrayElement([
+								{
+									button_code: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									callback_data: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									in_reply_to: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									reacted_at: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									reacted_by: faker.helpers.arrayElement([
+										{
+											contact: faker.helpers.arrayElement([
+												{
+													app_id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													created_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													is_bot: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													iss: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													metadata: faker.helpers.arrayElement([
+														{
+															[faker.string.alphanumeric(5)]:
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+														},
+														undefined,
+													]),
+													name: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													phone: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													sub: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													type: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													updated_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													username: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													vias: faker.helpers.arrayElement([
+														Array.from(
+															{
+																length: faker.number.int({
+																	min: 1,
+																	max: 10,
+																}),
+															},
+															(_, i) => i + 1,
+														).map(() => ({
+															contact_id: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															created_at: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															disable: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+															disable_reason: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															metadata: faker.helpers.arrayElement([
+																{},
+																undefined,
+															]),
+															updated_at: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															via: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+														})),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
+											id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											permissions: faker.helpers.arrayElement([
+												{
+													can_add_members: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													can_change_members_permissions:
+														faker.helpers.arrayElement([
+															faker.datatype.boolean(),
+															undefined,
+														]),
+													can_change_thread_info: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													can_delete_messages: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													can_remove_members: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													can_send_messages: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													created_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													member_id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													updated_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
+											role: faker.helpers.arrayElement([
+												faker.helpers.arrayElement(
+													Object.values(WebitelImApiGatewayV1ThreadRole),
+												),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+								},
+								undefined,
+							]),
+							reactions: faker.helpers.arrayElement([
+								Array.from(
+									{
+										length: faker.number.int({
+											min: 1,
+											max: 10,
+										}),
+									},
+									(_, i) => i + 1,
+								).map(() => ({
+									count: faker.helpers.arrayElement([
+										faker.number.int(),
+										undefined,
+									]),
+									emoji: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									last_reacted_at: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									reacted_by_me: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reactor_ids: faker.helpers.arrayElement([
+										Array.from(
+											{
+												length: faker.number.int({
+													min: 1,
+													max: 10,
+												}),
+											},
+											(_, i) => i + 1,
+										).map(() =>
+											faker.string.alpha({
+												length: {
+													min: 10,
+													max: 20,
+												},
+											}),
+										),
+										undefined,
+									]),
+								})),
+								undefined,
+							]),
+							reply_to: faker.helpers.arrayElement([
+								{
+									attachment_address: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									attachment_kind: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									attachment_mime: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									attachment_name: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									body: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									created_at: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									is_deleted: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									message_id: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									sender: faker.helpers.arrayElement([
+										{
+											contact: faker.helpers.arrayElement([
+												{
+													app_id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													created_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													is_bot: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													iss: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													metadata: faker.helpers.arrayElement([
+														{
+															[faker.string.alphanumeric(5)]:
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+														},
+														undefined,
+													]),
+													name: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													phone: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													sub: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													type: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													updated_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													username: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													vias: faker.helpers.arrayElement([
+														Array.from(
+															{
+																length: faker.number.int({
+																	min: 1,
+																	max: 10,
+																}),
+															},
+															(_, i) => i + 1,
+														).map(() => ({
+															contact_id: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															created_at: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															disable: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+															disable_reason: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															metadata: faker.helpers.arrayElement([
+																{},
+																undefined,
+															]),
+															updated_at: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															via: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+														})),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
+											id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											permissions: faker.helpers.arrayElement([
+												{
+													can_add_members: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													can_change_members_permissions:
+														faker.helpers.arrayElement([
+															faker.datatype.boolean(),
+															undefined,
+														]),
+													can_change_thread_info: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													can_delete_messages: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													can_remove_members: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													can_send_messages: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													created_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													member_id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													updated_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
+											role: faker.helpers.arrayElement([
+												faker.helpers.arrayElement(
+													Object.values(WebitelImApiGatewayV1ThreadRole),
+												),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+									sender_id: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									type: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
+							revision_count: faker.helpers.arrayElement([
+								faker.number.int(),
+								undefined,
+							]),
+							sender: faker.helpers.arrayElement([
+								{
+									contact: faker.helpers.arrayElement([
+										{
+											app_id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											created_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											is_bot: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											iss: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											metadata: faker.helpers.arrayElement([
+												{
+													[faker.string.alphanumeric(5)]: faker.string.alpha({
+														length: {
+															min: 10,
+															max: 20,
+														},
+													}),
+												},
+												undefined,
+											]),
+											name: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											phone: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											sub: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											type: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											updated_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											username: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											vias: faker.helpers.arrayElement([
+												Array.from(
+													{
+														length: faker.number.int({
+															min: 1,
+															max: 10,
+														}),
+													},
+													(_, i) => i + 1,
+												).map(() => ({
+													contact_id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													created_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													disable: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													disable_reason: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													metadata: faker.helpers.arrayElement([
+														{},
+														undefined,
+													]),
+													updated_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													via: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+												})),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+									id: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									permissions: faker.helpers.arrayElement([
+										{
+											can_add_members: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_change_members_permissions:
+												faker.helpers.arrayElement([
+													faker.datatype.boolean(),
+													undefined,
+												]),
+											can_change_thread_info: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_delete_messages: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_remove_members: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_send_messages: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											created_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											member_id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											updated_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+									role: faker.helpers.arrayElement([
+										faker.helpers.arrayElement(
+											Object.values(WebitelImApiGatewayV1ThreadRole),
+										),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
+							seq: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							system: faker.helpers.arrayElement([
+								{
+									message_id: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									metadata: faker.helpers.arrayElement([
+										{},
+										undefined,
+									]),
+									type: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
+							thread_id: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							type: faker.helpers.arrayElement([
+								faker.number.int(),
+								undefined,
+							]),
+						},
+						undefined,
+					]),
+					last_msg: faker.helpers.arrayElement([
+						{
+							body: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							contact: faker.helpers.arrayElement([
+								{
+									email: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									name: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									phone: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
+							conversation_id: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							created_at: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							deleted: faker.helpers.arrayElement([
+								faker.datatype.boolean(),
+								undefined,
+							]),
+							deleted_at: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							deleted_by: faker.helpers.arrayElement([
+								{
+									contact: faker.helpers.arrayElement([
+										{
+											app_id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											created_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											is_bot: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											iss: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											metadata: faker.helpers.arrayElement([
+												{
+													[faker.string.alphanumeric(5)]: faker.string.alpha({
+														length: {
+															min: 10,
+															max: 20,
+														},
+													}),
+												},
+												undefined,
+											]),
+											name: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											phone: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											sub: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											type: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											updated_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											username: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											vias: faker.helpers.arrayElement([
+												Array.from(
+													{
+														length: faker.number.int({
+															min: 1,
+															max: 10,
+														}),
+													},
+													(_, i) => i + 1,
+												).map(() => ({
+													contact_id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													created_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													disable: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													disable_reason: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													metadata: faker.helpers.arrayElement([
+														{},
+														undefined,
+													]),
+													updated_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													via: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+												})),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+									id: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									permissions: faker.helpers.arrayElement([
+										{
+											can_add_members: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_change_members_permissions:
+												faker.helpers.arrayElement([
+													faker.datatype.boolean(),
+													undefined,
+												]),
+											can_change_thread_info: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_delete_messages: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_remove_members: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_send_messages: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											created_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											member_id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											updated_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+									role: faker.helpers.arrayElement([
+										faker.helpers.arrayElement(
+											Object.values(WebitelImApiGatewayV1ThreadRole),
+										),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
+							documents: faker.helpers.arrayElement([
+								Array.from(
+									{
+										length: faker.number.int({
+											min: 1,
+											max: 10,
+										}),
+									},
+									(_, i) => i + 1,
+								).map(() => ({
+									created_at: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									file_id: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									id: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									message_id: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									mime: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									name: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									size: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									url: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+								})),
+								undefined,
+							]),
+							edited_at: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							failures: faker.helpers.arrayElement([
+								Array.from(
+									{
+										length: faker.number.int({
+											min: 1,
+											max: 10,
+										}),
+									},
+									(_, i) => i + 1,
+								).map(() => ({
+									error: faker.helpers.arrayElement([
+										{
+											code: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											message: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+									member: faker.helpers.arrayElement([
+										{
+											contact: faker.helpers.arrayElement([
+												{
+													app_id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													created_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													is_bot: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													iss: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													metadata: faker.helpers.arrayElement([
+														{
+															[faker.string.alphanumeric(5)]:
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+														},
+														undefined,
+													]),
+													name: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													phone: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													sub: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													type: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													updated_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													username: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													vias: faker.helpers.arrayElement([
+														Array.from(
+															{
+																length: faker.number.int({
+																	min: 1,
+																	max: 10,
+																}),
+															},
+															(_, i) => i + 1,
+														).map(() => ({
+															contact_id: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															created_at: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															disable: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+															disable_reason: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															metadata: faker.helpers.arrayElement([
+																{},
+																undefined,
+															]),
+															updated_at: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															via: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+														})),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
+											id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											permissions: faker.helpers.arrayElement([
+												{
+													can_add_members: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													can_change_members_permissions:
+														faker.helpers.arrayElement([
+															faker.datatype.boolean(),
+															undefined,
+														]),
+													can_change_thread_info: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													can_delete_messages: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													can_remove_members: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													can_send_messages: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													created_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													member_id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													updated_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
+											role: faker.helpers.arrayElement([
+												faker.helpers.arrayElement(
+													Object.values(WebitelImApiGatewayV1ThreadRole),
+												),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+								})),
+								undefined,
+							]),
+							forward_origin: faker.helpers.arrayElement([
+								{
+									kind: faker.helpers.arrayElement([
+										faker.helpers.arrayElement(
+											Object.values(WebitelImApiGatewayV1ForwardOriginKind),
+										),
+										undefined,
+									]),
+									original_sent_at: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									sender_id: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									sender_name: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									source_message_id: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
+							id: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							images: faker.helpers.arrayElement([
+								Array.from(
+									{
+										length: faker.number.int({
+											min: 1,
+											max: 10,
+										}),
+									},
+									(_, i) => i + 1,
+								).map(() => ({
+									created_at: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									file_id: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									height: faker.helpers.arrayElement([
+										faker.number.int(),
+										undefined,
+									]),
+									id: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									message_id: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									mime: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									url: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									width: faker.helpers.arrayElement([
+										faker.number.int(),
+										undefined,
+									]),
+								})),
+								undefined,
+							]),
+							interactive: faker.helpers.arrayElement([
+								{
+									documents: faker.helpers.arrayElement([
+										{
+											documents: faker.helpers.arrayElement([
+												Array.from(
+													{
+														length: faker.number.int({
+															min: 1,
+															max: 10,
+														}),
+													},
+													(_, i) => i + 1,
+												).map(() => ({
+													file_name: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													mime_type: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													size_bytes: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													url: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+												})),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+									images: faker.helpers.arrayElement([
+										{
+											images: faker.helpers.arrayElement([
+												Array.from(
+													{
+														length: faker.number.int({
+															min: 1,
+															max: 10,
+														}),
+													},
+													(_, i) => i + 1,
+												).map(() => ({
+													id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													link: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													mime_type: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													name: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+												})),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+									input_field_state: faker.helpers.arrayElement([
+										faker.helpers.arrayElement(
+											Object.values(WebitelImApiGatewayV1InputFieldState),
+										),
+										undefined,
+									]),
+									list_reply: faker.helpers.arrayElement([
+										{
+											main_button_title: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											sections: faker.helpers.arrayElement([
+												Array.from(
+													{
+														length: faker.number.int({
+															min: 1,
+															max: 10,
+														}),
+													},
+													(_, i) => i + 1,
+												).map(() => ({
+													buttons: faker.helpers.arrayElement([
+														Array.from(
+															{
+																length: faker.number.int({
+																	min: 1,
+																	max: 10,
+																}),
+															},
+															(_, i) => i + 1,
+														).map(() => ({
+															callback: faker.helpers.arrayElement([
+																{
+																	data: faker.helpers.arrayElement([
+																		faker.string.alpha({
+																			length: {
+																				min: 10,
+																				max: 20,
+																			},
+																		}),
+																		undefined,
+																	]),
+																},
+																undefined,
+															]),
+															id: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															label: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															metadata: faker.helpers.arrayElement([
+																{},
+																undefined,
+															]),
+															request: faker.helpers.arrayElement([
+																{
+																	action: faker.helpers.arrayElement([
+																		faker.string.alpha({
+																			length: {
+																				min: 10,
+																				max: 20,
+																			},
+																		}),
+																		undefined,
+																	]),
+																},
+																undefined,
+															]),
+															url: faker.helpers.arrayElement([
+																{
+																	url: faker.helpers.arrayElement([
+																		faker.string.alpha({
+																			length: {
+																				min: 10,
+																				max: 20,
+																			},
+																		}),
+																		undefined,
+																	]),
+																},
+																undefined,
+															]),
+														})),
+														undefined,
+													]),
+													section: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+												})),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+									markup: faker.helpers.arrayElement([
+										{
+											rows: faker.helpers.arrayElement([
+												Array.from(
+													{
+														length: faker.number.int({
+															min: 1,
+															max: 10,
+														}),
+													},
+													(_, i) => i + 1,
+												).map(() => ({
+													buttons: faker.helpers.arrayElement([
+														Array.from(
+															{
+																length: faker.number.int({
+																	min: 1,
+																	max: 10,
+																}),
+															},
+															(_, i) => i + 1,
+														).map(() => ({
+															callback: faker.helpers.arrayElement([
+																{
+																	data: faker.helpers.arrayElement([
+																		faker.string.alpha({
+																			length: {
+																				min: 10,
+																				max: 20,
+																			},
+																		}),
+																		undefined,
+																	]),
+																},
+																undefined,
+															]),
+															id: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															label: faker.helpers.arrayElement([
+																faker.string.alpha({
+																	length: {
+																		min: 10,
+																		max: 20,
+																	},
+																}),
+																undefined,
+															]),
+															metadata: faker.helpers.arrayElement([
+																{},
+																undefined,
+															]),
+															request: faker.helpers.arrayElement([
+																{
+																	action: faker.helpers.arrayElement([
+																		faker.string.alpha({
+																			length: {
+																				min: 10,
+																				max: 20,
+																			},
+																		}),
+																		undefined,
+																	]),
+																},
+																undefined,
+															]),
+															url: faker.helpers.arrayElement([
+																{
+																	url: faker.helpers.arrayElement([
+																		faker.string.alpha({
+																			length: {
+																				min: 10,
+																				max: 20,
+																			},
+																		}),
+																		undefined,
+																	]),
+																},
+																undefined,
+															]),
+														})),
+														undefined,
+													]),
+												})),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+									placement: faker.helpers.arrayElement([
+										faker.helpers.arrayElement(
+											Object.values(WebitelImApiGatewayV1MenuPlacement),
+										),
+										undefined,
+									]),
+									single_use: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
+							location: faker.helpers.arrayElement([
+								{
+									address: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									latitude: faker.helpers.arrayElement([
+										faker.number.float({
+											fractionDigits: 2,
+										}),
+										undefined,
+									]),
+									longitude: faker.helpers.arrayElement([
+										faker.number.float({
+											fractionDigits: 2,
+										}),
+										undefined,
+									]),
+									name: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
+							metadata: faker.helpers.arrayElement([
+								{},
+								undefined,
+							]),
+							origin_thread_id: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
 								undefined,
 							]),
 							reacted_metadata: faker.helpers.arrayElement([
@@ -3423,6 +5751,15 @@ export const getUpdatesGetUpdatesResponseMock = (
 						}),
 						undefined,
 					]),
+					thread_id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
 					type: faker.helpers.arrayElement([
 						faker.helpers.arrayElement(
 							Object.values(WebitelImApiGatewayV1ThreadKind),
@@ -3453,6 +5790,15 @@ export const getUpdatesGetUpdatesResponseMock = (
 					]),
 					variables: faker.helpers.arrayElement([
 						{
+							conversation_id: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
 							thread_id: faker.helpers.arrayElement([
 								faker.string.alpha({
 									length: {
@@ -3465,6 +5811,12 @@ export const getUpdatesGetUpdatesResponseMock = (
 							variables: faker.helpers.arrayElement([
 								{
 									[faker.string.alphanumeric(5)]: {
+										scope: faker.helpers.arrayElement([
+											faker.helpers.arrayElement(
+												Object.values(WebitelImApiGatewayV1VariableScope),
+											),
+											undefined,
+										]),
 										set_at: faker.helpers.arrayElement([
 											faker.string.alpha({
 												length: {
@@ -4258,6 +6610,15 @@ export const getUpdatesGetUpdatesResponseMock = (
 								undefined,
 							]),
 						},
+						undefined,
+					]),
+					conversation_id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
 						undefined,
 					]),
 					created_at: faker.helpers.arrayElement([
@@ -5175,6 +7536,309 @@ export const getUpdatesGetUpdatesResponseMock = (
 					]),
 					metadata: faker.helpers.arrayElement([
 						{},
+						undefined,
+					]),
+					reacted_metadata: faker.helpers.arrayElement([
+						{
+							button_code: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							callback_data: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							in_reply_to: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							reacted_at: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							reacted_by: faker.helpers.arrayElement([
+								{
+									contact: faker.helpers.arrayElement([
+										{
+											app_id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											created_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											is_bot: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											iss: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											metadata: faker.helpers.arrayElement([
+												{
+													[faker.string.alphanumeric(5)]: faker.string.alpha({
+														length: {
+															min: 10,
+															max: 20,
+														},
+													}),
+												},
+												undefined,
+											]),
+											name: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											phone: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											sub: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											type: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											updated_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											username: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											vias: faker.helpers.arrayElement([
+												Array.from(
+													{
+														length: faker.number.int({
+															min: 1,
+															max: 10,
+														}),
+													},
+													(_, i) => i + 1,
+												).map(() => ({
+													contact_id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													created_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													disable: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													disable_reason: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													metadata: faker.helpers.arrayElement([
+														{},
+														undefined,
+													]),
+													updated_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													via: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+												})),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+									id: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									permissions: faker.helpers.arrayElement([
+										{
+											can_add_members: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_change_members_permissions:
+												faker.helpers.arrayElement([
+													faker.datatype.boolean(),
+													undefined,
+												]),
+											can_change_thread_info: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_delete_messages: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_remove_members: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_send_messages: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											created_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											member_id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											updated_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+									role: faker.helpers.arrayElement([
+										faker.helpers.arrayElement(
+											Object.values(WebitelImApiGatewayV1ThreadRole),
+										),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
+						},
 						undefined,
 					]),
 					reactions: faker.helpers.arrayElement([
@@ -6244,6 +8908,15 @@ export const getUpdatesGetUpdatesResponseMock = (
 						},
 						undefined,
 					]),
+					conversation_id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
 					created_at: faker.helpers.arrayElement([
 						faker.string.alpha({
 							length: {
@@ -7161,6 +9834,309 @@ export const getUpdatesGetUpdatesResponseMock = (
 						{},
 						undefined,
 					]),
+					reacted_metadata: faker.helpers.arrayElement([
+						{
+							button_code: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							callback_data: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							in_reply_to: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							reacted_at: faker.helpers.arrayElement([
+								faker.string.alpha({
+									length: {
+										min: 10,
+										max: 20,
+									},
+								}),
+								undefined,
+							]),
+							reacted_by: faker.helpers.arrayElement([
+								{
+									contact: faker.helpers.arrayElement([
+										{
+											app_id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											created_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											is_bot: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											iss: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											metadata: faker.helpers.arrayElement([
+												{
+													[faker.string.alphanumeric(5)]: faker.string.alpha({
+														length: {
+															min: 10,
+															max: 20,
+														},
+													}),
+												},
+												undefined,
+											]),
+											name: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											phone: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											sub: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											type: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											updated_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											username: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											vias: faker.helpers.arrayElement([
+												Array.from(
+													{
+														length: faker.number.int({
+															min: 1,
+															max: 10,
+														}),
+													},
+													(_, i) => i + 1,
+												).map(() => ({
+													contact_id: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													created_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													disable: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													disable_reason: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													metadata: faker.helpers.arrayElement([
+														{},
+														undefined,
+													]),
+													updated_at: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+													via: faker.helpers.arrayElement([
+														faker.string.alpha({
+															length: {
+																min: 10,
+																max: 20,
+															},
+														}),
+														undefined,
+													]),
+												})),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+									id: faker.helpers.arrayElement([
+										faker.string.alpha({
+											length: {
+												min: 10,
+												max: 20,
+											},
+										}),
+										undefined,
+									]),
+									permissions: faker.helpers.arrayElement([
+										{
+											can_add_members: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_change_members_permissions:
+												faker.helpers.arrayElement([
+													faker.datatype.boolean(),
+													undefined,
+												]),
+											can_change_thread_info: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_delete_messages: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_remove_members: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											can_send_messages: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											created_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											member_id: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+											updated_at: faker.helpers.arrayElement([
+												faker.string.alpha({
+													length: {
+														min: 10,
+														max: 20,
+													},
+												}),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
+									role: faker.helpers.arrayElement([
+										faker.helpers.arrayElement(
+											Object.values(WebitelImApiGatewayV1ThreadRole),
+										),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
+						},
+						undefined,
+					]),
 					reactions: faker.helpers.arrayElement([
 						Array.from(
 							{
@@ -7901,7 +10877,7 @@ export const getUpdatesGetUpdatesMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/updates',
+		'*/im/v1/updates',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined

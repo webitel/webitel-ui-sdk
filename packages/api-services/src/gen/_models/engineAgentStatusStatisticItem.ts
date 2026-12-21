@@ -29,4 +29,5 @@ export interface EngineAgentStatusStatisticItem {
 	supervisor?: EngineLookup[];
 	team?: EngineLookup;
 	user?: EngineLookup;
+	userDeactivated?: boolean;
 }

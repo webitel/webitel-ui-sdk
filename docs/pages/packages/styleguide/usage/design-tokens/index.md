@@ -29,9 +29,13 @@ token-generation/
 │   │   ├── Light.tokens.json
 │   │   ├── Dark.tokens.json
 │   │   └── dist/              ← згенеровані CSS-файли саме для цього аплікейшену
-│   └── crm/
+│   ├── crm/
+│   │   ├── Light.tokens.json
+│   │   ├── Dark.tokens.json
+│   │   └── dist/
+│   └── web-widget/
 │       ├── Light.tokens.json
-│       ├── Dark.tokens.json
+│       ├── Dark.tokens.json  ← поки копія Light: у віджета один режим (Webitel)
 │       └── dist/
 └── lib/
     ├── Light.tokens.json
@@ -79,7 +83,7 @@ import '@webitel/styleguide/agent-workspace-app';
 ## Для яких аплікейшенів працює генерація
 
 На поточному етапі генерація токенів налаштована й реально використовується для
-**`agent-workspace-app`** та **`crm`**. Тека `lib/` (спільні токени для всіх аплікейшенів) поки що
+**`agent-workspace-app`**, **`crm`** та **`web-widget`** (веб-віджет чату, `@webitel/styleguide/web-widget`). Тека `lib/` (спільні токени для всіх аплікейшенів) поки що
 порожня – скрипт коректно пропускає джерела без файлів токенів, не завершуючи роботу
 помилкою.
 
@@ -87,6 +91,15 @@ import '@webitel/styleguide/agent-workspace-app';
 Figma, генерація запрацює для кожного з них так само, як зараз для
 `agent-workspace-app` і `crm` – достатньо буде додати відповідну теку `apps/<app-name>` з
 файлами `Light.tokens.json` / `Dark.tokens.json`.
+
+## Підтримувані типи токенів
+
+| `$type` | Значення | CSS |
+|---|---|---|
+| `color` | об'єкт Figma (`{ hex, alpha }`) або рядок `#RRGGBB` / `#RRGGBBAA` | hex |
+| `number` | число (так експортує розміри Figma) | `px` |
+| `dimension` | рядок з одиницею (`"16px"`, `"1.5rem"`) або число — стандартний тип W3C design tokens | як є (число — у `px`) |
+| `string` | рядок | як є |
 
 ## Як формується назва CSS-змінної
 

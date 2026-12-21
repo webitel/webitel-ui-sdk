@@ -7,8 +7,12 @@ const SUPPORTED_TYPES = [
 	'color',
 	'number',
 	'string',
+	'dimension',
 ];
-const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+// #RRGGBB, or #RRGGBBAA for colors with transparency
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/;
+// A number with a CSS length unit, e.g. "16px", "1.5rem", "50%"
+const DIMENSION_RE = /^-?\d+(\.\d+)?(px|rem|em|%)$/;
 
 /** Validate the raw token tree structure of a single theme file: every node is either
  * a group (plain object of children) or a well-formed leaf ({$type, $value, ...}), and
@@ -125,6 +129,8 @@ function validateLeaf(
 		validateColorValue(value, label, collector);
 	} else if (type === 'number') {
 		validateNumberValue(value, label, collector);
+	} else if (type === 'dimension') {
+		validateDimensionValue(value, label, collector);
 	} else if (type === 'string') {
 		if (typeof value !== 'string') {
 			collector.add(`Некоректне значення типу string за шляхом "${label}"`, [
@@ -179,6 +185,18 @@ function validateColorValue(
 			]);
 		}
 	}
+}
+
+function validateDimensionValue(
+	value: unknown,
+	label: string,
+	collector: ValidationErrorCollector,
+): void {
+	if (typeof value === 'number' && Number.isFinite(value)) return;
+	if (typeof value === 'string' && DIMENSION_RE.test(value)) return;
+	collector.add(`Некоректне значення типу dimension за шляхом "${label}"`, [
+		`Очікувалося число або рядок з одиницею (напр. "16px"), отримано: ${JSON.stringify(value)}`,
+	]);
 }
 
 function validateNumberValue(

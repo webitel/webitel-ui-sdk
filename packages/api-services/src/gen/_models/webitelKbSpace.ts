@@ -23,6 +23,8 @@ export interface WebitelKbSpace {
 	domainId?: string;
 	/** Active embedding model id (type=embedding). */
 	embeddingModelId?: string;
+	/** Number of articles whose indexing failed, only when requested in fields. */
+	failedIndexCount?: string;
 	/** Article used as the space home page; 0 if unset. */
 	homeArticleId?: string;
 	/** Unique identifier of the space. */
@@ -40,7 +42,7 @@ export interface WebitelKbSpace {
 	/** Target embedding model id for a pending model migration. */
 	targetEmbeddingModelId?: string;
 	/**
-	 * Teams the space is bound to as default operator visibility;
+	 * Teams the space is bound to as default agent visibility;
 	 * empty when no binding is configured.
 	 */
 	teams?: GeneralLookup[];

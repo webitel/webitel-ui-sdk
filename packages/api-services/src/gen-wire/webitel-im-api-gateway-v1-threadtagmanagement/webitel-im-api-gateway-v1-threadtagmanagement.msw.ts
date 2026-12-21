@@ -149,7 +149,7 @@ export const getThreadTagManagementSearchMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
-		'*/v1/tags',
+		'*/im/v1/tags',
 		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -177,7 +177,7 @@ export const getThreadTagManagementRemoveTagMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.delete(
-		'*/v1/tags/:id',
+		'*/im/v1/tags/:id',
 		async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -205,7 +205,7 @@ export const getThreadTagManagementUnsnoozeMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.delete(
-		'*/v1/threads/:threadId/snooze',
+		'*/im/v1/threads/:threadId/snooze',
 		async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -233,7 +233,7 @@ export const getThreadTagManagementSnoozeMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/threads/:threadId/snooze',
+		'*/im/v1/threads/:threadId/snooze',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -261,7 +261,7 @@ export const getThreadTagManagementAddTagMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/threads/:threadId/tags',
+		'*/im/v1/threads/:threadId/tags',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -289,7 +289,7 @@ export const getThreadTagManagementRemoveTagByNameMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.delete(
-		'*/v1/threads/:threadId/tags/:tag',
+		'*/im/v1/threads/:threadId/tags/:tag',
 		async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined

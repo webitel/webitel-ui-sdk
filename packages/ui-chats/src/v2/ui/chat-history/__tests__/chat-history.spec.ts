@@ -1,5 +1,6 @@
 import { flushPromises } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { WtIcon } from '@webitel/ui-sdk/components';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
 	bot,
@@ -120,25 +121,129 @@ describe('ChatHistory', () => {
 			messages: [
 				message({
 					sender: client,
+					seq: 2,
 				}),
 				message({
 					sender: operator,
+					seq: 3,
 				}),
 			],
+			readStates: {
+				[client.id]: {
+					deliveredUpToSeq: 3,
+				},
+			},
 		});
 		const rows = wrapper.findAll('.chat-message');
 		expect(rows[0].find('.message-status').exists()).toBe(false);
 		expect(rows[1].find('.message-status').exists()).toBe(true);
 	});
 
-	describe('avatar tooltips', () => {
-		const hover = async (
-			activator: ReturnType<ReturnType<typeof setup>['find']>,
-		) => {
-			await activator.trigger('mouseenter');
-			await flushPromises();
-		};
+	// AC_30.08.04: sending = clock, sent = nothing, delivered = one tick, read = two
+	it.each([
+		[
+			'sending',
+			{
+				status: 'sending' as const,
+			},
+			{},
+			'history',
+		],
+		[
+			'sent',
+			{},
+			{},
+			null,
+		],
+		[
+			'delivered',
+			{},
+			{
+				deliveredUpToSeq: 3,
+			},
+			'chat-message-status-sent',
+		],
+		[
+			'read',
+			{},
+			{
+				readUpToSeq: 3,
+			},
+			'chat-message-status-read',
+		],
+	])('shows the %s status as its icon', (_status, overrides, clientReadState, icon) => {
+		const wrapper = setup({
+			messages: [
+				message({
+					sender: operator,
+					seq: 3,
+					...overrides,
+				}),
+			],
+			readStates: {
+				[client.id]: clientReadState,
+			},
+		});
+		const status = wrapper
+			.findAllComponents(WtIcon)
+			.find((wtIcon) => wtIcon.classes('message-status'));
+		expect(status?.props('icon') ?? null).toBe(icon);
+		// the time shows with every status but failed
+		expect(wrapper.find('.chat-message__meta').text()).toMatch(/\d{1,2}:\d{2}/);
+	});
 
+	it('reads the ticks from the read states it is given', () => {
+		const wrapper = setup({
+			messages: [
+				message({
+					sender: operator,
+					seq: 3,
+				}),
+			],
+			readStates: {
+				[client.id]: {
+					readUpToSeq: 3,
+				},
+			},
+		});
+		expect(wrapper.find('.message-status--read').exists()).toBe(true);
+	});
+
+	it('labels an edited message, but not a deleted one', () => {
+		const wrapper = setup({
+			messages: [
+				message({
+					editedAt: Date.UTC(2026, 8, 15, 12),
+				}),
+				message({
+					editedAt: Date.UTC(2026, 8, 15, 12),
+					deleted: true,
+				}),
+				message(),
+			],
+		});
+		const rows = wrapper.findAll('.chat-message');
+		expect(rows[0].find('.chat-message__edited').text()).toBe('edited');
+		expect(rows[1].find('.chat-message__edited').exists()).toBe(false);
+		expect(rows[2].find('.chat-message__edited').exists()).toBe(false);
+	});
+
+	// [Claude] v-tooltip renders its bubble into document.body, in a setTimeout
+	const hover = async (
+		activator: ReturnType<ReturnType<typeof setup>['find']>,
+	) => {
+		await activator.trigger('mouseenter');
+		await new Promise((resolve) => setTimeout(resolve));
+	};
+
+	const tooltipText = () =>
+		document.body.querySelector('.p-tooltip-text')?.textContent ?? null;
+
+	afterEach(() => {
+		document.body.innerHTML = '';
+	});
+
+	describe('avatar tooltips', () => {
 		it('names the author of a message on hover', async () => {
 			const wrapper = setup({
 				messages: [
@@ -147,14 +252,10 @@ describe('ChatHistory', () => {
 					}),
 				],
 			});
-			const activator = wrapper.find('.chat-message .wt-tooltip__activator');
+			expect(tooltipText()).toBeNull();
+			await hover(wrapper.find('.chat-message__avatar'));
 
-			expect(wrapper.find('.wt-tooltip__floating').exists()).toBe(false);
-			await hover(activator);
-
-			expect(wrapper.find('.wt-tooltip__floating').text()).toBe(
-				'Emily Johnson',
-			);
+			expect(tooltipText()).toBe('Emily Johnson');
 		});
 
 		it('names the actor of a system notice on hover', async () => {
@@ -168,11 +269,35 @@ describe('ChatHistory', () => {
 					}),
 				],
 			});
-			await hover(wrapper.find('.chat-system-notice .wt-tooltip__activator'));
+			await hover(wrapper.find('.chat-system-notice__avatar'));
 
-			expect(wrapper.find('.wt-tooltip__floating').text()).toBe(
-				'Alina Timoshenko',
-			);
+			expect(tooltipText()).toBe('Alina Timoshenko');
+		});
+
+		// the SDK gives a message the server does not have yet no sender
+		it.each([
+			'sending',
+			'failed',
+		] as const)('names the operator on their own %s message that has no sender yet', async (status) => {
+			const wrapper = setup({
+				messages: [
+					message({
+						sender: undefined,
+						sendId: 'send-1',
+						status,
+					}),
+				],
+			});
+			expect(
+				wrapper
+					.findComponent({
+						name: 'WtAvatar',
+					})
+					.props('username'),
+			).toBe('Alina Timoshenko');
+			await hover(wrapper.find('.chat-message__avatar'));
+
+			expect(tooltipText()).toBe('Alina Timoshenko');
 		});
 
 		// an empty tooltip bubble is worse than none
@@ -190,9 +315,9 @@ describe('ChatHistory', () => {
 					}),
 				],
 			});
-			await hover(wrapper.find('.chat-message .wt-tooltip__activator'));
+			await hover(wrapper.find('.chat-message__avatar'));
 
-			expect(wrapper.find('.wt-tooltip__floating').exists()).toBe(false);
+			expect(tooltipText()).toBeNull();
 		});
 	});
 
@@ -224,10 +349,303 @@ describe('ChatHistory', () => {
 			messages: [
 				message({
 					sender: rejoined,
+					seq: 3,
+				}),
+			],
+			readStates: {
+				[client.id]: {
+					readUpToSeq: 3,
+				},
+			},
+		});
+		expect(wrapper.find('.message-status--read').exists()).toBe(true);
+	});
+
+	describe('a failed message', () => {
+		const failed = (overrides = {}) =>
+			message({
+				sender: operator,
+				seq: 3,
+				status: 'failed',
+				...overrides,
+			});
+
+		const setupFailed = ({
+			props = {},
+			message: overrides = {},
+		}: {
+			props?: Record<string, unknown>;
+			message?: Record<string, unknown>;
+		} = {}) =>
+			mountWithChats(ChatHistory, {
+				props: {
+					thread: thread(),
+					messages: [
+						failed(overrides),
+					],
+					selfMemberId: operator.id,
+					onRetry: vi.fn(() => Promise.resolve()),
+					...props,
+				},
+				global: {
+					config: {
+						errorHandler: vi.fn(),
+					},
+				},
+			});
+
+		const retryButton = (wrapper: ReturnType<typeof setupFailed>) =>
+			wrapper.find('.message-failure__retry');
+
+		const reasonTooltip = async (wrapper: ReturnType<typeof setupFailed>) => {
+			await hover(wrapper.find('.message-failure__reason'));
+			return tooltipText();
+		};
+
+		it('shows the error and Retry in place of the time and ticks', () => {
+			const meta = setupFailed().find('.chat-message__meta');
+			expect(meta.find('.message-failure__reason').text()).toBe('Not sent');
+			expect(meta.find('.message-failure__retry').text()).toBe('Retry');
+			expect(meta.find('.message-status').exists()).toBe(false);
+			expect(meta.text()).not.toMatch(/\d{1,2}:\d{2}/);
+		});
+
+		it.each([
+			[
+				'file_too_large',
+				'File exceeds channel limit',
+			],
+			[
+				'file_unavailable',
+				'File is unavailable',
+			],
+			[
+				'unsupported_media',
+				'Unsupported file format',
+			],
+			[
+				'recipient_unavailable',
+				'Recipient is unreachable',
+			],
+			[
+				'channel_unavailable',
+				'Channel unavailable, try again later',
+			],
+			[
+				'send_failed',
+				'Not sent',
+			],
+		])('names the %s failure', (code, text) => {
+			const wrapper = setupFailed({
+				message: {
+					failure: {
+						code,
+					},
+				},
+			});
+			expect(wrapper.find('.message-failure__reason').text()).toBe(text);
+		});
+
+		it('keeps the channel’s own words for the tooltip', async () => {
+			const withWords = setupFailed({
+				message: {
+					failure: {
+						code: 'recipient_unavailable',
+						message: 'Forbidden: bot was blocked by the user',
+					},
+				},
+			});
+			expect(withWords.find('.message-failure__reason').text()).toBe(
+				'Recipient is unreachable',
+			);
+			expect(await reasonTooltip(withWords)).toBe(
+				'Forbidden: bot was blocked by the user',
+			);
+
+			document.body.innerHTML = '';
+			expect(await reasonTooltip(setupFailed())).toBeNull();
+		});
+
+		it.each([
+			[
+				'without onRetry',
+				{
+					onRetry: undefined,
+				},
+			],
+			[
+				'in readonly mode',
+				{
+					mode: ChatThreadMode.Readonly,
+				},
+			],
+			[
+				'in awaiting mode',
+				{
+					mode: ChatThreadMode.Awaiting,
+				},
+			],
+		])('shows the error but no Retry %s', (_case, props) => {
+			const wrapper = setupFailed({
+				props,
+			});
+			expect(wrapper.find('.message-failure__reason').text()).toBe('Not sent');
+			expect(retryButton(wrapper).exists()).toBe(false);
+		});
+
+		it('shows the error but no Retry on a message timeline.retry cannot resend', () => {
+			const wrapper = setupFailed({
+				message: {
+					type: 'interactive',
+				},
+			});
+			expect(wrapper.find('.message-failure__reason').text()).toBe('Not sent');
+			expect(retryButton(wrapper).exists()).toBe(false);
+		});
+
+		it('shows nothing of it on someone else’s message', () => {
+			const wrapper = setupFailed({
+				message: {
+					sender: client,
+				},
+			});
+			expect(wrapper.find('.message-failure').exists()).toBe(false);
+		});
+
+		it('retries the message and stays busy until onRetry settles', async () => {
+			const pending = deferred();
+			const onRetry = vi.fn(() => pending.promise);
+			const wrapper = setupFailed({
+				props: {
+					onRetry,
+				},
+			});
+
+			await retryButton(wrapper).trigger('click');
+			expect(onRetry).toHaveBeenCalledTimes(1);
+			expect(onRetry).toHaveBeenCalledWith({
+				message: wrapper.props('messages')[0],
+			});
+			expect(retryButton(wrapper).attributes('disabled')).toBeDefined();
+			expect(retryButton(wrapper).attributes('aria-busy')).toBe('true');
+
+			await retryButton(wrapper).trigger('click');
+			expect(onRetry).toHaveBeenCalledTimes(1);
+
+			pending.resolve();
+			await flushPromises();
+			expect(retryButton(wrapper).attributes('disabled')).toBeUndefined();
+			expect(retryButton(wrapper).attributes('aria-busy')).toBe('false');
+		});
+
+		it('enables Retry again and passes the error on when onRetry rejects', async () => {
+			const pending = deferred();
+			const errorHandler = vi.fn();
+			const wrapper = mountWithChats(ChatHistory, {
+				props: {
+					thread: thread(),
+					messages: [
+						failed(),
+					],
+					selfMemberId: operator.id,
+					onRetry: () => pending.promise,
+				},
+				global: {
+					config: {
+						errorHandler,
+					},
+				},
+			});
+
+			await retryButton(wrapper).trigger('click');
+			const error = new Error('offline');
+			pending.reject(error);
+			await flushPromises();
+			expect(retryButton(wrapper).attributes('disabled')).toBeUndefined();
+			expect(errorHandler).toHaveBeenCalledWith(
+				error,
+				expect.anything(),
+				expect.anything(),
+			);
+		});
+
+		it('draws its images as not-sent tiles with nothing to open', async () => {
+			const wrapper = setupFailed({
+				message: {
+					images: [
+						{
+							id: 'img-1',
+							url: 'https://example.test/a.png',
+							mime: 'image/png',
+						},
+						{
+							id: 'img-2',
+							url: 'https://example.test/b.png',
+							mime: 'image/png',
+						},
+					],
+				},
+			});
+			expect(wrapper.findAll('.message-image-grid__cell--unsent')).toHaveLength(
+				2,
+			);
+			expect(wrapper.find('.message-attachments img').exists()).toBe(false);
+			expect(wrapper.find('button.message-image-grid__cell').exists()).toBe(
+				false,
+			);
+		});
+
+		it('gives its files the reason in place of the size and no download link', () => {
+			const wrapper = setupFailed({
+				message: {
+					documents: [
+						{
+							id: 'doc-1',
+							url: 'https://example.test/report.pdf',
+							mime: 'application/pdf',
+							name: 'report.pdf',
+							size: 2048,
+						},
+					],
+					failure: {
+						code: 'file_too_large',
+					},
+				},
+			});
+			const file = wrapper.find('.message-file-card--unsent');
+			expect(file.find('.message-file-card__name').text()).toBe('report.pdf');
+			expect(file.find('.message-file-card__error').text()).toBe(
+				'File exceeds channel limit',
+			);
+			expect(wrapper.find('a.message-file-card').exists()).toBe(false);
+			expect(wrapper.find('.message-file-card__meta').exists()).toBe(false);
+		});
+	});
+
+	it('text renders under the attachments', () => {
+		const wrapper = setup({
+			messages: [
+				message({
+					body: 'see the photo',
+					images: [
+						{
+							id: 'i1',
+							url: 'https://x/1.png',
+						},
+					],
 				}),
 			],
 		});
-		expect(wrapper.find('.message-status').exists()).toBe(true);
+		const bubble = wrapper.find('.chat-message__bubble').element;
+		const grid = bubble.querySelector('[data-test="chat-image-grid"]');
+		const text = bubble.querySelector('.message-text');
+
+		expect(grid).not.toBeNull();
+		expect(text?.textContent).toContain('see the photo');
+		expect(
+			// biome-ignore lint/style/noNonNullAssertion: asserted just above
+			grid!.compareDocumentPosition(text!) & Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBeTruthy();
 	});
 
 	it('shows a tombstone for deleted messages', () => {
@@ -277,7 +695,7 @@ describe('ChatHistory', () => {
 		// the gallery carries its own hidden confirm popup; keep it out of the page until needed
 		expect(wrapper.find('.galleria-stub').exists()).toBe(false);
 
-		await wrapper.find('.message-attachments__image').trigger('click');
+		await wrapper.find('.message-image-grid__cell').trigger('click');
 		expect(wrapper.find('.galleria-stub').exists()).toBe(true);
 	});
 
@@ -297,7 +715,7 @@ describe('ChatHistory', () => {
 			],
 		});
 
-		await wrapper.find('.message-attachments__image').trigger('click');
+		await wrapper.find('.message-image-grid__cell').trigger('click');
 		wrapper
 			.findComponent({
 				name: 'WtGalleria',

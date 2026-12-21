@@ -5,6 +5,7 @@
  * OpenAPI spec version: 24.04.0
  */
 import type { WebitelImApiGatewayV1Thread } from './webitelImApiGatewayV1Thread';
+import type { WebitelImApiGatewayV1ThreadSearchCursorResponse } from './webitelImApiGatewayV1ThreadSearchCursorResponse';
 
 /**
  * SearchThreadResponse contains the list of threads
@@ -15,6 +16,8 @@ export interface WebitelImApiGatewayV1SearchThreadResponse {
 	items?: WebitelImApiGatewayV1Thread[];
 	/** Indicates whether there is a next page available. */
 	next?: boolean;
+	/** Pass as cursor to get the next page. Unset when next is false. */
+	nextCursor?: WebitelImApiGatewayV1ThreadSearchCursorResponse;
 	/** The caller's GetUpdates cursor as of this read: every later change comes from GetUpdates(updates_cursor). */
 	updatesCursor?: string;
 }

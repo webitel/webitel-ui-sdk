@@ -225,7 +225,7 @@ export const getContactsSearchMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
-		'*/v1/contacts',
+		'*/im/v1/contacts',
 		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined

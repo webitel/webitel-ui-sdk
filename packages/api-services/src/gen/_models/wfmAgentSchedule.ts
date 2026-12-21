@@ -8,8 +8,13 @@ import type { WfmAbsenceType } from './wfmAbsenceType';
 import type { WfmAgentScheduleShift } from './wfmAgentScheduleShift';
 
 export interface WfmAgentSchedule {
+	/** A day has an absence or shifts, not both. */
 	absence?: WfmAbsenceType;
+	/** Id of the absence, to delete it. */
+	absenceId?: string;
+	/** The working date, a date as in DateRange: 00:00 UTC of the day, epoch milliseconds. */
 	date?: string;
+	/** The agent has shifts in another active schedule on this date, so no shift goes here. */
 	locked?: boolean;
-	shift?: WfmAgentScheduleShift;
+	shifts?: WfmAgentScheduleShift[];
 }

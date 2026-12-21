@@ -29,6 +29,10 @@ export const getListStatusConditionsResponseMock = (
 			},
 			(_, i) => i + 1,
 		).map(() => ({
+			archived: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
+				undefined,
+			]),
 			created_at: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -154,6 +158,10 @@ export const getListStatusConditionsResponseMock = (
 export const getCreateStatusConditionResponseMock = (
 	overrideResponse: Partial<Extract<WebitelCasesStatusCondition, object>> = {},
 ): WebitelCasesStatusCondition => ({
+	archived: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
+		undefined,
+	]),
 	created_at: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -268,6 +276,10 @@ export const getCreateStatusConditionResponseMock = (
 export const getDeleteStatusConditionResponseMock = (
 	overrideResponse: Partial<Extract<WebitelCasesStatusCondition, object>> = {},
 ): WebitelCasesStatusCondition => ({
+	archived: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
+		undefined,
+	]),
 	created_at: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -386,6 +398,10 @@ export const getLocateStatusConditionResponseMock = (
 ): WebitelCasesLocateStatusConditionResponse => ({
 	status: faker.helpers.arrayElement([
 		{
+			archived: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
+				undefined,
+			]),
 			created_at: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -503,6 +519,10 @@ export const getLocateStatusConditionResponseMock = (
 export const getUpdateStatusCondition2ResponseMock = (
 	overrideResponse: Partial<Extract<WebitelCasesStatusCondition, object>> = {},
 ): WebitelCasesStatusCondition => ({
+	archived: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
+		undefined,
+	]),
 	created_at: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -617,6 +637,10 @@ export const getUpdateStatusCondition2ResponseMock = (
 export const getUpdateStatusConditionResponseMock = (
 	overrideResponse: Partial<Extract<WebitelCasesStatusCondition, object>> = {},
 ): WebitelCasesStatusCondition => ({
+	archived: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
+		undefined,
+	]),
 	created_at: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {

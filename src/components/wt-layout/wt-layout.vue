@@ -1,10 +1,10 @@
 <template>
   <section
     ref="root"
-    :class="{
+    :class="[`wt-layout--density-${currentDensity}`, {
       'wt-layout--fixed': width !== undefined,
       'wt-layout--resizing': resizing,
-    }"
+    }]"
     :style="width !== undefined ? { flexBasis: `${width}px` } : undefined"
     class="wt-layout"
   >
@@ -27,6 +27,9 @@
 import { useElementSize } from '@vueuse/core';
 import { onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 
+import { useDensity } from '../../composables/useDensity/useDensity';
+import type { ComponentDensity } from '../../enums';
+
 /**
  * Structural container inside `wt-page` body. Fills available width
  * (min 320px) unless `defaultWidth` is set; can be resized by dragging
@@ -41,12 +44,19 @@ interface Props {
 	resizable?: boolean;
 	/** Which edge carries the resize handle. The neighbor on that side compensates. */
 	resizeEdge?: 'start' | 'end';
+	/**
+	 * Spacing and corner radius mode of the layout.
+	 * Without it, the density of the parent wt-page is used.
+	 * Inherited by nested wt-content-wrapper.
+	 */
+	density?: ComponentDensity;
 }
 
 const props = withDefaults(defineProps<Props>(), {
 	defaultWidth: undefined,
 	resizable: false,
 	resizeEdge: 'end',
+	density: undefined,
 });
 
 const emit = defineEmits<{
@@ -55,6 +65,8 @@ const emit = defineEmits<{
 		width: number,
 	];
 }>();
+
+const currentDensity = useDensity(props);
 
 const KEYBOARD_STEP = 16;
 const KEY_DIRECTION: Partial<Record<string, 1 | -1>> = {
@@ -170,13 +182,29 @@ onBeforeUnmount(() => stopResize?.());
   position: relative;
   flex: 1 1 0;
   flex-direction: column;
-  gap: var(--wt-layout-gap);
   box-sizing: border-box;
-  border-radius: var(--wt-layout-border-radius);
+  border-left: var(--wt-layout-border-width) solid var(--wt-layout-border-color);
   background: var(--wt-layout-background-color);
-  padding: var(--wt-layout-padding);
   min-width: var(--wt-layout-min-width);
   min-height: 0;
+}
+
+.wt-layout--density-compact {
+  border-radius: var(--wt-layout-compact-border-radius);
+  padding: var(--wt-layout-compact-padding);
+  gap: var(--wt-layout-compact-gap);
+}
+
+.wt-layout--density-default {
+  border-radius: var(--wt-layout-default-border-radius);
+  padding: var(--wt-layout-default-padding);
+  gap: var(--wt-layout-default-gap);
+}
+
+.wt-layout--density-comfortable {
+  border-radius: var(--wt-layout-comfortable-border-radius);
+  padding: var(--wt-layout-comfortable-padding);
+  gap: var(--wt-layout-comfortable-gap);
 }
 
 .wt-layout--fixed {

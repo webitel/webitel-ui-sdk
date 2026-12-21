@@ -51,7 +51,7 @@ export const // --- title start
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1SendMessageResponse>> => {
 				return axiosInstance.post(
-					`/v1/messages/contact`,
+					`/im/v1/messages/contact`,
 					webitelImApiGatewayV1SendContactRequest,
 					options,
 				);
@@ -67,7 +67,7 @@ Best-effort: the response reports which ids were deleted and which skipped.
 				AxiosResponse<WebitelImApiGatewayV1DeleteMessagesResponse>
 			> => {
 				return axiosInstance.post(
-					`/v1/messages/delete`,
+					`/im/v1/messages/delete`,
 					webitelImApiGatewayV1DeleteMessagesRequest,
 					options,
 				);
@@ -80,7 +80,7 @@ Best-effort: the response reports which ids were deleted and which skipped.
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1SendDocumentResponse>> => {
 				return axiosInstance.post(
-					`/v1/messages/document`,
+					`/im/v1/messages/document`,
 					webitelImApiGatewayV1SendDocumentRequest,
 					options,
 				);
@@ -97,7 +97,7 @@ Best-effort: the response reports which sources were skipped.
 				AxiosResponse<WebitelImApiGatewayV1ForwardMessagesResponse>
 			> => {
 				return axiosInstance.post(
-					`/v1/messages/forward`,
+					`/im/v1/messages/forward`,
 					webitelImApiGatewayV1ForwardMessagesRequest,
 					options,
 				);
@@ -111,7 +111,7 @@ Supports idempotency via send_id.
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1SendMessageResponse>> => {
 				return axiosInstance.post(
-					`/v1/messages/interactive`,
+					`/im/v1/messages/interactive`,
 					webitelImApiGatewayV1SendInteractiveMessageRequest,
 					options,
 				);
@@ -128,7 +128,7 @@ Should be called by client when user interacts with UI.
 				AxiosResponse<WebitelImApiGatewayV1InteractiveCallbackResponse>
 			> => {
 				return axiosInstance.post(
-					`/v1/messages/interactive/${inReplyTo}/callback`,
+					`/im/v1/messages/interactive/${inReplyTo}/callback`,
 					webitelImApiGatewayV1MessageSendInteractiveCallbackBody,
 					options,
 				);
@@ -142,7 +142,7 @@ never delivered to the client and never forwarded to an external messenger.
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1SendMessageResponse>> => {
 				return axiosInstance.post(
-					`/v1/messages/internal`,
+					`/im/v1/messages/internal`,
 					webitelImApiGatewayV1SendInternalNoteRequest,
 					options,
 				);
@@ -155,7 +155,7 @@ never delivered to the client and never forwarded to an external messenger.
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1SendMessageResponse>> => {
 				return axiosInstance.post(
-					`/v1/messages/location`,
+					`/im/v1/messages/location`,
 					webitelImApiGatewayV1SendLocationRequest,
 					options,
 				);
@@ -169,7 +169,7 @@ We use the shared Request/Response types directly to avoid duplication.
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1SendTextResponse>> => {
 				return axiosInstance.post(
-					`/v1/messages/text`,
+					`/im/v1/messages/text`,
 					webitelImApiGatewayV1SendTextRequest,
 					options,
 				);
@@ -183,7 +183,7 @@ We use the shared Request/Response types directly to avoid duplication.
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1EditMessageResponse>> => {
 				return axiosInstance.patch(
-					`/v1/messages/${id}`,
+					`/im/v1/messages/${id}`,
 					webitelImApiGatewayV1MessageEditMessageBody,
 					options,
 				);
@@ -198,7 +198,7 @@ the read horizon only moves forward.
 				params?: MessageRead2Params,
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1ReadMessageResponse>> => {
-				return axiosInstance.post(`/v1/messages/${id}/read`, undefined, {
+				return axiosInstance.post(`/im/v1/messages/${id}/read`, undefined, {
 					...options,
 					params: {
 						...params,
@@ -215,7 +215,7 @@ the read horizon only moves forward.
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1SetReactionResponse>> => {
 				return axiosInstance.post(
-					`/v1/messages/${messageId}/reaction`,
+					`/im/v1/messages/${messageId}/reaction`,
 					webitelImApiGatewayV1MessageSetReactionBody,
 					options,
 				);
@@ -231,7 +231,7 @@ the read horizon only moves forward.
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1ReadMessageResponse>> => {
 				return axiosInstance.post(
-					`/v1/threads/${threadId}/read`,
+					`/im/v1/threads/${threadId}/read`,
 					webitelImApiGatewayV1MessageReadBody,
 					options,
 				);
@@ -247,7 +247,7 @@ typing member is the authenticated caller, resolved from the token.
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1SendTypingResponse>> => {
 				return axiosInstance.post(
-					`/v1/threads/${threadId}/typing`,
+					`/im/v1/threads/${threadId}/typing`,
 					webitelImApiGatewayV1MessageSendTypingBody,
 					options,
 				);

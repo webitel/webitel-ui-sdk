@@ -6,7 +6,6 @@
  */
 
 export interface ApiGeneratePasswordRequest {
-	domain?: string;
-	password?: string;
+	password_change_token?: string;
 	username?: string;
 }

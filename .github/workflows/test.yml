@@ -50,6 +50,9 @@ jobs:
     if: needs.changes.outputs.root == 'true' || needs.changes.outputs.shared == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write # coverage comment on the PR
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js
@@ -57,8 +60,39 @@ jobs:
         with:
           node-version-file: package.json
           cache: npm
+      # root vitest runs every package's specs too, ui-chats v2's among them,
+      # which import chat-web-sdk from the package's own dev deps
       - run: npm ci
-      - run: npm run test:unit
+        working-directory: packages/ui-chats
+      - run: npm ci
+
+      # This run covers the root `src` and every package (package tests run through the
+      # root vitest config), so it is the one coverage report. Tests still gate the PR;
+      # the report steps never do. Scope comes from `test.coverage` in vite.config.ts.
+      - name: Run unit tests with coverage
+        run: >
+          npm run test:coverage --
+          --coverage.reportOnFailure=true
+          --coverage.reporter=json-summary
+          --coverage.reporter=json
+          --coverage.reportsDirectory=coverage
+
+      - name: Coverage report
+        if: always() && github.event_name == 'pull_request' && hashFiles('coverage/coverage-summary.json') != ''
+        continue-on-error: true # read-only token on fork PRs cannot comment
+        uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
+        with:
+          json-summary-path: coverage/coverage-summary.json
+          json-final-path: coverage/coverage-final.json
+
+      - name: Upload coverage
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 3
 
   test-api-services:
     needs: changes
@@ -117,5 +151,9 @@ jobs:
         with:
           node-version-file: package.json
           cache: npm
+      # its own dev deps (chat-web-sdk, which v2 imports at runtime) live in
+      # the package's lockfile, as in the typecheck job
+      - run: npm ci
+        working-directory: packages/ui-chats
       - run: npm ci
       - run: npm run --prefix packages/ui-chats test:unit

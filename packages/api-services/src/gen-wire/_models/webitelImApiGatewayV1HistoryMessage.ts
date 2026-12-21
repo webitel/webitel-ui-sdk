@@ -26,6 +26,12 @@ export interface WebitelImApiGatewayV1HistoryMessage {
 	/** Message body content. */
 	body?: string;
 	contact?: WebitelImApiGatewayV1MessageContact;
+	/**
+	 * Conversation the message belongs to. Empty for messages outside any
+	 * conversation: internal threads, a welcome before the client's first
+	 * message, messages sent before conversations were introduced.
+	 */
+	conversation_id?: string;
 	/** Message creation timestamp (Unix time, milliseconds). */
 	created_at?: string;
 	/**
@@ -66,6 +72,12 @@ export interface WebitelImApiGatewayV1HistoryMessage {
 	 * Can contain structured data depending on message type.
 	 */
 	metadata?: WebitelImApiGatewayV1HistoryMessageMetadata;
+	/**
+	 * Thread the message was originally posted in, when it differs from
+	 * thread_id: the message comes from an earlier conversation merged into
+	 * this thread after the guest logged in. Empty otherwise.
+	 */
+	origin_thread_id?: string;
 	/** Metadata for button reaction for interactive message. */
 	reacted_metadata?: WebitelImApiGatewayV1InteractiveCallback;
 	/** Emoji reactions currently held on the message, aggregated per emoji. */

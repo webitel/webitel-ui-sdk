@@ -77,14 +77,21 @@ describe('shiftTemplateSchema', () => {
 		).toBe(false);
 	});
 
+	it('accepts an overnight row (end before start)', () => {
+		expect(
+			shiftTemplateSchema.safeParse({
+				...valid,
+				times: [
+					{
+						start: 1320,
+						end: 360,
+					},
+				],
+			}).success,
+		).toBe(true);
+	});
+
 	it.each([
-		[
-			'end before start',
-			{
-				start: 600,
-				end: 540,
-			},
-		],
 		[
 			'zero duration',
 			{
@@ -118,28 +125,23 @@ describe('shiftTemplateSchema', () => {
 });
 
 describe('getShiftTemplateTimeRangeErrors', () => {
-	it('marks both ends of a row whose start is not before its end', () => {
+	it('marks only the end of a row whose start equals its end', () => {
 		expect(
 			getShiftTemplateTimeRangeErrors([
 				{
-					start: 540,
-					end: 1200,
+					start: 1320,
+					end: 360,
 				},
 				{
 					start: 600,
-					end: 540,
+					end: 600,
 				},
 			]),
 		).toEqual([
 			{
 				index: 1,
-				prop: 'start',
-				key: 'timerangeStartLessThanEnd',
-			},
-			{
-				index: 1,
 				prop: 'end',
-				key: 'timerangeStartLessThanEnd',
+				key: 'timerangeEndNotEqualStart',
 			},
 		]);
 	});

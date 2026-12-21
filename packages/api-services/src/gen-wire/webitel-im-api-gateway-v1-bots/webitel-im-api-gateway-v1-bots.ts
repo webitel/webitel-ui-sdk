@@ -30,7 +30,7 @@ export const // --- title start
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1Bot>> => {
 				return axiosInstance.post(
-					`/v1/bots`,
+					`/im/v1/bots`,
 					webitelImApiGatewayV1CreateBotRequest,
 					options,
 				);
@@ -42,7 +42,7 @@ export const // --- title start
 				id: string,
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1Bot>> => {
-				return axiosInstance.delete(`/v1/bots/${id}`, options);
+				return axiosInstance.delete(`/im/v1/bots/${id}`, options);
 			};
 			/**
 			 * @summary Update existing bot
@@ -53,7 +53,7 @@ export const // --- title start
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1Bot>> => {
 				return axiosInstance.patch(
-					`/v1/bots/${id}`,
+					`/im/v1/bots/${id}`,
 					webitelImApiGatewayV1BotsUpdateBotBody,
 					options,
 				);

@@ -32,6 +32,33 @@ describe('workingConditionSchema', () => {
 		).toBe(true);
 	});
 
+	it.each([
+		0.01,
+		4.5,
+		6.75,
+		24,
+	])('accepts workdayHours = %j', (workdayHours) => {
+		expect(
+			workingConditionSchema.safeParse({
+				...valid,
+				workdayHours,
+			}).success,
+		).toBe(true);
+	});
+
+	it.each([
+		0,
+		24.01,
+		4.555,
+	])('rejects workdayHours = %j', (workdayHours) => {
+		expect(
+			workingConditionSchema.safeParse({
+				...valid,
+				workdayHours,
+			}).success,
+		).toBe(false);
+	});
+
 	it('rejects a name longer than 250 symbols', () => {
 		expect(
 			workingConditionSchema.safeParse({

@@ -26,4 +26,6 @@ export type SearchAgentParams = {
 	notTeamId?: number[];
 	notSkillId?: number[];
 	notUserId?: string[];
+	userDeactivated?: boolean;
+	any?: boolean;
 };

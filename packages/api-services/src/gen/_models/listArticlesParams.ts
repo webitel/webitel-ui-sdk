@@ -4,7 +4,7 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
-import type { ListArticlesState } from './listArticlesState';
+import type { ListArticlesStatesItem } from './listArticlesStatesItem';
 import type { ListArticlesTagMatch } from './listArticlesTagMatch';
 import type { ListArticlesType } from './listArticlesType';
 
@@ -22,17 +22,17 @@ export type ListArticlesParams = {
 	 */
 	q?: string;
 	/**
-	 * Space to list within.
+	 * Optional space filter, any of at most 100 spaces.
 	 */
-	spaceId?: string;
+	spaceIds?: string[];
 	/**
 	 * Optional tag filter.
 	 */
 	tags?: string[];
 	/**
-	 * Optional state filter.
+	 * Optional state filter, any of the states.
 	 */
-	state?: ListArticlesState;
+	states?: ListArticlesStatesItem[];
 	/**
 	 * Optional type filter.
 	 */
@@ -53,4 +53,13 @@ export type ListArticlesParams = {
 	 *  - TAG_MATCH_ANY: Match articles having ANY listed tag (OR).
 	 */
 	tagMatch?: ListArticlesTagMatch;
+	/**
+	 * Agent team; its binding limits the spaces listed.
+	 */
+	teamId?: string;
+	/**
+	 * Optional space language filter, at most 50 tags; matches the base
+	 * language of any of them.
+	 */
+	languages?: string[];
 };

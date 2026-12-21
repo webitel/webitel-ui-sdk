@@ -11,10 +11,13 @@ import type { ZodShape } from '../types';
 const optionalCountSchema = (max: number) =>
 	z.number().int().min(0).max(max).nullish();
 
+const optionalHoursSchema = (max: number) =>
+	z.number().min(0.01).max(max).multipleOf(0.01).nullish();
+
 export const workingConditionSchema = z.object<ZodShape<WfmWorkingCondition>>({
 	name: z.string().min(1).max(250),
 	description: z.string().optional().default(''),
-	workdayHours: optionalCountSchema(24),
+	workdayHours: optionalHoursSchema(24),
 	workdaysPerMonth: optionalCountSchema(31),
 	vacation: optionalCountSchema(365),
 	sickLeaves: optionalCountSchema(365),

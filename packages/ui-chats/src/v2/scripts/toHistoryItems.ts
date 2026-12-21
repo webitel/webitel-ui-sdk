@@ -1,8 +1,7 @@
 import { getUserTimeZone } from '@webitel/api-services/utils';
-import type { MessageModel } from '../types';
+import type { ChatMessage } from '../types';
 
 import { isSameDayInZone } from './formatDate';
-import { toTimestamp } from './toTimestamp';
 
 export type ChatHistoryItem =
 	| {
@@ -14,7 +13,7 @@ export type ChatHistoryItem =
 	| {
 			kind: 'message' | 'system';
 			key: string;
-			message: MessageModel;
+			message: ChatMessage;
 	  };
 
 /**
@@ -23,7 +22,7 @@ export type ChatHistoryItem =
  * Items without a usable `createdAt` never open a new day.
  */
 export const toHistoryItems = (
-	messages: readonly MessageModel[],
+	messages: readonly ChatMessage[],
 	{
 		timeZone = getUserTimeZone(),
 	}: {
@@ -35,9 +34,9 @@ export const toHistoryItems = (
 	let currentDayStart: number | null = null;
 
 	for (const message of messages) {
-		const timestamp = toTimestamp(message.createdAt);
+		const { createdAt: timestamp } = message;
 
-		if (timestamp !== null) {
+		if (timestamp > 0) {
 			if (
 				currentDayStart === null ||
 				!isSameDayInZone(currentDayStart, timestamp, timeZone)
@@ -53,7 +52,7 @@ export const toHistoryItems = (
 		}
 
 		items.push({
-			kind: message.system ? 'system' : 'message',
+			kind: message.type === 'system' ? 'system' : 'message',
 			key: message.id,
 			message,
 		});

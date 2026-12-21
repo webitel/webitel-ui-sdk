@@ -12,6 +12,7 @@ import {
 	snakeToCamel,
 	starToSearch,
 } from '../../../transformers';
+import type { ApiRequestOptions } from '../../../types';
 import type {
 	AddItemParams,
 	ApiId,
@@ -40,11 +41,7 @@ const itemResponseHandler = (item: ApiParams) => ({
 
 const getAdjunctTypesList = async (
 	params: ApiParams,
-	{
-		silent = false,
-	}: {
-		silent?: boolean;
-	} = {},
+	{ silent = false }: ApiRequestOptions = {},
 ) => {
 	const listFieldsToSend = [
 		'page',

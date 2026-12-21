@@ -3,20 +3,13 @@
     class="chat-message"
     :class="{ 'chat-message--outgoing': isOutgoing }"
   >
-    <wt-tooltip
+    <wt-avatar
+      v-tooltip.top="{ value: authorName, disabled: !authorName }"
       class="chat-message__avatar"
-      placement="top"
-      :disabled="!authorName"
-    >
-      <template #activator>
-        <wt-avatar
-          size="sm"
-          :src="avatarUrl"
-          :username="authorName"
-        />
-      </template>
-      {{ authorName }}
-    </wt-tooltip>
+      size="sm"
+      :src="avatarUrl"
+      :username="authorName"
+    />
     <div class="chat-message__bubble">
       <p
         v-if="props.message.deleted"
@@ -28,6 +21,7 @@
         <message-attachments
           v-if="withAttachments"
           :message="props.message"
+          :failed="isFailed"
         />
         <message-text
           v-if="props.message.body"
@@ -41,40 +35,60 @@
         </p>
       </template>
       <div class="chat-message__meta typo-body-2">
-        <message-status
-          v-if="status"
-          :status="status"
+        <!-- the error and Retry take the place of the time and ticks -->
+        <message-failure
+          v-if="isFailed"
+          :message="props.message"
+          :on-retry="canRetry ? props.onRetry : undefined"
         />
-        <span v-if="time">{{ time }}</span>
+        <template v-else>
+          <span
+            v-if="isEdited"
+            class="chat-message__edited"
+          >{{ t('history.edited') }}</span>
+          <message-status
+            v-if="shownStatus"
+            :status="shownStatus"
+          />
+          <span v-if="time">{{ time }}</span>
+        </template>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { WtAvatar, WtTooltip } from '@webitel/ui-sdk/components';
+import { canRetryMessage } from '@webitel/chat-web-sdk';
+import { WtAvatar } from '@webitel/ui-sdk/components';
 import { computed } from 'vue';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import { hasAttachments } from '../../../scripts/attachments';
 import { formatMessageTime } from '../../../scripts/formatDate';
+import { getMessageSender } from '../../../scripts/getMessageSender';
 import { getMessageStatus } from '../../../scripts/getMessageStatus';
 import { isOutgoingMessage } from '../../../scripts/isOutgoingMessage';
 import { participantName } from '../../../scripts/resolveSystemNotice';
-import { toTimestamp } from '../../../scripts/toTimestamp';
-import type {
-	MessageModel,
-	ResolveAvatarUrl,
-	ThreadModel,
+import {
+	type ChatMessage,
+	type ChatReadStates,
+	type ChatRetryHandler,
+	ChatThreadMode,
+	type ResolveAvatarUrl,
+	type ThreadModel,
 } from '../../../types';
 import MessageAttachments from './message-attachments.vue';
+import MessageFailure from './message-failure.vue';
 import MessageStatus from './message-status.vue';
 import MessageText from './message-text.vue';
 
 const props = defineProps<{
-	message: MessageModel;
+	message: ChatMessage;
 	thread: ThreadModel;
 	selfMemberId: string;
+	readStates: ChatReadStates;
+	mode: ChatThreadMode;
+	onRetry?: ChatRetryHandler;
 	resolveAvatarUrl?: ResolveAvatarUrl;
 }>();
 
@@ -88,23 +102,57 @@ const isOutgoing = computed(() =>
 	}),
 );
 
-const authorName = computed(() => participantName(props.message.sender));
+const sender = computed(() =>
+	getMessageSender({
+		message: props.message,
+		thread: props.thread,
+		selfMemberId: props.selfMemberId,
+	}),
+);
+
+const authorName = computed(() => participantName(sender.value));
 
 const avatarUrl = computed(() =>
-	props.message.sender
-		? props.resolveAvatarUrl?.(props.message.sender)
-		: undefined,
+	sender.value ? props.resolveAvatarUrl?.(sender.value) : undefined,
 );
 
 const withAttachments = computed(() => hasAttachments(props.message));
 
 const time = computed(() => {
-	const timestamp = toTimestamp(props.message.createdAt);
-	return timestamp === null ? '' : formatMessageTime(timestamp);
+	const { createdAt } = props.message;
+	return createdAt > 0 ? formatMessageTime(createdAt) : '';
 });
 
+// the SDK keeps `editedAt` only for a message that was edited
+const isEdited = computed(
+	() => !props.message.deleted && props.message.editedAt !== undefined,
+);
+
 const status = computed(() =>
-	getMessageStatus(props.message, props.thread, props.selfMemberId),
+	getMessageStatus(props.message, {
+		thread: props.thread,
+		readStates: props.readStates,
+		selfMemberId: props.selfMemberId,
+	}),
+);
+
+// only the operator's own messages carry a status, so only theirs can fail
+const isFailed = computed(() => status.value === 'failed');
+
+// `sent` shows no icon; `failed` shows message-failure instead
+const shownStatus = computed(() => {
+	const value = status.value;
+	return value === 'sent' || value === 'failed' ? null : value;
+});
+
+// `isFailed` makes it the operator's own; the SDK says whether
+// `timeline.retry` takes it (an interactive message, say, it does not)
+const canRetry = computed(
+	() =>
+		isFailed.value &&
+		canRetryMessage(props.message) &&
+		!!props.onRetry &&
+		props.mode === ChatThreadMode.Active,
 );
 </script>
 
@@ -138,6 +186,11 @@ const status = computed(() =>
   background: var(--chat-message-bubble-background);
   color: var(--wt-ws-chat-window-colors-message-item-chat-message-client-color);
   --chat-message-bubble-background: var(--wt-ws-chat-window-colors-message-item-chat-message-client-background);
+}
+
+/* images and players set the bubble's width; the text wraps under them */
+.chat-message__bubble:has(.message-attachments--media) {
+  max-width: min(70%, calc(256px + 2 * var(--wt-ws-chat-window-sizes-message-item-chat-message-padding-x)));
 }
 
 /* the corner next to the avatar is square and carries an 8px tail, as in DES-730 */

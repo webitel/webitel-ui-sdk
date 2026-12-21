@@ -1,6 +1,6 @@
 {
 	"name": "@webitel/ui-sdk",
-	"version": "26.12.45",
+	"version": "26.12.65",
 	"private": false,
 	"scripts": {
 		"dev": "npm run docs:dev",
@@ -58,7 +58,6 @@
 		"src/types/*"
 	],
 	"dependencies": {
-		"@floating-ui/vue": "^1.1.9",
 		"@morev/vue-transitions": "^3.0.5",
 		"@primeuix/themes": "^1.1.1",
 		"@tailwindcss/vite": "^4.1.7",

@@ -5,9 +5,11 @@
       :thread="props.thread"
       :messages="props.messages"
       :self-member-id="props.selfMemberId"
+      :read-states="props.readStates"
       :mode="props.mode"
       :has-more="props.hasMore"
       :on-load-more="props.onLoadMore"
+      :on-retry="props.onRetry"
       :resolve-avatar-url="props.resolveAvatarUrl"
       @seen="emit('seen', $event)"
     >
@@ -22,6 +24,7 @@
     <chat-composer
       v-if="props.mode === ChatThreadMode.Active"
       :key="props.thread.id"
+      ref="composer"
       class="chat-thread__composer"
       :on-send="props.onSend"
       :on-attach="props.onAttach"
@@ -41,14 +44,14 @@
 </template>
 
 <script setup lang="ts">
-import { getCurrentInstance } from 'vue';
+import { getCurrentInstance, useTemplateRef } from 'vue';
 
 import {
 	ChatComposerAction,
 	type ChatComposerSlotProps,
+	type ChatMessage,
 	ChatThreadMode,
 	type ChatThreadProps,
-	type MessageModel,
 } from '../../types';
 import ChatComposer from '../chat-composer/chat-composer.vue';
 import ChatHistory from '../chat-history/chat-history.vue';
@@ -68,7 +71,7 @@ const props = withDefaults(defineProps<ChatThreadProps>(), {
 
 const emit = defineEmits<{
 	seen: [
-		message: MessageModel,
+		message: ChatMessage,
 	];
 	'update:draft': [
 		draft: string,
@@ -96,6 +99,26 @@ function draftBinding() {
 			}
 		: {};
 }
+
+const composer = useTemplateRef<InstanceType<typeof ChatComposer>>('composer');
+
+defineExpose({
+	/**
+	 * Empties the composer's draft, keeping the focus where it is.
+	 * Does nothing while there is no composer (not in active mode).
+	 */
+	clear: () => composer.value?.clear(),
+	/**
+	 * Puts the focus in the composer's field.
+	 * Does nothing while there is no composer (not in active mode).
+	 */
+	focus: () => composer.value?.focus(),
+	/**
+	 * Whether the focus is in the composer's field; false while there is no
+	 * composer (not in active mode).
+	 */
+	isFocused: (): boolean => composer.value?.isFocused() ?? false,
+});
 </script>
 
 <style scoped>

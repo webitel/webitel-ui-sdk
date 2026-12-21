@@ -178,7 +178,7 @@ export const getBotsCreateBotMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/bots',
+		'*/im/v1/bots',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -204,7 +204,7 @@ export const getBotsDeleteBotMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.delete(
-		'*/v1/bots/:id',
+		'*/im/v1/bots/:id',
 		async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -230,7 +230,7 @@ export const getBotsUpdateBotMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.patch(
-		'*/v1/bots/:id',
+		'*/im/v1/bots/:id',
 		async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined

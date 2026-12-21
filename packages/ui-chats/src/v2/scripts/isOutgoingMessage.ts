@@ -1,17 +1,7 @@
-import type { MessageModel, ThreadModel } from '../types';
-import { isContactCentreSide } from './isContactCentreSide';
+import { isContactCentreMember, isInternalThread } from '@webitel/chat-web-sdk';
+
+import type { ChatMessage, ThreadModel } from '../types';
 import { isSelfMessage } from './isSelfMessage';
-
-/**
- * A thread with no client in it: every member is an operator or a bot, as in
- * a chat between colleagues. A thread whose members are not known is not
- * taken for one.
- */
-export const isInternalThread = (thread: ThreadModel): boolean => {
-	const members = thread.members ?? [];
-
-	return members.length > 0 && members.every(isContactCentreSide);
-};
 
 /**
  * Which side of the history a message sits on. With a client in the thread,
@@ -24,10 +14,9 @@ export const isOutgoingMessage = ({
 	thread,
 	selfMemberId,
 }: {
-	message: MessageModel;
+	message: ChatMessage;
 	thread: ThreadModel;
 	selfMemberId: string;
 }): boolean =>
-	isInternalThread(thread)
-		? isSelfMessage(message, thread, selfMemberId)
-		: isContactCentreSide(message.sender);
+	isSelfMessage(message, thread, selfMemberId) ||
+	(!isInternalThread(thread.members) && isContactCentreMember(message.sender));

@@ -10,8 +10,9 @@
 	--wt-indicator-primary-color: var(--primary-color);
 	--wt-indicator-secondary-color: var(--grey-lighten-3);
 	--wt-indicator-disabled-color: var(--grey-lighten-4);
-	--wt-indicator-success-color: var(--success-color);
-	--wt-indicator-error-color: var(--error-color);
+	--wt-indicator-success-color: var(--p-success-color);
+	--wt-indicator-warning-color: var(--p-warn-color);
+	--wt-indicator-error-color: var(--p-error-color);
 	--wt-indicator-transfer-color: var(--transfer-color);
 	--wt-indicator-break-out-color: var(--warning-color);
 	--wt-indicator-info-color: var(--info-color);

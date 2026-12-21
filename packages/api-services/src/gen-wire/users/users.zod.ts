@@ -538,6 +538,7 @@ export const CreateUserBody = zod
 				name: zod.string().optional(),
 			})
 			.optional(),
+		deleted_at: zod.string().optional(),
 		device: zod
 			.object({
 				id: zod.string().optional(),
@@ -772,18 +773,15 @@ export const LogoutUser2Response = zod.looseObject({});
 
 export const UpdatePasswordBody = zod.object({
 	confirm_password: zod.string().optional(),
-	domain: zod.string().optional(),
-	id: zod.string().optional(),
 	old_password: zod.string().optional(),
+	password_change_token: zod.string().optional(),
 	user_password: zod.string().optional(),
-	username: zod.string().optional(),
 });
 
 export const UpdatePasswordResponse = zod.looseObject({});
 
 export const GeneratePasswordBody = zod.object({
-	domain: zod.string().optional(),
-	password: zod.string().optional(),
+	password_change_token: zod.string().optional(),
 	username: zod.string().optional(),
 });
 
@@ -791,10 +789,8 @@ export const GeneratePasswordResponse = zod.object({
 	password: zod.string().optional(),
 });
 
-export const ReadPasswordSettingsQueryParams = zod.object({
-	password: zod.string().optional(),
-	username: zod.string().optional(),
-	domain: zod.string().optional(),
+export const ReadPasswordSettingsBody = zod.object({
+	password_change_token: zod.string().optional(),
 });
 
 export const ReadPasswordSettingsResponse = zod.object({
@@ -1368,6 +1364,7 @@ export const UpdateUser2Body = zod
 				name: zod.string().optional(),
 			})
 			.optional(),
+		deleted_at: zod.string().optional(),
 		device: zod
 			.object({
 				id: zod.string().optional(),
@@ -1626,6 +1623,7 @@ export const UpdateUserBody = zod
 				name: zod.string().optional(),
 			})
 			.optional(),
+		deleted_at: zod.string().optional(),
 		device: zod
 			.object({
 				id: zod.string().optional(),

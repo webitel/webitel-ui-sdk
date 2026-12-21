@@ -35,6 +35,11 @@ The area under the message history where the operator writes and sends a
 message, with its attach / emoji / quick-reply actions.
 _Avoid_: Footer, input, chat footer
 
+**Draft**:
+The text the operator has typed in the composer but not sent yet. Belongs to
+one thread: switching threads drops it unless the host app keeps drafts itself.
+_Avoid_: Input value, message text
+
 **System notice**:
 A backend-generated entry in the message history recording a thread event —
 started, a participant joined / left, transferred, ended — rather than

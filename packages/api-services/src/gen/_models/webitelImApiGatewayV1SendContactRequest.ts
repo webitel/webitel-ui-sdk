@@ -28,9 +28,15 @@ export interface WebitelImApiGatewayV1SendContactRequest {
 	/** ID of the message this is a reply to, as reported by the external channel. */
 	replyToExternalId?: string;
 	replyToMessageId?: string;
+	/**
+	 * Id of a message of the caller that failed to reach a recipient, when this
+	 * send is its retry. The failed message is removed from the history in the
+	 * same transaction and announced deleted with replaced_by = the new id.
+	 */
+	retryOf?: string;
 	sendAs?: WebitelImApiGatewayV1PeerIdentity;
 	/** Optional send ID for idempotency. */
 	sendId?: string;
-	/** Recipient of the message. */
+	/** Recipient of the message. OPTIONAL: when empty, the Application's default contact (allow_contacts) is used. */
 	to?: WebitelImApiGatewayV1Peer;
 }

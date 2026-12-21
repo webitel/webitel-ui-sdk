@@ -6,7 +6,7 @@
  */
 
 /**
- * SuggestRequest parameters for operator assist.
+ * SuggestRequest parameters for agent assist.
  */
 export interface WebitelKbSuggestRequest {
 	/** Latest customer message used as the query. */
@@ -15,6 +15,6 @@ export interface WebitelKbSuggestRequest {
 	return_chunks?: boolean;
 	/** Spaces to search within. */
 	space_ids?: string[];
-	/** Operator team id (team binding scope). */
+	/** Agent team id (team binding scope). */
 	team_id?: string;
 }

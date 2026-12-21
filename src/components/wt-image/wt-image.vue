@@ -13,7 +13,13 @@ class="wt-image" :style="{
             @scope `{ alt, src }`
      -->
     <slot v-bind="{ alt, src }">
-      <p-image :alt="alt" :src="src as string" class="wt-image__img" />
+      <p-image
+        :alt="alt"
+        :src="src"
+        class="wt-image__img"
+        @load="emit('load', $event)"
+        @error="emit('error')"
+      />
       <div v-if="overlayIcon" class="wt-image__overlay-icon">
         <wt-icon :icon="overlayIcon" :icon-prefix="overlayIconPrefix" :color="IconColor.ON_DARK" />
       </div>
@@ -53,9 +59,17 @@ const props = defineProps<{
 	overlayIconPrefix?: string;
 }>();
 
-const emit = defineEmits([
-	'click',
-]);
+const emit = defineEmits<{
+	click: [
+		event: MouseEvent,
+	];
+	/** the `<img>` loaded; not emitted when the slot replaces it */
+	load: [
+		event: Event,
+	];
+	/** the `<img>` failed to load; not emitted when the slot replaces it */
+	error: [];
+}>();
 
 const resolvedWidth = computed(() => {
 	const width = props.size ? sizeToUnits[props.size] : props.width;

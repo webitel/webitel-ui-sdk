@@ -6,6 +6,7 @@ import {
 	WtSysTypeFilterConfig,
 } from '../../classes/FilterConfig';
 import { gateFilterSearch } from '../../composables/useFilterReadAccess';
+import { withAnyUserStatus } from '../../composables/withAnyUserStatus';
 import { FilterOption } from '../../enums/FilterOption';
 import CaseAuthorFilterValueField from './case-author-filter-value-field.vue';
 import CaseAuthorFilterValuePreview from './case-author-filter-value-preview.vue';
@@ -15,7 +16,10 @@ class CaseAuthorFilterConfig extends WtSysTypeFilterConfig {
 	valueInputComponent = CaseAuthorFilterValueField;
 	valuePreviewComponent = CaseAuthorFilterValuePreview;
 
-	searchRecords = gateFilterSearch(WtObject.User, UsersAPI.getLookup);
+	searchRecords = gateFilterSearch(
+		WtObject.User,
+		withAnyUserStatus(UsersAPI.getLookup),
+	);
 }
 
 export const createCaseAuthorFilterConfig = (params?: FilterConfigBaseParams) =>

@@ -33,6 +33,15 @@ const itemResponseHandler = (response: ApiParams) => ({
 	...response.item,
 });
 
+const clearEmptyShiftTemplate = (item: ApiParams) => ({
+	...item,
+	...(item.shiftTemplate && !item.shiftTemplate.id
+		? {
+				shiftTemplate: null,
+			}
+		: {}),
+});
+
 const getWorkingConditionsList = async (params: ApiParams) => {
 	const requestParams = applyTransform(params, [
 		merge(getDefaultGetParams()),
@@ -89,6 +98,7 @@ const getWorkingCondition = async ({ itemId: id }: GetItemParams) => {
 const addWorkingCondition = async ({ itemInstance }: AddItemParams) => {
 	const item = applyTransform(itemInstance, [
 		sanitizeToWire(fieldsToSend),
+		clearEmptyShiftTemplate,
 		camelToSnake(),
 	]);
 	try {
@@ -115,6 +125,7 @@ const updateWorkingCondition = async ({
 }: UpdateItemParams) => {
 	const item = applyTransform(itemInstance, [
 		sanitizeToWire(fieldsToSend),
+		clearEmptyShiftTemplate,
 		camelToSnake(),
 	]);
 	try {

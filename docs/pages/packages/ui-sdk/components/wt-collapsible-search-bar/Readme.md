@@ -32,10 +32,10 @@ Search modes and validation of `wt-search-bar` are not supported.
 
 ## Events
 
-| Name     | Params            | Description                                          |
-| -------- | ----------------- | ---------------------------------------------------- |
-| `input`  | `value`: `String` | Emitted when the value changes (not debounced!)      |
-| `search` | `value`: `String` | Debounced value (and on Enter), as in `wt-search-bar` |
+| Name     | Params            | Description                                                              |
+| -------- | ----------------- | ------------------------------------------------------------------------ |
+| `input`  | `value`: `String` | Emitted when the value changes (not debounced!)                          |
+| `search` | `value`: `String` | Debounced value; at once on Enter and on clearing, as in `wt-search-bar` |
 
 ## CSS variables
 

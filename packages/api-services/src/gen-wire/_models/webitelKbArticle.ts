@@ -32,6 +32,8 @@ export interface WebitelKbArticle {
 	id?: string;
 	/** Indexing state. */
 	index_state?: WebitelKbIndexState;
+	/** Newest saved version, only when requested in fields. */
+	latest?: WebitelKbArticleVersion;
 	/** Parent article id; 0 for a top-level article. */
 	parent_id?: string;
 	/** Published version, only when requested in fields. */
@@ -52,4 +54,6 @@ export interface WebitelKbArticle {
 	updated_by?: GeneralLookup;
 	/** Optimistic-lock counter. */
 	ver?: number;
+	/** Number of saved versions, only when requested in fields. */
+	version_count?: string;
 }

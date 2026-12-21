@@ -5,7 +5,13 @@
  * OpenAPI spec version: 24.04.0
  */
 import type { WfmAgentWorkingSchedule } from './wfmAgentWorkingSchedule';
+import type { WfmViolation } from './wfmViolation';
 
 export interface WfmCreateAgentsWorkingScheduleShiftsResponse {
 	items?: WfmAgentWorkingSchedule[];
+	/**
+	 * Days the request left without shifts, and why: storage.shift.absence, or
+	 * storage.shift.locked_date with the schedule that holds the date.
+	 */
+	skipped?: WfmViolation[];
 }

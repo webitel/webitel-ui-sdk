@@ -35,4 +35,8 @@ export type SearchRetrievalParams = {
 	 * Page number (1-based).
 	 */
 	page?: number;
+	/**
+	 * Agent team; its binding limits the spaces searched.
+	 */
+	teamId?: string;
 };

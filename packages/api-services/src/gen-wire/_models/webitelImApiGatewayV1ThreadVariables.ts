@@ -10,10 +10,16 @@ import type { WebitelImApiGatewayV1ThreadVariablesVariables } from './webitelImA
  * ThreadVariables contains all variables associated with a thread.
  */
 export interface WebitelImApiGatewayV1ThreadVariables {
+	/**
+	 * Conversation whose variables are merged in: the requested one, otherwise
+	 * the open one. Empty when none is open and none was requested.
+	 */
+	conversation_id?: string;
 	/** Unique identifier for the thread. */
 	thread_id?: string;
 	/**
-	 * Key-value map of variables.
+	 * Key-value map of variables: the thread's own merged with one conversation's.
+	 * A conversation variable wins over a thread one with the same key.
 	 * Key is the variable name, value contains data and metadata.
 	 */
 	variables?: WebitelImApiGatewayV1ThreadVariablesVariables;

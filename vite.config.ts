@@ -153,6 +153,13 @@ export default (/*{ mode }*/) => {
 				// 	'json-summary',
 				// ],
 				// reportsDirectory: './coverage',
+				// without `include` Vitest only reports files imported by tests,
+				// so untested files would be invisible instead of 0%.
+				// Package tests run through this root config too (see packages/*/package.json).
+				include: [
+					'src/**/*.{js,ts,vue}',
+					'packages/*/src/**/*.{js,ts,vue}',
+				],
 				exclude: [
 					'**/node_modules/**',
 					'**/dist/**',
@@ -160,8 +167,10 @@ export default (/*{ mode }*/) => {
 					'**/docs/**',
 					'**/*.d.ts',
 					'**/*.config.*',
+					'**/*.{test,spec}.*',
 					'**/__tests__/**',
 					'**/tests/**',
+					'**/{gen,gen-wire,locale}/**',
 				],
 			},
 		},

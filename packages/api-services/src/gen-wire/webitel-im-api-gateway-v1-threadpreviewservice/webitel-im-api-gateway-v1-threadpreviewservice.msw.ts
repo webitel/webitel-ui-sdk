@@ -698,7 +698,7 @@ export const getThreadPreviewServiceGivePreviewMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/threads/:threadId/preview',
+		'*/im/v1/threads/:threadId/preview',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -726,7 +726,7 @@ export const getThreadPreviewServiceRemoveFromPreviewMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/threads/:threadId/preview/remove',
+		'*/im/v1/threads/:threadId/preview/remove',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
@@ -754,7 +754,7 @@ export const getThreadPreviewServiceUpgradePreviewToFullMemberMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post(
-		'*/v1/threads/:threadId/preview/upgrade',
+		'*/im/v1/threads/:threadId/preview/upgrade',
 		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined

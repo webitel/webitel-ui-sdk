@@ -17,6 +17,12 @@ export const ProviderMessageServiceSendContactBody = zod
 		email: zod.string().optional(),
 		external_user_id: zod.string().optional(),
 		gate_id: zod.string().optional(),
+		message_id: zod
+			.string()
+			.optional()
+			.describe(
+				'Internal message context for per-recipient delivery status tracking.\n\nInternal message UUID',
+			),
 		name: zod.string().optional(),
 		phone_number: zod.string().optional(),
 		reply_to_external_id: zod.string().optional(),
@@ -26,6 +32,7 @@ export const ProviderMessageServiceSendContactBody = zod
 			.describe(
 				'Display name of the operator (or bot) this message is from, when the channel can\nshow a per-message sender. Empty means "use the gate\'s own name".',
 			),
+		thread_id: zod.string().optional(),
 		type: zod
 			.enum([
 				'PROVIDER_TYPE_UNSPECIFIED',
@@ -451,6 +458,12 @@ export const ProviderMessageServiceSendLocationBody = zod
 		gate_id: zod.string().optional(),
 		latitude: zod.number().optional(),
 		longitude: zod.number().optional(),
+		message_id: zod
+			.string()
+			.optional()
+			.describe(
+				'Internal message context for per-recipient delivery status tracking.\n\nInternal message UUID',
+			),
 		name: zod.string().optional(),
 		reply_to_external_id: zod.string().optional(),
 		sender_name: zod
@@ -459,6 +472,7 @@ export const ProviderMessageServiceSendLocationBody = zod
 			.describe(
 				'Display name of the operator (or bot) this message is from, when the channel can\nshow a per-message sender. Empty means "use the gate\'s own name".',
 			),
+		thread_id: zod.string().optional(),
 		type: zod
 			.enum([
 				'PROVIDER_TYPE_UNSPECIFIED',

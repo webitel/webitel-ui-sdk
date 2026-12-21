@@ -5371,15 +5371,15 @@ export const getReadPasswordSettingsMockHandler = (
 	overrideResponse?:
 		| ApiGetPasswordSettingsResponse
 		| ((
-				info: Parameters<Parameters<typeof http.get>[1]>[0],
+				info: Parameters<Parameters<typeof http.post>[1]>[0],
 		  ) =>
 				| Promise<ApiGetPasswordSettingsResponse>
 				| ApiGetPasswordSettingsResponse),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.get(
+	return http.post(
 		'*/users/password/settings',
-		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+		async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
 					? typeof overrideResponse === 'function'

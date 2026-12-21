@@ -6,15 +6,37 @@
  */
 import * as zod from 'zod';
 
+/**
+ * @summary Searches schedules, each with its number of agents.
+ */
 export const WorkingScheduleServiceSearchWorkingScheduleQueryParams =
 	zod.object({
 		q: zod.string().optional(),
 		page: zod.int().optional(),
 		size: zod.int().optional(),
-		sort: zod.string().optional(),
+		sort: zod
+			.string()
+			.optional()
+			.describe('States sort as active, pending, draft, archived.'),
 		fields: zod.array(zod.string()).optional(),
+		team_id: zod
+			.array(zod.string())
+			.optional()
+			.describe('Filters combine with each other and with q.'),
+		state: zod
+			.array(
+				zod.enum([
+					'WORKING_SCHEDULE_STATE_UNSPECIFIED',
+					'WORKING_SCHEDULE_STATE_DRAFT',
+					'WORKING_SCHEDULE_STATE_PENDING',
+					'WORKING_SCHEDULE_STATE_ACTIVE',
+					'WORKING_SCHEDULE_STATE_ARCHIVED',
+				]),
+			)
+			.optional(),
 	});
 
+export const workingScheduleServiceSearchWorkingScheduleResponseItemsItemLastPlanningStateDefault = `PLANNING_JOB_STATE_UNSPECIFIED`;
 export const workingScheduleServiceSearchWorkingScheduleResponseItemsItemStateDefault = `WORKING_SCHEDULE_STATE_UNSPECIFIED`;
 
 export const WorkingScheduleServiceSearchWorkingScheduleResponse = zod.object({
@@ -29,7 +51,12 @@ export const WorkingScheduleServiceSearchWorkingScheduleResponse = zod.object({
 						}),
 					)
 					.optional(),
-				block_outside_activity: zod.boolean().optional(),
+				block_outside_activity: zod
+					.boolean()
+					.optional()
+					.describe(
+						'Off by default. Set on creation; afterwards only UpdateWorkingScheduleBlockOutsideActivity\nchanges it.',
+					),
 				calendar: zod
 					.object({
 						id: zod.string().optional(),
@@ -46,6 +73,12 @@ export const WorkingScheduleServiceSearchWorkingScheduleResponse = zod.object({
 				domain_id: zod.string().optional(),
 				end_date_at: zod.string().optional(),
 				end_time_at: zod.string().optional(),
+				etag: zod
+					.string()
+					.optional()
+					.describe(
+						'Version of the row, returned by every read. UpdateWorkingSchedule, UpdateWorkingScheduleState,\nUpdateWorkingScheduleBlockOutsideActivity and PlanWorkingSchedule require it and refuse with\nstorage.working_schedule.version_conflict (409) when the schedule has changed since.',
+					),
 				extra_skills: zod
 					.array(
 						zod.object({
@@ -53,21 +86,69 @@ export const WorkingScheduleServiceSearchWorkingScheduleResponse = zod.object({
 							name: zod.string().optional(),
 						}),
 					)
-					.optional(),
+					.optional()
+					.describe(
+						'Special time skills; the shape may change to a skill group.',
+					),
+				has_shifts: zod.boolean().optional(),
 				id: zod.string().optional(),
+				last_planning: zod
+					.object({
+						created_at: zod.string().optional(),
+						created_by: zod
+							.object({
+								id: zod.string().optional(),
+								name: zod.string().optional(),
+							})
+							.optional(),
+						error_id: zod
+							.string()
+							.optional()
+							.describe(
+								'Of a failed job: service.job.timeout, service.planning.forecast_procedure,\nservice.planning.forecast_format or service.job.failed.',
+							),
+						finished_at: zod.string().optional(),
+						id: zod.string().optional(),
+						state: zod
+							.enum([
+								'PLANNING_JOB_STATE_UNSPECIFIED',
+								'PLANNING_JOB_STATE_QUEUED',
+								'PLANNING_JOB_STATE_RUNNING',
+								'PLANNING_JOB_STATE_DONE',
+								'PLANNING_JOB_STATE_FAILED',
+								'PLANNING_JOB_STATE_CANCELED',
+							])
+							.default(
+								workingScheduleServiceSearchWorkingScheduleResponseItemsItemLastPlanningStateDefault,
+							),
+					})
+					.optional(),
 				name: zod.string().optional(),
-				start_date_at: zod.string().optional(),
-				start_time_at: zod.string().optional(),
+				start_date_at: zod
+					.string()
+					.optional()
+					.describe(
+						'The first and the last day of the schedule, dates as in DateRange: 00:00 UTC of the\nday, epoch milliseconds.',
+					),
+				start_time_at: zod
+					.string()
+					.optional()
+					.describe(
+						'The time scale of the schedule, minutes from midnight in the zone of its calendar. Both\nabsent mean 24 hours; an end before the start crosses midnight. It does not limit shifts.',
+					),
 				state: zod
 					.enum([
 						'WORKING_SCHEDULE_STATE_UNSPECIFIED',
-						'WORKING_SCHEDULE_STATE_ACTIVE',
-						'WORKING_SCHEDULE_STATE_PENDING',
 						'WORKING_SCHEDULE_STATE_DRAFT',
+						'WORKING_SCHEDULE_STATE_PENDING',
+						'WORKING_SCHEDULE_STATE_ACTIVE',
 						'WORKING_SCHEDULE_STATE_ARCHIVED',
 					])
 					.default(
 						workingScheduleServiceSearchWorkingScheduleResponseItemsItemStateDefault,
+					)
+					.describe(
+						'Set by the server: a new schedule is a draft, and only UpdateWorkingScheduleState changes it.',
 					),
 				team: zod
 					.object({
@@ -89,6 +170,11 @@ export const WorkingScheduleServiceSearchWorkingScheduleResponse = zod.object({
 	next: zod.boolean().optional(),
 });
 
+/**
+ * @summary A new schedule is always a draft, whatever state the request carries. It gets every agent
+of the team the user has access to; agents who join the team later are added by hand.
+ */
+export const workingScheduleServiceCreateWorkingScheduleBodyItemLastPlanningStateDefault = `PLANNING_JOB_STATE_UNSPECIFIED`;
 export const workingScheduleServiceCreateWorkingScheduleBodyItemStateDefault = `WORKING_SCHEDULE_STATE_UNSPECIFIED`;
 
 export const WorkingScheduleServiceCreateWorkingScheduleBody = zod.object({
@@ -102,7 +188,12 @@ export const WorkingScheduleServiceCreateWorkingScheduleBody = zod.object({
 					}),
 				)
 				.optional(),
-			block_outside_activity: zod.boolean().optional(),
+			block_outside_activity: zod
+				.boolean()
+				.optional()
+				.describe(
+					'Off by default. Set on creation; afterwards only UpdateWorkingScheduleBlockOutsideActivity\nchanges it.',
+				),
 			calendar: zod
 				.object({
 					id: zod.string().optional(),
@@ -119,6 +210,12 @@ export const WorkingScheduleServiceCreateWorkingScheduleBody = zod.object({
 			domain_id: zod.string().optional(),
 			end_date_at: zod.string().optional(),
 			end_time_at: zod.string().optional(),
+			etag: zod
+				.string()
+				.optional()
+				.describe(
+					'Version of the row, returned by every read. UpdateWorkingSchedule, UpdateWorkingScheduleState,\nUpdateWorkingScheduleBlockOutsideActivity and PlanWorkingSchedule require it and refuse with\nstorage.working_schedule.version_conflict (409) when the schedule has changed since.',
+				),
 			extra_skills: zod
 				.array(
 					zod.object({
@@ -126,21 +223,69 @@ export const WorkingScheduleServiceCreateWorkingScheduleBody = zod.object({
 						name: zod.string().optional(),
 					}),
 				)
-				.optional(),
+				.optional()
+				.describe(
+					'Special time skills; the shape may change to a skill group.',
+				),
+			has_shifts: zod.boolean().optional(),
 			id: zod.string().optional(),
+			last_planning: zod
+				.object({
+					created_at: zod.string().optional(),
+					created_by: zod
+						.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						})
+						.optional(),
+					error_id: zod
+						.string()
+						.optional()
+						.describe(
+							'Of a failed job: service.job.timeout, service.planning.forecast_procedure,\nservice.planning.forecast_format or service.job.failed.',
+						),
+					finished_at: zod.string().optional(),
+					id: zod.string().optional(),
+					state: zod
+						.enum([
+							'PLANNING_JOB_STATE_UNSPECIFIED',
+							'PLANNING_JOB_STATE_QUEUED',
+							'PLANNING_JOB_STATE_RUNNING',
+							'PLANNING_JOB_STATE_DONE',
+							'PLANNING_JOB_STATE_FAILED',
+							'PLANNING_JOB_STATE_CANCELED',
+						])
+						.default(
+							workingScheduleServiceCreateWorkingScheduleBodyItemLastPlanningStateDefault,
+						),
+				})
+				.optional(),
 			name: zod.string().optional(),
-			start_date_at: zod.string().optional(),
-			start_time_at: zod.string().optional(),
+			start_date_at: zod
+				.string()
+				.optional()
+				.describe(
+					'The first and the last day of the schedule, dates as in DateRange: 00:00 UTC of the\nday, epoch milliseconds.',
+				),
+			start_time_at: zod
+				.string()
+				.optional()
+				.describe(
+					'The time scale of the schedule, minutes from midnight in the zone of its calendar. Both\nabsent mean 24 hours; an end before the start crosses midnight. It does not limit shifts.',
+				),
 			state: zod
 				.enum([
 					'WORKING_SCHEDULE_STATE_UNSPECIFIED',
-					'WORKING_SCHEDULE_STATE_ACTIVE',
-					'WORKING_SCHEDULE_STATE_PENDING',
 					'WORKING_SCHEDULE_STATE_DRAFT',
+					'WORKING_SCHEDULE_STATE_PENDING',
+					'WORKING_SCHEDULE_STATE_ACTIVE',
 					'WORKING_SCHEDULE_STATE_ARCHIVED',
 				])
 				.default(
 					workingScheduleServiceCreateWorkingScheduleBodyItemStateDefault,
+				)
+				.describe(
+					'Set by the server: a new schedule is a draft, and only UpdateWorkingScheduleState changes it.',
 				),
 			team: zod
 				.object({
@@ -160,6 +305,7 @@ export const WorkingScheduleServiceCreateWorkingScheduleBody = zod.object({
 		.optional(),
 });
 
+export const workingScheduleServiceCreateWorkingScheduleResponseItemLastPlanningStateDefault = `PLANNING_JOB_STATE_UNSPECIFIED`;
 export const workingScheduleServiceCreateWorkingScheduleResponseItemStateDefault = `WORKING_SCHEDULE_STATE_UNSPECIFIED`;
 
 export const WorkingScheduleServiceCreateWorkingScheduleResponse = zod.object({
@@ -173,7 +319,12 @@ export const WorkingScheduleServiceCreateWorkingScheduleResponse = zod.object({
 					}),
 				)
 				.optional(),
-			block_outside_activity: zod.boolean().optional(),
+			block_outside_activity: zod
+				.boolean()
+				.optional()
+				.describe(
+					'Off by default. Set on creation; afterwards only UpdateWorkingScheduleBlockOutsideActivity\nchanges it.',
+				),
 			calendar: zod
 				.object({
 					id: zod.string().optional(),
@@ -190,6 +341,12 @@ export const WorkingScheduleServiceCreateWorkingScheduleResponse = zod.object({
 			domain_id: zod.string().optional(),
 			end_date_at: zod.string().optional(),
 			end_time_at: zod.string().optional(),
+			etag: zod
+				.string()
+				.optional()
+				.describe(
+					'Version of the row, returned by every read. UpdateWorkingSchedule, UpdateWorkingScheduleState,\nUpdateWorkingScheduleBlockOutsideActivity and PlanWorkingSchedule require it and refuse with\nstorage.working_schedule.version_conflict (409) when the schedule has changed since.',
+				),
 			extra_skills: zod
 				.array(
 					zod.object({
@@ -197,21 +354,69 @@ export const WorkingScheduleServiceCreateWorkingScheduleResponse = zod.object({
 						name: zod.string().optional(),
 					}),
 				)
-				.optional(),
+				.optional()
+				.describe(
+					'Special time skills; the shape may change to a skill group.',
+				),
+			has_shifts: zod.boolean().optional(),
 			id: zod.string().optional(),
+			last_planning: zod
+				.object({
+					created_at: zod.string().optional(),
+					created_by: zod
+						.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						})
+						.optional(),
+					error_id: zod
+						.string()
+						.optional()
+						.describe(
+							'Of a failed job: service.job.timeout, service.planning.forecast_procedure,\nservice.planning.forecast_format or service.job.failed.',
+						),
+					finished_at: zod.string().optional(),
+					id: zod.string().optional(),
+					state: zod
+						.enum([
+							'PLANNING_JOB_STATE_UNSPECIFIED',
+							'PLANNING_JOB_STATE_QUEUED',
+							'PLANNING_JOB_STATE_RUNNING',
+							'PLANNING_JOB_STATE_DONE',
+							'PLANNING_JOB_STATE_FAILED',
+							'PLANNING_JOB_STATE_CANCELED',
+						])
+						.default(
+							workingScheduleServiceCreateWorkingScheduleResponseItemLastPlanningStateDefault,
+						),
+				})
+				.optional(),
 			name: zod.string().optional(),
-			start_date_at: zod.string().optional(),
-			start_time_at: zod.string().optional(),
+			start_date_at: zod
+				.string()
+				.optional()
+				.describe(
+					'The first and the last day of the schedule, dates as in DateRange: 00:00 UTC of the\nday, epoch milliseconds.',
+				),
+			start_time_at: zod
+				.string()
+				.optional()
+				.describe(
+					'The time scale of the schedule, minutes from midnight in the zone of its calendar. Both\nabsent mean 24 hours; an end before the start crosses midnight. It does not limit shifts.',
+				),
 			state: zod
 				.enum([
 					'WORKING_SCHEDULE_STATE_UNSPECIFIED',
-					'WORKING_SCHEDULE_STATE_ACTIVE',
-					'WORKING_SCHEDULE_STATE_PENDING',
 					'WORKING_SCHEDULE_STATE_DRAFT',
+					'WORKING_SCHEDULE_STATE_PENDING',
+					'WORKING_SCHEDULE_STATE_ACTIVE',
 					'WORKING_SCHEDULE_STATE_ARCHIVED',
 				])
 				.default(
 					workingScheduleServiceCreateWorkingScheduleResponseItemStateDefault,
+				)
+				.describe(
+					'Set by the server: a new schedule is a draft, and only UpdateWorkingScheduleState changes it.',
 				),
 			team: zod
 				.object({
@@ -231,6 +436,11 @@ export const WorkingScheduleServiceCreateWorkingScheduleResponse = zod.object({
 		.optional(),
 });
 
+/**
+ * Refusals: storage.working_schedule.active - an active or pending schedule, until its state
+ * changes; storage.working_schedule.archived - an archived schedule is read only.
+ * @summary Deletes a draft schedule with its shifts, pauses and skills; absences stay.
+ */
 export const WorkingScheduleServiceDeleteWorkingScheduleParams = zod.object({
 	id: zod.string(),
 });
@@ -247,6 +457,7 @@ export const WorkingScheduleServiceReadWorkingScheduleQueryParams = zod.object({
 	fields: zod.array(zod.string()).optional(),
 });
 
+export const workingScheduleServiceReadWorkingScheduleResponseItemLastPlanningStateDefault = `PLANNING_JOB_STATE_UNSPECIFIED`;
 export const workingScheduleServiceReadWorkingScheduleResponseItemStateDefault = `WORKING_SCHEDULE_STATE_UNSPECIFIED`;
 
 export const WorkingScheduleServiceReadWorkingScheduleResponse = zod.object({
@@ -260,7 +471,12 @@ export const WorkingScheduleServiceReadWorkingScheduleResponse = zod.object({
 					}),
 				)
 				.optional(),
-			block_outside_activity: zod.boolean().optional(),
+			block_outside_activity: zod
+				.boolean()
+				.optional()
+				.describe(
+					'Off by default. Set on creation; afterwards only UpdateWorkingScheduleBlockOutsideActivity\nchanges it.',
+				),
 			calendar: zod
 				.object({
 					id: zod.string().optional(),
@@ -277,6 +493,12 @@ export const WorkingScheduleServiceReadWorkingScheduleResponse = zod.object({
 			domain_id: zod.string().optional(),
 			end_date_at: zod.string().optional(),
 			end_time_at: zod.string().optional(),
+			etag: zod
+				.string()
+				.optional()
+				.describe(
+					'Version of the row, returned by every read. UpdateWorkingSchedule, UpdateWorkingScheduleState,\nUpdateWorkingScheduleBlockOutsideActivity and PlanWorkingSchedule require it and refuse with\nstorage.working_schedule.version_conflict (409) when the schedule has changed since.',
+				),
 			extra_skills: zod
 				.array(
 					zod.object({
@@ -284,21 +506,69 @@ export const WorkingScheduleServiceReadWorkingScheduleResponse = zod.object({
 						name: zod.string().optional(),
 					}),
 				)
-				.optional(),
+				.optional()
+				.describe(
+					'Special time skills; the shape may change to a skill group.',
+				),
+			has_shifts: zod.boolean().optional(),
 			id: zod.string().optional(),
+			last_planning: zod
+				.object({
+					created_at: zod.string().optional(),
+					created_by: zod
+						.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						})
+						.optional(),
+					error_id: zod
+						.string()
+						.optional()
+						.describe(
+							'Of a failed job: service.job.timeout, service.planning.forecast_procedure,\nservice.planning.forecast_format or service.job.failed.',
+						),
+					finished_at: zod.string().optional(),
+					id: zod.string().optional(),
+					state: zod
+						.enum([
+							'PLANNING_JOB_STATE_UNSPECIFIED',
+							'PLANNING_JOB_STATE_QUEUED',
+							'PLANNING_JOB_STATE_RUNNING',
+							'PLANNING_JOB_STATE_DONE',
+							'PLANNING_JOB_STATE_FAILED',
+							'PLANNING_JOB_STATE_CANCELED',
+						])
+						.default(
+							workingScheduleServiceReadWorkingScheduleResponseItemLastPlanningStateDefault,
+						),
+				})
+				.optional(),
 			name: zod.string().optional(),
-			start_date_at: zod.string().optional(),
-			start_time_at: zod.string().optional(),
+			start_date_at: zod
+				.string()
+				.optional()
+				.describe(
+					'The first and the last day of the schedule, dates as in DateRange: 00:00 UTC of the\nday, epoch milliseconds.',
+				),
+			start_time_at: zod
+				.string()
+				.optional()
+				.describe(
+					'The time scale of the schedule, minutes from midnight in the zone of its calendar. Both\nabsent mean 24 hours; an end before the start crosses midnight. It does not limit shifts.',
+				),
 			state: zod
 				.enum([
 					'WORKING_SCHEDULE_STATE_UNSPECIFIED',
-					'WORKING_SCHEDULE_STATE_ACTIVE',
-					'WORKING_SCHEDULE_STATE_PENDING',
 					'WORKING_SCHEDULE_STATE_DRAFT',
+					'WORKING_SCHEDULE_STATE_PENDING',
+					'WORKING_SCHEDULE_STATE_ACTIVE',
 					'WORKING_SCHEDULE_STATE_ARCHIVED',
 				])
 				.default(
 					workingScheduleServiceReadWorkingScheduleResponseItemStateDefault,
+				)
+				.describe(
+					'Set by the server: a new schedule is a draft, and only UpdateWorkingScheduleState changes it.',
 				),
 			team: zod
 				.object({
@@ -318,6 +588,26 @@ export const WorkingScheduleServiceReadWorkingScheduleResponse = zod.object({
 		.optional(),
 });
 
+/**
+ * @summary Removes agents with their shifts in this schedule; absences stay.
+ */
+export const WorkingScheduleServiceUpdateWorkingScheduleRemoveAgentsParams =
+	zod.object({
+		id: zod.string(),
+	});
+
+export const WorkingScheduleServiceUpdateWorkingScheduleRemoveAgentsQueryParams =
+	zod.object({
+		agent_id: zod.array(zod.string()).optional(),
+	});
+
+export const WorkingScheduleServiceUpdateWorkingScheduleRemoveAgentsResponse =
+	zod.looseObject({});
+
+/**
+ * @summary Adds agents from any team, each once: an agent already in the schedule is skipped. The
+response lists the added ones, with names.
+ */
 export const WorkingScheduleServiceUpdateWorkingScheduleAddAgentsParams =
 	zod.object({
 		id: zod.string(),
@@ -347,17 +637,162 @@ export const WorkingScheduleServiceUpdateWorkingScheduleAddAgentsResponse =
 			.optional(),
 	});
 
-export const WorkingScheduleServiceUpdateWorkingScheduleRemoveAgentParams =
+/**
+ * Refusals: storage.working_schedule.archived; storage.working_schedule.version_conflict
+ * (409) - the header changed since the read.
+ * @summary Switches blocking outside a shift on or off in a draft, pending or active schedule, with the
+etag from a read; the response carries the schedule with the new etag. After creation it is
+the only way to change it. Switched on in an active schedule, it also takes agents who are
+online outside their shift offline.
+ */
+export const WorkingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityParams =
 	zod.object({
 		id: zod.string(),
-		agent_id: zod.string(),
 	});
 
-export const WorkingScheduleServiceUpdateWorkingScheduleRemoveAgentResponse =
+export const WorkingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityBody =
 	zod.object({
-		id: zod.string().optional(),
+		block_outside_activity: zod.boolean().optional(),
+		etag: zod.string().optional().describe('The etag from a read.'),
 	});
 
+export const workingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityResponseItemLastPlanningStateDefault = `PLANNING_JOB_STATE_UNSPECIFIED`;
+export const workingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityResponseItemStateDefault = `WORKING_SCHEDULE_STATE_UNSPECIFIED`;
+
+export const WorkingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityResponse =
+	zod.object({
+		item: zod
+			.object({
+				agents: zod
+					.array(
+						zod.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						}),
+					)
+					.optional(),
+				block_outside_activity: zod
+					.boolean()
+					.optional()
+					.describe(
+						'Off by default. Set on creation; afterwards only UpdateWorkingScheduleBlockOutsideActivity\nchanges it.',
+					),
+				calendar: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				created_at: zod.string().optional(),
+				created_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				domain_id: zod.string().optional(),
+				end_date_at: zod.string().optional(),
+				end_time_at: zod.string().optional(),
+				etag: zod
+					.string()
+					.optional()
+					.describe(
+						'Version of the row, returned by every read. UpdateWorkingSchedule, UpdateWorkingScheduleState,\nUpdateWorkingScheduleBlockOutsideActivity and PlanWorkingSchedule require it and refuse with\nstorage.working_schedule.version_conflict (409) when the schedule has changed since.',
+					),
+				extra_skills: zod
+					.array(
+						zod.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						}),
+					)
+					.optional()
+					.describe(
+						'Special time skills; the shape may change to a skill group.',
+					),
+				has_shifts: zod.boolean().optional(),
+				id: zod.string().optional(),
+				last_planning: zod
+					.object({
+						created_at: zod.string().optional(),
+						created_by: zod
+							.object({
+								id: zod.string().optional(),
+								name: zod.string().optional(),
+							})
+							.optional(),
+						error_id: zod
+							.string()
+							.optional()
+							.describe(
+								'Of a failed job: service.job.timeout, service.planning.forecast_procedure,\nservice.planning.forecast_format or service.job.failed.',
+							),
+						finished_at: zod.string().optional(),
+						id: zod.string().optional(),
+						state: zod
+							.enum([
+								'PLANNING_JOB_STATE_UNSPECIFIED',
+								'PLANNING_JOB_STATE_QUEUED',
+								'PLANNING_JOB_STATE_RUNNING',
+								'PLANNING_JOB_STATE_DONE',
+								'PLANNING_JOB_STATE_FAILED',
+								'PLANNING_JOB_STATE_CANCELED',
+							])
+							.default(
+								workingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityResponseItemLastPlanningStateDefault,
+							),
+					})
+					.optional(),
+				name: zod.string().optional(),
+				start_date_at: zod
+					.string()
+					.optional()
+					.describe(
+						'The first and the last day of the schedule, dates as in DateRange: 00:00 UTC of the\nday, epoch milliseconds.',
+					),
+				start_time_at: zod
+					.string()
+					.optional()
+					.describe(
+						'The time scale of the schedule, minutes from midnight in the zone of its calendar. Both\nabsent mean 24 hours; an end before the start crosses midnight. It does not limit shifts.',
+					),
+				state: zod
+					.enum([
+						'WORKING_SCHEDULE_STATE_UNSPECIFIED',
+						'WORKING_SCHEDULE_STATE_DRAFT',
+						'WORKING_SCHEDULE_STATE_PENDING',
+						'WORKING_SCHEDULE_STATE_ACTIVE',
+						'WORKING_SCHEDULE_STATE_ARCHIVED',
+					])
+					.default(
+						workingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityResponseItemStateDefault,
+					)
+					.describe(
+						'Set by the server: a new schedule is a draft, and only UpdateWorkingScheduleState changes it.',
+					),
+				team: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				total_agents: zod.string().optional(),
+				updated_at: zod.string().optional(),
+				updated_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+			})
+			.optional(),
+	});
+
+/**
+ * @summary How many agents each hour of a period needs, from the forecast procedure of the team. The
+procedure runs on every call and nothing is stored, so edits of the schedule do not change
+the result. A team without a forecast calculation gets no hours.
+ */
 export const WorkingScheduleServiceReadWorkingScheduleForecastParams =
 	zod.object({
 		id: zod.string(),
@@ -366,32 +801,361 @@ export const WorkingScheduleServiceReadWorkingScheduleForecastParams =
 export const WorkingScheduleServiceReadWorkingScheduleForecastQueryParams =
 	zod.object({
 		'date.from': zod.string().optional(),
-		'date.to': zod.string().optional(),
+		'date.to': zod.string().optional().describe('The last day, included.'),
 	});
 
 export const WorkingScheduleServiceReadWorkingScheduleForecastResponse =
 	zod.object({
 		items: zod
-			.record(
-				zod.string(),
+			.array(
 				zod.object({
-					forecast: zod
-						.array(
-							zod.object({
-								agents: zod.string().optional(),
-								hour: zod.string().optional(),
-							}),
-						)
-						.optional(),
+					agents: zod.int().optional().describe('Agents needed.'),
+					date: zod
+						.string()
+						.optional()
+						.describe(
+							"The day of the hour in the zone of the schedule's calendar, a date as in DateRange:\n00:00 UTC of the day, epoch milliseconds.",
+						),
+					start_at: zod
+						.string()
+						.optional()
+						.describe('Start of the hour, epoch milliseconds.'),
 				}),
 			)
 			.optional(),
 	});
 
+/**
+ * @summary Cancels the queued or running job. Refusals: storage.job.finished.
+ */
+export const WorkingScheduleServiceCancelWorkingSchedulePlanningParams =
+	zod.object({
+		id: zod.string(),
+	});
+
+export const workingScheduleServiceCancelWorkingSchedulePlanningResponseJobStateDefault = `PLANNING_JOB_STATE_UNSPECIFIED`;
+
+export const WorkingScheduleServiceCancelWorkingSchedulePlanningResponse =
+	zod.object({
+		job: zod
+			.object({
+				created_at: zod.string().optional(),
+				created_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				error_id: zod
+					.string()
+					.optional()
+					.describe(
+						'Of a failed job: service.job.timeout, service.planning.forecast_procedure,\nservice.planning.forecast_format or service.job.failed.',
+					),
+				finished_at: zod.string().optional(),
+				id: zod.string().optional(),
+				state: zod
+					.enum([
+						'PLANNING_JOB_STATE_UNSPECIFIED',
+						'PLANNING_JOB_STATE_QUEUED',
+						'PLANNING_JOB_STATE_RUNNING',
+						'PLANNING_JOB_STATE_DONE',
+						'PLANNING_JOB_STATE_FAILED',
+						'PLANNING_JOB_STATE_CANCELED',
+					])
+					.default(
+						workingScheduleServiceCancelWorkingSchedulePlanningResponseJobStateDefault,
+					),
+			})
+			.optional(),
+	});
+
+/**
+ * @summary Queues planning and returns the job; writes refuse with storage.working_schedule.planning
+until it ends. Refusals: storage.job.active; storage.working_schedule.plan_active, no_agents,
+no_working_conditions; service.working_schedule.empty_forecast_calculation.
+ */
+export const WorkingScheduleServicePlanWorkingScheduleParams = zod.object({
+	id: zod.string(),
+});
+
+export const WorkingScheduleServicePlanWorkingScheduleBody = zod.object({
+	etag: zod.string().optional(),
+});
+
+export const workingScheduleServicePlanWorkingScheduleResponseJobStateDefault = `PLANNING_JOB_STATE_UNSPECIFIED`;
+
+export const WorkingScheduleServicePlanWorkingScheduleResponse = zod.object({
+	job: zod
+		.object({
+			created_at: zod.string().optional(),
+			created_by: zod
+				.object({
+					id: zod.string().optional(),
+					name: zod.string().optional(),
+				})
+				.optional(),
+			error_id: zod
+				.string()
+				.optional()
+				.describe(
+					'Of a failed job: service.job.timeout, service.planning.forecast_procedure,\nservice.planning.forecast_format or service.job.failed.',
+				),
+			finished_at: zod.string().optional(),
+			id: zod.string().optional(),
+			state: zod
+				.enum([
+					'PLANNING_JOB_STATE_UNSPECIFIED',
+					'PLANNING_JOB_STATE_QUEUED',
+					'PLANNING_JOB_STATE_RUNNING',
+					'PLANNING_JOB_STATE_DONE',
+					'PLANNING_JOB_STATE_FAILED',
+					'PLANNING_JOB_STATE_CANCELED',
+				])
+				.default(
+					workingScheduleServicePlanWorkingScheduleResponseJobStateDefault,
+				),
+		})
+		.optional(),
+});
+
+/**
+ * @summary How many agents are on a shift and not on a pause, per 15 minutes and per day. It reads
+only the schedule, so every edit of it changes the result.
+ */
+export const WorkingScheduleServiceReadWorkingSchedulePlannedParams =
+	zod.object({
+		id: zod.string(),
+	});
+
+export const WorkingScheduleServiceReadWorkingSchedulePlannedQueryParams =
+	zod.object({
+		'date.from': zod.string().optional(),
+		'date.to': zod.string().optional().describe('The last day, included.'),
+	});
+
+export const WorkingScheduleServiceReadWorkingSchedulePlannedResponse =
+	zod.object({
+		days: zod
+			.array(
+				zod.object({
+					agents: zod.int().optional(),
+					date: zod
+						.string()
+						.optional()
+						.describe(
+							'A date as in DateRange: 00:00 UTC of the day, epoch milliseconds.',
+						),
+				}),
+			)
+			.optional()
+			.describe('Days where at least one agent has a shift, by working date.'),
+		slots: zod
+			.array(
+				zod.object({
+					agents: zod.int().optional(),
+					start_at: zod
+						.string()
+						.optional()
+						.describe('Start of the slot, epoch milliseconds.'),
+				}),
+			)
+			.optional()
+			.describe(
+				'15-minute slots where at least one agent is on a shift and not on a pause; a slot missing\nfrom the list has 0. An agent counts as away only when a pause covers the whole slot.',
+			),
+	});
+
+/**
+ * Moving to pending or active needs an answer about unplanned days: dates of the period where
+ * an agent of the schedule has neither a shift nor an absence. Without fill_days_off the call
+ * refuses with storage.working_schedule.unplanned_days and the number of days. The days off
+ * are written in the same transaction, as absences.
+ *
+ * Moving to active first checks the rules and refuses with
+ * storage.working_schedule.activation_refused and violations:
+ * storage.working_schedule.team_active - the team has another active schedule on overlapping
+ * dates; storage.shift.locked_date or storage.shift.overlap - an agent works in another active
+ * schedule on the same date or at the same time. storage.working_schedule.version_conflict
+ * (409) - the header changed since the read.
+ * @summary Moves the schedule to another state, in any order but out of archived, with the etag from
+a read; the response carries the schedule with the new etag.
+ */
+export const WorkingScheduleServiceUpdateWorkingScheduleStateParams =
+	zod.object({
+		id: zod.string(),
+	});
+
+export const workingScheduleServiceUpdateWorkingScheduleStateBodyStateDefault = `WORKING_SCHEDULE_STATE_UNSPECIFIED`;
+
+export const WorkingScheduleServiceUpdateWorkingScheduleStateBody = zod.object({
+	etag: zod.string().optional().describe('The etag from a read.'),
+	fill_days_off: zod
+		.boolean()
+		.optional()
+		.describe(
+			"The answer about unplanned days: true fills them with days off, holidays and the calendar's\ndays off included; false leaves them empty. Absent, the call refuses if there are any.",
+		),
+	state: zod
+		.enum([
+			'WORKING_SCHEDULE_STATE_UNSPECIFIED',
+			'WORKING_SCHEDULE_STATE_DRAFT',
+			'WORKING_SCHEDULE_STATE_PENDING',
+			'WORKING_SCHEDULE_STATE_ACTIVE',
+			'WORKING_SCHEDULE_STATE_ARCHIVED',
+		])
+		.default(workingScheduleServiceUpdateWorkingScheduleStateBodyStateDefault),
+});
+
+export const workingScheduleServiceUpdateWorkingScheduleStateResponseItemLastPlanningStateDefault = `PLANNING_JOB_STATE_UNSPECIFIED`;
+export const workingScheduleServiceUpdateWorkingScheduleStateResponseItemStateDefault = `WORKING_SCHEDULE_STATE_UNSPECIFIED`;
+
+export const WorkingScheduleServiceUpdateWorkingScheduleStateResponse =
+	zod.object({
+		filled_days: zod.int().optional().describe('Days filled with days off.'),
+		item: zod
+			.object({
+				agents: zod
+					.array(
+						zod.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						}),
+					)
+					.optional(),
+				block_outside_activity: zod
+					.boolean()
+					.optional()
+					.describe(
+						'Off by default. Set on creation; afterwards only UpdateWorkingScheduleBlockOutsideActivity\nchanges it.',
+					),
+				calendar: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				created_at: zod.string().optional(),
+				created_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				domain_id: zod.string().optional(),
+				end_date_at: zod.string().optional(),
+				end_time_at: zod.string().optional(),
+				etag: zod
+					.string()
+					.optional()
+					.describe(
+						'Version of the row, returned by every read. UpdateWorkingSchedule, UpdateWorkingScheduleState,\nUpdateWorkingScheduleBlockOutsideActivity and PlanWorkingSchedule require it and refuse with\nstorage.working_schedule.version_conflict (409) when the schedule has changed since.',
+					),
+				extra_skills: zod
+					.array(
+						zod.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						}),
+					)
+					.optional()
+					.describe(
+						'Special time skills; the shape may change to a skill group.',
+					),
+				has_shifts: zod.boolean().optional(),
+				id: zod.string().optional(),
+				last_planning: zod
+					.object({
+						created_at: zod.string().optional(),
+						created_by: zod
+							.object({
+								id: zod.string().optional(),
+								name: zod.string().optional(),
+							})
+							.optional(),
+						error_id: zod
+							.string()
+							.optional()
+							.describe(
+								'Of a failed job: service.job.timeout, service.planning.forecast_procedure,\nservice.planning.forecast_format or service.job.failed.',
+							),
+						finished_at: zod.string().optional(),
+						id: zod.string().optional(),
+						state: zod
+							.enum([
+								'PLANNING_JOB_STATE_UNSPECIFIED',
+								'PLANNING_JOB_STATE_QUEUED',
+								'PLANNING_JOB_STATE_RUNNING',
+								'PLANNING_JOB_STATE_DONE',
+								'PLANNING_JOB_STATE_FAILED',
+								'PLANNING_JOB_STATE_CANCELED',
+							])
+							.default(
+								workingScheduleServiceUpdateWorkingScheduleStateResponseItemLastPlanningStateDefault,
+							),
+					})
+					.optional(),
+				name: zod.string().optional(),
+				start_date_at: zod
+					.string()
+					.optional()
+					.describe(
+						'The first and the last day of the schedule, dates as in DateRange: 00:00 UTC of the\nday, epoch milliseconds.',
+					),
+				start_time_at: zod
+					.string()
+					.optional()
+					.describe(
+						'The time scale of the schedule, minutes from midnight in the zone of its calendar. Both\nabsent mean 24 hours; an end before the start crosses midnight. It does not limit shifts.',
+					),
+				state: zod
+					.enum([
+						'WORKING_SCHEDULE_STATE_UNSPECIFIED',
+						'WORKING_SCHEDULE_STATE_DRAFT',
+						'WORKING_SCHEDULE_STATE_PENDING',
+						'WORKING_SCHEDULE_STATE_ACTIVE',
+						'WORKING_SCHEDULE_STATE_ARCHIVED',
+					])
+					.default(
+						workingScheduleServiceUpdateWorkingScheduleStateResponseItemStateDefault,
+					)
+					.describe(
+						'Set by the server: a new schedule is a draft, and only UpdateWorkingScheduleState changes it.',
+					),
+				team: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				total_agents: zod.string().optional(),
+				updated_at: zod.string().optional(),
+				updated_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+			})
+			.optional(),
+	});
+
+/**
+ * Refusals: service.working_schedule.state - not a draft;
+ * storage.working_schedule.version_conflict (409) - the header changed since the read.
+ * @summary Updates the header of a draft schedule, with the etag from a read; the response carries the
+new etag. A change of the team rebuilds the schedule: every shift is deleted and the agents
+become the new team's agents the user has access to, so agents added by hand leave too. A
+change of the calendar deletes every shift; a change of the dates deletes the shifts whose
+working date falls outside the new period. The time scale, the name and Special time skills
+keep the shifts. block_outside_activity is ignored: only
+UpdateWorkingScheduleBlockOutsideActivity changes it.
+ */
 export const WorkingScheduleServiceUpdateWorkingScheduleParams = zod.object({
 	'item.id': zod.string(),
 });
 
+export const workingScheduleServiceUpdateWorkingScheduleBodyItemLastPlanningStateDefault = `PLANNING_JOB_STATE_UNSPECIFIED`;
 export const workingScheduleServiceUpdateWorkingScheduleBodyItemStateDefault = `WORKING_SCHEDULE_STATE_UNSPECIFIED`;
 
 export const WorkingScheduleServiceUpdateWorkingScheduleBody = zod.object({
@@ -405,7 +1169,12 @@ export const WorkingScheduleServiceUpdateWorkingScheduleBody = zod.object({
 					}),
 				)
 				.optional(),
-			block_outside_activity: zod.boolean().optional(),
+			block_outside_activity: zod
+				.boolean()
+				.optional()
+				.describe(
+					'Off by default. Set on creation; afterwards only UpdateWorkingScheduleBlockOutsideActivity\nchanges it.',
+				),
 			calendar: zod
 				.object({
 					id: zod.string().optional(),
@@ -422,6 +1191,12 @@ export const WorkingScheduleServiceUpdateWorkingScheduleBody = zod.object({
 			domain_id: zod.string().optional(),
 			end_date_at: zod.string().optional(),
 			end_time_at: zod.string().optional(),
+			etag: zod
+				.string()
+				.optional()
+				.describe(
+					'Version of the row, returned by every read. UpdateWorkingSchedule, UpdateWorkingScheduleState,\nUpdateWorkingScheduleBlockOutsideActivity and PlanWorkingSchedule require it and refuse with\nstorage.working_schedule.version_conflict (409) when the schedule has changed since.',
+				),
 			extra_skills: zod
 				.array(
 					zod.object({
@@ -429,20 +1204,68 @@ export const WorkingScheduleServiceUpdateWorkingScheduleBody = zod.object({
 						name: zod.string().optional(),
 					}),
 				)
+				.optional()
+				.describe(
+					'Special time skills; the shape may change to a skill group.',
+				),
+			has_shifts: zod.boolean().optional(),
+			last_planning: zod
+				.object({
+					created_at: zod.string().optional(),
+					created_by: zod
+						.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						})
+						.optional(),
+					error_id: zod
+						.string()
+						.optional()
+						.describe(
+							'Of a failed job: service.job.timeout, service.planning.forecast_procedure,\nservice.planning.forecast_format or service.job.failed.',
+						),
+					finished_at: zod.string().optional(),
+					id: zod.string().optional(),
+					state: zod
+						.enum([
+							'PLANNING_JOB_STATE_UNSPECIFIED',
+							'PLANNING_JOB_STATE_QUEUED',
+							'PLANNING_JOB_STATE_RUNNING',
+							'PLANNING_JOB_STATE_DONE',
+							'PLANNING_JOB_STATE_FAILED',
+							'PLANNING_JOB_STATE_CANCELED',
+						])
+						.default(
+							workingScheduleServiceUpdateWorkingScheduleBodyItemLastPlanningStateDefault,
+						),
+				})
 				.optional(),
 			name: zod.string().optional(),
-			start_date_at: zod.string().optional(),
-			start_time_at: zod.string().optional(),
+			start_date_at: zod
+				.string()
+				.optional()
+				.describe(
+					'The first and the last day of the schedule, dates as in DateRange: 00:00 UTC of the\nday, epoch milliseconds.',
+				),
+			start_time_at: zod
+				.string()
+				.optional()
+				.describe(
+					'The time scale of the schedule, minutes from midnight in the zone of its calendar. Both\nabsent mean 24 hours; an end before the start crosses midnight. It does not limit shifts.',
+				),
 			state: zod
 				.enum([
 					'WORKING_SCHEDULE_STATE_UNSPECIFIED',
-					'WORKING_SCHEDULE_STATE_ACTIVE',
-					'WORKING_SCHEDULE_STATE_PENDING',
 					'WORKING_SCHEDULE_STATE_DRAFT',
+					'WORKING_SCHEDULE_STATE_PENDING',
+					'WORKING_SCHEDULE_STATE_ACTIVE',
 					'WORKING_SCHEDULE_STATE_ARCHIVED',
 				])
 				.default(
 					workingScheduleServiceUpdateWorkingScheduleBodyItemStateDefault,
+				)
+				.describe(
+					'Set by the server: a new schedule is a draft, and only UpdateWorkingScheduleState changes it.',
 				),
 			team: zod
 				.object({
@@ -462,6 +1285,7 @@ export const WorkingScheduleServiceUpdateWorkingScheduleBody = zod.object({
 		.optional(),
 });
 
+export const workingScheduleServiceUpdateWorkingScheduleResponseItemLastPlanningStateDefault = `PLANNING_JOB_STATE_UNSPECIFIED`;
 export const workingScheduleServiceUpdateWorkingScheduleResponseItemStateDefault = `WORKING_SCHEDULE_STATE_UNSPECIFIED`;
 
 export const WorkingScheduleServiceUpdateWorkingScheduleResponse = zod.object({
@@ -475,7 +1299,12 @@ export const WorkingScheduleServiceUpdateWorkingScheduleResponse = zod.object({
 					}),
 				)
 				.optional(),
-			block_outside_activity: zod.boolean().optional(),
+			block_outside_activity: zod
+				.boolean()
+				.optional()
+				.describe(
+					'Off by default. Set on creation; afterwards only UpdateWorkingScheduleBlockOutsideActivity\nchanges it.',
+				),
 			calendar: zod
 				.object({
 					id: zod.string().optional(),
@@ -492,6 +1321,12 @@ export const WorkingScheduleServiceUpdateWorkingScheduleResponse = zod.object({
 			domain_id: zod.string().optional(),
 			end_date_at: zod.string().optional(),
 			end_time_at: zod.string().optional(),
+			etag: zod
+				.string()
+				.optional()
+				.describe(
+					'Version of the row, returned by every read. UpdateWorkingSchedule, UpdateWorkingScheduleState,\nUpdateWorkingScheduleBlockOutsideActivity and PlanWorkingSchedule require it and refuse with\nstorage.working_schedule.version_conflict (409) when the schedule has changed since.',
+				),
 			extra_skills: zod
 				.array(
 					zod.object({
@@ -499,21 +1334,69 @@ export const WorkingScheduleServiceUpdateWorkingScheduleResponse = zod.object({
 						name: zod.string().optional(),
 					}),
 				)
-				.optional(),
+				.optional()
+				.describe(
+					'Special time skills; the shape may change to a skill group.',
+				),
+			has_shifts: zod.boolean().optional(),
 			id: zod.string().optional(),
+			last_planning: zod
+				.object({
+					created_at: zod.string().optional(),
+					created_by: zod
+						.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						})
+						.optional(),
+					error_id: zod
+						.string()
+						.optional()
+						.describe(
+							'Of a failed job: service.job.timeout, service.planning.forecast_procedure,\nservice.planning.forecast_format or service.job.failed.',
+						),
+					finished_at: zod.string().optional(),
+					id: zod.string().optional(),
+					state: zod
+						.enum([
+							'PLANNING_JOB_STATE_UNSPECIFIED',
+							'PLANNING_JOB_STATE_QUEUED',
+							'PLANNING_JOB_STATE_RUNNING',
+							'PLANNING_JOB_STATE_DONE',
+							'PLANNING_JOB_STATE_FAILED',
+							'PLANNING_JOB_STATE_CANCELED',
+						])
+						.default(
+							workingScheduleServiceUpdateWorkingScheduleResponseItemLastPlanningStateDefault,
+						),
+				})
+				.optional(),
 			name: zod.string().optional(),
-			start_date_at: zod.string().optional(),
-			start_time_at: zod.string().optional(),
+			start_date_at: zod
+				.string()
+				.optional()
+				.describe(
+					'The first and the last day of the schedule, dates as in DateRange: 00:00 UTC of the\nday, epoch milliseconds.',
+				),
+			start_time_at: zod
+				.string()
+				.optional()
+				.describe(
+					'The time scale of the schedule, minutes from midnight in the zone of its calendar. Both\nabsent mean 24 hours; an end before the start crosses midnight. It does not limit shifts.',
+				),
 			state: zod
 				.enum([
 					'WORKING_SCHEDULE_STATE_UNSPECIFIED',
-					'WORKING_SCHEDULE_STATE_ACTIVE',
-					'WORKING_SCHEDULE_STATE_PENDING',
 					'WORKING_SCHEDULE_STATE_DRAFT',
+					'WORKING_SCHEDULE_STATE_PENDING',
+					'WORKING_SCHEDULE_STATE_ACTIVE',
 					'WORKING_SCHEDULE_STATE_ARCHIVED',
 				])
 				.default(
 					workingScheduleServiceUpdateWorkingScheduleResponseItemStateDefault,
+				)
+				.describe(
+					'Set by the server: a new schedule is a draft, and only UpdateWorkingScheduleState changes it.',
 				),
 			team: zod
 				.object({

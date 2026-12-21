@@ -194,7 +194,9 @@ export const getWorkingConditionServiceSearchWorkingConditionResponseMock = (
 				undefined,
 			]),
 			workday_hours: faker.helpers.arrayElement([
-				faker.number.int(),
+				faker.number.float({
+					fractionDigits: 2,
+				}),
 				undefined,
 			]),
 			workdays_per_month: faker.helpers.arrayElement([
@@ -381,7 +383,9 @@ export const getWorkingConditionServiceCreateWorkingConditionResponseMock = (
 				undefined,
 			]),
 			workday_hours: faker.helpers.arrayElement([
-				faker.number.int(),
+				faker.number.float({
+					fractionDigits: 2,
+				}),
 				undefined,
 			]),
 			workdays_per_month: faker.helpers.arrayElement([
@@ -581,7 +585,9 @@ export const getWorkingConditionServiceReadWorkingConditionResponseMock = (
 				undefined,
 			]),
 			workday_hours: faker.helpers.arrayElement([
-				faker.number.int(),
+				faker.number.float({
+					fractionDigits: 2,
+				}),
 				undefined,
 			]),
 			workdays_per_month: faker.helpers.arrayElement([
@@ -764,7 +770,9 @@ export const getWorkingConditionServiceUpdateWorkingConditionResponseMock = (
 				undefined,
 			]),
 			workday_hours: faker.helpers.arrayElement([
-				faker.number.int(),
+				faker.number.float({
+					fractionDigits: 2,
+				}),
 				undefined,
 			]),
 			workdays_per_month: faker.helpers.arrayElement([

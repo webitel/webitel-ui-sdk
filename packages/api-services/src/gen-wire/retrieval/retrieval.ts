@@ -72,7 +72,7 @@ chunks plus optional citations.
 				);
 			};
 			/**
-			 * @summary Suggest runs hybrid retrieval with cross-encoder rerank for operator assist.
+			 * @summary Suggest runs hybrid retrieval with cross-encoder rerank for agent assist.
 			 */
 			const suggest = (
 				webitelKbSuggestRequest: WebitelKbSuggestRequest,

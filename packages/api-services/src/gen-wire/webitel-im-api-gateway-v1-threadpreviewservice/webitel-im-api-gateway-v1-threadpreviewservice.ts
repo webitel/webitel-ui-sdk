@@ -34,7 +34,7 @@ export const // --- title start
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1GivePreviewResponse>> => {
 				return axiosInstance.post(
-					`/v1/threads/${threadId}/preview`,
+					`/im/v1/threads/${threadId}/preview`,
 					webitelImApiGatewayV1ThreadPreviewServiceGivePreviewBody,
 					options,
 				);
@@ -50,7 +50,7 @@ export const // --- title start
 				AxiosResponse<WebitelImApiGatewayV1RemoveFromPreviewResponse>
 			> => {
 				return axiosInstance.post(
-					`/v1/threads/${threadId}/preview/remove`,
+					`/im/v1/threads/${threadId}/preview/remove`,
 					webitelImApiGatewayV1ThreadPreviewServiceRemoveFromPreviewBody,
 					options,
 				);
@@ -66,7 +66,7 @@ export const // --- title start
 				AxiosResponse<WebitelImApiGatewayV1UpgradePreviewToFullMemberResponse>
 			> => {
 				return axiosInstance.post(
-					`/v1/threads/${threadId}/preview/upgrade`,
+					`/im/v1/threads/${threadId}/preview/upgrade`,
 					webitelImApiGatewayV1ThreadPreviewServiceUpgradePreviewToFullMemberBody,
 					options,
 				);

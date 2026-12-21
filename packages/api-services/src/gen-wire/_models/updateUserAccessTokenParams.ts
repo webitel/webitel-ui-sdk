@@ -11,4 +11,8 @@ export type UpdateUserAccessTokenParams = {
 	 */
 	fields?: string[];
 	enable?: boolean;
+	/**
+	 * [optional] new period from now; 0 means no expiry; absent keeps current
+	 */
+	expiry_days?: number;
 };

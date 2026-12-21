@@ -82,7 +82,7 @@ const emit = defineEmits<{
 		string,
 	];
 	/**
-	 * @param value - search value, debounced (and on Enter)
+	 * @param value - search value, debounced (at once on Enter and on clearing)
 	 */
 	search: [
 		string,

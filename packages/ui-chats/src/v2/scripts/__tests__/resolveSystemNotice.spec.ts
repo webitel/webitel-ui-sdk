@@ -58,7 +58,7 @@ describe('resolveSystemNotice', () => {
 				system: {
 					type: 'member_added',
 					metadata: {
-						memberId: colleague.id,
+						newMemberId: colleague.id,
 					},
 				},
 			}),
@@ -101,6 +101,130 @@ describe('resolveSystemNotice', () => {
 		);
 		expect(joined.actor?.id).toBe(colleague.id);
 		expect(removed.actor?.id).toBe(colleague.id);
+	});
+
+	it('reads snake_case metadata as the SDK sends it', () => {
+		const t = thread({
+			members: [
+				operator,
+				colleague,
+				client,
+			],
+		});
+		const joined = resolveSystemNotice(
+			message({
+				sender: operator,
+				system: {
+					type: 'member_added',
+					metadata: {
+						new_member_id: colleague.id,
+					},
+				},
+			}),
+			t,
+		);
+		const removed = resolveSystemNotice(
+			message({
+				sender: operator,
+				system: {
+					type: 'member_removed',
+					metadata: {
+						removed_member_id: colleague.id,
+					},
+				},
+			}),
+			t,
+		);
+		expect(joined.actor?.id).toBe(colleague.id);
+		expect(removed.actor?.id).toBe(colleague.id);
+	});
+
+	it('names the member who took a transferred thread over, not the one who handed it over', () => {
+		const notice = resolveSystemNotice(
+			message({
+				sender: operator,
+				system: {
+					type: 'transferred',
+					metadata: {
+						new_member_id: colleague.id,
+						transferred_member_id: operator.id,
+					},
+				},
+			}),
+			thread({
+				members: [
+					operator,
+					colleague,
+					client,
+				],
+			}),
+		);
+		expect(notice.actor?.id).toBe(colleague.id);
+	});
+
+	it('does not credit the sender with a member the metadata names but the thread no longer lists', () => {
+		const notice = resolveSystemNotice(
+			message({
+				sender: operator,
+				system: {
+					type: 'member_removed',
+					metadata: {
+						removed_member_id: colleague.id,
+					},
+				},
+			}),
+			thread({
+				members: [
+					operator,
+					client,
+				],
+			}),
+		);
+		expect(notice.actor).toBeUndefined();
+	});
+
+	it('keeps the sender when they are the member the metadata names (left on their own)', () => {
+		const notice = resolveSystemNotice(
+			message({
+				sender: colleague,
+				system: {
+					type: 'member_removed',
+					metadata: {
+						removed_member_id: colleague.id,
+					},
+				},
+			}),
+			thread({
+				members: [
+					operator,
+					client,
+				],
+			}),
+		);
+		expect(notice.actor?.id).toBe(colleague.id);
+	});
+
+	it('ignores metadata keys the backend does not write', () => {
+		const notice = resolveSystemNotice(
+			message({
+				sender: operator,
+				system: {
+					type: 'member_added',
+					metadata: {
+						actor_id: colleague.id,
+						memberId: colleague.id,
+					},
+				},
+			}),
+			thread({
+				members: [
+					operator,
+					colleague,
+					client,
+				],
+			}),
+		);
+		expect(notice.actor?.id).toBe(operator.id);
 	});
 
 	it('falls back to the backend text for an unknown type', () => {

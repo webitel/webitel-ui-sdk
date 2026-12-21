@@ -69,6 +69,12 @@ export const MessageSendContactBody = zod
 				'ID of the message this is a reply to, as reported by the external channel.',
 			),
 		reply_to_message_id: zod.string().optional(),
+		retry_of: zod
+			.string()
+			.optional()
+			.describe(
+				'Id of a message of the caller that failed to reach a recipient, when this\nsend is its retry. The failed message is removed from the history in the\nsame transaction and announced deleted with replaced_by = the new id.',
+			),
 		send_as: zod
 			.object({
 				chat_name: zod
@@ -106,7 +112,9 @@ export const MessageSendContactBody = zod
 				thread_id: zod.string().optional(),
 			})
 			.optional()
-			.describe('Recipient of the message.'),
+			.describe(
+				"Recipient of the message. OPTIONAL: when empty, the Application's default contact (allow_contacts) is used.",
+			),
 	})
 	.describe('SendContactRequest sends contact information.');
 
@@ -252,6 +260,12 @@ export const MessageSendDocumentBody = zod
 			),
 		reply_to_external_id: zod.string().optional(),
 		reply_to_message_id: zod.string().optional(),
+		retry_of: zod
+			.string()
+			.optional()
+			.describe(
+				'Id of a message of the caller that failed to reach a recipient, when this\nsend is its retry. The failed message is removed from the history in the\nsame transaction and announced deleted with replaced_by = the new id.',
+			),
 		send_as: zod
 			.object({
 				chat_name: zod
@@ -722,7 +736,9 @@ export const MessageSendInteractiveBody = zod
 				thread_id: zod.string().optional(),
 			})
 			.optional()
-			.describe('Recipient of the message.'),
+			.describe(
+				"Recipient of the message. OPTIONAL: when empty, the Application's default contact (allow_contacts) is used.",
+			),
 	})
 	.describe(
 		'SendInteractiveMessageRequest sends a structured interactive message.',
@@ -963,6 +979,12 @@ export const MessageSendLocationBody = zod
 				'ID of the message this is a reply to, as reported by the external channel.',
 			),
 		reply_to_message_id: zod.string().optional(),
+		retry_of: zod
+			.string()
+			.optional()
+			.describe(
+				'Id of a message of the caller that failed to reach a recipient, when this\nsend is its retry. The failed message is removed from the history in the\nsame transaction and announced deleted with replaced_by = the new id.',
+			),
 		send_as: zod
 			.object({
 				chat_name: zod
@@ -1000,7 +1022,9 @@ export const MessageSendLocationBody = zod
 				thread_id: zod.string().optional(),
 			})
 			.optional()
-			.describe('Recipient of the message.'),
+			.describe(
+				"Recipient of the message. OPTIONAL: when empty, the Application's default contact (allow_contacts) is used.",
+			),
 	})
 	.describe('SendLocationRequest sends a geographic location message.');
 
@@ -1091,6 +1115,12 @@ export const MessageSendTextBody = zod
 			.string()
 			.optional()
 			.describe('ID of the message this is a reply to.'),
+		retry_of: zod
+			.string()
+			.optional()
+			.describe(
+				'Id of a message of the caller that failed to reach a recipient, when this\nsend is its retry. The failed message is removed from the history in the\nsame transaction and announced deleted with replaced_by = the new id.',
+			),
 		send_as: zod
 			.object({
 				chat_name: zod

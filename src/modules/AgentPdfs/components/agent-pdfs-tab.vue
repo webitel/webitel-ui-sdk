@@ -1,5 +1,5 @@
 <template>
-	<section class="table-wrapper table-page table-wrapper--tab-table">
+	<section class="agent-pdfs-tab table-section__table-wrapper table-page table-wrapper--tab-table">
 		<slot
 			name="header"
 			:selected="selected"
@@ -348,4 +348,9 @@ const openPdfInNewWindow = (fileId: string) => {
 <style
 	lang="scss"
 	scoped
-></style>
+>
+/* [Claude] table-section__table-wrapper stretches the tab so the pagination sits at the bottom; its gap is only meant between the table and the pagination */
+.agent-pdfs-tab {
+	gap: 0;
+}
+</style>

@@ -6,6 +6,7 @@ import {
 	WtSysTypeFilterConfig,
 } from '../../classes/FilterConfig';
 import { gateFilterSearch } from '../../composables/useFilterReadAccess';
+import { withAnyUserStatus } from '../../composables/withAnyUserStatus';
 import { FilterOption } from '../../enums/FilterOption';
 import AgentFilterValueField from './agent-filter-value-field.vue';
 import AgentFilterValuePreview from './agent-filter-value-preview.vue';
@@ -15,7 +16,10 @@ class AgentFilterConfig extends WtSysTypeFilterConfig {
 	valueInputComponent = AgentFilterValueField;
 	valuePreviewComponent = AgentFilterValuePreview;
 
-	searchRecords = gateFilterSearch(WtObject.Agent, AgentsAPI.getLookup);
+	searchRecords = gateFilterSearch(
+		WtObject.Agent,
+		withAnyUserStatus(AgentsAPI.getLookup),
+	);
 }
 
 export const createAgentFilterConfig = (params?: FilterConfigBaseParams) =>

@@ -28,6 +28,7 @@ import { TtsTextType } from './TtsTextType/TtsTextType';
 import { TypesResourceStrategy } from './TypesResourceStrategy/TypesResourceStrategy';
 import { UrlProtocol } from './UrlProtocol/UrlProtocol';
 import { UserPresenceStatus } from './UserPresenceStatus/UserPresenceStatus';
+import { UserStatus } from './UserStatus/UserStatus';
 import { WebchatAlternativeChannel } from './WebchatAlternativeChannel/WebchatAlternativeChannel';
 import { AdminSections } from './WebitelApplications/AdminSections';
 import { AuditorSections } from './WebitelApplications/AuditorSections';
@@ -71,6 +72,7 @@ export {
 	TypesResourceStrategy,
 	UrlProtocol,
 	UserPresenceStatus,
+	UserStatus,
 	WebchatAlternativeChannel,
 	WfmSections,
 	WtApplication,

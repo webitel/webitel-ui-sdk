@@ -953,7 +953,6 @@ export const UpdateArticleArticlesResponse = zod
 /**
  * @summary ListArticles lists articles within a space with optional filters.
  */
-export const listArticlesQueryStateDefault = `ARTICLE_STATE_UNSPECIFIED`;
 export const listArticlesQueryTypeDefault = `ARTICLE_TYPE_UNSPECIFIED`;
 export const listArticlesQueryTagMatchDefault = `TAG_MATCH_UNSPECIFIED`;
 
@@ -961,17 +960,22 @@ export const ListArticlesQueryParams = zod.object({
 	size: zod.int().optional().describe('Page size.'),
 	page: zod.int().optional().describe('Page number (1-based).'),
 	q: zod.string().optional().describe('Optional subject search.'),
-	space_id: zod.string().optional().describe('Space to list within.'),
+	space_ids: zod
+		.array(zod.string())
+		.optional()
+		.describe('Optional space filter, any of at most 100 spaces.'),
 	tags: zod.array(zod.string()).optional().describe('Optional tag filter.'),
-	state: zod
-		.enum([
-			'ARTICLE_STATE_UNSPECIFIED',
-			'DRAFT',
-			'ACTIVE',
-			'INACTIVE',
-		])
-		.default(listArticlesQueryStateDefault)
-		.describe('Optional state filter.'),
+	states: zod
+		.array(
+			zod.enum([
+				'ARTICLE_STATE_UNSPECIFIED',
+				'DRAFT',
+				'ACTIVE',
+				'INACTIVE',
+			]),
+		)
+		.optional()
+		.describe('Optional state filter, any of the states.'),
 	type: zod
 		.enum([
 			'ARTICLE_TYPE_UNSPECIFIED',
@@ -994,6 +998,16 @@ export const ListArticlesQueryParams = zod.object({
 		.default(listArticlesQueryTagMatchDefault)
 		.describe(
 			'How the tag filter combines the tags.\n\n - TAG_MATCH_UNSPECIFIED: Default mode: match articles having ANY listed tag (OR).\n - TAG_MATCH_ALL: Match articles having ALL listed tags (AND).\n - TAG_MATCH_ANY: Match articles having ANY listed tag (OR).',
+		),
+	team_id: zod
+		.string()
+		.optional()
+		.describe('Agent team; its binding limits the spaces listed.'),
+	languages: zod
+		.array(zod.string())
+		.optional()
+		.describe(
+			'Optional space language filter, at most 50 tags; matches the base\nlanguage of any of them.',
 		),
 });
 
@@ -1043,6 +1057,57 @@ export const ListArticlesResponse = zod
 							])
 							.default(listArticlesResponseItemsItemIndexStateDefault)
 							.describe('Indexing state.'),
+						latest: zod
+							.object({
+								article_id: zod
+									.string()
+									.optional()
+									.describe('Owning article id.'),
+								body_markdown: zod
+									.string()
+									.optional()
+									.describe('Markdown serialization (chunking input).'),
+								body_plain: zod
+									.string()
+									.optional()
+									.describe('Plaintext serialization (full-text source).'),
+								body_rich_text: zod
+									.looseObject({})
+									.optional()
+									.describe('Editor document for this version.'),
+								created_at: zod
+									.string()
+									.optional()
+									.describe('CreatedAt timestamp (epoch ms).'),
+								created_by: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional()
+									.describe('User who authored the version.'),
+								id: zod
+									.string()
+									.optional()
+									.describe('Unique identifier of the version.'),
+								notes: zod
+									.string()
+									.optional()
+									.describe('Optional author notes.'),
+								restored_from: zod
+									.string()
+									.optional()
+									.describe(
+										'Version this one was restored from; 0 if authored directly.',
+									),
+								subject: zod.string().optional().describe('Versioned subject.'),
+								version_number: zod
+									.int()
+									.optional()
+									.describe('Monotonic version number within the article.'),
+							})
+							.optional()
+							.describe('Newest saved version, only when requested in fields.'),
 						parent_id: zod
 							.string()
 							.optional()
@@ -1142,6 +1207,12 @@ export const ListArticlesResponse = zod
 							.optional()
 							.describe('User who last updated the article.'),
 						ver: zod.int().optional().describe('Optimistic-lock counter.'),
+						version_count: zod
+							.string()
+							.optional()
+							.describe(
+								'Number of saved versions, only when requested in fields.',
+							),
 					})
 					.describe('Article is the article read model.'),
 			)
@@ -1242,6 +1313,51 @@ export const CreateArticleResponse = zod
 			])
 			.default(createArticleResponseIndexStateDefault)
 			.describe('Indexing state.'),
+		latest: zod
+			.object({
+				article_id: zod.string().optional().describe('Owning article id.'),
+				body_markdown: zod
+					.string()
+					.optional()
+					.describe('Markdown serialization (chunking input).'),
+				body_plain: zod
+					.string()
+					.optional()
+					.describe('Plaintext serialization (full-text source).'),
+				body_rich_text: zod
+					.looseObject({})
+					.optional()
+					.describe('Editor document for this version.'),
+				created_at: zod
+					.string()
+					.optional()
+					.describe('CreatedAt timestamp (epoch ms).'),
+				created_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional()
+					.describe('User who authored the version.'),
+				id: zod
+					.string()
+					.optional()
+					.describe('Unique identifier of the version.'),
+				notes: zod.string().optional().describe('Optional author notes.'),
+				restored_from: zod
+					.string()
+					.optional()
+					.describe(
+						'Version this one was restored from; 0 if authored directly.',
+					),
+				subject: zod.string().optional().describe('Versioned subject.'),
+				version_number: zod
+					.int()
+					.optional()
+					.describe('Monotonic version number within the article.'),
+			})
+			.optional()
+			.describe('Newest saved version, only when requested in fields.'),
 		parent_id: zod
 			.string()
 			.optional()
@@ -1335,6 +1451,10 @@ export const CreateArticleResponse = zod
 			.optional()
 			.describe('User who last updated the article.'),
 		ver: zod.int().optional().describe('Optimistic-lock counter.'),
+		version_count: zod
+			.string()
+			.optional()
+			.describe('Number of saved versions, only when requested in fields.'),
 	})
 	.describe('Article is the article read model.');
 
@@ -1384,6 +1504,51 @@ export const DeleteArticleResponse = zod
 			])
 			.default(deleteArticleResponseIndexStateDefault)
 			.describe('Indexing state.'),
+		latest: zod
+			.object({
+				article_id: zod.string().optional().describe('Owning article id.'),
+				body_markdown: zod
+					.string()
+					.optional()
+					.describe('Markdown serialization (chunking input).'),
+				body_plain: zod
+					.string()
+					.optional()
+					.describe('Plaintext serialization (full-text source).'),
+				body_rich_text: zod
+					.looseObject({})
+					.optional()
+					.describe('Editor document for this version.'),
+				created_at: zod
+					.string()
+					.optional()
+					.describe('CreatedAt timestamp (epoch ms).'),
+				created_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional()
+					.describe('User who authored the version.'),
+				id: zod
+					.string()
+					.optional()
+					.describe('Unique identifier of the version.'),
+				notes: zod.string().optional().describe('Optional author notes.'),
+				restored_from: zod
+					.string()
+					.optional()
+					.describe(
+						'Version this one was restored from; 0 if authored directly.',
+					),
+				subject: zod.string().optional().describe('Versioned subject.'),
+				version_number: zod
+					.int()
+					.optional()
+					.describe('Monotonic version number within the article.'),
+			})
+			.optional()
+			.describe('Newest saved version, only when requested in fields.'),
 		parent_id: zod
 			.string()
 			.optional()
@@ -1477,6 +1642,10 @@ export const DeleteArticleResponse = zod
 			.optional()
 			.describe('User who last updated the article.'),
 		ver: zod.int().optional().describe('Optimistic-lock counter.'),
+		version_count: zod
+			.string()
+			.optional()
+			.describe('Number of saved versions, only when requested in fields.'),
 	})
 	.describe('Article is the article read model.');
 
@@ -1492,6 +1661,10 @@ export const LocateArticleQueryParams = zod.object({
 		.array(zod.string())
 		.optional()
 		.describe('Set of fields to return.'),
+	team_id: zod
+		.string()
+		.optional()
+		.describe('Agent team; an article outside its binding is not found.'),
 });
 
 export const locateArticleResponseIndexStateDefault = `INDEX_STATE_UNSPECIFIED`;
@@ -1533,6 +1706,51 @@ export const LocateArticleResponse = zod
 			])
 			.default(locateArticleResponseIndexStateDefault)
 			.describe('Indexing state.'),
+		latest: zod
+			.object({
+				article_id: zod.string().optional().describe('Owning article id.'),
+				body_markdown: zod
+					.string()
+					.optional()
+					.describe('Markdown serialization (chunking input).'),
+				body_plain: zod
+					.string()
+					.optional()
+					.describe('Plaintext serialization (full-text source).'),
+				body_rich_text: zod
+					.looseObject({})
+					.optional()
+					.describe('Editor document for this version.'),
+				created_at: zod
+					.string()
+					.optional()
+					.describe('CreatedAt timestamp (epoch ms).'),
+				created_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional()
+					.describe('User who authored the version.'),
+				id: zod
+					.string()
+					.optional()
+					.describe('Unique identifier of the version.'),
+				notes: zod.string().optional().describe('Optional author notes.'),
+				restored_from: zod
+					.string()
+					.optional()
+					.describe(
+						'Version this one was restored from; 0 if authored directly.',
+					),
+				subject: zod.string().optional().describe('Versioned subject.'),
+				version_number: zod
+					.int()
+					.optional()
+					.describe('Monotonic version number within the article.'),
+			})
+			.optional()
+			.describe('Newest saved version, only when requested in fields.'),
 		parent_id: zod
 			.string()
 			.optional()
@@ -1626,6 +1844,10 @@ export const LocateArticleResponse = zod
 			.optional()
 			.describe('User who last updated the article.'),
 		ver: zod.int().optional().describe('Optimistic-lock counter.'),
+		version_count: zod
+			.string()
+			.optional()
+			.describe('Number of saved versions, only when requested in fields.'),
 	})
 	.describe('Article is the article read model.');
 
@@ -1733,6 +1955,51 @@ export const UpdateArticle2Response = zod
 			])
 			.default(updateArticle2ResponseIndexStateDefault)
 			.describe('Indexing state.'),
+		latest: zod
+			.object({
+				article_id: zod.string().optional().describe('Owning article id.'),
+				body_markdown: zod
+					.string()
+					.optional()
+					.describe('Markdown serialization (chunking input).'),
+				body_plain: zod
+					.string()
+					.optional()
+					.describe('Plaintext serialization (full-text source).'),
+				body_rich_text: zod
+					.looseObject({})
+					.optional()
+					.describe('Editor document for this version.'),
+				created_at: zod
+					.string()
+					.optional()
+					.describe('CreatedAt timestamp (epoch ms).'),
+				created_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional()
+					.describe('User who authored the version.'),
+				id: zod
+					.string()
+					.optional()
+					.describe('Unique identifier of the version.'),
+				notes: zod.string().optional().describe('Optional author notes.'),
+				restored_from: zod
+					.string()
+					.optional()
+					.describe(
+						'Version this one was restored from; 0 if authored directly.',
+					),
+				subject: zod.string().optional().describe('Versioned subject.'),
+				version_number: zod
+					.int()
+					.optional()
+					.describe('Monotonic version number within the article.'),
+			})
+			.optional()
+			.describe('Newest saved version, only when requested in fields.'),
 		parent_id: zod
 			.string()
 			.optional()
@@ -1826,6 +2093,10 @@ export const UpdateArticle2Response = zod
 			.optional()
 			.describe('User who last updated the article.'),
 		ver: zod.int().optional().describe('Optimistic-lock counter.'),
+		version_count: zod
+			.string()
+			.optional()
+			.describe('Number of saved versions, only when requested in fields.'),
 	})
 	.describe('Article is the article read model.');
 
@@ -1933,6 +2204,51 @@ export const UpdateArticleResponse = zod
 			])
 			.default(updateArticleResponseIndexStateDefault)
 			.describe('Indexing state.'),
+		latest: zod
+			.object({
+				article_id: zod.string().optional().describe('Owning article id.'),
+				body_markdown: zod
+					.string()
+					.optional()
+					.describe('Markdown serialization (chunking input).'),
+				body_plain: zod
+					.string()
+					.optional()
+					.describe('Plaintext serialization (full-text source).'),
+				body_rich_text: zod
+					.looseObject({})
+					.optional()
+					.describe('Editor document for this version.'),
+				created_at: zod
+					.string()
+					.optional()
+					.describe('CreatedAt timestamp (epoch ms).'),
+				created_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional()
+					.describe('User who authored the version.'),
+				id: zod
+					.string()
+					.optional()
+					.describe('Unique identifier of the version.'),
+				notes: zod.string().optional().describe('Optional author notes.'),
+				restored_from: zod
+					.string()
+					.optional()
+					.describe(
+						'Version this one was restored from; 0 if authored directly.',
+					),
+				subject: zod.string().optional().describe('Versioned subject.'),
+				version_number: zod
+					.int()
+					.optional()
+					.describe('Monotonic version number within the article.'),
+			})
+			.optional()
+			.describe('Newest saved version, only when requested in fields.'),
 		parent_id: zod
 			.string()
 			.optional()
@@ -2026,6 +2342,10 @@ export const UpdateArticleResponse = zod
 			.optional()
 			.describe('User who last updated the article.'),
 		ver: zod.int().optional().describe('Optimistic-lock counter.'),
+		version_count: zod
+			.string()
+			.optional()
+			.describe('Number of saved versions, only when requested in fields.'),
 	})
 	.describe('Article is the article read model.');
 
@@ -2094,6 +2414,51 @@ export const MoveArticleResponse = zod
 			])
 			.default(moveArticleResponseIndexStateDefault)
 			.describe('Indexing state.'),
+		latest: zod
+			.object({
+				article_id: zod.string().optional().describe('Owning article id.'),
+				body_markdown: zod
+					.string()
+					.optional()
+					.describe('Markdown serialization (chunking input).'),
+				body_plain: zod
+					.string()
+					.optional()
+					.describe('Plaintext serialization (full-text source).'),
+				body_rich_text: zod
+					.looseObject({})
+					.optional()
+					.describe('Editor document for this version.'),
+				created_at: zod
+					.string()
+					.optional()
+					.describe('CreatedAt timestamp (epoch ms).'),
+				created_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional()
+					.describe('User who authored the version.'),
+				id: zod
+					.string()
+					.optional()
+					.describe('Unique identifier of the version.'),
+				notes: zod.string().optional().describe('Optional author notes.'),
+				restored_from: zod
+					.string()
+					.optional()
+					.describe(
+						'Version this one was restored from; 0 if authored directly.',
+					),
+				subject: zod.string().optional().describe('Versioned subject.'),
+				version_number: zod
+					.int()
+					.optional()
+					.describe('Monotonic version number within the article.'),
+			})
+			.optional()
+			.describe('Newest saved version, only when requested in fields.'),
 		parent_id: zod
 			.string()
 			.optional()
@@ -2187,6 +2552,10 @@ export const MoveArticleResponse = zod
 			.optional()
 			.describe('User who last updated the article.'),
 		ver: zod.int().optional().describe('Optimistic-lock counter.'),
+		version_count: zod
+			.string()
+			.optional()
+			.describe('Number of saved versions, only when requested in fields.'),
 	})
 	.describe('Article is the article read model.');
 
@@ -2236,6 +2605,51 @@ export const ReindexArticleResponse = zod
 			])
 			.default(reindexArticleResponseIndexStateDefault)
 			.describe('Indexing state.'),
+		latest: zod
+			.object({
+				article_id: zod.string().optional().describe('Owning article id.'),
+				body_markdown: zod
+					.string()
+					.optional()
+					.describe('Markdown serialization (chunking input).'),
+				body_plain: zod
+					.string()
+					.optional()
+					.describe('Plaintext serialization (full-text source).'),
+				body_rich_text: zod
+					.looseObject({})
+					.optional()
+					.describe('Editor document for this version.'),
+				created_at: zod
+					.string()
+					.optional()
+					.describe('CreatedAt timestamp (epoch ms).'),
+				created_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional()
+					.describe('User who authored the version.'),
+				id: zod
+					.string()
+					.optional()
+					.describe('Unique identifier of the version.'),
+				notes: zod.string().optional().describe('Optional author notes.'),
+				restored_from: zod
+					.string()
+					.optional()
+					.describe(
+						'Version this one was restored from; 0 if authored directly.',
+					),
+				subject: zod.string().optional().describe('Versioned subject.'),
+				version_number: zod
+					.int()
+					.optional()
+					.describe('Monotonic version number within the article.'),
+			})
+			.optional()
+			.describe('Newest saved version, only when requested in fields.'),
 		parent_id: zod
 			.string()
 			.optional()
@@ -2329,6 +2743,10 @@ export const ReindexArticleResponse = zod
 			.optional()
 			.describe('User who last updated the article.'),
 		ver: zod.int().optional().describe('Optimistic-lock counter.'),
+		version_count: zod
+			.string()
+			.optional()
+			.describe('Number of saved versions, only when requested in fields.'),
 	})
 	.describe('Article is the article read model.');
 
@@ -2385,6 +2803,57 @@ export const ListAncestorsResponse = zod
 							])
 							.default(listAncestorsResponseItemsItemIndexStateDefault)
 							.describe('Indexing state.'),
+						latest: zod
+							.object({
+								article_id: zod
+									.string()
+									.optional()
+									.describe('Owning article id.'),
+								body_markdown: zod
+									.string()
+									.optional()
+									.describe('Markdown serialization (chunking input).'),
+								body_plain: zod
+									.string()
+									.optional()
+									.describe('Plaintext serialization (full-text source).'),
+								body_rich_text: zod
+									.looseObject({})
+									.optional()
+									.describe('Editor document for this version.'),
+								created_at: zod
+									.string()
+									.optional()
+									.describe('CreatedAt timestamp (epoch ms).'),
+								created_by: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional()
+									.describe('User who authored the version.'),
+								id: zod
+									.string()
+									.optional()
+									.describe('Unique identifier of the version.'),
+								notes: zod
+									.string()
+									.optional()
+									.describe('Optional author notes.'),
+								restored_from: zod
+									.string()
+									.optional()
+									.describe(
+										'Version this one was restored from; 0 if authored directly.',
+									),
+								subject: zod.string().optional().describe('Versioned subject.'),
+								version_number: zod
+									.int()
+									.optional()
+									.describe('Monotonic version number within the article.'),
+							})
+							.optional()
+							.describe('Newest saved version, only when requested in fields.'),
 						parent_id: zod
 							.string()
 							.optional()
@@ -2484,6 +2953,12 @@ export const ListAncestorsResponse = zod
 							.optional()
 							.describe('User who last updated the article.'),
 						ver: zod.int().optional().describe('Optimistic-lock counter.'),
+						version_count: zod
+							.string()
+							.optional()
+							.describe(
+								'Number of saved versions, only when requested in fields.',
+							),
 					})
 					.describe('Article is the article read model.'),
 			)
@@ -2546,6 +3021,57 @@ export const ListChildrenResponse = zod
 							])
 							.default(listChildrenResponseItemsItemIndexStateDefault)
 							.describe('Indexing state.'),
+						latest: zod
+							.object({
+								article_id: zod
+									.string()
+									.optional()
+									.describe('Owning article id.'),
+								body_markdown: zod
+									.string()
+									.optional()
+									.describe('Markdown serialization (chunking input).'),
+								body_plain: zod
+									.string()
+									.optional()
+									.describe('Plaintext serialization (full-text source).'),
+								body_rich_text: zod
+									.looseObject({})
+									.optional()
+									.describe('Editor document for this version.'),
+								created_at: zod
+									.string()
+									.optional()
+									.describe('CreatedAt timestamp (epoch ms).'),
+								created_by: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional()
+									.describe('User who authored the version.'),
+								id: zod
+									.string()
+									.optional()
+									.describe('Unique identifier of the version.'),
+								notes: zod
+									.string()
+									.optional()
+									.describe('Optional author notes.'),
+								restored_from: zod
+									.string()
+									.optional()
+									.describe(
+										'Version this one was restored from; 0 if authored directly.',
+									),
+								subject: zod.string().optional().describe('Versioned subject.'),
+								version_number: zod
+									.int()
+									.optional()
+									.describe('Monotonic version number within the article.'),
+							})
+							.optional()
+							.describe('Newest saved version, only when requested in fields.'),
 						parent_id: zod
 							.string()
 							.optional()
@@ -2645,6 +3171,12 @@ export const ListChildrenResponse = zod
 							.optional()
 							.describe('User who last updated the article.'),
 						ver: zod.int().optional().describe('Optimistic-lock counter.'),
+						version_count: zod
+							.string()
+							.optional()
+							.describe(
+								'Number of saved versions, only when requested in fields.',
+							),
 					})
 					.describe('Article is the article read model.'),
 			)
@@ -2659,6 +3191,13 @@ export const ListChildrenResponse = zod
  */
 export const GetTreeParams = zod.object({
 	space_id: zod.string().describe('Space id.'),
+});
+
+export const GetTreeQueryParams = zod.object({
+	team_id: zod
+		.string()
+		.optional()
+		.describe('Agent team; a space outside its binding returns no nodes.'),
 });
 
 export const getTreeResponseNodesItemStateDefault = `ARTICLE_STATE_UNSPECIFIED`;

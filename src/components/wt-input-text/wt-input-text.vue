@@ -189,7 +189,12 @@ const inputMode = computed(() => props.type as InputTextProps['inputmode']);
 
 const handleBlur = (event: FocusEvent) => {
 	if (!props.preventTrim && typeof model.value === 'string') {
-		model.value = model.value.trim();
+		const trimmed = model.value.trim();
+		/*
+		 * defineModel re-emits an unchanged value if the parent changed it
+		 * after the last input, so only a real trim is assigned
+		 */
+		if (trimmed !== model.value) model.value = trimmed;
 	}
 	emit('blur', event);
 };

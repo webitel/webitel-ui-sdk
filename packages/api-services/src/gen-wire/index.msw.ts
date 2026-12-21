@@ -54,7 +54,6 @@ export { getFileTranscriptServiceMock } from './file-transcript-service/file-tra
 export { getForecastCalculationServiceMock } from './forecast-calculation-service/forecast-calculation-service.msw';
 export { getFtsserviceMock } from './ftsservice/ftsservice.msw';
 export { getGroupsMock } from './groups/groups.msw';
-export { getImServiceProviderV1TelegrambotserviceMock } from './im-service-provider-v1-telegrambotservice/im-service-provider-v1-telegrambotservice.msw';
 export { getImclientsMock } from './imclients/imclients.msw';
 export { getImportTemplateServiceMock } from './import-template-service/import-template-service.msw';
 export { getKnowledgebaseSearchMock } from './knowledgebase-search/knowledgebase-search.msw';
@@ -95,6 +94,7 @@ export { getRoutingOutboundCallServiceMock } from './routing-outbound-call-servi
 export { getRoutingSchemaServiceMock } from './routing-schema-service/routing-schema-service.msw';
 export { getRoutingVariableServiceMock } from './routing-variable-service/routing-variable-service.msw';
 export { getSchemaVariablesServiceMock } from './schema-variables-service/schema-variables-service.msw';
+export { getScorecardServiceMock } from './scorecard-service/scorecard-service.msw';
 export { getServicesMock } from './services/services.msw';
 export { getShiftTemplateServiceMock } from './shift-template-service/shift-template-service.msw';
 export { getSkillServiceMock } from './skill-service/skill-service.msw';
@@ -116,6 +116,7 @@ export { getTwoFactorAuthenticationMock } from './two-factor-authentication/two-
 export { getTypesMock } from './types/types.msw';
 export { getUserAccessTokensMock } from './user-access-tokens/user-access-tokens.msw';
 export { getUserHelperServiceMock } from './user-helper-service/user-helper-service.msw';
+export { getUserNotificationServiceMock } from './user-notification-service/user-notification-service.msw';
 export { getUsersMock } from './users/users.msw';
 export { getVariablesMock } from './variables/variables.msw';
 export { getVersionsMock } from './versions/versions.msw';
@@ -124,6 +125,7 @@ export { getWebitelImApiGatewayV1AccountMock } from './webitel-im-api-gateway-v1
 export { getWebitelImApiGatewayV1BotsMock } from './webitel-im-api-gateway-v1-bots/webitel-im-api-gateway-v1-bots.msw';
 export { getWebitelImApiGatewayV1ContactsMock } from './webitel-im-api-gateway-v1-contacts/webitel-im-api-gateway-v1-contacts.msw';
 export { getWebitelImApiGatewayV1ContactsettingsmanagementMock } from './webitel-im-api-gateway-v1-contactsettingsmanagement/webitel-im-api-gateway-v1-contactsettingsmanagement.msw';
+export { getWebitelImApiGatewayV1ConversationserviceMock } from './webitel-im-api-gateway-v1-conversationservice/webitel-im-api-gateway-v1-conversationservice.msw';
 export { getWebitelImApiGatewayV1MessageMock } from './webitel-im-api-gateway-v1-message/webitel-im-api-gateway-v1-message.msw';
 export { getWebitelImApiGatewayV1MessagehistoryMock } from './webitel-im-api-gateway-v1-messagehistory/webitel-im-api-gateway-v1-messagehistory.msw';
 export { getWebitelImApiGatewayV1ThreadmanagementMock } from './webitel-im-api-gateway-v1-threadmanagement/webitel-im-api-gateway-v1-threadmanagement.msw';
@@ -145,6 +147,7 @@ export { getWebitelImProviderV1InstagramserviceMock } from './webitel-im-provide
 export { getWebitelImProviderV1MetaappserviceMock } from './webitel-im-provider-v1-metaappservice/webitel-im-provider-v1-metaappservice.msw';
 export { getWebitelImProviderV1MetaoauthserviceMock } from './webitel-im-provider-v1-metaoauthservice/webitel-im-provider-v1-metaoauthservice.msw';
 export { getWebitelImProviderV1ProvidermessageserviceMock } from './webitel-im-provider-v1-providermessageservice/webitel-im-provider-v1-providermessageservice.msw';
+export { getWebitelImProviderV1TelegrambotserviceMock } from './webitel-im-provider-v1-telegrambotservice/webitel-im-provider-v1-telegrambotservice.msw';
 export { getWebitelImProviderV1ViberbmserviceMock } from './webitel-im-provider-v1-viberbmservice/webitel-im-provider-v1-viberbmservice.msw';
 export { getWebitelImProviderV1ViberserviceMock } from './webitel-im-provider-v1-viberservice/webitel-im-provider-v1-viberservice.msw';
 export { getWebitelImProviderV1WhatsappserviceMock } from './webitel-im-provider-v1-whatsappservice/webitel-im-provider-v1-whatsappservice.msw';
