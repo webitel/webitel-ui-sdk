@@ -76,8 +76,6 @@ export interface TableStore<Entity, Aggs = unknown> {
 	isLoading: Ref<boolean>;
 	/** Sibling data alongside `dataList` — e.g. per-page totals for a footer row. */
 	aggs: Ref<Aggs | undefined>;
-	/** [Claude] Items that match the filters, on all pages, when `getList` answers it. */
-	total: Ref<string | undefined>;
 
 	// paginationStore
 	page: Ref<number>;

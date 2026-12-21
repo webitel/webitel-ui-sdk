@@ -5,8 +5,6 @@ export interface ApiModule<Entity> {
 		items?: Entity[];
 		next?: boolean;
 		aggs?: unknown;
-		/** [Claude] Items that match the filters, on all pages (int64 as a string, as the API sends it). */
-		total?: string;
 	}>;
 	getLookup?: (params?: unknown) => Promise<{
 		items?: Entity[];

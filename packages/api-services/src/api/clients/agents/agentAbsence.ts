@@ -60,7 +60,9 @@ const getAgentAbsenceList = async (params: GetAgentAbsenceListParams) => {
 		return {
 			items,
 			next,
-			total,
+			aggs: {
+				total,
+			},
 		};
 	} catch (err) {
 		throw applyTransform(err, [

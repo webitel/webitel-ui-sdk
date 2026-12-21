@@ -66,7 +66,9 @@ const getAgentsWorkingScheduleList = async ({
 		return {
 			items: items as WfmAgentWorkingSchedule[],
 			next,
-			total,
+			aggs: {
+				total,
+			},
 		};
 	} catch (err) {
 		throw applyTransform(err, [

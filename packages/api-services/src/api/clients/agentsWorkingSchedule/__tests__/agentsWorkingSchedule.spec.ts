@@ -29,7 +29,7 @@ const { AgentsWorkingScheduleAPI } = await import('../agentsWorkingSchedule');
 
 describe('AgentsWorkingScheduleAPI', () => {
 	it('getList asks for a page of the schedule agents over the shown period', async () => {
-		const { items, next, total } = await AgentsWorkingScheduleAPI.getList({
+		const { items, next, aggs } = await AgentsWorkingScheduleAPI.getList({
 			parentId: '1',
 			date: {
 				from: '1791244800000',
@@ -49,6 +49,6 @@ describe('AgentsWorkingScheduleAPI', () => {
 		});
 		expect(items[0].agent.name).toBe('Olena');
 		expect(next).toBe(false);
-		expect(total).toBe('1');
+		expect(aggs.total).toBe('1');
 	});
 });
