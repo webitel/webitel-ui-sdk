@@ -615,6 +615,7 @@ export default {
 			absence: 'Absență',
 			startDate: 'Data de început',
 			endDate: 'Data de sfârșit',
+			selectedOf: '{selected} selectați din {total}',
 		},
 		pagination: {
 			sizeText: 'Rânduri pe pagină:',

@@ -617,6 +617,7 @@ export default deepmerge(
 				absence: 'Absence',
 				startDate: 'Start date',
 				endDate: 'End date',
+				selectedOf: '{selected} selected of {total}',
 			},
 			pagination: {
 				sizeText: 'Rows per page:',
