@@ -25,12 +25,6 @@ const galleria = {
       height: ${dt('galleria.thumbnailImage.height')};
     }
 
-    /* half opacity alone hardly tells pale thumbnails apart */
-    .p-galleria-thumbnail-item-current .wt-galleria__thumbnail {
-      outline: 2px solid ${dt('galleria.indicatorButton.activeBackground')};
-      outline-offset: -2px;
-    }
-
     .p-galleria-nav-button svg {
       fill: ${dt('galleria.navButton.color')};
     }
