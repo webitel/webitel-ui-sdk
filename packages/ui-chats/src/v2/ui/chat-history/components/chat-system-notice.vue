@@ -16,7 +16,7 @@
             size="2xs"
             :src="props.resolveAvatarUrl?.(notice.actor)"
             :username="actorName"
-            :bot="isBotParticipant(notice.actor)"
+            :bot="isBot"
           />
         </template>
         {{ actorRealName }}
@@ -38,7 +38,6 @@ import { computed } from 'vue';
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import { formatMessageTime } from '../../../scripts/formatDate';
 import {
-	isBotParticipant,
 	participantName,
 	resolveSystemNotice,
 } from '../../../scripts/resolveSystemNotice';
@@ -60,6 +59,9 @@ const notice = computed(() => resolveSystemNotice(props.message, props.thread));
 
 // the actor's own name; the tooltip stays off for the generic "system" fallback
 const actorRealName = computed(() => participantName(notice.value.actor));
+
+// the actor is a bot by its contact's flag, never its issuer: a Telegram client's is `telegram_bot`
+const isBot = computed(() => notice.value.actor?.contact?.isBot === true);
 
 const actorName = computed(
 	() => actorRealName.value || t('systemNotice.system'),

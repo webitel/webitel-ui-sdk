@@ -75,11 +75,9 @@ import { hasAttachments } from '../../../scripts/attachments';
 import { formatMessageTime } from '../../../scripts/formatDate';
 import { getMessageSender } from '../../../scripts/getMessageSender';
 import { getMessageStatus } from '../../../scripts/getMessageStatus';
+import { isBotMessage } from '../../../scripts/isBotMessage';
 import { isOutgoingMessage } from '../../../scripts/isOutgoingMessage';
-import {
-	isBotParticipant,
-	participantName,
-} from '../../../scripts/resolveSystemNotice';
+import { participantName } from '../../../scripts/resolveSystemNotice';
 import {
 	type ChatMessage,
 	type ChatReadStates,
@@ -123,7 +121,9 @@ const sender = computed(() =>
 
 const authorName = computed(() => participantName(sender.value));
 
-const isBot = computed(() => isBotParticipant(sender.value));
+const isBot = computed(() =>
+	isBotMessage(props.message, props.thread, props.selfMemberId),
+);
 
 const avatarUrl = computed(() =>
 	sender.value ? props.resolveAvatarUrl?.(sender.value) : undefined,

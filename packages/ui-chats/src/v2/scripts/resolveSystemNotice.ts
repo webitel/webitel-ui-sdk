@@ -126,8 +126,3 @@ export const resolveSystemNotice = (
 /** Display name, or '' when the participant carries none. */
 export const participantName = (member: ChatParticipant | undefined): string =>
 	member?.contact?.name || member?.contact?.username || '';
-
-/** A bot, by its contact's flag; never by its issuer, as a Telegram client's is `telegram_bot`. */
-export const isBotParticipant = (
-	member: ChatParticipant | undefined,
-): boolean => member?.contact?.isBot === true;
