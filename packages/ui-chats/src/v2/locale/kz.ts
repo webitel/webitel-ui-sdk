@@ -14,6 +14,8 @@ export default {
 	},
 	history: {
 		today: 'Бүгін',
+		yesterday: 'Кеше',
+		newMessages: 'Жаңа хабарлар',
 		waitingForOperator: 'Оператордың қабылдауы күтілуде…',
 		deletedMessage: 'Хабарлама жойылды',
 		unsupportedMessage: 'Қолдау көрсетілмейтін хабарлама түрі',

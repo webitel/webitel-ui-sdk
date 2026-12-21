@@ -12,6 +12,8 @@ const en = {
 	},
 	history: {
 		today: 'Today',
+		yesterday: 'Yesterday',
+		newMessages: 'New messages',
 		waitingForOperator: 'Waiting for operator to accept…',
 		deletedMessage: 'Message deleted',
 		unsupportedMessage: 'Unsupported message',
