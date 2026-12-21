@@ -12,7 +12,7 @@ import ExampleGalleria from './examples/example-galleria.vue';
 ## Example Galleria
 
 Галерея, відкрита на `v-model:active-index`, прокручує стрічку мініатюр до цього
-зображення; поточна мініатюра обведена.
+зображення.
 
 ::: raw
 <ExampleGalleria />

@@ -8,7 +8,6 @@
     circular
     show-item-navigators
     :num-visible="5"
-    @update:active-index="activeIndex = $event"
     :pt="{
         root: {
             class: [{ 'flex flex-col': fullScreen }],
@@ -21,6 +20,7 @@
           style: { display: fullScreen ? 'none' : 'block' },
         },
     }"
+    @update:active-index="activeIndex = $event"
   >
     <template #item="{item}: {item: WtGalleriaItem}">
       <div
