@@ -608,7 +608,7 @@ export default {
 			absence: 'Ausencia',
 			startDate: 'Fecha de inicio',
 			endDate: 'Fecha de fin',
-			selectedOf: '{selected} seleccionados de {total}',
+			selectedOf: 'seleccionados de',
 		},
 		pagination: {
 			sizeText: 'Filas por página:',

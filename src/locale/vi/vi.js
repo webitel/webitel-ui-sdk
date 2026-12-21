@@ -611,7 +611,7 @@ export default {
 			absence: 'Vắng mặt',
 			startDate: 'Ngày bắt đầu',
 			endDate: 'Ngày kết thúc',
-			selectedOf: 'Đã chọn {selected} / {total}',
+			selectedOf: 'đã chọn trên',
 		},
 		pagination: {
 			sizeText: 'Số dòng mỗi trang:',

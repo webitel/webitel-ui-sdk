@@ -610,7 +610,7 @@ export default {
 			absence: 'Nieobecność',
 			startDate: 'Data rozpoczęcia',
 			endDate: 'Data zakończenia',
-			selectedOf: 'Wybrano {selected} z {total}',
+			selectedOf: 'wybrano z',
 		},
 		pagination: {
 			sizeText: 'Wierszy na stronę:',
