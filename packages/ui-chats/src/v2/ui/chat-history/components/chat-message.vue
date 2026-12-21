@@ -115,7 +115,11 @@ const sender = computed(() =>
 const authorName = computed(() => participantName(sender.value));
 
 const isBot = computed(() =>
-	isBotMessage(props.message, props.thread, props.selfMemberId),
+	isBotMessage({
+		message: props.message,
+		thread: props.thread,
+		selfMemberId: props.selfMemberId,
+	}),
 );
 
 const avatarUrl = computed(() =>
