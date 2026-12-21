@@ -8,7 +8,7 @@
     <span
       v-tooltip.top="{ value: failure.message, disabled: !failure.message }"
       class="message-failure__reason typo-body-2-bold"
-    >{{ t(`history.failure.${failure.code}`) }}</span>
+    >{{ reason }}</span>
     <button
       v-if="props.onRetry"
       type="button"
@@ -45,7 +45,7 @@ const props = defineProps<{
 	onRetry?: ChatRetryHandler;
 }>();
 
-const { t } = useChatsV2I18n();
+const { t, tPlural } = useChatsV2I18n();
 
 // chat-web-sdk sets `failure` on every failed message and reads a code it
 // does not know as SendFailed; only the type leaves it optional
@@ -54,6 +54,23 @@ const failure = computed<ChatMessageFailure>(
 		props.message.failure ?? {
 			code: ChatMessageFailureCode.SendFailed,
 		},
+);
+
+const attachmentCount = computed(
+	() =>
+		(props.message.images?.length ?? 0) +
+		(props.message.documents?.length ?? 0),
+);
+
+// Figma `Img` examples: "2 files not sent" in place of "Not sent"
+const reason = computed(() =>
+	failure.value.code === ChatMessageFailureCode.SendFailed &&
+	attachmentCount.value > 1
+		? tPlural({
+				path: 'history.filesNotSent',
+				count: attachmentCount.value,
+			})
+		: t(`history.failure.${failure.value.code}`),
 );
 
 const isRetrying = ref(false);

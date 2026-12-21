@@ -28,6 +28,10 @@ export default {
 			channel_unavailable: 'Kênh không khả dụng, vui lòng thử lại sau',
 			send_failed: 'Chưa gửi',
 		},
+		fileSendError: 'Lỗi gửi tệp. Vui lòng thử lại',
+		filesNotSent: {
+			other: '{count} tệp chưa gửi',
+		},
 		retry: 'Thử lại',
 	},
 	systemNotice: {

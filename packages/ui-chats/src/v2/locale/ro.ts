@@ -28,6 +28,12 @@ export default {
 			channel_unavailable: 'Canal indisponibil, încearcă mai târziu',
 			send_failed: 'Netrimis',
 		},
+		fileSendError: 'Eroare la trimiterea fișierului. Încearcă din nou',
+		filesNotSent: {
+			one: '{count} fișier netrimis',
+			few: '{count} fișiere netrimise',
+			other: '{count} de fișiere netrimise',
+		},
 		retry: 'Reîncearcă',
 	},
 	systemNotice: {

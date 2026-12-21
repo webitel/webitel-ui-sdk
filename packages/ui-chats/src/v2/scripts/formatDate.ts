@@ -2,22 +2,7 @@ import { getUserTimeZone } from '@webitel/api-services/utils';
 import { isSameDay, isSameYear } from 'date-fns';
 import { formatInTimeZone, toZonedTime } from 'date-fns-tz';
 
-/** App locale codes that are not BCP 47 tags `Intl` understands. */
-const INTL_LOCALE_ALIASES: Record<string, string> = {
-	kz: 'kk',
-	ua: 'uk',
-};
-
-const toIntlLocale = (locale: string) => {
-	const candidate = INTL_LOCALE_ALIASES[locale] ?? locale;
-	try {
-		return Intl.DateTimeFormat.supportedLocalesOf(candidate).length
-			? candidate
-			: 'en';
-	} catch {
-		return 'en';
-	}
-};
+import { toIntlLocale } from './toIntlLocale';
 
 /**
  * Whether two instants fall on the same calendar day in `timeZone` — the

@@ -1,3 +1,5 @@
+import type { PluralForms } from './useChatsV2I18n';
+
 const en = {
 	composer: {
 		placeholder: 'Write a message...',
@@ -26,6 +28,13 @@ const en = {
 			channel_unavailable: 'Channel unavailable, try again later',
 			send_failed: 'Not sent',
 		},
+		/** the card of a file that was not sent: `send_failed` */
+		fileSendError: 'Error sending file. Please try again',
+		/** a not-sent message with 2+ attachments: `send_failed` */
+		filesNotSent: {
+			one: '{count} file not sent',
+			other: '{count} files not sent',
+		} as PluralForms,
 		retry: 'Retry',
 	},
 	systemNotice: {

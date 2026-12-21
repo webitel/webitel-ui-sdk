@@ -85,11 +85,13 @@ const attachments = computed(() =>
 	}),
 );
 
-const failureReason = computed(() =>
-	t(
-		`history.failure.${props.message.failure?.code ?? ChatMessageFailureCode.SendFailed}`,
-	),
-);
+// the bubble already says "Not sent"; the card says what to do (Figma File `type=Error`)
+const failureReason = computed(() => {
+	const code = props.message.failure?.code ?? ChatMessageFailureCode.SendFailed;
+	return code === ChatMessageFailureCode.SendFailed
+		? t('history.fileSendError')
+		: t(`history.failure.${code}`);
+});
 
 // typed source: with no MIME Vidstack would turn a youtube url into an embed
 const media = computed(() =>

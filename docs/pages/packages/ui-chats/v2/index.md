@@ -212,7 +212,8 @@ US_30.01 (AC_30.01.01–03, 11). Скріпка відкриває меню:
 - зображення (і документи-зображення) — сірі плитки з іконкою замість картинок,
   без галереї, навіть коли повідомлення ще тримає `blob:` URL; HEIC / HEIF —
   картки файлів, як і поки повідомлення відправлялося;
-- файли — причина замість розміру, без посилання на завантаження.
+- файли — іконка `file-blocked` і причина замість розміру, без посилання на
+  завантаження; для `send_failed` — «Error sending file. Please try again».
 
 Причина — `message.failure?.code` з chat-web-sdk; невідомий або відсутній код
 показується як `send_failed`. Сирий текст каналу (`failure.message`) — лише в
@@ -225,7 +226,7 @@ US_30.01 (AC_30.01.01–03, 11). Скріпка відкриває меню:
 | `unsupported_media` | Unsupported file format |
 | `recipient_unavailable` | Recipient is unreachable |
 | `channel_unavailable` | Channel unavailable, try again later |
-| `send_failed` | Not sent |
+| `send_failed` | Not sent; з 2+ вкладеннями — «N files not sent» (форми множини — `Intl.PluralRules`) |
 
 Retry видно, лише коли передано `onRetry`, `mode === 'active'` і
 `canRetryMessage` з chat-web-sdk каже, що таймлайн може повторити це
