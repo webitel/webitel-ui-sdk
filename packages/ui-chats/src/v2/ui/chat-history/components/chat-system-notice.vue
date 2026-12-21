@@ -12,6 +12,7 @@
         size="2xs"
         :src="props.resolveAvatarUrl?.(notice.actor)"
         :username="actorName"
+        :bot="isBot"
       />
       <span class="chat-system-notice__text">{{ text }}</span>
       <span
@@ -51,6 +52,9 @@ const notice = computed(() => resolveSystemNotice(props.message, props.thread));
 
 // the actor's own name; the tooltip stays off for the generic "system" fallback
 const actorRealName = computed(() => participantName(notice.value.actor));
+
+// the actor is a bot by its contact's flag, never its issuer: a Telegram client's is `telegram_bot`
+const isBot = computed(() => notice.value.actor?.contact?.isBot === true);
 
 const actorName = computed(
 	() => actorRealName.value || t('systemNotice.system'),
