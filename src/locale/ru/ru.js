@@ -607,6 +607,7 @@ export default {
 			absence: 'Отсутствие',
 			startDate: 'Дата начала',
 			endDate: 'Дата окончания',
+			selectedOf: 'Выбрано {selected} из {total}',
 		},
 		pagination: {
 			sizeText: 'Записей на странице:',

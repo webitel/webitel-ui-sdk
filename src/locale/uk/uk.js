@@ -604,6 +604,7 @@ export default {
 			absence: 'Відсутність',
 			startDate: 'Дата початку',
 			endDate: 'Дата кінця',
+			selectedOf: 'Вибрано {selected} з {total}',
 		},
 		pagination: {
 			sizeText: 'Записів на сторінці:',
