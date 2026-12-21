@@ -122,6 +122,9 @@ const badge = computed(() => {
 const menuOptions = computed(() => [
 	{
 		text: t('webitelUI.userNotificationsList.markAllAsRead'),
+		disabled: search.value
+			? !items.value.some(({ readAt }) => !readAt)
+			: !unreadCount.value,
 	},
 ]);
 
