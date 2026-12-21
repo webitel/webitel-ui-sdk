@@ -27,12 +27,12 @@
 </template>
 
 <script setup>
-import { WtButton } from '@webitel/ui-sdk/components';
 import { ButtonVariant, ComponentSize } from '@webitel/ui-sdk/enums';
 import * as EmojiPicker from 'emoji-picker-element/picker'; ///!not delete
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import vClickaway from '../../../directives/clickaway/clickaway.js';
 import { eventBus } from '../../../scripts';
+import WtButton from '../../wt-button/wt-button.vue';
 
 const props = defineProps({
 	size: {

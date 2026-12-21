@@ -75,24 +75,20 @@ import type {
 	DataField,
 	DataTypeLookup,
 } from '@webitel/api-services/gen/models';
-import {
-	WtDatepicker,
-	WtMultiSelect,
-	WtSingleSelect,
-	WtSwitcher,
-} from '@webitel/ui-sdk/components';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-
 import {
 	WtTypeExtensionFieldKind as FieldType,
 	type WtObject,
 } from '../../../enums';
 import type { VuelidateFieldLike } from '../../../mixins/validationMixin/vuelidate/useVuelidateValidation';
 import { useLookupFieldReadAccess } from '../../../modules/Userinfo';
-
+import WtDatepicker from '../../wt-datepicker/wt-datepicker.vue';
 import WtInputNumber from '../../wt-input-number/wt-input-number.vue';
 import WtInputText from '../../wt-input-text/wt-input-text.vue';
+import WtMultiSelect from '../../wt-multi-select/wt-multi-select.vue';
+import WtSingleSelect from '../../wt-single-select/wt-single-select.vue';
+import WtSwitcher from '../../wt-switcher/wt-switcher.vue';
 
 const model = defineModel<unknown>();
 

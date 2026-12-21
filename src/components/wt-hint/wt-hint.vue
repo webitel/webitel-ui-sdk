@@ -9,6 +9,9 @@
 </template>
 
 <script setup lang="ts">
+import vTooltip from 'primevue/tooltip';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
+
 withDefaults(
 	defineProps<{
 		text?: string;

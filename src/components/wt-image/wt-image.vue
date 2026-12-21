@@ -15,7 +15,7 @@ class="wt-image" :style="{
     <slot v-bind="{ alt, src }">
       <p-image
         :alt="alt"
-        :src="src"
+        :src="src as string"
         class="wt-image__img"
         @load="emit('load', $event)"
         @error="emit('error')"
