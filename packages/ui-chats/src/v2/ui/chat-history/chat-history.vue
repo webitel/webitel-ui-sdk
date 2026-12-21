@@ -220,7 +220,7 @@ const {
 // Opening (D3): for SETTLE_TIMEOUT_MS after a thread (re)opens, layout shifts
 // re-pin the view: to the bottom, or to the New messages divider once it
 // turns out to be above the viewport at the bottom. It arrives with the
-// messages or a little later; a viewer who scrolled meanwhile keeps their place.
+// messages or a little later; a viewer who takes over meanwhile keeps their place.
 let isOpening = false;
 let openingTimer: ReturnType<typeof setTimeout> | null = null;
 let isHoldingUnread = false;
@@ -228,7 +228,7 @@ let hasViewerTakenOver = false;
 let reportedAtBottom: boolean | null = null;
 
 function settleView() {
-	if (!isOpening) return;
+	if (!isOpening || hasViewerTakenOver) return;
 	if (isHoldingUnread) scrollToUnread();
 	else scrollToBottom('instant');
 }

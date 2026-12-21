@@ -1109,6 +1109,15 @@ describe('ChatHistory', () => {
 			};
 		};
 
+		let resizeCallbacks: ResizeObserverCallback[] = [];
+
+		/** [Claude] happy-dom never fires ResizeObserver: a layout shift, by hand */
+		const resize = () => {
+			for (const callback of resizeCallbacks) {
+				callback([], {} as ResizeObserver);
+			}
+		};
+
 		beforeEach(() => {
 			vi.useFakeTimers({
 				toFake: [
@@ -1116,14 +1125,53 @@ describe('ChatHistory', () => {
 					'clearTimeout',
 				],
 			});
+			resizeCallbacks = [];
+			vi.stubGlobal(
+				'ResizeObserver',
+				class {
+					constructor(callback: ResizeObserverCallback) {
+						resizeCallbacks.push(callback);
+					}
+					observe() {}
+					unobserve() {}
+					disconnect() {}
+				},
+			);
 		});
 
 		afterEach(() => {
 			vi.useRealTimers();
+			vi.unstubAllGlobals();
 			vi.restoreAllMocks();
 		});
 
 		describe('with a New messages divider (D3)', () => {
+			it('keeps the divider in place through layout shifts while opening', async () => {
+				dividerOffset = 1000;
+				const { scroller } = await open({
+					unreadFromId: messages[1].id,
+				});
+				scroller.layout({
+					clientHeight: 360,
+				});
+				resize();
+				expect(scroller.metrics.scrollTop).toBe(910);
+			});
+
+			// e.g. a click on a message, then the composer grows
+			it('leaves the view alone after the viewer took over', async () => {
+				dividerOffset = 1000;
+				const { scroller, el } = await open({
+					unreadFromId: messages[1].id,
+				});
+				el.dispatchEvent(new Event('pointerdown'));
+				scroller.layout({
+					clientHeight: 360,
+				});
+				resize();
+				expect(scroller.metrics.scrollTop).toBe(900);
+			});
+
 			it('opens with it a quarter down the viewport when it is above the bottom view', async () => {
 				dividerOffset = 1000;
 				const { scroller } = await open({
@@ -1176,6 +1224,17 @@ describe('ChatHistory', () => {
 					unreadFromId: messages[1].id,
 				});
 				expect(scroller.metrics.scrollTop).toBe(2600);
+			});
+
+			it('does not pin the bottom after the viewer scrolled up', async () => {
+				const { scroller, el } = await open();
+				el.dispatchEvent(new Event('wheel'));
+				scroller.scrollTo(el, 2000);
+				scroller.layout({
+					clientHeight: 360,
+				});
+				resize();
+				expect(scroller.metrics.scrollTop).toBe(2000);
 			});
 
 			it('stays put when the viewer scrolled before it arrived', async () => {
