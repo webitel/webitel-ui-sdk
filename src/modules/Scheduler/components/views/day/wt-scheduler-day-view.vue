@@ -11,11 +11,16 @@
     short-interval-label
     no-active-date
     @click-time="select"
+    @change="emit('change', $event)"
     :resource-min-height="0"
     class="wt-scheduler-day-view"
   >
     <template #head-resources>
-      {{ t('objects.resource', 2) }}
+      <wt-scheduler-agents-header
+        v-model:selected="selected"
+        :total="total"
+        @select-all="emit('selectAll')"
+      />
     </template>
 
     <template #interval-label="{ scope: { timestamp, index, label: hour } }">
@@ -26,8 +31,17 @@
       />
     </template>
 
-    <template #resource-label="{ scope: { resource: agent } }">
-      <wt-scheduler-agent :agent="agent" />
+    <template #resource-label="{ scope: { resource: agent, resourceIndex } }">
+      <wt-scheduler-agent
+        v-model:selected="selected"
+        :agent="agent"
+      />
+      <!-- [Claude] On the last agent: once it is in view, the next page of agents is asked for. -->
+      <wt-intersection-observer
+        v-if="resourceIndex === getAgents.length - 1"
+        :can-load-more="next"
+        @next="emit('next')"
+      />
     </template>
 
     <!-- [Claude] A cell per hour, as in Figma Day: an hour of a shift is filled whole, with the pauses that start in it. -->
@@ -65,6 +79,7 @@ import type {
 } from '../../../types/Scheduler';
 import WtSchedulerCell from '../../cell/wt-scheduler-cell.vue';
 import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
+import WtSchedulerAgentsHeader from '../../wt-scheduler-agents-header.vue';
 import WtSchedulerDayHeader from './wt-scheduler-day-header.vue';
 
 const props = defineProps<SchedulerGridProps>();
@@ -86,7 +101,12 @@ const date = defineModel<string>('date', {
 	required: true,
 });
 
-const { t, locale } = useI18n();
+/** [Claude] The ids of the agents checked in the agents column. */
+const selected = defineModel<string[]>('selected', {
+	default: () => [],
+});
+
+const { locale } = useI18n();
 
 const getAgents = computed(() => getAgentDays(props.agents));
 

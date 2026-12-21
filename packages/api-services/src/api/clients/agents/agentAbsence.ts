@@ -38,8 +38,8 @@ const getAgentAbsenceList = async (params: GetAgentAbsenceListParams) => {
 		merge(getDefaultGetParams()),
 		({ date, ...rest }: GetAgentAbsenceListParams) => ({
 			...rest,
-			dateFrom: date?.from,
-			dateTo: date?.to,
+			'date.from': date?.from,
+			'date.to': date?.to,
 		}),
 		sanitizeToWire(
 			getShallowFieldsToSendFromZodSchema(
@@ -54,12 +54,13 @@ const getAgentAbsenceList = async (params: GetAgentAbsenceListParams) => {
 			await getAgentAbsenceService().agentAbsenceServiceSearchAgentsAbsences(
 				requestParams,
 			);
-		const { items, next } = applyTransform(response.data, [
+		const { items, next, total } = applyTransform(response.data, [
 			snakeToCamel(),
 		]);
 		return {
 			items,
 			next,
+			total,
 		};
 	} catch (err) {
 		throw applyTransform(err, [

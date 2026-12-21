@@ -132,6 +132,8 @@ export const tableStoreBody = <Entity extends Identifiable>(
 	 * absent, it stays `undefined` and callers that do not need it can ignore it.
 	 */
 	const aggs = ref<unknown>(undefined);
+	/** [Claude] Items that match the filters, on all pages, when `getList` answers it: an appended list shows only some of them. */
+	const total = ref<string | undefined>(undefined);
 
 	const updateSelected = (value: Entity[]) => {
 		selected.value = value;
@@ -187,10 +189,12 @@ export const tableStoreBody = <Entity extends Identifiable>(
 				items,
 				next,
 				aggs: responseAggs,
+				total: responseTotal,
 			} = await apiModule.getList(params);
 
 			dataList.value = items ?? [];
 			aggs.value = responseAggs;
+			total.value = responseTotal;
 
 			/**
 			 * @author: @Oleksandr Palonnyi
@@ -236,10 +240,12 @@ export const tableStoreBody = <Entity extends Identifiable>(
 				items,
 				next,
 				aggs: responseAggs,
+				total: responseTotal,
 			} = await apiModule.getList(params);
 
 			dataList.value.push(...(items ?? []));
 			aggs.value = responseAggs;
+			total.value = responseTotal;
 			$patchPaginationStore({
 				next,
 			});
@@ -442,6 +448,7 @@ export const tableStoreBody = <Entity extends Identifiable>(
 		error.value = null;
 		isLoading.value = false;
 		aggs.value = undefined;
+		total.value = undefined;
 		parentId.value = undefined;
 
 		paginationStore.$reset();
@@ -463,6 +470,7 @@ export const tableStoreBody = <Entity extends Identifiable>(
 		error,
 		isLoading,
 		aggs,
+		total,
 
 		page,
 		size,

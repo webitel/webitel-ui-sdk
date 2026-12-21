@@ -1,19 +1,32 @@
-import type { WfmAgentWorkingSchedule } from '@webitel/api-services/gen/models';
-import { getAgentWorkingScheduleService } from '../../../gen-wire';
+import type {
+	AgentWorkingScheduleServiceSearchAgentsWorkingScheduleParams,
+	WfmAgentWorkingSchedule,
+	WfmDateRange,
+} from '@webitel/api-services/gen/models';
+import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
+import {
+	AgentWorkingScheduleServiceSearchAgentsWorkingScheduleQueryParams,
+	getAgentWorkingScheduleService,
+} from '../../../gen-wire';
 import { getDefaultGetListResponse, getDefaultGetParams } from '../../defaults';
 import {
 	applyTransform,
+	camelToSnake,
 	merge,
 	notify,
 	sanitizeToWire,
 	snakeToCamel,
 } from '../../transformers';
-import type { ApiParams } from '../_shared/types';
+import type { ApiId } from '../_shared/types';
 
-const listParamsToSend = [
-	'page',
-	'size',
-];
+/** [Claude] `parentId` — the schedule (the list is nested in its card); `date` — the period, as the datalist's `date` filter gives it. */
+type GetAgentsWorkingScheduleListParams = Omit<
+	AgentWorkingScheduleServiceSearchAgentsWorkingScheduleParams,
+	'dateFrom' | 'dateTo'
+> & {
+	parentId: ApiId;
+	date?: WfmDateRange;
+};
 
 /**
  * [Claude] The agents of a working schedule with their days; the list is nested in the schedule's card.
@@ -21,10 +34,23 @@ const listParamsToSend = [
 const getAgentsWorkingScheduleList = async ({
 	parentId,
 	...params
-}: ApiParams) => {
+}: GetAgentsWorkingScheduleListParams) => {
 	const requestParams = applyTransform(params, [
 		merge(getDefaultGetParams()),
-		sanitizeToWire(listParamsToSend),
+		({
+			date,
+			...rest
+		}: Omit<GetAgentsWorkingScheduleListParams, 'parentId'>) => ({
+			...rest,
+			'date.from': date?.from,
+			'date.to': date?.to,
+		}),
+		sanitizeToWire(
+			getShallowFieldsToSendFromZodSchema(
+				AgentWorkingScheduleServiceSearchAgentsWorkingScheduleQueryParams,
+			),
+		),
+		camelToSnake(),
 	]);
 
 	try {
@@ -33,13 +59,14 @@ const getAgentsWorkingScheduleList = async ({
 				String(parentId),
 				requestParams,
 			);
-		const { items, next } = applyTransform(response.data, [
+		const { items, next, total } = applyTransform(response.data, [
 			snakeToCamel(),
 			merge(getDefaultGetListResponse()),
 		]);
 		return {
 			items: items as WfmAgentWorkingSchedule[],
 			next,
+			total,
 		};
 	} catch (err) {
 		throw applyTransform(err, [

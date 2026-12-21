@@ -15,10 +15,16 @@
     <component
       :is="viewComponents[view]"
       v-model:date="date"
+      v-model:selected="selected"
       :agents="agents"
+      :total="total"
+      :next="next"
       :schedule="schedule"
       :active-cell="cell"
       @select="select"
+      @next="emit('next')"
+      @select-all="selected = agents.map(({ agent }) => agent?.id as string)"
+      @change="changeDays"
     >
       <template
         v-for="(_, name) in $slots"
@@ -61,7 +67,10 @@
 </template>
 
 <script setup lang="ts">
-import type { WfmAgentScheduleShift } from '@webitel/api-services/gen/models';
+import type {
+	WfmAgentScheduleShift,
+	WfmDateRange,
+} from '@webitel/api-services/gen/models';
 import { ref, useTemplateRef } from 'vue';
 
 import WtPopover from '../../../components/wt-popover/wt-popover.vue';
@@ -70,6 +79,7 @@ import { hasAbsence } from '../scripts/agentDays';
 import type {
 	SchedulerAbsenceChange,
 	SchedulerCellSelection,
+	SchedulerGridEmits,
 	SchedulerViewProps,
 } from '../types/Scheduler';
 import WtSchedulerAbsencePopover from './cell/absence/wt-scheduler-absence-popover.vue';
@@ -102,6 +112,11 @@ const date = defineModel<string>('date', {
 	required: true,
 });
 
+/** [Claude] The ids of the agents checked in the agents column, for the page's bulk actions; the page clears it after one. */
+const selected = defineModel<string[]>('selected', {
+	default: () => [],
+});
+
 /**
  * [Claude] The popover's actions, with its cell; the page does them. `edit` — open the shift modal; `save` — save the absence;
  * `delete` — the shift if it comes (`etag`), else the absence (`day.absenceId`).
@@ -119,6 +134,12 @@ const emit = defineEmits<{
 		selection: SchedulerCellSelection,
 		shift?: WfmAgentScheduleShift,
 	];
+	/** [Claude] Scrolled to the last agent while there is another page (`next`): the page appends it. */
+	next: [];
+	/** [Claude] The shown days, also on the first render: the page loads the agents for them (the `date` of the search). */
+	change: [
+		date: WfmDateRange,
+	];
 }>();
 
 const schedulerPopover = useTemplateRef('schedulerPopover');
@@ -132,6 +153,13 @@ const select = (event: MouseEvent, selection: SchedulerCellSelection) => {
 	cell.value = selection;
 	schedulerPopover.value?.show(event);
 };
+
+/** [Claude] The shown days → the period as the backend takes it: a `YYYY-MM-DD` day is read as its 00:00 UTC, in epoch ms. */
+const changeDays = ({ start, end }: SchedulerGridEmits['change'][0]) =>
+	emit('change', {
+		from: String(Date.parse(start)),
+		to: String(Date.parse(end)),
+	});
 
 const viewComponents = {
 	[SchedulerView.Day]: WtSchedulerDayView,

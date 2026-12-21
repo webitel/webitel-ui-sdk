@@ -320,6 +320,58 @@ describe('tableStoreBody', () => {
 	});
 
 	/*
+	 [Claude] An appended list shows only the loaded pages, so a count of all the items
+	 matching the filters (the Scheduler's «Agents N») comes from the response's `total`.
+	 */
+	describe('total', () => {
+		let useStore: ReturnType<typeof createTableStore>;
+
+		beforeEach(async () => {
+			getList.mockResolvedValue({
+				items: [],
+				next: true,
+				total: '42',
+			});
+
+			useStore = createTableStore('agents-total/datalist', {
+				apiModule: {
+					getList,
+				},
+				headers,
+				disablePersistence: true,
+			});
+
+			mountTab(useStore);
+			await flush();
+		});
+
+		it('picks up total from the getList response', () => {
+			expect(useStore().total).toBe('42');
+		});
+
+		it('takes total from an appended page too', async () => {
+			getList.mockResolvedValue({
+				items: [],
+				next: false,
+				total: '43',
+			});
+
+			const store = useStore();
+			await store.appendToDataList();
+
+			expect(store.total).toBe('43');
+		});
+
+		it('drops on $reset', () => {
+			const store = useStore();
+
+			store.$reset();
+
+			expect(store.total).toBeUndefined();
+		});
+	});
+
+	/*
 	 An appended list holds the rows of pages 1..N. Coming back to it (another
 	 tab and back, or a reload) loaded page N alone, so page N's rows came on
 	 top, as if the order changed every time.

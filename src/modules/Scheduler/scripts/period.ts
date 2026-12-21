@@ -66,14 +66,6 @@ export const fromUtcDayTimestamp = (timestamp?: string) =>
 	timestamp ? formatInTimeZone(Number(timestamp), 'UTC', 'yyyy-MM-dd') : '';
 
 /**
- * [Claude] A day → the format the backend needs for a day (`date.from`, `date.to`, `absentAt`…): 00:00 UTC of it in epoch ms.
- * `new Date(2026, 9, 6, 23, 59)` → `'1791244800000'`: the time is dropped, so the period's end (23:59) gives its day,
- * and the local time zone does not shift it to the day before.
- */
-export const toUtcDayTimestamp = (day: Date) =>
-	String(fromZonedTime(toIsoDay(day), 'UTC').getTime());
-
-/**
  * [Claude] A time on the user's clock → the moment it is: `new Date(2026, 9, 1, 14)` (14:00) → 14:00 in the user's time zone,
  * whatever the browser's zone is. `getHourDay`: the hour cells of the Day view.
  */
