@@ -63,7 +63,7 @@
       />
       <ul
         v-else
-        class="user-notifications-popover__list"
+        class="user-notifications-popover__list wt-scrollbar"
       >
         <li
           v-for="notification of items"
