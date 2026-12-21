@@ -11,6 +11,7 @@ export default {
 		photoVideo: 'Foto/video',
 		selected: 'Fișiere selectate ({count})',
 		captionPlaceholder: 'Adaugă o descriere',
+		mediaCaptionPlaceholder: 'Descriere (opțional)',
 	},
 	history: {
 		today: 'Astăzi',

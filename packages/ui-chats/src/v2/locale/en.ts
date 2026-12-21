@@ -11,6 +11,7 @@ const en = {
 		photoVideo: 'Photo/video',
 		selected: 'Selected files ({count})',
 		captionPlaceholder: 'Add a caption',
+		mediaCaptionPlaceholder: 'Caption (optional)',
 	},
 	history: {
 		today: 'Today',

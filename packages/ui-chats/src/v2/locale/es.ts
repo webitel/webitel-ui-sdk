@@ -11,6 +11,7 @@ export default {
 		photoVideo: 'Foto/vídeo',
 		selected: 'Archivos seleccionados ({count})',
 		captionPlaceholder: 'Añade un pie de foto',
+		mediaCaptionPlaceholder: 'Pie de foto (opcional)',
 	},
 	history: {
 		today: 'Hoy',

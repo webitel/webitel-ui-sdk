@@ -87,7 +87,7 @@
             ref="caption-field"
             v-model="captionText"
             class="attach-files-modal__caption"
-            :placeholder="t('attach.captionPlaceholder')"
+            :placeholder="t(props.kind === 'media' ? 'attach.mediaCaptionPlaceholder' : 'attach.captionPlaceholder')"
             autoresize
             :submit-on-enter="props.submitOnEnter"
             data-test="chat-attach-caption"

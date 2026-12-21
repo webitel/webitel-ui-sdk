@@ -11,6 +11,7 @@ export default {
 		photoVideo: 'Фото/бейне',
 		selected: 'Таңдалған файлдар ({count})',
 		captionPlaceholder: 'Қолтаңба қосыңыз',
+		mediaCaptionPlaceholder: 'Қолтаңба (міндетті емес)',
 	},
 	history: {
 		today: 'Бүгін',

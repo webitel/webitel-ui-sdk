@@ -107,6 +107,32 @@ describe('AttachFilesModal', () => {
 		);
 	});
 
+	it.each([
+		{
+			kind: 'media' as const,
+			placeholder: 'Caption (optional)',
+		},
+		{
+			kind: 'files' as const,
+			placeholder: 'Add a caption',
+		},
+	])('$kind modal asks for the caption as the design does', ({
+		kind,
+		placeholder,
+	}) => {
+		const wrapper = setup({
+			kind,
+			files: [
+				photo(),
+			],
+		});
+		expect(
+			wrapper
+				.find('[data-test="chat-attach-caption"] textarea')
+				.attributes('placeholder'),
+		).toBe(placeholder);
+	});
+
 	it('blurs each preview with a spinner until it loads', async () => {
 		const wrapper = setup({
 			kind: 'media',

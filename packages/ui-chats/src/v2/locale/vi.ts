@@ -11,6 +11,7 @@ export default {
 		photoVideo: 'Ảnh/video',
 		selected: 'Tệp đã chọn ({count})',
 		captionPlaceholder: 'Thêm chú thích',
+		mediaCaptionPlaceholder: 'Chú thích (không bắt buộc)',
 	},
 	history: {
 		today: 'Hôm nay',

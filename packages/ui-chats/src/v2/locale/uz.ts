@@ -11,6 +11,7 @@ export default {
 		photoVideo: 'Foto/video',
 		selected: 'Tanlangan fayllar ({count})',
 		captionPlaceholder: "Izoh qo'shing",
+		mediaCaptionPlaceholder: 'Izoh (ixtiyoriy)',
 	},
 	history: {
 		today: 'Bugun',

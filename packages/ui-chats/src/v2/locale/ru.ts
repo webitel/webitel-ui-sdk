@@ -11,6 +11,7 @@ export default {
 		photoVideo: 'Фото/видео',
 		selected: 'Выбранные файлы ({count})',
 		captionPlaceholder: 'Добавьте подпись',
+		mediaCaptionPlaceholder: 'Подпись (необязательно)',
 	},
 	history: {
 		today: 'Сегодня',

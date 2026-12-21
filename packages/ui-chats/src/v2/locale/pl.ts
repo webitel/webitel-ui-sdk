@@ -11,6 +11,7 @@ export default {
 		photoVideo: 'Zdjęcie/wideo',
 		selected: 'Wybrane pliki ({count})',
 		captionPlaceholder: 'Dodaj podpis',
+		mediaCaptionPlaceholder: 'Podpis (opcjonalnie)',
 	},
 	history: {
 		today: 'Dzisiaj',
