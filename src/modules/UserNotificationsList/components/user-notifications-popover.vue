@@ -22,10 +22,9 @@
           class="user-notifications-popover__counter"
         />
         <div class="user-notifications-popover__actions">
-          <wt-button
+          <wt-icon-btn
             icon="chat-badged"
-            :color="isUnreadOnly ? ButtonColor.PRIMARY : ButtonColor.SECONDARY"
-            :variant="ButtonVariant.TEXT"
+            :color="isUnreadOnly ? IconColor.ACTIVE : IconColor.DEFAULT"
             :size="ComponentSize.SM"
             @click="toggleUnreadOnly"
           />
@@ -34,10 +33,8 @@
             @click="markAllRead"
           >
             <template #activator="{ toggle }">
-              <wt-button
+              <wt-icon-btn
                 icon="options"
-                :color="ButtonColor.SECONDARY"
-                :variant="ButtonVariant.TEXT"
                 :size="ComponentSize.SM"
                 @click="toggle"
               />
@@ -88,7 +85,12 @@
 import { storeToRefs } from 'pinia';
 import { computed, inject, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ButtonColor, ButtonVariant, ComponentSize } from '../../../enums';
+import {
+	ButtonColor,
+	ButtonVariant,
+	ComponentSize,
+	IconColor,
+} from '../../../enums';
 import EmptyImageDark from '../../TableComponentModule/_internals/assets/empty-filters-dark.svg';
 import EmptyImageLight from '../../TableComponentModule/_internals/assets/empty-filters-light.svg';
 import { useUserNotificationsListStore } from '../stores/userNotificationsListStore';
@@ -171,7 +173,9 @@ onMounted(loadUnreadCount);
 
 .user-notifications-popover__actions {
   display: flex;
+  gap: var(--spacing-md);
   margin-left: auto;
+  padding: var(--spacing-xs);
 }
 
 .user-notifications-popover__list {
