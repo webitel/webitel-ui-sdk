@@ -4,6 +4,7 @@ import {
 	shallowMount,
 	type VueWrapper,
 } from '@vue/test-utils';
+import { nextTick } from 'vue';
 
 import { PasswordAction } from '../../../enums';
 import WtPassword from '../wt-password.vue';
@@ -432,5 +433,64 @@ describe('WtPassword', () => {
 				})
 				.props('disabled'),
 		).toBe(true);
+	});
+
+	describe('overflow tooltip', () => {
+		beforeAll(() => {
+			// [Claude] no canvas: inputs fall back to scrollWidth, which the tests set
+			vi.stubGlobal('OffscreenCanvas', undefined);
+		});
+
+		afterAll(() => {
+			vi.unstubAllGlobals();
+		});
+
+		afterEach(() => {
+			document.body.innerHTML = '';
+		});
+
+		const hoverCutInput = async (wrapper: VueWrapper) => {
+			const input = wrapper.find('input').element;
+			Object.defineProperty(input, 'scrollWidth', {
+				value: 200,
+				configurable: true,
+			});
+			Object.defineProperty(input, 'clientWidth', {
+				value: 100,
+				configurable: true,
+			});
+			// [Claude] browser order: pointerenter on the PrimeVue wrapper (measures, re-renders), then mouseenter on its input (v-tooltip)
+			wrapper
+				.find('.p-password')
+				.element.dispatchEvent(new Event('pointerenter'));
+			await nextTick();
+			input.dispatchEvent(new MouseEvent('mouseenter'));
+			await new Promise((resolve) => setTimeout(resolve));
+			return (
+				document.body.querySelector('.p-tooltip-text')?.textContent ?? null
+			);
+		};
+
+		it('shows the full placeholder of an empty field while it is cut off', async () => {
+			const wrapper = mount(WtPassword, {
+				props: {
+					placeholder: 'A placeholder that does not fit',
+				},
+				attachTo: document.body,
+			});
+			expect(await hoverCutInput(wrapper)).toBe(
+				'A placeholder that does not fit',
+			);
+		});
+
+		it('never shows the password itself', async () => {
+			const wrapper = mount(WtPassword, {
+				props: {
+					modelValue: 'a-very-long-secret-password',
+				},
+				attachTo: document.body,
+			});
+			expect(await hoverCutInput(wrapper)).toBeNull();
+		});
 	});
 });

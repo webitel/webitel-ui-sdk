@@ -1,4 +1,5 @@
 import { mount, shallowMount } from '@vue/test-utils';
+import { nextTick } from 'vue';
 
 import WtInputText from '../wt-input-text.vue';
 
@@ -129,5 +130,114 @@ describe('WtInputText', () => {
 		});
 		await input.vm.$emit('focus', new Event('focus'));
 		expect(wrapper.emitted().focus).toBeTruthy();
+	});
+
+	describe('overflow tooltip', () => {
+		beforeAll(() => {
+			// [Claude] no canvas: inputs fall back to scrollWidth, which the tests set
+			vi.stubGlobal('OffscreenCanvas', undefined);
+		});
+
+		afterAll(() => {
+			vi.unstubAllGlobals();
+		});
+
+		afterEach(() => {
+			document.body.innerHTML = '';
+		});
+
+		const setCut = (el, isCut) => {
+			Object.defineProperty(el, 'scrollWidth', {
+				value: isCut ? 200 : 100,
+				configurable: true,
+			});
+			Object.defineProperty(el, 'clientWidth', {
+				value: 100,
+				configurable: true,
+			});
+		};
+
+		// [Claude] dispatched by hand: wrapper.trigger() skips disabled elements
+		const hoverTooltip = async (el) => {
+			// [Claude] browser order: pointerenter (measures, re-renders), then mouseenter (v-tooltip)
+			el.dispatchEvent(new Event('pointerenter'));
+			await nextTick();
+			el.dispatchEvent(new MouseEvent('mouseenter'));
+			await new Promise((resolve) => setTimeout(resolve));
+			return (
+				document.body.querySelector('.p-tooltip-text')?.textContent ?? null
+			);
+		};
+
+		const mountInput = (props) =>
+			mount(WtInputText, {
+				props,
+				attachTo: document.body,
+			});
+
+		it('shows the full value while it is cut off', async () => {
+			const input = mountInput({
+				modelValue: 'A value that does not fit',
+			}).find('input').element;
+			setCut(input, true);
+			expect(await hoverTooltip(input)).toBe('A value that does not fit');
+		});
+
+		it('shows nothing while the value fits', async () => {
+			const input = mountInput({
+				modelValue: 'Short',
+			}).find('input').element;
+			setCut(input, false);
+			expect(await hoverTooltip(input)).toBeNull();
+		});
+
+		it('shows the full placeholder of an empty input while it is cut off', async () => {
+			const input = mountInput({
+				placeholder: 'A placeholder that does not fit',
+			}).find('input').element;
+			setCut(input, true);
+			expect(await hoverTooltip(input)).toBe('A placeholder that does not fit');
+		});
+
+		it('still shows it on a disabled input', async () => {
+			const input = mountInput({
+				modelValue: 'Read-only value that does not fit',
+				disabled: true,
+			}).find('input').element;
+			setCut(input, true);
+			expect(await hoverTooltip(input)).toBe(
+				'Read-only value that does not fit',
+			);
+		});
+
+		it('shows it on the first hover after the value starts being cut off', async () => {
+			const wrapper = mountInput({
+				modelValue: 'Short',
+				'onUpdate:modelValue': (value) =>
+					wrapper.setProps({
+						modelValue: value,
+					}),
+			});
+			const input = wrapper.find('input');
+
+			setCut(input.element, false);
+			expect(await hoverTooltip(input.element)).toBeNull();
+			input.element.dispatchEvent(new MouseEvent('mouseleave'));
+
+			await input.setValue('A longer value that is now cut off');
+			setCut(input.element, true);
+			expect(await hoverTooltip(input.element)).toBe(
+				'A longer value that is now cut off',
+			);
+		});
+
+		it('never shows a hidden value', async () => {
+			const input = mountInput({
+				modelValue: 'secret-token-value',
+				hideInputValue: true,
+			}).find('input').element;
+			setCut(input, true);
+			expect(await hoverTooltip(input)).toBeNull();
+		});
 	});
 });

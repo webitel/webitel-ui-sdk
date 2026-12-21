@@ -1,4 +1,5 @@
 import { mount, shallowMount } from '@vue/test-utils';
+import { nextTick } from 'vue';
 
 import WtSingleSelect from '../wt-single-select.vue';
 
@@ -182,5 +183,95 @@ describe('WtSingleSelect', () => {
 		expect(searches.at(-1)).toBe('');
 
 		vi.useRealTimers();
+	});
+
+	describe('overflow tooltip', () => {
+		beforeAll(() => {
+			// [Claude] no canvas: inputs fall back to scrollWidth, which the tests set
+			vi.stubGlobal('OffscreenCanvas', undefined);
+		});
+
+		afterAll(() => {
+			vi.unstubAllGlobals();
+		});
+
+		afterEach(() => {
+			document.body.innerHTML = '';
+		});
+
+		const setCut = (el, isCut) => {
+			Object.defineProperty(el, 'scrollWidth', {
+				value: isCut ? 200 : 100,
+				configurable: true,
+			});
+			Object.defineProperty(el, 'clientWidth', {
+				value: 100,
+				configurable: true,
+			});
+		};
+
+		// [Claude] dispatched by hand: wrapper.trigger() skips disabled elements
+		const hoverTooltip = async (el) => {
+			// [Claude] browser order: pointerenter (measures, re-renders), then mouseenter (v-tooltip)
+			el.dispatchEvent(new Event('pointerenter'));
+			await nextTick();
+			el.dispatchEvent(new MouseEvent('mouseenter'));
+			await new Promise((resolve) => setTimeout(resolve));
+			return (
+				document.body.querySelector('.p-tooltip-text')?.textContent ?? null
+			);
+		};
+
+		const mountSelect = (props) =>
+			mount(WtSingleSelect, {
+				props,
+				attachTo: document.body,
+			});
+
+		it('shows the full selected label while the select cuts it off', async () => {
+			const wrapper = mountSelect({
+				options: [
+					{
+						label: 'An option label that does not fit',
+					},
+				],
+				modelValue: {
+					label: 'An option label that does not fit',
+				},
+			});
+			setCut(wrapper.find('.p-select-label').element, true);
+			expect(
+				await hoverTooltip(wrapper.find('.wt-single-select__value').element),
+			).toBe('An option label that does not fit');
+		});
+
+		it('shows nothing while the selected label fits', async () => {
+			const wrapper = mountSelect({
+				options: [
+					{
+						label: 'Short',
+					},
+				],
+				modelValue: {
+					label: 'Short',
+				},
+			});
+			setCut(wrapper.find('.p-select-label').element, false);
+			expect(
+				await hoverTooltip(wrapper.find('.wt-single-select__value').element),
+			).toBeNull();
+		});
+
+		it('shows the full placeholder while nothing is selected and it is cut off', async () => {
+			const wrapper = mountSelect({
+				placeholder: 'A placeholder that does not fit',
+			});
+			setCut(wrapper.find('.p-select-label').element, true);
+			expect(
+				await hoverTooltip(
+					wrapper.find('.wt-single-select__placeholder').element,
+				),
+			).toBe('A placeholder that does not fit');
+		});
 	});
 });

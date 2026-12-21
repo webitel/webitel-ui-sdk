@@ -7,6 +7,7 @@ export * from './useDownloadAction/useDownloadAction';
 export * from './useEventBus/useEventBus';
 export * from './useImportAction/useImportAction';
 export * from './useMinDurationLoader/useMinDurationLoader';
+export * from './useOverflowTooltip/useOverflowTooltip';
 export * from './useProgressAction/useProgressAction';
 export * from './useRepresentableAgentPauseCause/useRepresentableAgentPauseCause';
 export * from './useValidate/useValidate';

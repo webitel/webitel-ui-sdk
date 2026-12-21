@@ -24,6 +24,7 @@
       <p-input-text
         :id="inputId"
         ref="inputText"
+        v-tooltip="overflowTooltip"
         :model-value="model"
         :disabled="disabled"
         :invalid="invalid"
@@ -38,6 +39,7 @@
         @keyup="handleKeyup"
         @focus="emit('focus', $event)"
         @blur="handleBlur"
+        @pointerenter="checkOverflow"
       />
       <p-input-group-addon
         v-if="hideInputValue || $slots.suffix"
@@ -75,6 +77,7 @@ import {
 	useSlots,
 	useTemplateRef,
 } from 'vue';
+import { useOverflowTooltip } from '../../composables/useOverflowTooltip/useOverflowTooltip';
 import { ComponentSize, MessageVariant } from '../../enums';
 import { useValidation } from '../../mixins/validationMixin/useValidation';
 import type {
@@ -193,6 +196,11 @@ const isValueHidden = ref(props.hideInputValue);
 
 const isInputMasked = computed(
 	() => !!model.value?.length && isValueHidden.value,
+);
+
+// [Claude] full value (or placeholder) on hover while it is cut off; never a hidden value
+const { overflowTooltip, checkOverflow } = useOverflowTooltip(() =>
+	isInputMasked.value ? '' : model.value || props.placeholder || props.label,
 );
 
 const eyeIconName = computed(() =>

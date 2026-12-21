@@ -49,8 +49,10 @@
       <template v-if="!chipsView" #value="{ value, placeholder }">
         <span 
           v-if="value && value.length"
+          v-tooltip="overflowTooltip"
           class="wt-multi-select__value"
           @mousedown.stop
+          @pointerenter="checkOverflow"
         >
           <template v-if="value.length > MAX_SELECTED_LABELS">
             {{ value.length }} {{ t('webitelUI.select.selectedItemsLabel') }}
@@ -59,7 +61,12 @@
             {{ value.map((v: SelectOption) => getOptionLabel(v)).join(', ') }}
           </template>
         </span>
-        <span v-else class="p-placeholder">{{ placeholder }}&nbsp;</span>
+        <span
+          v-else
+          v-tooltip="overflowTooltip"
+          class="p-placeholder wt-multi-select__placeholder"
+          @pointerenter="checkOverflow"
+        >{{ placeholder }}&nbsp;</span>
       </template>
       <template #header>
         <wt-input-text
@@ -136,6 +143,7 @@ import type { SuperCompatibleRegleFieldStatus } from '@regle/core';
 import type { SelectProps } from 'primevue';
 import { computed, ref, toRefs, useSlots, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useOverflowTooltip } from '../../composables/useOverflowTooltip/useOverflowTooltip';
 import { ChipColor, ComponentSize, MessageVariant } from '../../enums';
 import { useValidation } from '../../mixins/validationMixin/useValidation';
 import type {
@@ -266,6 +274,17 @@ const {
 	emit,
 });
 
+// [Claude] full selected labels (or placeholder) on hover while the select label cuts them off
+const { overflowTooltip, checkOverflow } = useOverflowTooltip(
+	() => {
+		const selected = toArray(model.value);
+		if (!selected.length) return props.placeholder || props.label;
+		if (selected.length > MAX_SELECTED_LABELS) return '';
+		return selected.map((option) => getOptionLabel(option)).join(', ');
+	},
+	(el) => el.closest('.p-multiselect-label'),
+);
+
 const slots = useSlots();
 
 const { v, customValidators, regleValidation } = toRefs(props);
@@ -301,6 +320,12 @@ const handleDropdownHide = () => {
 .wt-multi-select__value {
   cursor: text;
   user-select: text;
+}
+
+/* [Claude] a disabled select sets pointer-events: none on its content; the label still gets hover for its tooltip */
+.wt-multi-select__value,
+.wt-multi-select__placeholder {
+  pointer-events: auto;
 }
 
 .wt-multi-select__option-label {
