@@ -611,6 +611,8 @@ export default {
 			startDate: 'Басталу күні',
 			endDate: 'Аяқталу күні',
 			selectedOf: 'таңдалды, барлығы',
+			forecast: 'Болжам',
+			planned: 'Жоспарланған',
 		},
 		pagination: {
 			sizeText: 'Бетке жолдар:',

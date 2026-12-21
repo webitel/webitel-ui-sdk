@@ -605,6 +605,8 @@ export default {
 			startDate: 'Дата початку',
 			endDate: 'Дата кінця',
 			selectedOf: 'вибрано з',
+			forecast: 'Прогноз',
+			planned: 'Заплановано',
 		},
 		pagination: {
 			sizeText: 'Записів на сторінці:',

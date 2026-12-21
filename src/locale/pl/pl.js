@@ -611,6 +611,8 @@ export default {
 			startDate: 'Data rozpoczęcia',
 			endDate: 'Data zakończenia',
 			selectedOf: 'wybrano z',
+			forecast: 'Prognoza',
+			planned: 'Zaplanowano',
 		},
 		pagination: {
 			sizeText: 'Wierszy na stronę:',

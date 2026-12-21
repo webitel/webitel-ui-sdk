@@ -608,6 +608,8 @@ export default {
 			startDate: 'Дата начала',
 			endDate: 'Дата окончания',
 			selectedOf: 'выбрано из',
+			forecast: 'Прогноз',
+			planned: 'Запланировано',
 		},
 		pagination: {
 			sizeText: 'Записей на странице:',

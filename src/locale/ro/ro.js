@@ -616,6 +616,8 @@ export default {
 			startDate: 'Data de început',
 			endDate: 'Data de sfârșit',
 			selectedOf: 'selectați din',
+			forecast: 'Prognoză',
+			planned: 'Planificat',
 		},
 		pagination: {
 			sizeText: 'Rânduri pe pagină:',
