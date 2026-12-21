@@ -1,6 +1,7 @@
 <template>
   <wt-galleria 
     v-model:visible="visible"
+    v-model:active-index="activeIndex"
     :value="value"
   />
 
@@ -8,6 +9,11 @@
     @click="visible = true"
   >
     Open Galleria
+  </wt-button>
+  <wt-button
+    @click="activeIndex = 4; visible = true"
+  >
+    Open at Image 5
   </wt-button>
 </template>
 
@@ -18,6 +24,7 @@ import image3 from './assets/img_3.png';
 import { ref } from 'vue';
 
 const visible = ref(false);
+const activeIndex = ref(0);
 
 const value = ref([
   { src: image1, thumbnailSrc: image1, title: 'Image 1' },
