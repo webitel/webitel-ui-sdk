@@ -93,7 +93,7 @@ value or placeholder this way. For your own elements use `useOverflowTooltip` â€
 (`overflow: hidden`, `text-overflow: ellipsis`, `white-space: nowrap`).
 
 ```js
-const { overflowTooltip, checkOverflow } = useOverflowTooltip(() => name, (el) => el);
+const { overflowTooltip, checkOverflow } = useOverflowTooltip(() => name);
 // <span v-tooltip="overflowTooltip" @pointerenter="checkOverflow">{{ name }}</span>
 ```
 

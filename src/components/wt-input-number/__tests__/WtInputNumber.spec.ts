@@ -124,6 +124,19 @@ describe('WtInputNumber', () => {
 			);
 		});
 
+		it('shows the value as the input formats it', async () => {
+			const wrapper = mount(WtInputNumber, {
+				props: {
+					modelValue: 1000000,
+					useGrouping: true,
+				},
+				attachTo: document.body,
+			});
+			const shown = wrapper.find('input').element.value;
+			expect(shown).not.toBe('1000000');
+			expect(await hoverInput(wrapper, true)).toBe(shown);
+		});
+
 		it('shows nothing while the value fits', async () => {
 			const wrapper = mount(WtInputNumber, {
 				props: {

@@ -22,6 +22,7 @@ const setWidths = (
 
 // [Claude] the canvas context is cached per module, so each test imports a fresh copy
 const load = () => import('../useOverflowTooltip');
+const loadMeasure = () => import('../_internals/isTextOverflowing');
 
 describe('useOverflowTooltip', () => {
 	beforeEach(() => {
@@ -34,7 +35,7 @@ describe('useOverflowTooltip', () => {
 
 	describe('isTextOverflowing', () => {
 		it('compares scrollWidth with clientWidth for a non-input element', async () => {
-			const { isTextOverflowing } = await load();
+			const { isTextOverflowing } = await loadMeasure();
 			const span = document.createElement('span');
 
 			setWidths(span, {
@@ -64,7 +65,7 @@ describe('useOverflowTooltip', () => {
 					}
 				},
 			);
-			const { isTextOverflowing } = await load();
+			const { isTextOverflowing } = await loadMeasure();
 			const input = document.createElement('input');
 			input.style.paddingLeft = '10px';
 			input.style.paddingRight = '10px';
@@ -97,7 +98,7 @@ describe('useOverflowTooltip', () => {
 					}
 				},
 			);
-			const { isTextOverflowing } = await load();
+			const { isTextOverflowing } = await loadMeasure();
 			const input = document.createElement('input');
 			setWidths(input, {
 				scrollWidth: 0,
@@ -113,7 +114,7 @@ describe('useOverflowTooltip', () => {
 
 		it('falls back to scrollWidth for an input when there is no canvas', async () => {
 			vi.stubGlobal('OffscreenCanvas', undefined);
-			const { isTextOverflowing } = await load();
+			const { isTextOverflowing } = await loadMeasure();
 			const input = document.createElement('input');
 			input.value = 'value';
 
@@ -182,6 +183,39 @@ describe('useOverflowTooltip', () => {
 			);
 			checkOverflow(hover(wrapper));
 			expect(overflowTooltip.value.disabled).toBe(false);
+		});
+
+		it('shows what a hovered input displays, e.g. a formatted number', async () => {
+			const { useOverflowTooltip } = await load();
+			const input = document.createElement('input');
+			input.value = '1,000,000';
+			setWidths(input, {
+				scrollWidth: 200,
+				clientWidth: 100,
+			});
+
+			const { overflowTooltip, checkOverflow } = useOverflowTooltip(
+				() => '1000000',
+			);
+			checkOverflow(hover(input));
+			expect(overflowTooltip.value).toEqual({
+				value: '1,000,000',
+				disabled: false,
+			});
+		});
+
+		it("never shows an input's own value when the text is empty", async () => {
+			const { useOverflowTooltip } = await load();
+			const input = document.createElement('input');
+			input.value = 'secret';
+			setWidths(input, {
+				scrollWidth: 200,
+				clientWidth: 100,
+			});
+
+			const { overflowTooltip, checkOverflow } = useOverflowTooltip(() => '');
+			checkOverflow(hover(input));
+			expect(overflowTooltip.value.value).toBe('');
 		});
 
 		it('follows a reactive text and gives an empty value for no text', async () => {

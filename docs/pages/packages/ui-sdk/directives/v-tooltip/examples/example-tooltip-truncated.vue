@@ -3,10 +3,7 @@ import { useOverflowTooltip } from '@webitel/ui-sdk/composables';
 
 const text = 'A long queue name that does not fit into the cell';
 
-const { overflowTooltip, checkOverflow } = useOverflowTooltip(
-	() => text,
-	(el) => el,
-);
+const { overflowTooltip, checkOverflow } = useOverflowTooltip(() => text);
 </script>
 
 <template>
