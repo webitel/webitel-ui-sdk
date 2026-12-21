@@ -189,6 +189,8 @@ const {
 
 const toggleThumbnails = () => {
 	showThumbnails.value = !showThumbnails.value;
+	// shown again, the strip is mounted anew
+	if (showThumbnails.value) scrollStripOnMount();
 };
 
 const onImageLoad = () => {

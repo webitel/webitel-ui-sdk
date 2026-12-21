@@ -80,4 +80,24 @@ describe('WtGalleria', () => {
 		]);
 		wrapper.unmount();
 	});
+
+	it('scrolls the strip to the open image again when it is shown again', async () => {
+		const wrapper = mountGalleria({
+			activeIndex: 8,
+		});
+		await flushPromises();
+		const toggle = () =>
+			document.body
+				.querySelector<HTMLElement>('.wt-galleria__footer .wt-icon')
+				?.click();
+
+		toggle();
+		await flushPromises();
+		expect(strip()).toBeNull();
+		toggle();
+		await flushPromises();
+		expect(strip()?.style.transform).toBe('translate3d(-120%, 0, 0)');
+		expect(currentThumbnail()?.getAttribute('alt')).toBe('image 8');
+		wrapper.unmount();
+	});
 });
