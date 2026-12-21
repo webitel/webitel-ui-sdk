@@ -185,6 +185,8 @@ const isLoadingMore = ref(false);
 let lastSeenId: string | null = null;
 
 function handleSeen() {
+	// held at the divider, the bottom is not in view: nothing below it is read
+	if (isHoldingUnread) return;
 	const newest = props.messages.at(-1);
 	if (!newest || newest.id === lastSeenId) return;
 	lastSeenId = newest.id;
@@ -208,8 +210,9 @@ const {
 	isLoading: isLoadingMore,
 	onBeforeStart: ({ scrollToBottom }) => {
 		startOpening();
-		scrollToBottom();
+		// decided before going down: the bottom marks everything seen
 		holdUnreadIfAbove();
+		if (!isHoldingUnread) scrollToBottom();
 		reportBottom();
 		startObserve();
 	},

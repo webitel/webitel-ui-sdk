@@ -1180,6 +1180,33 @@ describe('ChatHistory', () => {
 				expect(scroller.metrics.scrollTop).toBe(900);
 			});
 
+			// seen would let the app mark everything below the divider read on open
+			it('emits no seen when it opens held at the divider', async () => {
+				dividerOffset = 1000;
+				const { wrapper, scroller, el } = await open({
+					unreadFromId: messages[1].id,
+				});
+				expect(scroller.metrics.scrollTop).toBe(900);
+				expect(wrapper.emitted('bottom-change')).toEqual([
+					[
+						false,
+					],
+				]);
+				// nor on a settle shift or a scroll event while held
+				resize();
+				scroller.scrollTo(el, 900);
+				expect(wrapper.emitted('seen')).toBeUndefined();
+			});
+
+			it('emits seen when it opens at the bottom', async () => {
+				const { wrapper } = await open();
+				expect(wrapper.emitted('seen')).toEqual([
+					[
+						messages[1],
+					],
+				]);
+			});
+
 			it('opens at the bottom when it is in view there', async () => {
 				dividerOffset = 2800;
 				const { scroller } = await open({
