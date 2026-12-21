@@ -82,6 +82,9 @@ export const useUserNotificationsListStore = defineStore(
 				],
 			});
 			item.readAt = String(Date.now());
+			if (isUnreadOnly.value) {
+				items.value = items.value.filter(({ readAt }) => !readAt);
+			}
 			unreadCount.value = Math.max(unreadCount.value - 1, 0);
 		};
 
@@ -101,6 +104,9 @@ export const useUserNotificationsListStore = defineStore(
 			unreadItems.forEach((item) => {
 				item.readAt = readAt;
 			});
+			if (isUnreadOnly.value) {
+				items.value = items.value.filter(({ readAt }) => !readAt);
+			}
 			unreadCount.value = Math.max(unreadCount.value - markedCount, 0);
 		};
 
