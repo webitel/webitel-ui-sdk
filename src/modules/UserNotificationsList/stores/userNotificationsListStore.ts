@@ -31,7 +31,9 @@ export const useUserNotificationsListStore = defineStore(
 				page: pageToLoad,
 				size: PAGE_SIZE,
 				q: search.value || undefined,
-				read: isUnreadOnly.value ? false : undefined,
+				...(isUnreadOnly.value && {
+					read: false,
+				}),
 			});
 
 		const loadList = async () => {
