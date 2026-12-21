@@ -59,6 +59,21 @@ describe('WtIcon', () => {
 		expect(wrapper.vm.iconSvg).toBe('totally-unknown-icon');
 	});
 
+	it('keeps the own fills and gradients of a multicolor file icon', () => {
+		const wrapper = shallowMount(WtIcon, {
+			props: {
+				icon: 'file-pdf',
+			},
+		});
+		expect(wrapper.find('linearGradient#file-pdf-gradient-0').exists()).toBe(
+			true,
+		);
+		// every shape paints itself, so the inherited --icon-color never shows
+		for (const path of wrapper.findAll('path')) {
+			expect(path.attributes('fill')).toBeTruthy();
+		}
+	});
+
 	it('emits click when clicked', async () => {
 		const wrapper = shallowMount(WtIcon, {
 			props: {
