@@ -54,7 +54,7 @@ const badge = computed(() => formatUnreadCount(props.unreadCount));
   min-width: 16px;
   height: 16px;
   padding: 0 var(--spacing-2xs);
-  border-radius: 50px;
+  border-radius: var(--border-radius--pill);
   background: var(--p-info-color);
   color: var(--p-info-foreground);
   font-weight: 600;
