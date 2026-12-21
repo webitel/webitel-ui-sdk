@@ -611,6 +611,11 @@ export default {
 				[SchedulerView.Week]: 'Hafta',
 				[SchedulerView.Month]: 'Oy',
 			},
+			shift: 'Smena',
+			emptyPauses: "Hali tanaffuslar yo'q",
+			absence: "Yo'qlik",
+			startDate: 'Boshlanish sanasi',
+			endDate: 'Tugash sanasi',
 		},
 		pagination: {
 			sizeText: 'Sahifadagi qatorlar soni:',

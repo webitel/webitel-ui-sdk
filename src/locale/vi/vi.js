@@ -606,6 +606,11 @@ export default {
 				[SchedulerView.Week]: 'Tuần',
 				[SchedulerView.Month]: 'Tháng',
 			},
+			shift: 'Ca làm việc',
+			emptyPauses: 'Chưa có giờ nghỉ',
+			absence: 'Vắng mặt',
+			startDate: 'Ngày bắt đầu',
+			endDate: 'Ngày kết thúc',
 		},
 		pagination: {
 			sizeText: 'Số dòng mỗi trang:',
