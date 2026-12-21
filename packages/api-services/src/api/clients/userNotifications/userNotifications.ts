@@ -11,6 +11,7 @@ import {
 	notify,
 	sanitizeToWire,
 	snakeToCamel,
+	starToSearch,
 } from '../../transformers';
 import type { ApiParams } from '../_shared/types';
 
@@ -20,6 +21,7 @@ const getUserNotificationsList = async (params: ApiParams) => {
 		sanitizeToWire(
 			getShallowFieldsToSendFromZodSchema(SearchUserNotificationQueryParams),
 		),
+		starToSearch('q'),
 		camelToSnake(),
 	]);
 
