@@ -1,4 +1,9 @@
-import type { WfmAgentWorkingSchedule } from '@webitel/api-services/gen/models';
+import {
+	WfmAbsenceType,
+	type WfmAgentSchedule,
+	type WfmAgentWorkingSchedule,
+} from '@webitel/api-services/gen/models';
+import type { SchedulerAbsenceDay } from '../types/Scheduler';
 import { fromUtcDayTimestamp } from './period';
 
 /**
@@ -17,3 +22,9 @@ export const getAgentDays = (agents: WfmAgentWorkingSchedule[]) =>
 				]),
 			),
 		}));
+
+/** [Claude] The day has an absence: `UNSPECIFIED` is none. `wt-scheduler-cell`: what to draw; `wt-scheduler`: what to open. */
+export const hasAbsence = (
+	day?: WfmAgentSchedule,
+): day is SchedulerAbsenceDay =>
+	!!day?.absence && day.absence !== WfmAbsenceType.AbsenceTypeUnspecified;

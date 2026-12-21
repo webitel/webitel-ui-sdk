@@ -1,0 +1,141 @@
+<template>
+  <!-- [Claude] Figma Absence popover: the content of the popover, `wt-scheduler` opens it on an absence. -->
+  <wt-scheduler-popover-wrapper :date="fromUtcDayTimestamp(day.date)">
+    <template #title>
+      {{ t('webitelUI.scheduler.absence') }}
+    </template>
+    <template #subtitle>
+      {{ t(`objects.absenceType.${day.absence}`) }}
+    </template>
+    <template #actions>
+      <wt-icon-action
+        :action="IconAction.DELETE"
+        :size="ComponentSize.SM"
+        @click="emit('delete')"
+      />
+    </template>
+
+    <div class="wt-scheduler-absence-popover__types">
+      <wt-scheduler-absence-cell
+        v-for="type of absenceTypes"
+        :key="type"
+        :absence="type"
+        :is-active="type === selectedAbsence"
+        @click="selectedAbsence = type"
+      />
+    </div>
+
+    <div class="wt-scheduler-absence-popover__dates">
+      <wt-datepicker
+        v-model="dateFrom"
+        :label="t('webitelUI.scheduler.startDate')"
+        timezone="UTC"
+      />
+      <wt-datepicker
+        v-model="dateTo"
+        :label="t('webitelUI.scheduler.endDate')"
+        timezone="UTC"
+      />
+    </div>
+
+    <div class="wt-scheduler-absence-popover__footer">
+      <wt-button
+        :color="ButtonColor.SECONDARY"
+        :variant="ButtonVariant.OUTLINED"
+        :size="ComponentSize.SM"
+        @click="emit('cancel')"
+      >
+        {{ t('reusable.cancel') }}
+      </wt-button>
+      <wt-button
+        :size="ComponentSize.SM"
+        @click="save"
+      >
+        {{ t('reusable.save') }}
+      </wt-button>
+    </div>
+  </wt-scheduler-popover-wrapper>
+</template>
+
+<script setup lang="ts">
+import { WfmAbsenceType } from '@webitel/api-services/gen/models';
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+import WtButton from '../../../../../components/wt-button/wt-button.vue';
+import WtDatepicker from '../../../../../components/wt-datepicker/wt-datepicker.vue';
+import WtIconAction from '../../../../../components/wt-icon-action/wt-icon-action.vue';
+import {
+	ButtonColor,
+	ButtonVariant,
+	ComponentSize,
+	IconAction,
+} from '../../../../../enums';
+import { fromUtcDayTimestamp } from '../../../scripts/period';
+import type {
+	SchedulerAbsenceChange,
+	SchedulerAbsenceDay,
+} from '../../../types/Scheduler';
+import WtSchedulerPopoverWrapper from '../_internals/wt-scheduler-popover-wrapper.vue';
+import WtSchedulerAbsenceCell from './wt-scheduler-absence-cell.vue';
+
+const props = defineProps<{
+	/** [Claude] The clicked cell's day: of a long absence too, the day clicked. */
+	day: SchedulerAbsenceDay;
+}>();
+
+/** [Claude] Nothing is sent from here: the page saves or deletes the absence. */
+const emit = defineEmits<{
+	save: [
+		change: SchedulerAbsenceChange,
+	];
+	delete: [];
+	cancel: [];
+}>();
+
+const { t } = useI18n();
+
+/** [Claude] The types to choose from: all of `WfmAbsenceType` but `UNSPECIFIED` (no absence). */
+const absenceTypes = computed(() =>
+	Object.values(WfmAbsenceType).filter(
+		(type) => type !== WfmAbsenceType.AbsenceTypeUnspecified,
+	),
+);
+
+const selectedAbsence = ref(props.day.absence);
+
+/**
+ * [Claude] Both dates start at the clicked day. The day comes as the backend sends it (00:00 UTC, epoch ms), and
+ * `wt-datepicker` in UTC shows that day and gives the chosen one back the same way, so it goes to the backend as is.
+ */
+const dateFrom = ref(Number(props.day.date));
+const dateTo = ref(Number(props.day.date));
+
+const save = () =>
+	emit('save', {
+		absence: selectedAbsence.value,
+		date: {
+			from: String(dateFrom.value),
+			to: String(dateTo.value),
+		},
+	});
+</script>
+
+<style>
+.wt-scheduler-absence-popover__types,
+.wt-scheduler-absence-popover__dates {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.wt-scheduler-absence-popover__dates > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.wt-scheduler-absence-popover__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-xs);
+}
+</style>

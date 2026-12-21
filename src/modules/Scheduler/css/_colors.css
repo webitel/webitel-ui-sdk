@@ -31,14 +31,21 @@
 	--wt-scheduler-cell-vacation-background-color: var(--p-indigo-50);
 	--wt-scheduler-cell-vacation-hatch-color: var(--p-indigo-150);
 	--wt-scheduler-cell-vacation-text-color: var(--p-deep-purple-600);
+	--wt-scheduler-cell-vacation-border-color: var(--p-indigo-400);
 	--wt-scheduler-cell-sickday-background-color: var(--p-red-50);
 	--wt-scheduler-cell-sickday-hatch-color: var(--p-red-200);
 	--wt-scheduler-cell-sickday-text-color: var(--p-pink-650);
+	--wt-scheduler-cell-sickday-border-color: var(--p-red-450);
 	--wt-scheduler-cell-dayoff-background-color: var(--p-gray-50);
 	--wt-scheduler-cell-dayoff-hatch-color: var(--p-gray-150);
 	--wt-scheduler-cell-dayoff-text-color: var(--p-gray-650);
+	--wt-scheduler-cell-dayoff-border-color: var(--p-gray-400);
 
 	/* [Claude] Cell: the fill of the day (working; today, weekend later). */
 	--wt-scheduler-cell-working-background-color: var(--p-green-50);
 	--wt-scheduler-cell-working-text-color: var(--p-green-800);
+	--wt-scheduler-cell-working-border-color: var(--p-green-400);
+
+	/* [Claude] Shift popover and Absence popover: the text under the title. */
+	--wt-scheduler-popover-subtitle-color: var(--p-gray-550);
 }

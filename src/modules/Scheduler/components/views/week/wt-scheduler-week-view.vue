@@ -5,6 +5,7 @@
     :locale="locale"
     :view="SchedulerView.Week"
     no-active-date
+    @click-day-resource="emit('select', $event.event, getCellSelection($event))"
     :resource-min-height="0"
     class="wt-scheduler-week-view"
   >
@@ -31,6 +32,7 @@
         <wt-scheduler-cell
           :day="resource.days[timestamp.date]"
           :view="SchedulerView.Week"
+          :is-active="isActiveCell(activeCell, resource.id, timestamp)"
         />
       </slot>
     </template>
@@ -44,13 +46,19 @@ import { useI18n } from 'vue-i18n';
 
 import { SchedulerView } from '../../../enums/SchedulerView';
 import { getAgentDays } from '../../../scripts/agentDays';
+import { getCellSelection, isActiveCell } from '../../../scripts/cell';
 import { getMonthDays } from '../../../scripts/period';
-import type { SchedulerViewProps } from '../../../types/Scheduler';
+import type {
+	SchedulerGridEmits,
+	SchedulerGridProps,
+} from '../../../types/Scheduler';
 import WtSchedulerCell from '../../cell/wt-scheduler-cell.vue';
 import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
 import WtSchedulerWeekHeader from './wt-scheduler-week-header.vue';
 
-const props = defineProps<SchedulerViewProps>();
+const props = defineProps<SchedulerGridProps>();
+
+const emit = defineEmits<SchedulerGridEmits>();
 
 /** [Claude] Any day of the shown week, `YYYY-MM-DD`. */
 const date = defineModel<string>('date', {

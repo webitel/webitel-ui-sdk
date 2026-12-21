@@ -1,7 +1,10 @@
 <template>
   <div
     class="wt-scheduler-shift-cell"
-    :class="`wt-scheduler-shift-cell--${view}`"
+    :class="[
+      `wt-scheduler-shift-cell--${view}`,
+      { 'wt-scheduler-shift-cell--active': isActive },
+    ]"
   >
     <div
       v-for="shift of shownShifts"
@@ -37,6 +40,8 @@ const props = defineProps<{
 	/** [Claude] Day: the pauses of the hour; none — the pauses of the shift. */
 	pauses?: WfmAgentScheduleShiftPause[];
 	view: SchedulerView;
+	/** [Claude] Its popover is open: the Active frame. */
+	isActive?: boolean;
 }>();
 
 /** [Claude] Day: an hour is one green cell, even with 2 shifts in it; Week, Month: every shift (2 — Split). */
@@ -56,6 +61,17 @@ const cellPauses = computed(
   flex: 1;
   flex-direction: column;
   min-width: 0;
+  background: var(--wt-scheduler-cell-working-background-color);
+  cursor: pointer;
+}
+
+.wt-scheduler-shift-cell:hover {
+  box-shadow: var(--wt-scheduler-cell-hover-shadow) var(--wt-scheduler-cell-working-border-color);
+}
+
+.wt-scheduler-shift-cell--active,
+.wt-scheduler-shift-cell--active:hover {
+  box-shadow: var(--wt-scheduler-cell-active-shadow) var(--wt-scheduler-cell-working-border-color);
 }
 
 .wt-scheduler-shift-cell__wrapper {
@@ -66,7 +82,6 @@ const cellPauses = computed(
   min-width: 0;
   min-height: var(--wt-scheduler-cell-height);
   padding: var(--wt-scheduler-cell-padding-y) var(--wt-scheduler-cell-padding-x);
-  background: var(--wt-scheduler-cell-working-background-color);
 }
 
 .wt-scheduler-shift-cell__wrapper + .wt-scheduler-shift-cell__wrapper {

@@ -10,6 +10,7 @@
     :interval-header-height="HEADER_HEIGHT"
     short-interval-label
     no-active-date
+    @click-time="select"
     :resource-min-height="0"
     class="wt-scheduler-day-view"
   >
@@ -40,6 +41,7 @@
         <wt-scheduler-cell
           v-bind="getHourDay(resource.days, timestamp)"
           :view="SchedulerView.Day"
+          :is-active="isActiveCell(activeCell, resource.id, timestamp)"
         />
       </slot>
     </template>
@@ -54,13 +56,30 @@ import { useI18n } from 'vue-i18n';
 
 import { SchedulerView } from '../../../enums/SchedulerView';
 import { getAgentDays } from '../../../scripts/agentDays';
+import { getCellSelection, isActiveCell } from '../../../scripts/cell';
 import { getHourDay } from '../../../scripts/hourDay';
-import type { SchedulerViewProps } from '../../../types/Scheduler';
+import type {
+	SchedulerCellClick,
+	SchedulerGridEmits,
+	SchedulerGridProps,
+} from '../../../types/Scheduler';
 import WtSchedulerCell from '../../cell/wt-scheduler-cell.vue';
 import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
 import WtSchedulerDayHeader from './wt-scheduler-day-header.vue';
 
-const props = defineProps<SchedulerViewProps>();
+const props = defineProps<SchedulerGridProps>();
+
+const emit = defineEmits<SchedulerGridEmits>();
+
+const select = (click: SchedulerCellClick) =>
+	emit(
+		'select',
+		click.event,
+		getCellSelection(
+			click,
+			getHourDay(click.scope.resource.days, click.scope.timestamp).day,
+		),
+	);
 
 /** [Claude] The shown day, `YYYY-MM-DD`. */
 const date = defineModel<string>('date', {
