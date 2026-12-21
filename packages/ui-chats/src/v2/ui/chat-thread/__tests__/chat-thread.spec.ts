@@ -305,4 +305,62 @@ describe('ChatThread', () => {
 		});
 		expect(wrapper.find('.chat-history .snooze').exists()).toBe(true);
 	});
+
+	describe('compose', () => {
+		it('fires once per divider when the operator types under it', async () => {
+			const wrapper = setup({
+				unreadFromId: 'msg-a',
+			});
+			await wrapper.find('textarea').setValue('h');
+			await wrapper.find('textarea').setValue('hi');
+			expect(wrapper.emitted('compose')).toHaveLength(1);
+
+			await wrapper.setProps({
+				unreadFromId: 'msg-b',
+			});
+			await wrapper.find('textarea').setValue('hi!');
+			expect(wrapper.emitted('compose')).toHaveLength(2);
+		});
+
+		it('does not fire without a divider', async () => {
+			const wrapper = setup();
+			await wrapper.find('textarea').setValue('hi');
+			expect(wrapper.emitted('compose')).toBeUndefined();
+		});
+
+		it('does not fire on a programmatic change of the draft', async () => {
+			const wrapper = setup({
+				unreadFromId: 'msg-a',
+				draft: '',
+				'onUpdate:draft': () => {},
+			});
+			await wrapper.setProps({
+				draft: 'restored',
+			});
+			(
+				wrapper.vm as unknown as {
+					clear: () => void;
+				}
+			).clear();
+			await nextTick();
+			expect(wrapper.emitted('compose')).toBeUndefined();
+		});
+	});
+
+	it('passes the divider on and re-emits unread-seen', async () => {
+		const first = message();
+		const wrapper = setup({
+			messages: [
+				first,
+			],
+			unreadFromId: first.id,
+		});
+		expect(wrapper.find('.chat-unread-divider').exists()).toBe(true);
+		wrapper
+			.findComponent({
+				name: 'ChatHistory',
+			})
+			.vm.$emit('unread-seen');
+		expect(wrapper.emitted('unread-seen')).toHaveLength(1);
+	});
 });

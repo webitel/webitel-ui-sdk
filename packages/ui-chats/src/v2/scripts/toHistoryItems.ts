@@ -11,6 +11,11 @@ export type ChatHistoryItem =
 			date: number;
 	  }
 	| {
+			/** the "New messages" divider, above the first unread message */
+			kind: 'unread';
+			key: string;
+	  }
+	| {
 			kind: 'message' | 'system';
 			key: string;
 			message: ChatMessage;
@@ -19,14 +24,18 @@ export type ChatHistoryItem =
 /**
  * Messages (oldest → newest) as render rows, with a divider before the first
  * item of each calendar day in `timeZone` (the operator's setting by default).
- * Items without a usable `createdAt` never open a new day.
+ * Items without a usable `createdAt` never open a new day. With `unreadFromId`,
+ * the "New messages" divider goes right above that message (under its day's
+ * divider); an id not in `messages` adds none.
  */
 export const toHistoryItems = (
 	messages: readonly ChatMessage[],
 	{
 		timeZone = getUserTimeZone(),
+		unreadFromId,
 	}: {
 		timeZone?: string;
+		unreadFromId?: string;
 	} = {},
 ): ChatHistoryItem[] => {
 	const items: ChatHistoryItem[] = [];
@@ -49,6 +58,14 @@ export const toHistoryItems = (
 				});
 				currentDayStart = timestamp;
 			}
+		}
+
+		if (message.id === unreadFromId) {
+			items.push({
+				kind: 'unread',
+				// keyed by the anchor: a new one is a new divider, seen afresh
+				key: `unread-${message.id}`,
+			});
 		}
 
 		items.push({

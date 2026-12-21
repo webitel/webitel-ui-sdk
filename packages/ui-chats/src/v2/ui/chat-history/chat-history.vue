@@ -25,11 +25,16 @@
           v-for="item of items"
           :key="item.key"
           class="chat-history__item"
-          :class="{ 'chat-history__entry': item.kind !== 'divider' }"
+          :class="{ 'chat-history__entry': item.kind === 'message' || item.kind === 'system' }"
         >
           <chat-date-divider
             v-if="item.kind === 'divider'"
             :date="item.date"
+          />
+          <chat-unread-divider
+            v-else-if="item.kind === 'unread'"
+            class="chat-history__unread"
+            @seen="emit('unread-seen')"
           />
           <chat-system-notice
             v-else-if="item.kind === 'system'"
@@ -107,6 +112,7 @@ import {
 import ChatDateDivider from './components/chat-date-divider.vue';
 import ChatMessage from './components/chat-message.vue';
 import ChatSystemNotice from './components/chat-system-notice.vue';
+import ChatUnreadDivider from './components/chat-unread-divider.vue';
 import ScrollToBottomBtn from './components/scroll-to-bottom-btn.vue';
 import { ChatGalleryKey } from './gallery';
 
@@ -122,6 +128,8 @@ const emit = defineEmits<{
 	seen: [
 		message: HistoryMessage,
 	];
+	/** the "New messages" divider has been fully in view for 1.5 s; once per `unreadFromId` */
+	'unread-seen': [];
 }>();
 
 const slots = defineSlots<{
@@ -135,7 +143,11 @@ const scrollContent = useTemplateRef<HTMLElement>('scroll-content');
 
 const isActive = computed(() => props.mode === ChatThreadMode.Active);
 
-const items = computed(() => toHistoryItems(props.messages));
+const items = computed(() =>
+	toHistoryItems(props.messages, {
+		unreadFromId: isActive.value ? props.unreadFromId : undefined,
+	}),
+);
 
 // a timeline keeps them live; without one, the thread's as fetched
 const readStates = computed(

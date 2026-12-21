@@ -1,6 +1,6 @@
 import { flushPromises } from '@vue/test-utils';
 import { WtIcon } from '@webitel/ui-sdk/components';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
 	bot,
@@ -883,6 +883,134 @@ describe('ChatHistory', () => {
 				],
 			});
 			expect(wrapper.find('.scroll-to-bottom-btn__badge').exists()).toBe(false);
+		});
+	});
+
+	describe('the New messages divider', () => {
+		const messages = [
+			message({
+				sender: client,
+			}),
+			message({
+				sender: client,
+			}),
+		];
+
+		it('shows above the first unread message, outside the scroll anchors', () => {
+			const wrapper = setup({
+				messages,
+				unreadFromId: messages[1].id,
+			});
+			const rows = wrapper.findAll('.chat-history__item');
+			const dividerIndex = rows.findIndex((row) =>
+				row.find('.chat-unread-divider').exists(),
+			);
+			expect(rows[dividerIndex].text()).toBe('New messages');
+			expect(rows[dividerIndex].classes()).not.toContain('chat-history__entry');
+			expect(rows[dividerIndex + 1].find('.chat-message').exists()).toBe(true);
+			expect(wrapper.findAll('.chat-history__entry')).toHaveLength(2);
+		});
+
+		it.each([
+			ChatThreadMode.Readonly,
+			ChatThreadMode.Awaiting,
+		])('does not show in %s mode', (mode) => {
+			const wrapper = setup({
+				messages,
+				unreadFromId: messages[1].id,
+				mode,
+			});
+			expect(wrapper.find('.chat-unread-divider').exists()).toBe(false);
+		});
+
+		describe('unread-seen', () => {
+			let observed: {
+				callback: IntersectionObserverCallback;
+				disconnect: ReturnType<typeof vi.fn>;
+			}[] = [];
+
+			const intersect = (ratio: number) => {
+				const { callback } = observed.at(-1) ?? {};
+				callback?.(
+					[
+						{
+							isIntersecting: ratio > 0,
+							intersectionRatio: ratio,
+						} as IntersectionObserverEntry,
+					],
+					{} as IntersectionObserver,
+				);
+			};
+
+			beforeEach(() => {
+				vi.useFakeTimers();
+				observed = [];
+				vi.stubGlobal(
+					'IntersectionObserver',
+					class {
+						disconnect = vi.fn();
+						constructor(callback: IntersectionObserverCallback) {
+							observed.push({
+								callback,
+								disconnect: this.disconnect,
+							});
+						}
+						observe() {}
+						unobserve() {}
+					},
+				);
+			});
+
+			afterEach(() => {
+				vi.useRealTimers();
+				vi.unstubAllGlobals();
+			});
+
+			const mountWithDivider = () =>
+				setup({
+					messages,
+					unreadFromId: messages[1].id,
+				});
+
+			it('fires after 1.5 s fully in view, once', () => {
+				const wrapper = mountWithDivider();
+				intersect(1);
+				vi.advanceTimersByTime(1499);
+				expect(wrapper.emitted('unread-seen')).toBeUndefined();
+				vi.advanceTimersByTime(1);
+				expect(wrapper.emitted('unread-seen')).toHaveLength(1);
+
+				intersect(0);
+				intersect(1);
+				vi.advanceTimersByTime(5000);
+				expect(wrapper.emitted('unread-seen')).toHaveLength(1);
+				expect(observed.at(-1)?.disconnect).toHaveBeenCalled();
+			});
+
+			it('starts over when the divider leaves the view or shows only in part', () => {
+				const wrapper = mountWithDivider();
+				intersect(1);
+				vi.advanceTimersByTime(1000);
+				intersect(0.5);
+				vi.advanceTimersByTime(1000);
+				intersect(1);
+				vi.advanceTimersByTime(1000);
+				expect(wrapper.emitted('unread-seen')).toBeUndefined();
+				vi.advanceTimersByTime(500);
+				expect(wrapper.emitted('unread-seen')).toHaveLength(1);
+			});
+
+			it('watches a new divider afresh when the anchor moves', async () => {
+				const wrapper = mountWithDivider();
+				intersect(1);
+				vi.advanceTimersByTime(1500);
+				await wrapper.setProps({
+					unreadFromId: messages[0].id,
+				});
+				intersect(1);
+				vi.advanceTimersByTime(1500);
+				expect(wrapper.emitted('unread-seen')).toHaveLength(2);
+			});
 		});
 	});
 });

@@ -97,4 +97,76 @@ describe('toHistoryItems', () => {
 		expect(dividers('UTC')).toBe(1);
 		expect(dividers('Europe/Kyiv')).toBe(2);
 	});
+
+	describe('the New messages divider', () => {
+		it('goes right above the first unread message', () => {
+			const messages = [
+				message(),
+				message(),
+				message(),
+			];
+			const items = toHistoryItems(messages, {
+				unreadFromId: messages[1].id,
+			});
+			expect(items.map((item) => item.kind)).toEqual([
+				'divider',
+				'message',
+				'unread',
+				'message',
+				'message',
+			]);
+			expect(items[2].key).toBe(`unread-${messages[1].id}`);
+		});
+
+		it('goes under the day divider when the unread message opens a day', () => {
+			const messages = [
+				message({
+					createdAt: at(2026, 8, 15),
+				}),
+				message({
+					createdAt: at(2026, 8, 16),
+				}),
+			];
+			const items = toHistoryItems(messages, {
+				unreadFromId: messages[1].id,
+			});
+			expect(items.map((item) => item.kind)).toEqual([
+				'divider',
+				'message',
+				'divider',
+				'unread',
+				'message',
+			]);
+		});
+
+		it('is added for a system message too', () => {
+			const messages = [
+				message({
+					system: {
+						type: 'transferred',
+					},
+				}),
+			];
+			const items = toHistoryItems(messages, {
+				unreadFromId: messages[0].id,
+			});
+			expect(items.map((item) => item.kind)).toEqual([
+				'divider',
+				'unread',
+				'system',
+			]);
+		});
+
+		it('is left out for an id not in the messages', () => {
+			const items = toHistoryItems(
+				[
+					message(),
+				],
+				{
+					unreadFromId: 'not-loaded',
+				},
+			);
+			expect(items.some((item) => item.kind === 'unread')).toBe(false);
+		});
+	});
 });
