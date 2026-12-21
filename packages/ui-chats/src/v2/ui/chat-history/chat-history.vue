@@ -304,18 +304,15 @@ function holdUnreadIfAbove() {
 	reportBottom();
 }
 
-function releaseUnreadHold() {
+/** the viewer moved the view (scroll, the button, an own message): the opening no longer picks the divider */
+function handleViewerScroll() {
+	hasViewerScrolled = true;
 	isHoldingUnread = false;
 	stopObserveContent();
 }
 
-function handleViewerScroll() {
-	hasViewerScrolled = true;
-	releaseUnreadHold();
-}
-
 function handleScrollToBottomClick() {
-	releaseUnreadHold();
+	handleViewerScroll();
 	scrollToBottom('smooth');
 }
 
@@ -357,10 +354,10 @@ watch(
 	(newest) => {
 		if (
 			newest &&
-			isHoldingUnread &&
+			isOpening &&
 			isSelfMessage(newest, props.thread, props.selfMemberId)
 		)
-			releaseUnreadHold();
+			handleViewerScroll();
 	},
 );
 

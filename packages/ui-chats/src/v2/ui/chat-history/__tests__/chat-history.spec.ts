@@ -1136,6 +1136,33 @@ describe('ChatHistory', () => {
 				});
 				expect(scroller.metrics.scrollTop).toBe(2000);
 			});
+
+			it('lets an own message go to the bottom and does not return to the divider', async () => {
+				dividerOffset = 1000;
+				const { wrapper, scroller } = await open({
+					unreadFromId: messages[1].id,
+				});
+				expect(scroller.metrics.scrollTop).toBe(900);
+				await wrapper.setProps({
+					messages: [
+						...messages,
+						message({
+							sender: operator,
+						}),
+					],
+				});
+				// useChatScroll sends the view down for an own message
+				expect(scroller.metrics.scrollTop).toBe(2600);
+				await wrapper.setProps({
+					messages: [
+						...wrapper.props('messages'),
+						message({
+							sender: client,
+						}),
+					],
+				});
+				expect(scroller.metrics.scrollTop).toBe(2600);
+			});
 		});
 
 		describe('bottom-change', () => {
