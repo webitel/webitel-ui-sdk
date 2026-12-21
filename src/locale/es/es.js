@@ -609,6 +609,8 @@ export default {
 			startDate: 'Fecha de inicio',
 			endDate: 'Fecha de fin',
 			selectedOf: 'seleccionados de',
+			forecast: 'Previsión',
+			planned: 'Planificado',
 		},
 		pagination: {
 			sizeText: 'Filas por página:',

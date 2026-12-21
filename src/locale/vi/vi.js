@@ -612,6 +612,8 @@ export default {
 			startDate: 'Ngày bắt đầu',
 			endDate: 'Ngày kết thúc',
 			selectedOf: 'đã chọn trên',
+			forecast: 'Dự báo',
+			planned: 'Đã lên kế hoạch',
 		},
 		pagination: {
 			sizeText: 'Số dòng mỗi trang:',

@@ -617,6 +617,8 @@ export default {
 			startDate: 'Boshlanish sanasi',
 			endDate: 'Tugash sanasi',
 			selectedOf: 'ta tanlangan, jami',
+			forecast: 'Prognoz',
+			planned: 'Rejalashtirilgan',
 		},
 		pagination: {
 			sizeText: 'Sahifadagi qatorlar soni:',

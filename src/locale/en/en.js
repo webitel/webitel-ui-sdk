@@ -618,6 +618,8 @@ export default deepmerge(
 				startDate: 'Start date',
 				endDate: 'End date',
 				selectedOf: 'selected of',
+				forecast: 'Forecast',
+				planned: 'Planned',
 			},
 			pagination: {
 				sizeText: 'Rows per page:',
