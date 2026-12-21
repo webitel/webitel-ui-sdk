@@ -126,11 +126,12 @@ import {
 	WtTextarea,
 } from '@webitel/ui-sdk/components';
 import { ButtonColor, ComponentSize, IconColor } from '@webitel/ui-sdk/enums';
-import { convertDuration, prettifyFileSize } from '@webitel/ui-sdk/scripts';
+import { convertDuration } from '@webitel/ui-sdk/scripts';
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import { getFileExtension } from '../../../scripts/fileTypes';
+import { formatFileSize } from '../../../scripts/formatFileSize';
 import type { AttachKind } from '../../../types';
 import {
 	type AttachPreviewItem,
@@ -208,7 +209,7 @@ function send() {
 
 const fileMeta = (file: File) =>
 	[
-		prettifyFileSize(file.size),
+		formatFileSize(file.size),
 		getFileExtension({
 			name: file.name,
 			mime: file.type,

@@ -63,13 +63,13 @@
 <script setup lang="ts">
 import { WtIcon, WtLoader } from '@webitel/ui-sdk/components';
 import { ComponentSize } from '@webitel/ui-sdk/enums';
-import { prettifyFileSize } from '@webitel/ui-sdk/scripts';
 import { computed } from 'vue';
 
 import { toSafeAttachmentUrl } from '../../../../shared/scripts/isSafeAttachmentUrl';
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import type { ChatFileCard } from '../../../scripts/attachments';
 import { getFileExtension, getFileIconName } from '../../../scripts/fileTypes';
+import { formatFileSize } from '../../../scripts/formatFileSize';
 
 const props = defineProps<{
 	file: ChatFileCard;
@@ -95,11 +95,11 @@ const extension = computed(() =>
 	}),
 );
 
-// "66 Kb • pdf", as AC_30.01.06 lists a file's size and extension
+// "66 kB • pdf", as AC_30.01.06 lists a file's size and extension
 const meta = computed(() =>
 	[
 		// REST sends sizes as strings, so '0' must not read as a size
-		Number(props.file.size) > 0 ? prettifyFileSize(props.file.size) : '',
+		Number(props.file.size) > 0 ? formatFileSize(props.file.size) : '',
 		extension.value,
 	]
 		.filter(Boolean)

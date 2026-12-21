@@ -159,7 +159,7 @@ describe('AttachFilesModal', () => {
 			'report.PDF',
 		);
 		expect(rows[0].find('.attach-files-modal__row-meta').text()).toBe(
-			'2 Kb • pdf',
+			'2 kB • pdf',
 		);
 		// a pdf gets an icon, an image a thumbnail
 		expect(rows[0].find('img').exists()).toBe(false);
@@ -329,7 +329,7 @@ describe('AttachFilesModal', () => {
 		expect(wrapper.emitted('close')).toBeUndefined();
 	});
 
-	it('shows an empty file as 0', () => {
+	it('shows an empty file as 0 B', () => {
 		const wrapper = setup({
 			kind: 'files',
 			files: [
@@ -339,7 +339,7 @@ describe('AttachFilesModal', () => {
 			],
 		});
 		expect(wrapper.find('.attach-files-modal__row-meta').text()).toBe(
-			'0 • txt',
+			'0 B • txt',
 		);
 	});
 
