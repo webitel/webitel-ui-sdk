@@ -294,7 +294,7 @@ describe('MessageAttachments — file cards', () => {
 					name: 'WtIcon',
 				})
 				.props('icon'),
-		).toBe('docs');
+		).toBe('file-pdf');
 	});
 
 	it('sending file card shows a spinner instead of the icon', () => {
