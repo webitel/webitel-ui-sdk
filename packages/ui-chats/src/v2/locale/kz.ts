@@ -29,7 +29,8 @@ export default {
 			channel_unavailable: 'Арна қолжетімсіз, кейінірек қайталап көріңіз',
 			send_failed: 'Жіберілмеді',
 		},
-		fileSendError: 'Файлды жіберу қатесі. Қайталап көріңіз',
+		fileSendError: 'Файлды жіберу қатесі',
+		fileSendErrorRetry: 'Файлды жіберу қатесі. Қайталап көріңіз',
 		filesNotSent: {
 			other: '{count} файл жіберілмеді',
 		},

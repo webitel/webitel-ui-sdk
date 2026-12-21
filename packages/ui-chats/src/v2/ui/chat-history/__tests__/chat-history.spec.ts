@@ -689,6 +689,29 @@ describe('ChatHistory', () => {
 			expect(wrapper.find('.message-file-card__meta').exists()).toBe(false);
 		});
 
+		it('does not tell to try a file again when no Retry is offered', () => {
+			const wrapper = setupFailed({
+				props: {
+					mode: ChatThreadMode.Readonly,
+				},
+				message: {
+					documents: [
+						{
+							id: 'doc-1',
+							mime: 'application/pdf',
+							name: 'report.pdf',
+						},
+					],
+				},
+			});
+			expect(retryButton(wrapper).exists()).toBe(false);
+			expect(
+				wrapper
+					.find('.message-file-card--unsent .message-file-card__error')
+					.text(),
+			).toBe('Error sending file');
+		});
+
 		it('tells to try a file again when it was not sent for no named reason', () => {
 			const wrapper = setupFailed({
 				message: {

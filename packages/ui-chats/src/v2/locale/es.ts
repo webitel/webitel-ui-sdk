@@ -29,7 +29,8 @@ export default {
 			channel_unavailable: 'Canal no disponible, inténtalo más tarde',
 			send_failed: 'No enviado',
 		},
-		fileSendError: 'Error al enviar el archivo. Inténtalo de nuevo',
+		fileSendError: 'Error al enviar el archivo',
+		fileSendErrorRetry: 'Error al enviar el archivo. Inténtalo de nuevo',
 		filesNotSent: {
 			one: '{count} archivo no enviado',
 			other: '{count} archivos no enviados',

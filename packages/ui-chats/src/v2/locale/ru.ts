@@ -29,7 +29,8 @@ export default {
 			channel_unavailable: 'Канал недоступен, попробуйте позже',
 			send_failed: 'Не отправлено',
 		},
-		fileSendError: 'Ошибка отправки файла. Попробуйте ещё раз',
+		fileSendError: 'Ошибка отправки файла',
+		fileSendErrorRetry: 'Ошибка отправки файла. Попробуйте ещё раз',
 		filesNotSent: {
 			one: '{count} файл не отправлен',
 			few: '{count} файла не отправлены',
