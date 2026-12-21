@@ -143,6 +143,13 @@ onMounted(loadUnreadCount);
 </script>
 
 <style scoped>
+.user-notifications-popover :deep(.wt-badge) {
+  width: auto;
+  min-width: 16px;
+  padding: 0 var(--spacing-2xs);
+  border-radius: var(--border-radius--pill);
+}
+
 .user-notifications-popover__content {
   display: flex;
   flex-direction: column;
