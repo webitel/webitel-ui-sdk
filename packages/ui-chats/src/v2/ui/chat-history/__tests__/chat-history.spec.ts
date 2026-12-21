@@ -45,6 +45,44 @@ vi.mock('@webitel/ui-sdk/components', async (importOriginal) => ({
 	},
 }));
 
+/**
+ * [Claude] In vitest ui-chats code gets the root vue, but @vueuse/core comes
+ * from the package's node_modules with a vue of its own, so its watchers never
+ * see the divider's template ref and no observer starts. Stand-in: the same
+ * call, observing from mount to stop or unmount.
+ */
+vi.mock('@vueuse/core', async (importOriginal) => {
+	const { onBeforeUnmount, onMounted, shallowRef, toValue } = await import(
+		'vue'
+	);
+	return {
+		...(await importOriginal<typeof import('@vueuse/core')>()),
+		useIntersectionObserver: (
+			target: Parameters<typeof toValue<HTMLElement | null>>[0],
+			callback: IntersectionObserverCallback,
+			options: IntersectionObserverInit,
+		) => {
+			const isActive = shallowRef(true);
+			let observer: IntersectionObserver | null = null;
+			const stop = () => {
+				observer?.disconnect();
+				isActive.value = false;
+			};
+			onMounted(() => {
+				const element = toValue(target);
+				if (!element) return;
+				observer = new IntersectionObserver(callback, options);
+				observer.observe(element);
+			});
+			onBeforeUnmount(stop);
+			return {
+				isActive,
+				stop,
+			};
+		},
+	};
+});
+
 const setup = (props = {}) =>
 	mountWithChats(ChatHistory, {
 		props: {
@@ -927,6 +965,7 @@ describe('ChatHistory', () => {
 		describe('unread-seen', () => {
 			let observed: {
 				callback: IntersectionObserverCallback;
+				options?: IntersectionObserverInit;
 				disconnect: ReturnType<typeof vi.fn>;
 			}[] = [];
 
@@ -950,9 +989,13 @@ describe('ChatHistory', () => {
 					'IntersectionObserver',
 					class {
 						disconnect = vi.fn();
-						constructor(callback: IntersectionObserverCallback) {
+						constructor(
+							callback: IntersectionObserverCallback,
+							options?: IntersectionObserverInit,
+						) {
 							observed.push({
 								callback,
+								options,
 								disconnect: this.disconnect,
 							});
 						}
@@ -986,6 +1029,15 @@ describe('ChatHistory', () => {
 				vi.advanceTimersByTime(5000);
 				expect(wrapper.emitted('unread-seen')).toHaveLength(1);
 				expect(observed.at(-1)?.disconnect).toHaveBeenCalled();
+			});
+
+			// browsers report 0.99x for a fully visible element at a fractional position
+			it('counts a ratio just under 1 as fully in view', () => {
+				const wrapper = mountWithDivider();
+				expect(observed.at(-1)?.options?.threshold).toBe(0.99);
+				intersect(0.995);
+				vi.advanceTimersByTime(1500);
+				expect(wrapper.emitted('unread-seen')).toHaveLength(1);
 			});
 
 			it('starts over when the divider leaves the view or shows only in part', () => {
