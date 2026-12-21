@@ -1,5 +1,6 @@
-import { shallowMount } from '@vue/test-utils';
+import { mount, shallowMount } from '@vue/test-utils';
 
+import { getIconFromRepository } from '../../../assets/icons';
 import WtIcon from '../wt-icon.vue';
 
 describe('WtIcon', () => {
@@ -65,13 +66,54 @@ describe('WtIcon', () => {
 				icon: 'file-pdf',
 			},
 		});
-		expect(wrapper.find('linearGradient#file-pdf-gradient-0').exists()).toBe(
-			true,
-		);
+		expect(
+			wrapper.find('linearGradient[id^="file-pdf-gradient-0-"]').exists(),
+		).toBe(true);
 		// every shape paints itself, so the inherited --icon-color never shows
 		for (const path of wrapper.findAll('path')) {
 			expect(path.attributes('fill')).toBeTruthy();
 		}
+	});
+
+	it('gives every copy of an icon its own gradient ids', () => {
+		// useId counts per app, so both copies live in one
+		const host = mount({
+			components: {
+				WtIcon,
+			},
+			template: '<wt-icon icon="file-pdf" /><wt-icon icon="file-pdf" />',
+		});
+		const [first, second] = host.findAllComponents(WtIcon);
+		const gradientIds = (wrapper) =>
+			wrapper
+				.findAll('linearGradient')
+				.map((gradient) => gradient.attributes('id'));
+
+		expect(gradientIds(first)).toHaveLength(2);
+		expect(gradientIds(first)).not.toEqual(gradientIds(second));
+		// each copy paints with its own gradients
+		for (const wrapper of [
+			first,
+			second,
+		]) {
+			const fills = wrapper
+				.findAll('path')
+				.map((path) => path.attributes('fill'))
+				.filter((fill) => fill.startsWith('url(#'));
+			expect(fills.length).toBeGreaterThan(0);
+			for (const fill of fills) {
+				expect(gradientIds(wrapper)).toContain(fill.slice(5, -1));
+			}
+		}
+	});
+
+	it('leaves an icon without ids as it is', () => {
+		const wrapper = shallowMount(WtIcon, {
+			props: {
+				icon: 'bucket',
+			},
+		});
+		expect(wrapper.vm.iconSvg).toBe(getIconFromRepository('bucket'));
 	});
 
 	it('emits click when clicked', async () => {
