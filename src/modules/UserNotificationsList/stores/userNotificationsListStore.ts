@@ -19,6 +19,7 @@ export const useUserNotificationsListStore = defineStore(
 		const isLoading = ref(false);
 		const search = ref('');
 		const isUnreadOnly = useLocalStorage('userNotificationsUnreadOnly', false);
+		const markingIds = new Set<string>();
 
 		const loadUnreadCount = async () => {
 			unreadCount.value = await UserNotificationsAPI.getCount({
@@ -75,17 +76,22 @@ export const useUserNotificationsListStore = defineStore(
 		};
 
 		const markRead = async (item: EngineUserNotification) => {
-			if (item.readAt || !item.id) return;
-			await UserNotificationsAPI.markRead({
-				ids: [
-					item.id,
-				],
-			});
-			item.readAt = String(Date.now());
-			if (isUnreadOnly.value) {
-				items.value = items.value.filter(({ readAt }) => !readAt);
+			if (item.readAt || !item.id || markingIds.has(item.id)) return;
+			markingIds.add(item.id);
+			try {
+				await UserNotificationsAPI.markRead({
+					ids: [
+						item.id,
+					],
+				});
+				item.readAt = String(Date.now());
+				if (isUnreadOnly.value) {
+					items.value = items.value.filter(({ readAt }) => !readAt);
+				}
+				unreadCount.value = Math.max(unreadCount.value - 1, 0);
+			} finally {
+				markingIds.delete(item.id);
 			}
-			unreadCount.value = Math.max(unreadCount.value - 1, 0);
 		};
 
 		const markAllRead = async () => {
