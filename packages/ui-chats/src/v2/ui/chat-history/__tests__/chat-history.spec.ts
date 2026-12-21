@@ -1,6 +1,7 @@
 import { flushPromises } from '@vue/test-utils';
 import { WtIcon } from '@webitel/ui-sdk/components';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 
 import {
 	bot,
@@ -1010,6 +1011,188 @@ describe('ChatHistory', () => {
 				intersect(1);
 				vi.advanceTimersByTime(1500);
 				expect(wrapper.emitted('unread-seen')).toHaveLength(2);
+			});
+		});
+	});
+
+	describe('opening and the bottom', () => {
+		const messages = [
+			message({
+				sender: client,
+			}),
+			message({
+				sender: client,
+			}),
+		];
+
+		/** where the New messages divider sits in the scrolled content */
+		let dividerOffset = 0;
+
+		const open = async (props: Record<string, unknown> = {}) => {
+			const scroller = mockScrollMetrics({
+				scrollHeight: 3000,
+				clientHeight: 400,
+			});
+			vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+				function (this: Element) {
+					const top = this.classList.contains('chat-history__unread')
+						? dividerOffset - scroller.metrics.scrollTop
+						: 0;
+					return {
+						top,
+					} as DOMRect;
+				},
+			);
+			const wrapper = setup({
+				messages,
+				...props,
+			});
+			// onBeforeStart runs a tick after the thread is set
+			await nextTick();
+			await nextTick();
+			return {
+				wrapper,
+				scroller,
+				el: wrapper.find('.chat-history__scroll').element,
+			};
+		};
+
+		beforeEach(() => {
+			vi.useFakeTimers({
+				toFake: [
+					'setTimeout',
+					'clearTimeout',
+				],
+			});
+		});
+
+		afterEach(() => {
+			vi.useRealTimers();
+			vi.restoreAllMocks();
+		});
+
+		describe('with a New messages divider (D3)', () => {
+			it('opens with it a quarter down the viewport when it is above the bottom view', async () => {
+				dividerOffset = 1000;
+				const { scroller } = await open({
+					unreadFromId: messages[1].id,
+				});
+				expect(scroller.metrics.scrollTop).toBe(900);
+			});
+
+			it('opens at the bottom when it is in view there', async () => {
+				dividerOffset = 2800;
+				const { scroller } = await open({
+					unreadFromId: messages[1].id,
+				});
+				expect(scroller.metrics.scrollTop).toBe(2600);
+			});
+
+			it('opens at the bottom in readonly mode', async () => {
+				dividerOffset = 1000;
+				const { scroller } = await open({
+					unreadFromId: messages[1].id,
+					mode: ChatThreadMode.Readonly,
+				});
+				expect(scroller.metrics.scrollTop).toBe(2600);
+			});
+
+			it('moves to it when it arrives shortly after the messages', async () => {
+				dividerOffset = 1000;
+				const { wrapper, scroller } = await open();
+				expect(scroller.metrics.scrollTop).toBe(2600);
+				vi.advanceTimersByTime(1000);
+				await wrapper.setProps({
+					unreadFromId: messages[1].id,
+				});
+				expect(scroller.metrics.scrollTop).toBe(900);
+			});
+
+			it('stays put when it arrives after the opening settled', async () => {
+				dividerOffset = 1000;
+				const { wrapper, scroller } = await open();
+				vi.advanceTimersByTime(2000);
+				await wrapper.setProps({
+					unreadFromId: messages[1].id,
+				});
+				expect(scroller.metrics.scrollTop).toBe(2600);
+			});
+
+			it('stays put when the viewer scrolled before it arrived', async () => {
+				dividerOffset = 1000;
+				const { wrapper, scroller, el } = await open();
+				el.dispatchEvent(new Event('wheel'));
+				scroller.scrollTo(el, 2000);
+				await wrapper.setProps({
+					unreadFromId: messages[1].id,
+				});
+				expect(scroller.metrics.scrollTop).toBe(2000);
+			});
+		});
+
+		describe('bottom-change', () => {
+			it('reports the state once the opening settles, then changes only', async () => {
+				const { wrapper, scroller, el } = await open();
+				scroller.scrollTo(el, 2000);
+				scroller.scrollTo(el, 2600);
+				expect(wrapper.emitted('bottom-change')).toBeUndefined();
+
+				vi.advanceTimersByTime(2000);
+				expect(wrapper.emitted('bottom-change')).toEqual([
+					[
+						true,
+					],
+				]);
+
+				scroller.scrollTo(el, 2599);
+				expect(wrapper.emitted('bottom-change')).toHaveLength(1);
+				scroller.scrollTo(el, 2500);
+				scroller.scrollTo(el, 2400);
+				scroller.scrollTo(el, 2600);
+				expect(wrapper.emitted('bottom-change')).toEqual([
+					[
+						true,
+					],
+					[
+						false,
+					],
+					[
+						true,
+					],
+				]);
+			});
+
+			it('reports not at the bottom after opening at the divider', async () => {
+				dividerOffset = 1000;
+				const { wrapper } = await open({
+					unreadFromId: messages[1].id,
+				});
+				vi.advanceTimersByTime(2000);
+				expect(wrapper.emitted('bottom-change')).toEqual([
+					[
+						false,
+					],
+				]);
+			});
+
+			it('reports afresh for the next thread', async () => {
+				const { wrapper } = await open();
+				vi.advanceTimersByTime(2000);
+				await wrapper.setProps({
+					thread: thread({
+						id: 'thread-2',
+					}),
+				});
+				await nextTick();
+				vi.advanceTimersByTime(2000);
+				expect(wrapper.emitted('bottom-change')).toEqual([
+					[
+						true,
+					],
+					[
+						true,
+					],
+				]);
 			});
 		});
 	});

@@ -347,6 +347,20 @@ describe('ChatThread', () => {
 		});
 	});
 
+	it('re-emits bottom-change', () => {
+		const wrapper = setup();
+		wrapper
+			.findComponent({
+				name: 'ChatHistory',
+			})
+			.vm.$emit('bottom-change', false);
+		expect(wrapper.emitted('bottom-change')).toEqual([
+			[
+				false,
+			],
+		]);
+	});
+
 	it('passes the divider on and re-emits unread-seen', async () => {
 		const first = message();
 		const wrapper = setup({
