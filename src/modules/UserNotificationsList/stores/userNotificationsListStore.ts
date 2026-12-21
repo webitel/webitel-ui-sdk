@@ -120,6 +120,8 @@ export const useUserNotificationsListStore = defineStore(
 			type?: string;
 		}) => {
 			if (!id) return;
+			unreadCount.value += 1;
+			if (search.value) return;
 			items.value = [
 				{
 					id,
@@ -129,7 +131,6 @@ export const useUserNotificationsListStore = defineStore(
 				},
 				...items.value,
 			];
-			unreadCount.value += 1;
 		};
 
 		return {
