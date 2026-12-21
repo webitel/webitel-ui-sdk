@@ -1,15 +1,18 @@
 <template>
   <wt-popover class="user-notifications-popover">
     <template #activator="{ toggle }">
-      <wt-button
-        :badge="badge"
-        badge-absolute-position
-        badge-severity="error"
-        icon="bell"
-        :color="ButtonColor.SECONDARY"
-        :variant="ButtonVariant.TEXT"
-        @click="openPopover($event, toggle)"
-      />
+      <div class="user-notifications-popover__bell">
+        <wt-icon-btn
+          icon="bell"
+          @click="openPopover($event, toggle)"
+        />
+        <wt-badge-new
+          v-if="badge"
+          :value="badge"
+          severity="error"
+          class="user-notifications-popover__bell-badge"
+        />
+      </div>
     </template>
 
     <div class="user-notifications-popover__content">
@@ -85,12 +88,7 @@
 import { storeToRefs } from 'pinia';
 import { computed, inject, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import {
-	ButtonColor,
-	ButtonVariant,
-	ComponentSize,
-	IconColor,
-} from '../../../enums';
+import { ComponentSize, IconColor } from '../../../enums';
 import EmptyImageDark from '../../TableComponentModule/_internals/assets/empty-filters-dark.svg';
 import EmptyImageLight from '../../TableComponentModule/_internals/assets/empty-filters-light.svg';
 import { useUserNotificationsListStore } from '../stores/userNotificationsListStore';
@@ -146,7 +144,15 @@ onMounted(loadUnreadCount);
 </script>
 
 <style scoped>
-.user-notifications-popover :deep(.wt-badge) {
+.user-notifications-popover__bell {
+  position: relative;
+  display: flex;
+}
+
+.user-notifications-popover__bell-badge {
+  position: absolute;
+  top: calc(-1 * var(--spacing-2xs));
+  left: 50%;
   width: auto;
   min-width: 16px;
   padding: 0 var(--spacing-2xs);
