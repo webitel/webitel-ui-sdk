@@ -4,10 +4,10 @@
       ref="scroll-container"
       class="chat-history__scroll wt-scrollbar"
       @scroll="handleScroll"
-      @wheel.passive="handleViewerScroll"
-      @touchmove.passive="handleViewerScroll"
-      @pointerdown="handleViewerScroll"
-      @keydown="handleViewerScroll"
+      @wheel.passive="releaseUnreadHold"
+      @touchmove.passive="releaseUnreadHold"
+      @pointerdown="releaseUnreadHold"
+      @keydown="releaseUnreadHold"
     >
       <div
         ref="scroll-content"
@@ -224,7 +224,7 @@ const {
 let isOpening = false;
 let openingTimer: ReturnType<typeof setTimeout> | null = null;
 let isHoldingUnread = false;
-let hasViewerScrolled = false;
+let hasViewerTakenOver = false;
 let reportedAtBottom: boolean | null = null;
 
 function settleView() {
@@ -258,7 +258,7 @@ function stopOpening() {
 function startOpening() {
 	stopOpening();
 	isOpening = true;
-	hasViewerScrolled = false;
+	hasViewerTakenOver = false;
 	reportedAtBottom = null;
 	openingTimer = setTimeout(() => {
 		stopOpening();
@@ -290,7 +290,7 @@ function scrollToUnread() {
 
 function holdUnreadIfAbove() {
 	const container = scrollContainer.value;
-	if (!isOpening || isHoldingUnread || hasViewerScrolled || !container) return;
+	if (!isOpening || isHoldingUnread || hasViewerTakenOver || !container) return;
 	const dividerTop = unreadDividerTop();
 	// none, or in view at the bottom: the bottom it stays
 	if (
@@ -304,15 +304,18 @@ function holdUnreadIfAbove() {
 	reportBottom();
 }
 
-/** the viewer moved the view (scroll, the button, an own message): the opening no longer picks the divider */
-function handleViewerScroll() {
-	hasViewerScrolled = true;
+/**
+ * The viewer took over the view — scrolled, clicked or typed in the history,
+ * used the scroll button, sent a message: the opening holds nothing for them.
+ */
+function releaseUnreadHold() {
+	hasViewerTakenOver = true;
 	isHoldingUnread = false;
 	stopObserveContent();
 }
 
 function handleScrollToBottomClick() {
-	handleViewerScroll();
+	releaseUnreadHold();
 	scrollToBottom('smooth');
 }
 
@@ -325,7 +328,7 @@ function isAtBottom(container: HTMLElement) {
 
 /** while the opening pins the view, where it is pinned; then where it is */
 function viewAtBottom(): boolean | null {
-	if (isOpening && !hasViewerScrolled) return !isHoldingUnread;
+	if (isOpening && !hasViewerTakenOver) return !isHoldingUnread;
 	const container = scrollContainer.value;
 	// hidden (no layout) says nothing about the bottom
 	if (!container || container.clientHeight === 0) return null;
@@ -357,7 +360,7 @@ watch(
 			isOpening &&
 			isSelfMessage(newest, props.thread, props.selfMemberId)
 		)
-			handleViewerScroll();
+			releaseUnreadHold();
 	},
 );
 
