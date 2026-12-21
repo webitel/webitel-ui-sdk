@@ -27,20 +27,23 @@
         name="day"
         :agent="resource"
         :date="timestamp.date"
-      />
+      >
+        <wt-scheduler-cell :day="resource.days[timestamp.date]" />
+      </slot>
     </template>
   </q-calendar-scheduler>
 </template>
 
 <script setup lang="ts">
 import { QCalendarScheduler } from '@quasar/quasar-ui-qcalendar/QCalendarScheduler';
-import type { WfmLookupEntity } from '@webitel/api-services/gen/models';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { SchedulerView } from '../../../enums/SchedulerView';
+import { getAgentDays } from '../../../scripts/agentDays';
 import { getMonthDays } from '../../../scripts/period';
 import type { SchedulerViewProps } from '../../../types/Scheduler';
+import WtSchedulerCell from '../../cell/wt-scheduler-cell.vue';
 import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
 import WtSchedulerMonthHeader from './wt-scheduler-month-header.vue';
 
@@ -53,12 +56,7 @@ const date = defineModel<string>('date', {
 
 const { t, locale } = useI18n();
 
-/** [Claude] The calendar's resources: the agents of the schedules, without the schedules that have no agent. */
-const getAgents = computed(() =>
-	props.agents
-		.map(({ agent }) => agent)
-		.filter((agent): agent is WfmLookupEntity => !!agent),
-);
+const getAgents = computed(() => getAgentDays(props.agents));
 </script>
 
 <style scoped>

@@ -47,8 +47,8 @@ const emit = defineEmits<{
   flex: 1;
   color: var(--text-main-color);
   align-items: center;
-  gap: var(--spacing-3xs);
-  padding: 0 var(--spacing-xs);
+  gap: var(--wt-scheduler-agent-info-gap);
+  padding: 0 var(--wt-scheduler-agent-info-padding-x);
 }
 
 .wt-scheduler-agent__info {

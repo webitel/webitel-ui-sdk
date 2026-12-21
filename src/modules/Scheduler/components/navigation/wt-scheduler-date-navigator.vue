@@ -24,13 +24,12 @@
 
 <script setup lang="ts">
 import { isToday, parseISO } from 'date-fns';
-import { formatInTimeZone } from 'date-fns-tz';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { ButtonColor, ButtonVariant, ComponentSize } from '../../../../enums';
 import { SchedulerView } from '../../enums/SchedulerView';
-import { formatDate, periods } from '../../scripts/period';
+import { fromUtcDayTimestamp, periods, toIsoDay } from '../../scripts/period';
 import type { SchedulerScheduleProps } from '../../types/Scheduler';
 
 const props = defineProps<
@@ -45,10 +44,6 @@ const date = defineModel<string>({
 });
 
 const { t, locale } = useI18n();
-
-/** [Claude] A contract date is 00:00 UTC of the day in epoch ms, so its UTC day is the day itself. */
-const formatTimestamp = (timestamp?: string) =>
-	timestamp ? formatInTimeZone(Number(timestamp), 'UTC', 'yyyy-MM-dd') : '';
 
 const period = computed(() => periods[props.view]);
 const day = computed(() => parseISO(date.value));
@@ -66,20 +61,20 @@ const label = computed(() =>
 
 const isPrevDisabled = computed(
 	() =>
-		!!props.schedule.startDateAt &&
-		formatDate(start.value) <= formatTimestamp(props.schedule.startDateAt),
+		!!props.schedule?.startDateAt &&
+		toIsoDay(start.value) <= fromUtcDayTimestamp(props.schedule.startDateAt),
 );
 const isNextDisabled = computed(
 	() =>
-		!!props.schedule.endDateAt &&
-		formatDate(end.value) >= formatTimestamp(props.schedule.endDateAt),
+		!!props.schedule?.endDateAt &&
+		toIsoDay(end.value) >= fromUtcDayTimestamp(props.schedule.endDateAt),
 );
 
 const goToPrev = () => {
-	date.value = formatDate(period.value.add(day.value, -1));
+	date.value = toIsoDay(period.value.add(day.value, -1));
 };
 const goToNext = () => {
-	date.value = formatDate(period.value.add(day.value, 1));
+	date.value = toIsoDay(period.value.add(day.value, 1));
 };
 </script>
 
@@ -87,6 +82,6 @@ const goToNext = () => {
 .wt-scheduler-date-navigator {
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
+  gap: var(--wt-scheduler-controls-group-gap);
 }
 </style>

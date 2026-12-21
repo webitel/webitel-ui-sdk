@@ -37,22 +37,19 @@ const month = computed(() =>
   color: var(--text-main-color);
 }
 
-/* [Claude] The month row and the rows of the view (`wt-scheduler-header__cell` in the slot). */
 .wt-scheduler-header__month,
 :slotted(.wt-scheduler-header__cell) {
   min-height: var(--spacing-sm);
-  padding: 0 var(--spacing-2xs);
+  padding: 0 var(--wt-scheduler-header-cell-padding-right) 0 var(--wt-scheduler-header-cell-padding-left);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-/* [Claude] The line at the end of the month's columns: it parts two months of one view. */
 .wt-scheduler-header__month-group {
   border-right: var(--calendar-border);
 }
 
-/* [Claude] No line on the month row: the row under it draws the line in every column. Content-box: a cell keeps one height, with text or empty. */
 :slotted(.wt-scheduler-header__cell) {
   box-sizing: content-box;
   border-top: var(--calendar-border);
