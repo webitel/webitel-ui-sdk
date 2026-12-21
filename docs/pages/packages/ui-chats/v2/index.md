@@ -36,11 +36,16 @@ import '@webitel/styleguide/agent-workspace-app';
     :self-member-id="selfMemberId"
     :mode="mode"
     :has-more="snapshot.hasOlder"
+    :unread-from-id="snapshot.unreadFromId"
+    :unread-count="snapshot.unreadCount"
     @load-more="timeline.loadOlder"
     @send="(body) => timeline.send({ body })"
     @retry="({ message }) => timeline.retry(message.id)"
     @attach="({ files, caption }) => chatSession.sendFiles({ files, caption })"
     @seen="() => timeline.markRead()"
+    @bottom-change="timeline.setAtBottom"
+    @unread-seen="timeline.dismissUnread()"
+    @compose="timeline.dismissUnread()"
   >
     <template #actions="{ insertText, disabled }">
       <!-- швидкі відповіді (WS-53) -->
@@ -64,6 +69,8 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 | `readStates` | `Record<memberId, { readUpToSeq?, deliveredUpToSeq? }>` | з `thread.readStates` | горизонти, як їх веде таймлайн (`snapshot.readStates`); від них залежать галочки |
 | `selfMemberId` | `string` | — | id учасника треду, який зараз працює з UI; від нього залежать галочки й сторона повідомлень у внутрішньому чаті |
 | `mode` | `'awaiting' \| 'active' \| 'readonly'` | `'active'` | див. «Режими» |
+| `unreadFromId` | `string` | — | id першого непрочитаного (`snapshot.unreadFromId` таймлайну): над ним — «New messages». Лише `active`; id, якого немає в `messages`, роздільника не дає. Див. «Роздільники й кнопка вниз» |
+| `unreadCount` | `number` | — | бейдж на кнопці вниз (`snapshot.unreadCount`); «99+» від 100, лише `active` |
 | `hasMore` | `boolean` | `false` | чи є старіша історія |
 | `onLoadMore` | `() => Promise<unknown>` | — | біндиться через `@load-more` |
 | `onSend` | `(text: string) => Promise<unknown>` | — | біндиться через `@send` |
@@ -79,6 +86,9 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 | Подія | Payload | Примітка |
 |---|---|---|
 | `seen` | `ChatMessage` | найновіше повідомлення, яке оператор побачив унизу історії; може бути ще не відправленим (без `seq`), тож читати краще через `timeline.markRead()` |
+| `bottom-change` | `boolean` | історія дійшла до низу (`true`) чи пішла з нього (`false`), для `timeline.setAtBottom`; допуск 2px, як у прилипання до низу. На відкритті — одразу, де відкриття тримає вигляд (низ чи «New messages»), далі — на кожну зміну |
+| `unread-seen` | — | «New messages» було повністю видно 1,5 с; раз на `unreadFromId` |
+| `compose` | — | оператор почав писати (ввід, вставка, емодзі), поки є `unreadFromId`; раз на `unreadFromId`. `update:draft` цього не замінює: він летить і на відправку та `clear()`, і лише з `v-model:draft` |
 
 ### Слоти
 
@@ -146,6 +156,28 @@ US_30.01 (AC_30.01.01–03, 11). Скріпка відкриває меню:
   чату його не переносить.
 
 Поле введення росте до чотирьох рядків, далі — скрол.
+
+## Роздільники й кнопка вниз
+
+US_30.08, Figma `16181:29533`, `13340:86338`, `16286:101598`. Що непрочитане,
+вирішує таймлайн chat-web-sdk; v2 лише малює те, що отримав, і повідомляє
+факти перегляду (ADR 0004).
+
+- **Дата** перед першим повідомленням кожного дня в часовому поясі оператора:
+  Today / Yesterday / «15 вересня» / «15 вересня 2025»; дні рахуються за
+  календарем, тож DST їх не зсуває. Сірий чип, у всіх режимах.
+- **New messages** — блакитний чип над `unreadFromId`, під датою, якщо обидва
+  припадають на одне повідомлення. Ні дата, ні він не є якорем скролу. Ховає
+  його застосунок (`dismissUnread()`) за подіями `unread-seen` і `compose`, а
+  також на перемикання чату чи вихід зі сторінки.
+- **Відкриття (D3).** Якщо роздільник при відкритті внизу був би вище
+  в'юпорта, історія відкривається з ним на чверті висоти згори і 2 с тримає
+  його там замість низу. `unreadFromId` може прийти з повідомленнями або трохи
+  пізніше — його враховано, поки відкриття не вляглося і оператор не гортав.
+  Інакше — низ, як завжди.
+- **Кнопка вниз** — кругла secondary, з'являється, коли до кінця більше 30% висоти (щонайменше 136px); бейдж
+  `unreadCount` у правому верхньому куті, «99+» від 100, лише в `active`. Клік —
+  плавно до низу.
 
 ## Статуси власних повідомлень
 
