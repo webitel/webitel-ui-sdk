@@ -1033,6 +1033,9 @@ export default {
 				`El ${named('entity').toLowerCase()} fue eliminado`,
 		},
 		warnings: {
+			passwordExpiringSoonTitle: 'La contraseña expirará pronto',
+			licenseExpiringSoonTitle: 'La licencia expirará pronto',
+			tokenExpiringSoonTitle: 'El token expirará pronto',
 			passwordExpirationMessageDays: 'Tu contraseña expirará en {amount} días',
 			passwordExpirationMessageHours:
 				'Tu contraseña expirará en menos de {amount} horas',
