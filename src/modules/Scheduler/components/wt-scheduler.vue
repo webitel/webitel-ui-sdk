@@ -78,6 +78,8 @@ import { dateToUtcDayTimestamp } from '@webitel/api-services/utils';
 import { parseISO } from 'date-fns';
 import { ref, useTemplateRef } from 'vue';
 
+import '../css/_variables.css';
+
 import WtPopover from '../../../components/wt-popover/wt-popover.vue';
 import { SchedulerView } from '../enums/SchedulerView';
 import { hasAbsence } from '../scripts/agentsWithDays';
@@ -180,9 +182,7 @@ const viewComponents = {
 };
 </script>
 
-<style>
-@import "../css/_variables.css";
-
+<style scoped>
 .wt-scheduler {
   display: flex;
   flex-direction: column;
@@ -197,15 +197,15 @@ const viewComponents = {
   border-bottom: var(--calendar-border);
 }
 
-.wt-scheduler .q-calendar-scheduler__head--day,
-.wt-scheduler .q-calendar-resource__head--interval {
+.wt-scheduler :deep(.q-calendar-scheduler__head--day),
+.wt-scheduler :deep(.q-calendar-resource__head--interval) {
   display: block;
   overflow: visible;
   border-right: none;
 }
 
-.wt-scheduler .q-calendar-scheduler__resource--text,
-.wt-scheduler .q-calendar-resource__resource--text {
+.wt-scheduler :deep(.q-calendar-scheduler__resource--text),
+.wt-scheduler :deep(.q-calendar-resource__resource--text) {
   flex: 1;
   margin-left: 0;
 }

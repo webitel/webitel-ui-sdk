@@ -66,13 +66,11 @@ const getAgentsWorkingScheduleList = async ({
 				String(parentId),
 				requestParams,
 			);
-		const { items, next, total, calendar, holidays } = applyTransform(
-			response.data,
-			[
+		const { items, next, total, calendar, holidays } =
+			applyTransform<WfmSearchAgentsWorkingScheduleResponse>(response.data, [
 				snakeToCamel(),
 				merge(getDefaultGetListResponse()),
-			],
-		) as WfmSearchAgentsWorkingScheduleResponse;
+			]);
 		return {
 			items: items as WfmAgentWorkingSchedule[],
 			next,

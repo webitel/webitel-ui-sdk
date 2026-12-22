@@ -2,7 +2,10 @@ import type {
 	WfmHoliday,
 	WfmScheduleCalendar,
 } from '@webitel/api-services/gen/models';
-import { getUserTimeZone } from '@webitel/api-services/utils';
+import {
+	dateToUtcDayTimestamp,
+	getUserTimeZone,
+} from '@webitel/api-services/utils';
 import {
 	addDays,
 	addMonths,
@@ -15,7 +18,7 @@ import {
 	getDay,
 	isFirstDayOfMonth,
 	isSameDay,
-	isWeekend as isSaturdayOrSunday,
+	isWeekend,
 	min,
 	parseISO,
 	startOfDay,
@@ -130,7 +133,7 @@ export const getMonthDays = ({
  * [Claude] The day is not a working one, to color it red: a holiday or a day without working hours in the calendar;
  * no calendar (the Agents page) — Saturday and Sunday.
  */
-export const isWeekend = ({
+export const isDayOff = ({
 	date,
 	calendar,
 	holidays = [],
@@ -141,15 +144,13 @@ export const isWeekend = ({
 	holidays?: WfmHoliday[];
 }) => {
 	const day = parseISO(date);
-	// [Claude] The holiday's day comes as its 00:00 UTC in epoch ms: the cell's day in the same form (a date-only string parses as UTC), to compare numbers.
-	const timestamp = Date.parse(date);
-	const isHoliday = holidays.some(
-		(holiday) => Number(holiday.date) === timestamp,
-	);
-	const isDayOff = calendar?.week
+	// [Claude] The holiday's day comes in the backend's day format: the cell's day in the same form.
+	const timestamp = dateToUtcDayTimestamp(day);
+	const isHoliday = holidays.some((holiday) => holiday.date === timestamp);
+	const hasNoWorkingHours = calendar?.week
 		? !calendar.week[getDay(day)]?.ranges?.length
-		: isSaturdayOrSunday(day);
-	return isHoliday || isDayOff;
+		: isWeekend(day);
+	return isHoliday || hasNoWorkingHours;
 };
 
 /**
@@ -158,3 +159,28 @@ export const isWeekend = ({
  */
 export const getToday = () =>
 	formatInTimeZone(Date.now(), getUserTimeZone(), 'yyyy-MM-dd');
+
+/**
+ * [Claude] The classes of a day in `wt-scheduler-{day,week,month}-view`: a weekend is red, today is blue.
+ * `'2026-10-04'` (Sunday, no calendar), today `'2026-10-04'` → `{ 'wt-scheduler-weekend': true, 'wt-scheduler-today': true }`.
+ */
+export const getDayClass = ({
+	date,
+	today,
+	calendar,
+	holidays,
+}: {
+	/** [Claude] `YYYY-MM-DD`. */
+	date: string;
+	/** [Claude] `getToday()`, `YYYY-MM-DD`. */
+	today: string;
+	calendar?: WfmScheduleCalendar;
+	holidays?: WfmHoliday[];
+}) => ({
+	'wt-scheduler-weekend': isDayOff({
+		date,
+		calendar,
+		holidays,
+	}),
+	'wt-scheduler-today': date === today,
+});
