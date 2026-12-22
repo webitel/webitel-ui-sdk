@@ -7,7 +7,7 @@
     :interval-minutes="minutesInHour"
     :interval-start="hours.start"
     :interval-count="hours.count"
-    :interval-header-height="HEADER_HEIGHT"
+    :interval-header-height="0"
     short-interval-label
     no-active-date
     :resource-min-height="0"
@@ -22,6 +22,10 @@
         :total="total"
         @select-all="emit('selectAll')"
       />
+      <wt-scheduler-forecast-label
+        v-if="forecast"
+        v-model:collapsed="forecastCollapsed"
+      />
     </template>
 
     <template #interval-label="{ scope: { timestamp, index, label: hour } }">
@@ -29,6 +33,12 @@
         :date="timestamp.date"
         :month-days="index === 0 ? hours.count : 0"
         :hour="hour"
+      />
+      <wt-scheduler-day-forecast-cell
+        v-if="forecast"
+        v-bind="forecastCells[timestamp.hour]"
+        :max="forecastByStart.max"
+        :collapsed="forecastCollapsed"
       />
     </template>
 
@@ -66,14 +76,21 @@
 
 <script setup lang="ts">
 import { QCalendarResource } from '@quasar/quasar-ui-qcalendar/QCalendarResource';
-import { minutesInDay, minutesInHour } from 'date-fns/constants';
+import { parseISO, setHours } from 'date-fns';
+import {
+	millisecondsInMinute,
+	minutesInDay,
+	minutesInHour,
+} from 'date-fns/constants';
+import { range } from 'lodash-es';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { SchedulerView } from '../../../enums/SchedulerView';
 import { toAgentsWithDays } from '../../../scripts/agentsWithDays';
 import { getCellSelection, isActiveCell } from '../../../scripts/cell';
-import { getDayHourCells } from '../../../scripts/hourCells';
+import { getAgentsByTime } from '../../../scripts/forecast';
+import { getDayHourCells, getHourInterval } from '../../../scripts/hourCells';
 import { getDayClass, getToday } from '../../../scripts/period';
 import type {
 	SchedulerCellClick,
@@ -81,8 +98,10 @@ import type {
 	SchedulerGridProps,
 } from '../../../types/Scheduler';
 import WtSchedulerCell from '../../cell/wt-scheduler-cell.vue';
+import WtSchedulerForecastLabel from '../../forecast/wt-scheduler-forecast-label.vue';
 import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
 import WtSchedulerAgentsHeader from '../../wt-scheduler-agents-header.vue';
+import WtSchedulerDayForecastCell from './wt-scheduler-day-forecast-cell.vue';
 import WtSchedulerDayHeader from './wt-scheduler-day-header.vue';
 
 const props = defineProps<SchedulerGridProps>();
@@ -94,6 +113,11 @@ const date = defineModel<string>('date', {
 
 const selectedIds = defineModel<string[]>('selectedIds', {
 	default: () => [],
+});
+
+/** [Claude] The Forecast row is collapsed: bars without numbers. */
+const forecastCollapsed = defineModel<boolean>('forecastCollapsed', {
+	default: false,
 });
 
 const emit = defineEmits<SchedulerGridEmits>();
@@ -143,8 +167,49 @@ const select = (click: SchedulerCellClick<(typeof agents.value)[number]>) =>
 		),
 	);
 
-/** [Claude] Header height from the design. QCalendarResource fixes it (20px by default); the week and month scheduler grows with its content. */
-const HEADER_HEIGHT = 51;
+/** [Claude] A planned slot is 15 minutes, as the API gives it. */
+const SLOT_MS = 15 * millisecondsInMinute;
+
+/**
+ * [Claude] The forecast hours and the planned slots by their start, once for the day, not in each hour;
+ * `max` — the biggest planned slot (100% of a bar's height: the Day row has no forecast bars).
+ */
+const forecastByStart = computed(() => {
+	const planned = getAgentsByTime(props.planned?.slots);
+	return {
+		forecast: getAgentsByTime(props.forecast?.hours),
+		planned,
+		max: Math.max(0, ...Object.values(planned)),
+	};
+});
+
+/** [Claude] The hour's forecast and its 4 planned slots, 0 for a slot the API left out. */
+const getForecastCell = (hour: number) => {
+	const { start, end } = getHourInterval(setHours(parseISO(date.value), hour));
+	return {
+		forecast: forecastByStart.value.forecast[Number(start)] ?? 0,
+		// [Claude] 09:00–10:00 → 09:00, 09:15, 09:30, 09:45.
+		plannedSlots: range(Number(start), Number(end), SLOT_MS).map(
+			(slotStart) => ({
+				startAt: String(slotStart),
+				endAt: String(slotStart + SLOT_MS),
+				agents: forecastByStart.value.planned[slotStart] ?? 0,
+			}),
+		),
+	};
+};
+
+/** [Claude] The forecast cells of the shown day by QCalendar's hour (22–29 after midnight): counted once, not in the template per hour. */
+const forecastCells = computed(() =>
+	Object.fromEntries(
+		range(hours.value.start, hours.value.start + hours.value.count).map(
+			(hour) => [
+				hour,
+				getForecastCell(hour),
+			],
+		),
+	),
+);
 </script>
 
 <style scoped>

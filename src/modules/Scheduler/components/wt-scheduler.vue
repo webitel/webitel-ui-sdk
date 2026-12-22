@@ -16,12 +16,15 @@
       :is="viewComponents[view]"
       v-model:date="date"
       v-model:selected-ids="selectedIds"
+      v-model:forecast-collapsed="forecastCollapsed"
       :agents="agents"
       :total="total"
       :next="next"
       :schedule="schedule"
       :calendar="calendar"
       :holidays="holidays"
+      :forecast="forecast"
+      :planned="planned"
       :active-cell="cell"
       @select="select"
       @next="emit('next')"
@@ -149,6 +152,9 @@ const emit = defineEmits<{
 	];
 }>();
 
+/** [Claude] The Forecast row is collapsed; kept here so it stays when the view changes. */
+const forecastCollapsed = ref(false);
+
 const schedulerPopover = useTemplateRef('schedulerPopover');
 
 /** [Claude] The cell of the popover while it is open: the popover shows it, the cell has the Active frame. */
@@ -202,6 +208,12 @@ const viewComponents = {
   display: block;
   overflow: visible;
   border-right: none;
+}
+
+.wt-scheduler :deep(.q-calendar-scheduler__head--resources),
+.wt-scheduler :deep(.q-calendar-resource__head--resources) {
+  flex-direction: column;
+  align-items: stretch;
 }
 
 .wt-scheduler :deep(.q-calendar-scheduler__resource--text),
