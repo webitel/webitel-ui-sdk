@@ -557,38 +557,18 @@ describe('ChatComposer', () => {
 		const sendButton = (wrapper: ReturnType<typeof setupAttach>) =>
 			wrapper.findComponent('.chat-composer__send');
 
-		it('sends nothing queued once the draft was edited, and leaves it for a manual send', async () => {
-			const { wrapper, pending, onSend } = await attachPending();
-			await type(wrapper, 'first');
+		it('locks the field while a send is queued', async () => {
+			const { wrapper, pending } = await attachPending();
+			await type(wrapper, 'see the file');
 			await pressEnter(wrapper);
+			const field = wrapper.find('textarea');
+			expect(field.element.disabled).toBe(true);
 			expect(sendButton(wrapper).props('loading')).toBe(true);
 
-			await type(wrapper, 'first, half-typ');
+			pending.resolve();
+			await flushPromises();
+			expect(field.element.disabled).toBe(false);
 			expect(sendButton(wrapper).props('loading')).toBe(false);
-			pending.resolve();
-			await flushPromises();
-			expect(onSend).not.toHaveBeenCalled();
-			expect(wrapper.find('textarea').element.value).toBe('first, half-typ');
-			expect(wrapper.find('textarea').element.disabled).toBe(false);
-
-			await pressEnter(wrapper);
-			await flushPromises();
-			expect(onSend).toHaveBeenCalledWith('first, half-typ');
-		});
-
-		it('sends nothing queued once a quick reply changed the draft', async () => {
-			const { wrapper, pending, onSend } = await attachPending({
-				slots: {
-					actions: `<template #actions="{ insertText }"><button class="quick-reply" @click="insertText(' Thanks!')" /></template>`,
-				},
-			});
-			await type(wrapper, 'Hello');
-			await pressEnter(wrapper);
-			await wrapper.find('.quick-reply').trigger('click');
-			pending.resolve();
-			await flushPromises();
-			expect(onSend).not.toHaveBeenCalled();
-			expect(wrapper.find('textarea').element.value).toContain('Thanks!');
 		});
 
 		it('leaves the focus where the operator is when the queued draft goes', async () => {
@@ -606,11 +586,12 @@ describe('ChatComposer', () => {
 			elsewhere.remove();
 		});
 
-		it('keeps the focus in the field when it was there as the queued draft goes', async () => {
+		it('puts the operator back in the field once the queued draft goes', async () => {
 			const { wrapper, pending, onSend } = await attachPending();
 			await type(wrapper, 'see the file');
 			await pressEnter(wrapper);
-			wrapper.find('textarea').element.focus();
+			// a browser drops the focus of a disabled field, jsdom does not
+			wrapper.find('textarea').element.blur();
 
 			pending.resolve();
 			await flushPromises();
@@ -667,6 +648,7 @@ describe('ChatComposer', () => {
 			).toBeUndefined();
 			expect(onSend).not.toHaveBeenCalled();
 			expect(wrapper.find('textarea').element.value).toBe('about the file');
+			expect(wrapper.find('textarea').element.disabled).toBe(false);
 			expect(errorHandler).toHaveBeenCalledWith(
 				error,
 				expect.anything(),

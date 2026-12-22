@@ -23,7 +23,6 @@
           v-if="withAttachments"
           :message="props.message"
           :failed="isFailed"
-          :retryable="canRetry"
         />
         <message-text
           v-if="props.message.body"

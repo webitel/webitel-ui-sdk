@@ -121,15 +121,8 @@ const fileInput = useTemplateRef<HTMLInputElement>('file-input');
 const isSending = ref(false);
 /** `onAttach` pending: typing stays open, sending waits so text follows the files */
 const isAttachingInProgress = ref(false);
-/**
- * The draft as Enter or Send left it while attaching: it goes once the files
- * are out, and only if it is still the same.
- */
-const queuedDraft = ref<string | null>(null);
-/** an edit since (a quick reply included) takes the draft out of the queue */
-const isSendQueued = computed(
-	() => queuedDraft.value !== null && queuedDraft.value === draft.value,
-);
+/** Enter or Send pressed while attaching: the draft goes once the files are out */
+const isSendQueued = ref(false);
 
 /** which picker the menu opened last: the kind of the modal it opens */
 const pickKind = ref<AttachKind>('files');
@@ -139,9 +132,19 @@ const picked = ref<{
 	files: File[];
 } | null>(null);
 
-/** holds the field: disabled, or a text send in flight */
-const isLocked = computed(() => props.disabled || isSending.value);
+/** holds the field: disabled, or a text send queued or in flight */
+const isLocked = computed(
+	() => props.disabled || isSending.value || isSendQueued.value,
+);
 const canSend = computed(() => draft.value.trim().length > 0);
+const canSubmit = computed(
+	() =>
+		Boolean(props.onSend) &&
+		!isLocked.value &&
+		// the modal took the draft as its caption; Tab can still reach the field
+		!picked.value &&
+		canSend.value,
+);
 
 const hasAction = (action: ChatComposerAction) =>
 	props.actions.includes(action);
@@ -178,14 +181,20 @@ function clear() {
 	draft.value = '';
 }
 
-const canSubmit = () =>
-	Boolean(props.onSend) &&
-	!isLocked.value &&
-	// the modal took the draft as its caption; Tab can still reach the field
-	!picked.value &&
-	canSend.value;
+/** Back to the field after a send, unless the operator moved on elsewhere. */
+function restoreFocus() {
+	const active = document.activeElement;
+	const isElsewhere =
+		active && active !== document.body && !active.closest(`#${composerId}`);
+	if (!isElsewhere) focus();
+}
 
-async function submit({ restoreFocus }: { restoreFocus: boolean }) {
+async function send() {
+	if (!canSubmit.value) return;
+	if (isAttachingInProgress.value) {
+		isSendQueued.value = true;
+		return;
+	}
 	isSending.value = true;
 	try {
 		await props.onSend?.(draft.value);
@@ -195,30 +204,8 @@ async function submit({ restoreFocus }: { restoreFocus: boolean }) {
 		isSending.value = false;
 		// the field lost focus while disabled; put the operator back in it,
 		// to type on after a send or to retry after a failure
-		if (restoreFocus) nextTick(focus);
+		nextTick(restoreFocus);
 	}
-}
-
-async function send() {
-	if (!canSubmit()) return;
-	if (isAttachingInProgress.value) {
-		queuedDraft.value = draft.value;
-		return;
-	}
-	await submit({
-		restoreFocus: true,
-	});
-}
-
-async function sendQueued() {
-	const queued = isSendQueued.value;
-	queuedDraft.value = null;
-	if (!queued || !canSubmit()) return;
-	await submit({
-		// the operator may be typing elsewhere by now: a later Enter there must
-		// not land in this chat
-		restoreFocus: isFocused(),
-	});
 }
 
 function pickFiles(kind: AttachKind) {
@@ -272,19 +259,22 @@ async function attach(payload: { files: File[]; caption: string }) {
 		await props.onAttach(payload);
 	} catch (error) {
 		// the text is not sent after files that failed: the draft stays
-		queuedDraft.value = null;
+		isSendQueued.value = false;
+		nextTick(restoreFocus);
 		throw error;
 	} finally {
 		// on reject the failed message stays in the history with Retry, and
 		// the error propagates to the app
 		isAttachingInProgress.value = false;
 	}
-	await sendQueued();
+	if (!isSendQueued.value) return;
+	isSendQueued.value = false;
+	await send();
 }
 
 // a composer that is gone sends nothing; its draft stays with the v-model
 onBeforeUnmount(() => {
-	queuedDraft.value = null;
+	isSendQueued.value = false;
 });
 
 const slotProps = computed<ChatComposerSlotProps>(() => ({

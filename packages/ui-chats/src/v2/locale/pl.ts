@@ -27,16 +27,9 @@ export default {
 			unsupported_media: 'Nieobsługiwany format pliku',
 			recipient_unavailable: 'Odbiorca jest nieosiągalny',
 			channel_unavailable: 'Kanał niedostępny, spróbuj później',
-			send_failed: 'Nie wysłano',
+			send_failed: 'Nie wysłano | Nie wysłano plików: {count}',
 		},
-		fileSendError: 'Błąd wysyłania pliku',
-		fileSendErrorRetry: 'Błąd wysyłania pliku. Spróbuj ponownie',
-		filesNotSent: {
-			one: '{count} plik nie został wysłany',
-			few: '{count} pliki nie zostały wysłane',
-			many: '{count} plików nie zostało wysłanych',
-			other: '{count} pliku nie wysłano',
-		},
+		fileSendError: 'Błąd wysyłania pliku. Spróbuj ponownie',
 		retry: 'Ponów',
 	},
 	systemNotice: {

@@ -45,7 +45,7 @@ const props = defineProps<{
 	onRetry?: ChatRetryHandler;
 }>();
 
-const { t, tPlural } = useChatsV2I18n();
+const { t } = useChatsV2I18n();
 
 // chat-web-sdk sets `failure` on every failed message and reads a code it
 // does not know as SendFailed; only the type leaves it optional
@@ -64,13 +64,10 @@ const attachmentCount = computed(
 
 // Figma `Img` examples: "2 files not sent" in place of "Not sent"
 const reason = computed(() =>
-	failure.value.code === ChatMessageFailureCode.SendFailed &&
-	attachmentCount.value > 1
-		? tPlural({
-				path: 'history.filesNotSent',
-				count: attachmentCount.value,
-			})
-		: t(`history.failure.${failure.value.code}`),
+	t(`history.failure.${failure.value.code}`, {
+		// a text alone reads as one: "Not sent"
+		count: attachmentCount.value || 1,
+	}),
 );
 
 const isRetrying = ref(false);

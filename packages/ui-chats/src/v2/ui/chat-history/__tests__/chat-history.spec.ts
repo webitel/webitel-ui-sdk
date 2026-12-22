@@ -483,7 +483,7 @@ describe('ChatHistory', () => {
 				);
 			});
 
-			it('counts in the plural form of the locale', async () => {
+			it('counts in the operator’s language', async () => {
 				const wrapper = setupFailed({
 					message: fiveFiles,
 				});
@@ -495,7 +495,7 @@ describe('ChatHistory', () => {
 				).locale = 'uk';
 				await flushPromises();
 				expect(wrapper.find('.message-failure__reason').text()).toBe(
-					'5 файлів не надіслано',
+					'Не надіслано файлів: 5',
 				);
 			});
 
@@ -687,29 +687,6 @@ describe('ChatHistory', () => {
 			);
 			expect(wrapper.find('a.message-file-card').exists()).toBe(false);
 			expect(wrapper.find('.message-file-card__meta').exists()).toBe(false);
-		});
-
-		it('does not tell to try a file again when no Retry is offered', () => {
-			const wrapper = setupFailed({
-				props: {
-					mode: ChatThreadMode.Readonly,
-				},
-				message: {
-					documents: [
-						{
-							id: 'doc-1',
-							mime: 'application/pdf',
-							name: 'report.pdf',
-						},
-					],
-				},
-			});
-			expect(retryButton(wrapper).exists()).toBe(false);
-			expect(
-				wrapper
-					.find('.message-file-card--unsent .message-file-card__error')
-					.text(),
-			).toBe('Error sending file');
 		});
 
 		it('tells to try a file again when it was not sent for no named reason', () => {

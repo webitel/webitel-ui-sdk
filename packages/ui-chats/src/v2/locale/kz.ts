@@ -27,13 +27,9 @@ export default {
 			unsupported_media: 'Файл пішіміне қолдау көрсетілмейді',
 			recipient_unavailable: 'Алушы қолжетімсіз',
 			channel_unavailable: 'Арна қолжетімсіз, кейінірек қайталап көріңіз',
-			send_failed: 'Жіберілмеді',
+			send_failed: 'Жіберілмеді | {count} файл жіберілмеді',
 		},
-		fileSendError: 'Файлды жіберу қатесі',
-		fileSendErrorRetry: 'Файлды жіберу қатесі. Қайталап көріңіз',
-		filesNotSent: {
-			other: '{count} файл жіберілмеді',
-		},
+		fileSendError: 'Файлды жіберу қатесі. Қайталап көріңіз',
 		retry: 'Қайталау',
 	},
 	systemNotice: {

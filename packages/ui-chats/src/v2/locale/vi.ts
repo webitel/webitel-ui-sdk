@@ -27,13 +27,9 @@ export default {
 			unsupported_media: 'Định dạng tệp không được hỗ trợ',
 			recipient_unavailable: 'Không thể liên lạc với người nhận',
 			channel_unavailable: 'Kênh không khả dụng, vui lòng thử lại sau',
-			send_failed: 'Chưa gửi',
+			send_failed: 'Chưa gửi | {count} tệp chưa gửi',
 		},
-		fileSendError: 'Lỗi gửi tệp',
-		fileSendErrorRetry: 'Lỗi gửi tệp. Vui lòng thử lại',
-		filesNotSent: {
-			other: '{count} tệp chưa gửi',
-		},
+		fileSendError: 'Lỗi gửi tệp. Vui lòng thử lại',
 		retry: 'Thử lại',
 	},
 	systemNotice: {

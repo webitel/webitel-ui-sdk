@@ -27,16 +27,9 @@ export default {
 			unsupported_media: 'Неподдерживаемый формат файла',
 			recipient_unavailable: 'Получатель недоступен',
 			channel_unavailable: 'Канал недоступен, попробуйте позже',
-			send_failed: 'Не отправлено',
+			send_failed: 'Не отправлено | Не отправлено файлов: {count}',
 		},
-		fileSendError: 'Ошибка отправки файла',
-		fileSendErrorRetry: 'Ошибка отправки файла. Попробуйте ещё раз',
-		filesNotSent: {
-			one: '{count} файл не отправлен',
-			few: '{count} файла не отправлены',
-			many: '{count} файлов не отправлено',
-			other: '{count} файла не отправлено',
-		},
+		fileSendError: 'Ошибка отправки файла. Попробуйте ещё раз',
 		retry: 'Повторить',
 	},
 	systemNotice: {
