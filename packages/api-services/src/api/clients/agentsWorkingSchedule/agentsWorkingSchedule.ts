@@ -2,6 +2,7 @@ import type {
 	AgentWorkingScheduleServiceSearchAgentsWorkingScheduleParams,
 	WfmAgentWorkingSchedule,
 	WfmDateRange,
+	WfmSearchAgentsWorkingScheduleResponse,
 } from '@webitel/api-services/gen/models';
 import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
 import {
@@ -27,6 +28,12 @@ type GetAgentsWorkingScheduleListParams = Omit<
 	parentId: ApiId;
 	date?: WfmDateRange;
 };
+
+/** [Claude] What the search answers beside the agents: the datalist store keeps it as `aggs`. */
+export type AgentsWorkingScheduleListAggs = Pick<
+	WfmSearchAgentsWorkingScheduleResponse,
+	'total'
+>;
 
 /**
  * [Claude] The agents of a working schedule with their days; the list is nested in the schedule's card.
@@ -68,7 +75,7 @@ const getAgentsWorkingScheduleList = async ({
 			next,
 			aggs: {
 				total,
-			},
+			} satisfies AgentsWorkingScheduleListAggs,
 		};
 	} catch (err) {
 		throw applyTransform(err, [
