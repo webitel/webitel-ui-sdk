@@ -9,6 +9,7 @@
       size="sm"
       :src="avatarUrl"
       :username="authorName"
+      :bot="isBot"
     />
     <div class="chat-message__bubble">
       <p
@@ -67,6 +68,7 @@ import { hasAttachments } from '../../../scripts/attachments';
 import { formatMessageTime } from '../../../scripts/formatDate';
 import { getMessageSender } from '../../../scripts/getMessageSender';
 import { getMessageStatus } from '../../../scripts/getMessageStatus';
+import { isBotMessage } from '../../../scripts/isBotMessage';
 import { isOutgoingMessage } from '../../../scripts/isOutgoingMessage';
 import { participantName } from '../../../scripts/resolveSystemNotice';
 import {
@@ -111,6 +113,14 @@ const sender = computed(() =>
 );
 
 const authorName = computed(() => participantName(sender.value));
+
+const isBot = computed(() =>
+	isBotMessage({
+		message: props.message,
+		thread: props.thread,
+		selfMemberId: props.selfMemberId,
+	}),
+);
 
 const avatarUrl = computed(() =>
 	sender.value ? props.resolveAvatarUrl?.(sender.value) : undefined,
