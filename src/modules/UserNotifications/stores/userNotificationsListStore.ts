@@ -80,7 +80,10 @@ export const useUserNotificationsListStore = defineStore(
 			return loadList();
 		};
 
-		const applyRead = ({ ids, count }: UserNotificationsBroadcastMessage) => {
+		const updateReadState = ({
+			ids,
+			count,
+		}: UserNotificationsBroadcastMessage) => {
 			items.value.forEach((item) => {
 				if (!ids || ids.includes(String(item.id))) {
 					item.readAt = String(Date.now());
@@ -92,7 +95,7 @@ export const useUserNotificationsListStore = defineStore(
 			unreadCount.value = count;
 		};
 
-		const saveRead = async (ids?: string[]) => {
+		const sendRead = async (ids?: string[]) => {
 			const markedCount = await UserNotificationsAPI.markRead(
 				ids
 					? {
@@ -106,7 +109,7 @@ export const useUserNotificationsListStore = defineStore(
 				ids,
 				count: ids ? Math.max(unreadCount.value - markedCount, 0) : 0,
 			};
-			applyRead(notification);
+			updateReadState(notification);
 			broadcastChannel.postMessage(notification);
 		};
 
@@ -114,7 +117,7 @@ export const useUserNotificationsListStore = defineStore(
 			if (readAt || !id || markingIds.has(id)) return;
 			markingIds.add(id);
 			try {
-				await saveRead([
+				await sendRead([
 					String(id),
 				]);
 			} finally {
@@ -123,11 +126,11 @@ export const useUserNotificationsListStore = defineStore(
 		};
 
 		const markAllRead = async () => {
-			if (!search.value) return saveRead();
+			if (!search.value) return sendRead();
 			const ids = items.value
 				.filter(({ readAt }) => !readAt)
 				.map(({ id }) => String(id));
-			if (ids.length) return saveRead(ids);
+			if (ids.length) return sendRead(ids);
 		};
 
 		const addIncoming = ({
@@ -153,7 +156,9 @@ export const useUserNotificationsListStore = defineStore(
 			];
 		};
 
-		broadcastChannel.addEventListener('message', ({ data }) => applyRead(data));
+		broadcastChannel.addEventListener('message', ({ data }) =>
+			updateReadState(data),
+		);
 
 		return {
 			unreadCount,
