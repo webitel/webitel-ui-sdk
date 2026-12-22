@@ -1,6 +1,7 @@
 <template>
   <div
     :id="composerId"
+    ref="root"
     class="chat-composer"
   >
     <wt-textarea
@@ -60,8 +61,8 @@
         icon="chat-send"
         color="secondary"
         size="sm"
-        :loading="isSending || isSendQueued"
-        :disabled="isLocked || !canSend"
+        :loading="isSending"
+        :disabled="!canSend"
         :title="t('composer.send')"
         @mousedown.prevent
         @click="send"
@@ -115,14 +116,14 @@ const { t } = useChatsV2I18n();
 // unique per instance: the emoji popup teleports into its own composer
 const composerId = `chat-composer-${useId()}`;
 
+const root = useTemplateRef<HTMLElement>('root');
 const field = useTemplateRef<InstanceType<typeof WtTextarea>>('field');
 const fileInput = useTemplateRef<HTMLInputElement>('file-input');
 
+/** from Enter or Send until the text is out, the wait for the files included */
 const isSending = ref(false);
 /** `onAttach` pending: typing stays open, sending waits so text follows the files */
 const isAttachingInProgress = ref(false);
-/** Enter or Send pressed while attaching: the draft goes once the files are out */
-const isSendQueued = ref(false);
 
 /** which picker the menu opened last: the kind of the modal it opens */
 const pickKind = ref<AttachKind>('files');
@@ -132,18 +133,15 @@ const picked = ref<{
 	files: File[];
 } | null>(null);
 
-/** holds the field: disabled, or a text send queued or in flight */
-const isLocked = computed(
-	() => props.disabled || isSending.value || isSendQueued.value,
-);
-const canSend = computed(() => draft.value.trim().length > 0);
-const canSubmit = computed(
+/** holds the field: disabled, or a text send in flight */
+const isLocked = computed(() => props.disabled || isSending.value);
+const canSend = computed(
 	() =>
 		Boolean(props.onSend) &&
 		!isLocked.value &&
 		// the modal took the draft as its caption; Tab can still reach the field
 		!picked.value &&
-		canSend.value,
+		draft.value.trim().length > 0,
 );
 
 const hasAction = (action: ChatComposerAction) =>
@@ -184,18 +182,18 @@ function clear() {
 /** Back to the field after a send, unless the operator moved on elsewhere. */
 function restoreFocus() {
 	const active = document.activeElement;
-	const isElsewhere =
-		active && active !== document.body && !active.closest(`#${composerId}`);
+	const isElsewhere = active !== document.body && !root.value?.contains(active);
 	if (!isElsewhere) focus();
 }
 
 async function send() {
-	if (!canSubmit.value) return;
-	if (isAttachingInProgress.value) {
-		isSendQueued.value = true;
-		return;
-	}
+	if (!canSend.value) return;
 	isSending.value = true;
+	// while files upload the text waits: `attach` sends it after them
+	if (!isAttachingInProgress.value) await sendDraft();
+}
+
+async function sendDraft() {
 	try {
 		await props.onSend?.(draft.value);
 		draft.value = '';
@@ -259,7 +257,7 @@ async function attach(payload: { files: File[]; caption: string }) {
 		await props.onAttach(payload);
 	} catch (error) {
 		// the text is not sent after files that failed: the draft stays
-		isSendQueued.value = false;
+		isSending.value = false;
 		nextTick(restoreFocus);
 		throw error;
 	} finally {
@@ -267,14 +265,12 @@ async function attach(payload: { files: File[]; caption: string }) {
 		// the error propagates to the app
 		isAttachingInProgress.value = false;
 	}
-	if (!isSendQueued.value) return;
-	isSendQueued.value = false;
-	await send();
+	if (isSending.value) await sendDraft();
 }
 
 // a composer that is gone sends nothing; its draft stays with the v-model
 onBeforeUnmount(() => {
-	isSendQueued.value = false;
+	isSending.value = false;
 });
 
 const slotProps = computed<ChatComposerSlotProps>(() => ({

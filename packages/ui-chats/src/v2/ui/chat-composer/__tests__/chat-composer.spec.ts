@@ -1,4 +1,4 @@
-import { flushPromises } from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils';
 import {
 	afterEach,
 	beforeAll,
@@ -43,6 +43,9 @@ vi.mock('@webitel/ui-sdk/components', async (importOriginal) => ({
 		template: '<div class="player-stub" />',
 	},
 }));
+
+// a composer left mounted keeps the focus from the next test's
+enableAutoUnmount(afterEach);
 
 // happy-dom has no execCommand; returning false sends insert-text-at-cursor
 // down its own setRangeText + input-event fallback, as older browsers do
@@ -557,7 +560,7 @@ describe('ChatComposer', () => {
 		const sendButton = (wrapper: ReturnType<typeof setupAttach>) =>
 			wrapper.findComponent('.chat-composer__send');
 
-		it('locks the field while a send is queued', async () => {
+		it('locks the field while a send waits for the files', async () => {
 			const { wrapper, pending } = await attachPending();
 			await type(wrapper, 'see the file');
 			await pressEnter(wrapper);
@@ -590,7 +593,7 @@ describe('ChatComposer', () => {
 			const { wrapper, pending, onSend } = await attachPending();
 			await type(wrapper, 'see the file');
 			await pressEnter(wrapper);
-			// a browser drops the focus of a disabled field, jsdom does not
+			// browsers drop focus from a disabled field; happy-dom does not
 			wrapper.find('textarea').element.blur();
 
 			pending.resolve();
