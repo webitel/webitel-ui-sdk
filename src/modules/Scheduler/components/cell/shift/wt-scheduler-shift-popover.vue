@@ -60,7 +60,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 </script>
 
-<style>
+<style scoped>
 .wt-scheduler-shift-popover__pauses {
   display: flex;
   overflow-y: auto;

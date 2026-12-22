@@ -7,8 +7,6 @@ import type {
 	WfmWorkingSchedule,
 } from '@webitel/api-services/gen/models';
 
-import type { toAgentsWithDays } from '../scripts/agentsWithDays';
-
 export interface SchedulerScheduleProps {
 	/** [Claude] None — the agents have no schedule (the Agents page): no navigation bounds, the day view is 24 hours. */
 	schedule?: WfmWorkingSchedule;
@@ -69,16 +67,16 @@ export interface SchedulerCellTimestamp {
 }
 
 /** [Claude] An agent with their days by `YYYY-MM-DD` (`toAgentsWithDays`): QCalendar's resource. */
-export type SchedulerAgentWithDays = ReturnType<
-	typeof toAgentsWithDays
->[number];
+export interface SchedulerAgent extends WfmLookupEntity {
+	days: Record<string, WfmAgentSchedule>;
+}
 
 /**
  * [Claude] What QCalendar sends on a click on a cell (`click-day-resource` in Week and Month, `click-time` in Day):
  * the agent with their days (`toAgentsWithDays`; Day — with their hour cells too), the cell's day and, in Day, its hour.
  */
 export interface SchedulerCellClick<
-	Resource extends SchedulerAgentWithDays = SchedulerAgentWithDays,
+	Resource extends SchedulerAgent = SchedulerAgent,
 > {
 	scope: {
 		resource: Resource;

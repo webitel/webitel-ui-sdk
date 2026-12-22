@@ -37,23 +37,24 @@
     >
       <template #default="{ hide }">
         <template v-if="cell?.day">
-          <template v-if="cell.day.shifts?.length">
+          <wt-scheduler-absence-popover
+            v-if="hasAbsence(cell.day)"
+            :key="`${cell.agent.id}-${cell.date}`"
+            :day="cell.day"
+            @save="emit('save-absence', cell, $event); hide()"
+            @delete="emit('delete-absence', cell); hide()"
+            @cancel="hide()"
+          />
+          <template v-else-if="cell.day.shifts?.length">
             <wt-scheduler-shift-popover
               v-for="shift of cell.day.shifts"
               :key="shift.id"
               :date="cell.date"
               :shift="shift"
-              @edit="emit('edit', cell, shift); hide()"
-              @delete="emit('delete', cell, shift); hide()"
+              @edit="emit('edit-shift', cell, shift); hide()"
+              @delete="emit('delete-shift', cell, shift); hide()"
             />
           </template>
-          <wt-scheduler-absence-popover
-            v-else-if="hasAbsence(cell.day)"
-            :day="cell.day"
-            @save="emit('save', cell, $event); hide()"
-            @delete="emit('delete', cell); hide()"
-            @cancel="hide()"
-          />
         </template>
       </template>
     </wt-popover>
@@ -102,22 +103,22 @@ const date = defineModel<string>('date', {
 	required: true,
 });
 
-/**
- * [Claude] The popover's actions, with its cell; the page does them. `edit` — open the shift modal; `save` — save the absence;
- * `delete` — the shift if it comes (`etag`), else the absence (`day.absenceId`).
- */
+/** [Claude] The popover's actions, with its cell; the page does them. Delete by `shift.etag` / `day.absenceId`. */
 const emit = defineEmits<{
-	edit: [
+	'edit-shift': [
 		selection: SchedulerCellSelection,
 		shift: WfmAgentScheduleShift,
 	];
-	save: [
+	'delete-shift': [
+		selection: SchedulerCellSelection,
+		shift: WfmAgentScheduleShift,
+	];
+	'save-absence': [
 		selection: SchedulerCellSelection,
 		change: SchedulerAbsenceChange,
 	];
-	delete: [
+	'delete-absence': [
 		selection: SchedulerCellSelection,
-		shift?: WfmAgentScheduleShift,
 	];
 }>();
 

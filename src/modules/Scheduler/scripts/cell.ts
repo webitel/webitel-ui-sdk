@@ -12,18 +12,25 @@ export const getCellSelection = (
 	{ scope: { resource, timestamp } }: SchedulerCellClick,
 	day = resource.days[timestamp.date],
 ): SchedulerCellSelection => ({
-	agent: resource,
+	agent: {
+		id: resource.id,
+		name: resource.name,
+	},
 	date: timestamp.date,
 	hour: timestamp.hour,
 	day,
 });
 
 /** [Claude] The slot's cell (its agent, day and hour) is the one whose popover is open. */
-export const isActiveCell = (
-	activeCell: SchedulerCellSelection | null | undefined,
-	agentId: string | undefined,
-	{ date, hour }: SchedulerCellTimestamp,
-) =>
+export const isActiveCell = ({
+	activeCell,
+	agentId,
+	timestamp: { date, hour },
+}: {
+	activeCell?: SchedulerCellSelection | null;
+	agentId?: string;
+	timestamp: SchedulerCellTimestamp;
+}) =>
 	!!activeCell &&
 	activeCell.agent.id === agentId &&
 	activeCell.date === date &&

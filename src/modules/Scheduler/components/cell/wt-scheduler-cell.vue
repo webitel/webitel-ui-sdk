@@ -23,10 +23,10 @@ import type {
 	WfmAgentSchedule,
 	WfmAgentScheduleShiftPause,
 } from '@webitel/api-services/gen/models';
-import { WfmAbsenceType } from '@webitel/api-services/gen/models';
 import { computed } from 'vue';
 
 import type { SchedulerView } from '../../enums/SchedulerView';
+import { hasAbsence } from '../../scripts/agentsWithDays';
 import WtSchedulerAbsenceCell from './absence/wt-scheduler-absence-cell.vue';
 import WtSchedulerShiftCell from './shift/wt-scheduler-shift-cell.vue';
 
@@ -40,11 +40,9 @@ const props = defineProps<{
 	isActive?: boolean;
 }>();
 
-/** [Claude] The absence of the day; `UNSPECIFIED` is no absence. */
+/** [Claude] The absence of the day (`hasAbsence`); none — no absence. */
 const absence = computed(() =>
-	props.day?.absence !== WfmAbsenceType.AbsenceTypeUnspecified
-		? props.day?.absence
-		: undefined,
+	hasAbsence(props.day) ? props.day.absence : undefined,
 );
 </script>
 
