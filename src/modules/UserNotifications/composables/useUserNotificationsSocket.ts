@@ -1,7 +1,13 @@
+import {
+	applyTransform,
+	snakeToCamel,
+} from '@webitel/api-services/api/transformers';
 import { onMounted, onUnmounted } from 'vue';
 import { Client } from 'webitel-sdk';
 import eventBus from '../../../scripts/eventBus';
+import { getNotificationContent } from '../scripts/getNotificationContent';
 import { useUserNotificationsListStore } from '../stores/userNotificationsListStore';
+import type { UserNotification } from '../types/UserNotifications';
 
 const { host, protocol } = window.location;
 
@@ -14,18 +20,18 @@ export const useUserNotificationsSocket = () => {
 	const { addIncoming } = useUserNotificationsListStore();
 	let client: Client | null = null;
 
-	const showIncoming = (event: {
-		id?: string;
-		message?: string;
-		type?: string;
-		timeout?: number;
-	}) => {
+	const showIncoming = (event: unknown) => {
+		const notification: UserNotification & {
+			timeout?: number;
+		} = applyTransform(event, [
+			snakeToCamel(),
+		]);
 		eventBus.$emit('notification', {
-			type: event.type,
-			text: event.message,
-			timeout: event.timeout,
+			type: notification.type,
+			text: getNotificationContent(notification).text,
+			timeout: notification.timeout,
 		});
-		addIncoming(event);
+		addIncoming(notification);
 	};
 
 	onMounted(async () => {
