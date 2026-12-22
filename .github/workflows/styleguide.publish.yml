@@ -47,7 +47,7 @@ jobs:
 
         run: |
           cd packages/styleguide
-          npm ci
+          npm ci --ignore-scripts
           # Read the bumped version out of package.json rather than off npm's
           # stdout: that output is not reliably a bare version (a leading blank
           # line turned `VERSION=$VERSION` into two lines and GitHub rejected the
