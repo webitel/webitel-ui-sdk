@@ -29,6 +29,12 @@ type GetAgentsWorkingScheduleListParams = Omit<
 	date?: WfmDateRange;
 };
 
+/** [Claude] What the search answers beside the agents: the datalist store keeps it as `aggs`. */
+export type AgentsWorkingScheduleListAggs = Pick<
+	WfmSearchAgentsWorkingScheduleResponse,
+	'total' | 'calendar' | 'holidays'
+>;
+
 /**
  * [Claude] The agents of a working schedule with their days; the list is nested in the schedule's card.
  */
@@ -74,7 +80,7 @@ const getAgentsWorkingScheduleList = async ({
 				total,
 				calendar,
 				holidays,
-			},
+			} satisfies AgentsWorkingScheduleListAggs,
 		};
 	} catch (err) {
 		throw applyTransform(err, [

@@ -1,7 +1,7 @@
 <template>
   <div class="wt-scheduler-agent">
     <wt-checkbox
-      v-model:selected="selected"
+      v-model:selected="selectedIds"
       :value="agent.id"
       :disabled="disabled"
     />
@@ -34,7 +34,7 @@ defineProps<{
 }>();
 
 /** [Claude] The selected agents' ids: the checkbox adds or drops this agent's. */
-const selected = defineModel<string[]>('selected', {
+const selectedIds = defineModel<string[]>('selectedIds', {
 	default: () => [],
 });
 
@@ -43,7 +43,7 @@ const emit = defineEmits<{
 }>();
 </script>
 
-<style>
+<style scoped>
 .wt-scheduler-agent {
   display: flex;
   flex: 1;

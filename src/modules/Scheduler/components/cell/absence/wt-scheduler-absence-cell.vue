@@ -31,18 +31,19 @@ const modifier = computed(() =>
 );
 </script>
 
-<style>
+<style scoped>
 .wt-scheduler-absence-cell {
   display: flex;
   flex: 1;
   align-items: flex-start;
   min-width: 0;
   padding: var(--wt-scheduler-cell-absence-padding-y) var(--wt-scheduler-cell-absence-padding-x);
+  /* [Claude] Figma «Hatch»: 1px lines at 45° with a 9px horizontal step; the gradient counts the step across the line, so 9px / √2. */
   background:
     repeating-linear-gradient(
       135deg,
       var(--wt-scheduler-absence-cell-hatch-color) 0 1px,
-      transparent 1px 6.36px
+      transparent 1px calc(9px / sqrt(2))
     ),
     var(--wt-scheduler-absence-cell-background-color);
   cursor: pointer;
