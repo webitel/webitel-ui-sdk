@@ -1043,6 +1043,9 @@ export default deepmerge(
 					`The ${named('entity').toLowerCase()} was deleted`,
 			},
 			warnings: {
+				passwordExpiringSoonTitle: 'Password Expiring Soon',
+				licenseExpiringSoonTitle: 'License Expiring Soon',
+				tokenExpiringSoonTitle: 'Token Expiring Soon',
 				passwordExpirationMessageDays:
 					'Your password will expire in {amount} days',
 				passwordExpirationMessageHours:

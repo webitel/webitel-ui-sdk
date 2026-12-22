@@ -1033,6 +1033,9 @@ export default {
 			delete: ({ named }) => `${named('entity').toLowerCase()} został usunięty`,
 		},
 		warnings: {
+			passwordExpiringSoonTitle: 'Hasło wkrótce wygaśnie',
+			licenseExpiringSoonTitle: 'Licencja wkrótce wygaśnie',
+			tokenExpiringSoonTitle: 'Token wkrótce wygaśnie',
 			passwordExpirationMessageDays: 'Twoje hasło wygaśnie za {amount} dni',
 			passwordExpirationMessageHours:
 				'Twoje hasło wygaśnie za mniej niż {amount} godzin',

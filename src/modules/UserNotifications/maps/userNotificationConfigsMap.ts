@@ -14,6 +14,7 @@ export const USER_NOTIFICATION_CONFIGS_MAP = new Map<
 		ApiUserWarningId.PasswordExpiresSoon,
 		({ warningData: data }) => ({
 			type: 'info',
+			titleKey: 'passwordExpiringSoonTitle',
 			localeKey: data?.passwordExpiry?.daysRemaining
 				? 'passwordExpirationMessageDays'
 				: 'passwordExpirationMessageHours',
@@ -26,6 +27,7 @@ export const USER_NOTIFICATION_CONFIGS_MAP = new Map<
 		ApiUserWarningId.LicenseExpiresSoon,
 		({ warningData: data }) => ({
 			type: 'info',
+			titleKey: 'licenseExpiringSoonTitle',
 			localeKey: 'licenseExpirationSoonMessage',
 			params: {
 				amount: data?.licenseExpiry?.daysRemaining,
@@ -47,6 +49,7 @@ export const USER_NOTIFICATION_CONFIGS_MAP = new Map<
 		ApiUserWarningId.TokenExpiresSoon,
 		({ warningData: data }) => ({
 			type: 'info',
+			titleKey: 'tokenExpiringSoonTitle',
 			localeKey: data?.tokenExpiry?.daysRemaining
 				? 'tokenExpirationSoonMessage'
 				: 'tokenExpirationLessThanDayMessage',

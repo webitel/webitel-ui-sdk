@@ -1025,6 +1025,9 @@ export default {
 			delete: ({ named }) => `${named('entity')} был удалён`,
 		},
 		warnings: {
+			passwordExpiringSoonTitle: 'Срок действия пароля истекает',
+			licenseExpiringSoonTitle: 'Срок действия лицензии истекает',
+			tokenExpiringSoonTitle: 'Срок действия токена истекает',
 			passwordExpirationMessageDays:
 				'Ваш пароль истечёт через {amount} дн(я/ей)',
 			passwordExpirationMessageHours:

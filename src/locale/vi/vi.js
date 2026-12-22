@@ -1032,6 +1032,9 @@ export default {
 			delete: ({ named }) => `${named('entity').toLowerCase()} đã bị xóa`,
 		},
 		warnings: {
+			passwordExpiringSoonTitle: 'Mật khẩu sắp hết hạn',
+			licenseExpiringSoonTitle: 'Giấy phép sắp hết hạn',
+			tokenExpiringSoonTitle: 'Mã thông báo sắp hết hạn',
 			passwordExpirationMessageDays:
 				'Mật khẩu của bạn sẽ hết hạn sau { amount } ngày',
 			passwordExpirationMessageHours:
