@@ -7,10 +7,15 @@
     no-active-date
     :resource-min-height="0"
     class="wt-scheduler-week-view"
+    @change="emit('change', $event)"
     @click-day-resource="select"
   >
     <template #head-resources>
-      {{ t('objects.resource', 2) }}
+      <wt-scheduler-agents-header
+        v-model:selected-ids="selectedIds"
+        :total="total"
+        @select-all="emit('selectAll')"
+      />
     </template>
 
     <template #head-day="{ scope: { timestamp } }">
@@ -20,8 +25,17 @@
       />
     </template>
 
-    <template #resource-label="{ scope: { resource: agent } }">
-      <wt-scheduler-agent :agent="agent" />
+    <template #resource-label="{ scope: { resource: agent, resourceIndex } }">
+      <wt-scheduler-agent
+        v-model:selected-ids="selectedIds"
+        :agent="agent"
+      />
+      <!-- [Claude] On the last agent: once it is in view, the next page of agents is asked for. -->
+      <wt-intersection-observer
+        v-if="resourceIndex === agents.length - 1"
+        :can-load-more="next"
+        @next="emit('next')"
+      />
     </template>
 
     <template #day="{ scope: { timestamp, resource } }">
@@ -55,6 +69,7 @@ import type {
 } from '../../../types/Scheduler';
 import WtSchedulerCell from '../../cell/wt-scheduler-cell.vue';
 import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
+import WtSchedulerAgentsHeader from '../../wt-scheduler-agents-header.vue';
 import WtSchedulerWeekHeader from './wt-scheduler-week-header.vue';
 
 const props = defineProps<SchedulerGridProps>();
@@ -64,9 +79,13 @@ const date = defineModel<string>('date', {
 	required: true,
 });
 
+const selectedIds = defineModel<string[]>('selectedIds', {
+	default: () => [],
+});
+
 const emit = defineEmits<SchedulerGridEmits>();
 
-const { t, locale } = useI18n();
+const { locale } = useI18n();
 
 const agents = computed(() => toAgentsWithDays(props.agents));
 

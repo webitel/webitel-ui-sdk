@@ -1,6 +1,7 @@
 import type {
 	AgentAbsenceServiceCreateAgentAbsenceBody,
 	AgentAbsenceServiceSearchAgentsAbsencesParams,
+	WfmSearchAgentsAbsencesResponse,
 } from '@webitel/api-services/gen/models';
 import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
 import {
@@ -33,13 +34,19 @@ type GetAgentAbsenceListParams = Omit<
 	};
 };
 
+/** [Claude] What the search answers beside the agents: the datalist store keeps it as `aggs`. */
+export type AgentAbsenceListAggs = Pick<
+	WfmSearchAgentsAbsencesResponse,
+	'total'
+>;
+
 const getAgentAbsenceList = async (params: GetAgentAbsenceListParams) => {
 	const requestParams = applyTransform(params, [
 		merge(getDefaultGetParams()),
 		({ date, ...rest }: GetAgentAbsenceListParams) => ({
 			...rest,
-			dateFrom: date?.from,
-			dateTo: date?.to,
+			'date.from': date?.from,
+			'date.to': date?.to,
 		}),
 		sanitizeToWire(
 			getShallowFieldsToSendFromZodSchema(
@@ -54,12 +61,15 @@ const getAgentAbsenceList = async (params: GetAgentAbsenceListParams) => {
 			await getAgentAbsenceService().agentAbsenceServiceSearchAgentsAbsences(
 				requestParams,
 			);
-		const { items, next } = applyTransform(response.data, [
+		const { items, next, total } = applyTransform(response.data, [
 			snakeToCamel(),
 		]);
 		return {
 			items,
 			next,
+			aggs: {
+				total,
+			} satisfies AgentAbsenceListAggs,
 		};
 	} catch (err) {
 		throw applyTransform(err, [

@@ -9,6 +9,10 @@
 	--wt-scheduler-header-cell-padding-left: var(--spacing-xs);
 	--wt-scheduler-header-cell-padding-right: 0;
 
+	/* [Claude] Header/AgentArea: the agents column's header (checkbox, the count, clear). */
+	--wt-scheduler-header-agent-area-gap: var(--spacing-xs);
+	--wt-scheduler-header-agent-area-padding: var(--spacing-xs);
+
 	/* [Claude] Agent/Info: the agent row (checkbox, avatar and name, delete). */
 	--wt-scheduler-agent-info-gap: var(--spacing-3xs);
 	--wt-scheduler-agent-info-padding-x: var(--spacing-xs);

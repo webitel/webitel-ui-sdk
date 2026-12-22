@@ -15,10 +15,16 @@
     <component
       :is="viewComponents[view]"
       v-model:date="date"
+      v-model:selected-ids="selectedIds"
       :agents="agents"
+      :total="total"
+      :next="next"
       :schedule="schedule"
       :active-cell="cell"
       @select="select"
+      @next="emit('next')"
+      @select-all="selectAll"
+      @change="changeDays"
     >
       <template
         v-for="(_, name) in $slots"
@@ -62,7 +68,12 @@
 </template>
 
 <script setup lang="ts">
-import type { WfmAgentScheduleShift } from '@webitel/api-services/gen/models';
+import type {
+	WfmAgentScheduleShift,
+	WfmDateRange,
+} from '@webitel/api-services/gen/models';
+import { dateToUtcDayTimestamp } from '@webitel/api-services/utils';
+import { parseISO } from 'date-fns';
 import { ref, useTemplateRef } from 'vue';
 
 import WtPopover from '../../../components/wt-popover/wt-popover.vue';
@@ -71,6 +82,7 @@ import { hasAbsence } from '../scripts/agentsWithDays';
 import type {
 	SchedulerAbsenceChange,
 	SchedulerCellSelection,
+	SchedulerGridEmits,
 	SchedulerViewProps,
 } from '../types/Scheduler';
 import WtSchedulerAbsencePopover from './cell/absence/wt-scheduler-absence-popover.vue';
@@ -82,7 +94,7 @@ import WtSchedulerMonthView from './views/month/wt-scheduler-month-view.vue';
 import WtSchedulerWeekView from './views/week/wt-scheduler-week-view.vue';
 
 // [Claude] `view` and `date` are models, not props.
-withDefaults(
+const props = withDefaults(
 	defineProps<
 		SchedulerViewProps & {
 			/** [Claude] The views the switcher offers, in order; all of them by default. */
@@ -103,6 +115,11 @@ const date = defineModel<string>('date', {
 	required: true,
 });
 
+/** [Claude] The ids of the agents checked in the agents column, for the page's bulk actions; the page clears it after one. */
+const selectedIds = defineModel<string[]>('selectedIds', {
+	default: () => [],
+});
+
 /** [Claude] The popover's actions, with its cell; the page does them. Delete by `shift.etag` / `day.absenceId`. */
 const emit = defineEmits<{
 	'edit-shift': [
@@ -120,6 +137,12 @@ const emit = defineEmits<{
 	'delete-absence': [
 		selection: SchedulerCellSelection,
 	];
+	/** [Claude] Scrolled to the last agent while there is another page (`next`): the page appends it. */
+	next: [];
+	/** [Claude] The shown days, also on the first render: the page loads the agents for them (the `date` of the search). */
+	change: [
+		date: WfmDateRange,
+	];
 }>();
 
 const schedulerPopover = useTemplateRef('schedulerPopover');
@@ -133,6 +156,20 @@ const select = (event: MouseEvent, selection: SchedulerCellSelection) => {
 	cell.value = selection;
 	schedulerPopover.value?.show(event);
 };
+
+/** [Claude] The header's checkbox with none selected: all the loaded agents. */
+const selectAll = () => {
+	selectedIds.value = props.agents
+		.map(({ agent }) => agent?.id)
+		.filter((id): id is string => !!id);
+};
+
+/** [Claude] The shown days → the period as the backend takes it. */
+const changeDays = ({ start, end }: SchedulerGridEmits['change'][0]) =>
+	emit('change', {
+		from: dateToUtcDayTimestamp(parseISO(start)),
+		to: dateToUtcDayTimestamp(parseISO(end)),
+	});
 
 const viewComponents = {
 	[SchedulerView.Day]: WtSchedulerDayView,

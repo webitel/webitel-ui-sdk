@@ -12,10 +12,15 @@
     no-active-date
     :resource-min-height="0"
     class="wt-scheduler-day-view"
+    @change="emit('change', $event)"
     @click-time="select"
   >
     <template #head-resources>
-      {{ t('objects.resource', 2) }}
+      <wt-scheduler-agents-header
+        v-model:selected-ids="selectedIds"
+        :total="total"
+        @select-all="emit('selectAll')"
+      />
     </template>
 
     <template #interval-label="{ scope: { timestamp, index, label: hour } }">
@@ -26,8 +31,17 @@
       />
     </template>
 
-    <template #resource-label="{ scope: { resource: agent } }">
-      <wt-scheduler-agent :agent="agent" />
+    <template #resource-label="{ scope: { resource: agent, resourceIndex } }">
+      <wt-scheduler-agent
+        v-model:selected-ids="selectedIds"
+        :agent="agent"
+      />
+      <!-- [Claude] On the last agent: once it is in view, the next page of agents is asked for. -->
+      <wt-intersection-observer
+        v-if="resourceIndex === agents.length - 1"
+        :can-load-more="next"
+        @next="emit('next')"
+      />
     </template>
 
     <!-- [Claude] A cell per hour, as in Figma Day: an hour of a shift is filled whole, with the pauses that start in it. -->
@@ -66,6 +80,7 @@ import type {
 } from '../../../types/Scheduler';
 import WtSchedulerCell from '../../cell/wt-scheduler-cell.vue';
 import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
+import WtSchedulerAgentsHeader from '../../wt-scheduler-agents-header.vue';
 import WtSchedulerDayHeader from './wt-scheduler-day-header.vue';
 
 const props = defineProps<SchedulerGridProps>();
@@ -75,9 +90,13 @@ const date = defineModel<string>('date', {
 	required: true,
 });
 
+const selectedIds = defineModel<string[]>('selectedIds', {
+	default: () => [],
+});
+
 const emit = defineEmits<SchedulerGridEmits>();
 
-const { t, locale } = useI18n();
+const { locale } = useI18n();
 
 /** [Claude] `startTimeAt – endTimeAt`: `540 – 1260` → `{ start: 9, count: 12 }`, none → `{ start: 0, count: 24 }`, `1320 – 360` → `{ start: 22, count: 8 }`. */
 const hours = computed(() => {
