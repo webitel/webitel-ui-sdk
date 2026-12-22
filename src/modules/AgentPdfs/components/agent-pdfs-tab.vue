@@ -47,7 +47,7 @@
 					<pdf-status-preview
 						:status="item.status"
 						:clickable="item.status === WebitelMediaExporterExportStatus.Done"
-						@click="openPdfInNewWindow(item.fileId)"
+						@click="openPdfInNewWindow(item.fileId, item.name)"
 					/>
 				</template>
 
@@ -139,6 +139,7 @@ import { DatetimeFormat } from 'vue-i18n';
 import { useDownloadAction } from '../../../composables/useDownloadAction/useDownloadAction';
 import { ComponentSize, CrudAction } from '../../../enums';
 import { FormatDateMode } from '../../../enums/FormatDateMode/FormatDateMode';
+import { openStorageFileInNewTab } from '../../../scripts/file/storageFile/openStorageFileInNewTab';
 import { formatDate } from '../../../utils/formatDate';
 import type { AskDeleteConfirmationParams } from '../../DeleteConfirmationPopup/composables/useDeleteConfirmationPopup';
 import PdfStatus from './pdf-status.vue';
@@ -195,11 +196,7 @@ const {
 } = tableStore;
 
 /* [Claude] nested in the entity's card: the list persists to sessionStorage only, so the card can $reset it on leave without writing into the next route's query */
-initialize({
-	parentId: props.entityIdValue,
-});
-
-const initializeDefaultFilters = () => {
+const pinEntityFilter = () => {
 	/* [Claude] the store is shared by every entity, so an id left by the previous one is overwritten, not kept */
 	if (props.entityIdKey && props.entityIdValue) {
 		addFilter({
@@ -207,6 +204,14 @@ const initializeDefaultFilters = () => {
 			value: props.entityIdValue,
 		});
 	}
+};
+
+initialize({
+	parentId: props.entityIdValue,
+}).then(pinEntityFilter);
+
+const initializeDefaultFilters = () => {
+	pinEntityFilter();
 
 	if (!hasFilter('uploadedAt') && props.isCreatedAtFilter) {
 		addFilter({
@@ -333,15 +338,15 @@ const downloadArchive = async () => {
 	});
 };
 
-const openPdfInNewWindow = (fileId: string) => {
-	try {
-		const pdfUrl = getMediaUrl(fileId, {
-			auth: props.getMediaUrlAuth(),
-		});
-		window.open(pdfUrl, '_blank');
-	} catch (error) {
-		console.error('Error opening PDF:', error);
-	}
+const openPdfInNewWindow = (fileId: string, name?: string) => {
+	const url = getMediaUrl(fileId, {
+		auth: props.getMediaUrlAuth(),
+	});
+
+	return openStorageFileInNewTab({
+		url,
+		name,
+	});
 };
 </script>
 

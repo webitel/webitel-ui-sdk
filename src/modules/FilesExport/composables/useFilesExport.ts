@@ -1,6 +1,7 @@
 import JSZip from 'jszip';
 import { ref } from 'vue';
 
+import { createUniqueNameResolver } from '../../../scripts/file/storageFile/zipEntryName';
 import { _wtUiLog } from '../../../scripts/logger';
 import type {
 	ExportedItem,
@@ -93,6 +94,7 @@ export const useFilesExport = ({
 		let downloaded = 0;
 		let skipped = 0;
 		let lastError: unknown;
+		const toUniqueName = createUniqueNameResolver();
 		do {
 			const { items, next } = await fetch({
 				page,
@@ -101,7 +103,7 @@ export const useFilesExport = ({
 			for (const item of items) {
 				try {
 					const file = await getFile(item);
-					const itemFilename = handleMimeType(item);
+					const itemFilename = toUniqueName(handleMimeType(item));
 					zip.file(itemFilename, file);
 					downloaded++;
 					updateDownloadStatus(downloadStatus.value.count + 1);

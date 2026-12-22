@@ -14,8 +14,6 @@ const changeRouteQuery =
 			[filterQuery]: value,
 		};
 
-		console.info('newQuery', newQuery);
-
 		return router.replace({
 			name,
 			query: newQuery,

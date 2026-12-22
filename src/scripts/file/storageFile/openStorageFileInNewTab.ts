@@ -1,5 +1,4 @@
 import { isSafeUrlScheme } from '../../isSafeUrlScheme';
-import { getStorageFileUrl } from './getStorageFileUrl';
 import { saveBlobAsFile } from './saveBlobAsFile';
 
 interface OpenStorageFileInNewTabParams {
@@ -39,15 +38,23 @@ const isInlineSafeMimeType = (mimeType: string): boolean => {
 export const openStorageFileInNewTab = async (
 	item?: OpenStorageFileInNewTabParams,
 ) => {
+	const token = localStorage.getItem('access-token');
 	const source =
 		item?.url ||
-		(item?.id
-			? getStorageFileUrl({
-					id: item.id,
-				})
+		(item?.id && token
+			? `${import.meta.env.VITE_API_URL}/storage/file/${encodeURIComponent(item.id)}/download`
 			: '');
 
 	if (!isSafeUrlScheme(source)) return;
+
+	const requestOptions: RequestInit | undefined =
+		!item?.url && token
+			? {
+					headers: {
+						'X-Webitel-Access': token,
+					},
+				}
+			: undefined;
 
 	// opened before the awaits below, while the user gesture still counts
 	const newTab = window.open('', '_blank');
@@ -56,7 +63,7 @@ export const openStorageFileInNewTab = async (
 	if (newTab) newTab.opener = null;
 
 	try {
-		const response = await fetch(source);
+		const response = await fetch(source, requestOptions);
 		if (!response.ok) {
 			throw new Error(`Failed to fetch file: ${response.statusText}`);
 		}

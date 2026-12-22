@@ -59,6 +59,7 @@
 import 'vidstack/bundle';
 import { ref, toRefs, watch } from 'vue';
 import { ComponentSize } from '../../enums';
+import { saveUrlAsFile } from '../../scripts/file/storageFile/saveUrlAsFile';
 import { isSafeUrlScheme } from '../../scripts/isSafeUrlScheme';
 import SettingsPanel, {
 	type MediaSettings,
@@ -199,6 +200,11 @@ function downloadMedia() {
 	const filename = props.fileName || props.id || 'unknown';
 
 	if (!isSafeUrlScheme(url)) return;
+
+	if (/[?&]access_token=/.test(url)) {
+		saveUrlAsFile(url, ext ? `${filename}.${ext}` : filename);
+		return;
+	}
 
 	// download with [a] tag el
 	const link = document.createElement('a');

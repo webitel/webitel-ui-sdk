@@ -8,9 +8,9 @@
 </template>
 
 <script setup lang="ts">
-import vTooltip from 'primevue/tooltip';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import vTooltip from '../../directives/tooltip/tooltip';
 import { ComponentSize, type ConnectionQualityLevelsType } from '../../enums';
 import { getConnectionQuality } from '../../scripts';
 import WtIcon from '../wt-icon/wt-icon.vue';

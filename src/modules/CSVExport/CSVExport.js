@@ -3,7 +3,15 @@ import { saveAs } from 'file-saver-es';
 
 import { objSnakeToCamel } from '../../scripts/caseConverters.js';
 
+const startsAsFormula = (value) =>
+	/^[=@\t\r]/.test(value) ||
+	(/^[+-]/.test(value) && !/^[+-]?[\d\s().-]+$/.test(value));
+
+const escapeFormula = (value) =>
+	typeof value === 'string' && startsAsFormula(value) ? `'${value}` : value;
+
 const cast = {
+	string: escapeFormula,
 	object: (separator) => {
 		const cast = (object) => {
 			if (Array.isArray(object)) {
@@ -11,7 +19,7 @@ const cast = {
 			}
 			return object.name || JSON.stringify(object);
 		};
-		return cast;
+		return (object) => escapeFormula(cast(object));
 	},
 };
 
@@ -42,6 +50,7 @@ export default class CSVExport {
 			...defaultOptions,
 			...localStorageOptions,
 			cast: {
+				string: cast.string,
 				object: cast.object(localStorageOptions.valueDelimiter || ' | '),
 			},
 		};

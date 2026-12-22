@@ -1,6 +1,8 @@
 import { saveAs } from 'file-saver-es';
 import JSZip from 'jszip';
 
+import { createUniqueNameResolver, toZipEntryName } from './zipEntryName';
+
 interface FileToDownload {
 	id: string;
 	name: string;
@@ -19,18 +21,26 @@ export const downloadFilesAsZip = async ({
 }: DownloadFilesAsZipParams) => {
 	if (!filesToDownload?.length) return;
 
+	if (!token) throw new Error('Failed to download files: no access token');
+
 	const zip = new JSZip();
+	const toUniqueName = createUniqueNameResolver();
 
 	const filePromises = filesToDownload.map(async (item) => {
 		const { id, name } = item;
-		const fileUrl = `${apiUrl}/storage/file/${id}/download?access_token=${token}`;
+		const entryName = toUniqueName(toZipEntryName(name, String(id)));
+		const fileUrl = `${apiUrl}/storage/file/${encodeURIComponent(id)}/download`;
 
 		try {
-			const response = await fetch(fileUrl);
+			const response = await fetch(fileUrl, {
+				headers: {
+					'X-Webitel-Access': token,
+				},
+			});
 			if (!response.ok) throw new Error(`Failed to download ${name}`);
 
 			const blob = await response.blob();
-			zip.file(name, blob, {
+			zip.file(entryName, blob, {
 				binary: true,
 			});
 		} catch (error) {

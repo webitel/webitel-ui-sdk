@@ -27,9 +27,11 @@ const normalizeCSVData = ({
 	return data.map((dataItem, index) => {
 		const normalized = nonEmptyMappingFields.reduce(
 			(normalizedItem: Record<string, unknown>, { name, csv, required }) => {
+				const readColumn = (column: string) =>
+					Object.hasOwn(dataItem, column) ? dataItem[column] : undefined;
 				const value = Array.isArray(csv)
-					? csv.map((csv) => dataItem[csv])
-					: dataItem[csv];
+					? csv.map(readColumn)
+					: readColumn(csv);
 
 				let filteredValue: unknown; // Filter empty values in validation purposes
 				if (Array.isArray(value)) {

@@ -13,7 +13,7 @@ const logger =
 
 			const { app = globalApp, entity = '', module = '' } = config;
 			const timestamp = new Date();
-			const path = window?.location?.href || 'non-browser env';
+			const path = window?.location?.href?.split('?')[0] || 'non-browser env';
 
 			return (...msgs) => {
 				const prependix = `@webitel/${app}:${entity}:${module}:`;
