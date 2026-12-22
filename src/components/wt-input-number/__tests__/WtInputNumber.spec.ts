@@ -1,5 +1,4 @@
 import { mount, shallowMount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 
 import WtInputNumber from '../wt-input-number.vue';
 
@@ -81,14 +80,8 @@ describe('WtInputNumber', () => {
 			document.body.innerHTML = '';
 		});
 
-		// [Claude] browser order: pointerenter, then mouseenter (v-tooltip); dispatched by hand,
-		// since wrapper.trigger() skips disabled elements and mouseenter doesn't bubble
-		const hoverTooltip = async (
-			pointerTarget: Element,
-			input: Element = pointerTarget,
-		) => {
-			pointerTarget.dispatchEvent(new Event('pointerenter'));
-			await nextTick();
+		// [Claude] v-tooltip listens on the inner input; dispatched by hand, since mouseenter doesn't bubble
+		const hoverTooltip = async (input: Element) => {
 			input.dispatchEvent(new MouseEvent('mouseenter'));
 			await new Promise((resolve) => setTimeout(resolve));
 			return (
@@ -104,7 +97,7 @@ describe('WtInputNumber', () => {
 			const input = wrapper.find('input').element;
 			return {
 				shown: input.value,
-				tooltip: hoverTooltip(wrapper.find('.p-inputnumber').element, input),
+				tooltip: hoverTooltip(input),
 			};
 		};
 
