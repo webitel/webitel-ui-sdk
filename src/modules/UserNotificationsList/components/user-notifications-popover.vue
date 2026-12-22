@@ -15,7 +15,10 @@
       </div>
     </template>
 
-    <div class="user-notifications-popover__content">
+    <div
+      class="user-notifications-popover__content"
+      @click="menuKey++"
+    >
       <header class="user-notifications-popover__header">
         <h3 class="typo-body-1-bold">{{ $t('vocabulary.notification', 1) }}</h3>
         <wt-badge-new
@@ -32,14 +35,16 @@
             @click="toggleUnreadOnly"
           />
           <wt-context-menu
+            :key="menuKey"
             :options="menuOptions"
+            :pt="{ root: { class: 'p-popover' } }"
             @click="markAllRead"
           >
             <template #activator="{ toggle }">
               <wt-icon-btn
                 icon="options"
                 :size="ComponentSize.SM"
-                @click="toggle"
+                @click.stop="toggle"
               />
             </template>
           </wt-context-menu>
@@ -111,6 +116,7 @@ const {
 } = store;
 
 const searchValue = ref(search.value);
+const menuKey = ref(0);
 
 const badge = computed(() => {
 	if (!unreadCount.value) return undefined;
