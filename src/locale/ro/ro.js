@@ -543,6 +543,8 @@ export default {
 			'Parola nu poate conține simboluri speciale sau spații',
 		loginValidator: () => `Introduceți login-ul în formatul nume${'@'}domeniu`,
 		metaApiVersion: 'Trebuie să fie în formatul vXX.X (de exemplu, v24.0)',
+		chatGatewayUri:
+			'După „/” folosiți doar litere (A-Z, a-z), cifre (0-9), „-” și „_”',
 	},
 	webitelUI: {
 		debugRecorder: {

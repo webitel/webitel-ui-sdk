@@ -6,6 +6,7 @@ import {
 	notify,
 	snakeToCamel,
 } from '../../transformers';
+import { getPageOrigin } from '../../url/requestUrl';
 import type { AppUrls } from '../_shared/appUrls';
 
 /**
@@ -68,8 +69,27 @@ export type TelegramAppAuthState = {
 	};
 };
 
-const channelUrl = ({ uri, appUrls }: ChatGatewayChannelParams, query = '') =>
-	`${appUrls.chatUrl}${uri}${query ? `?${query}` : ''}`;
+const CHANNEL_URI = /^\/[A-Za-z0-9_-]+$/;
+
+const requestConfig = {
+	allowAbsoluteUrls: true,
+};
+
+const channelUrl = (
+	{ uri, appUrls }: ChatGatewayChannelParams,
+	query: string | Record<string, string> = '',
+) => {
+	if (!CHANNEL_URI.test(uri)) {
+		throw new Error('Chat gateway uri is not valid');
+	}
+
+	const base = new URL(appUrls.chatUrl, getPageOrigin());
+	const url = new URL(base);
+	url.pathname = `${base.pathname.replace(/\/$/, '')}${uri}`;
+	url.search =
+		typeof query === 'string' ? query : new URLSearchParams(query).toString();
+	return url.toString();
+};
 
 const getChannelList = async <Item>(
 	params: ChatGatewayChannelParams,
@@ -77,7 +97,10 @@ const getChannelList = async <Item>(
 	defaultItem: object,
 ): Promise<Item[]> => {
 	try {
-		const response = await instance.get(channelUrl(params, query));
+		const response = await instance.get(
+			channelUrl(params, query),
+			requestConfig,
+		);
 		return applyTransform(response.data, [
 			snakeToCamel(),
 			mergeEach(defaultItem),
@@ -98,25 +121,29 @@ const getSetupUrl = (
 const getTelegramAppAuth = async (
 	params: ChatGatewayChannelParams,
 ): Promise<TelegramAppAuthState> => {
-	const response = await instance.get(channelUrl(params));
+	const response = await instance.get(channelUrl(params), requestConfig);
 	return response.data;
 };
 
-const logoutTelegramApp = (params: ChatGatewayChannelParams) =>
-	instance.post(channelUrl(params, 'logout='), {});
+const logoutTelegramApp = async (params: ChatGatewayChannelParams) =>
+	instance.post(channelUrl(params, 'logout='), {}, requestConfig);
 
 const getFacebookPages = (params: ChatGatewayChannelParams) =>
 	getChannelList<FacebookPage>(params, 'pages=', {
 		accounts: [],
 	});
 
-const updateFacebookPageSubscription = ({
+const updateFacebookPageSubscription = async ({
 	id,
 	value,
 	...params
 }: SubscriptionParams) =>
 	instance.get(
-		channelUrl(params, `pages=${value ? 'subscribe' : 'unsubscribe'}&id=${id}`),
+		channelUrl(params, {
+			pages: value ? 'subscribe' : 'unsubscribe',
+			id,
+		}),
+		requestConfig,
 	);
 
 const getInstagramPages = (params: ChatGatewayChannelParams) =>
@@ -130,24 +157,33 @@ const getWhatsappAccounts = (params: ChatGatewayChannelParams) =>
 		phoneNumbers: [],
 	});
 
-const updateWhatsappSubscription = ({
+const updateWhatsappSubscription = async ({
 	id,
 	value,
 	...params
 }: SubscriptionParams) =>
 	instance.get(
-		channelUrl(
-			params,
-			`whatsapp=${value ? 'subscribe' : 'unsubscribe'}&id=${id}`,
-		),
+		channelUrl(params, {
+			whatsapp: value ? 'subscribe' : 'unsubscribe',
+			id,
+		}),
+		requestConfig,
 	);
 
-const deleteWhatsappAccount = ({
+const deleteWhatsappAccount = async ({
 	id,
 	...params
 }: ChatGatewayChannelParams & {
 	id: string;
-}) => instance.get(channelUrl(params, `whatsapp=remove&id=${id}&ack=true`));
+}) =>
+	instance.get(
+		channelUrl(params, {
+			whatsapp: 'remove',
+			id,
+			ack: 'true',
+		}),
+		requestConfig,
+	);
 
 export const ChatGatewayChannelsAPI = {
 	getSetupUrl,

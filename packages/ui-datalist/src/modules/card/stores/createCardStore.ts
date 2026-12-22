@@ -24,6 +24,9 @@ const defaultRegleValidationOptions: RegleSchemaBehaviourOptions &
 	},
 };
 
+const isValidId = (id?: string | number | null) =>
+	!/[/?#\\]|\.\./.test(String(id ?? ''));
+
 export const createCardStore = <
 	Entity extends {
 		id?: string | number;
@@ -238,6 +241,11 @@ export const createCardStore = <
 			itemId?: string | number | null;
 			parentId?: CardParentId;
 		} = {}) => {
+			if (!isValidId(initialItemId) || !isValidId(initialParentId)) {
+				error.value = new Error('Card id is not valid');
+				return Promise.reject(error.value);
+			}
+
 			const opensNewItem = initialItemId === 'new' || initialItemId === null;
 			const leavesItem = opensNewItem && !!itemId.value;
 			const opensAnotherItem =

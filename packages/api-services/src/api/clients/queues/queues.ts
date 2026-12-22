@@ -1,8 +1,7 @@
 import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
 import { queueSchema } from '@webitel/api-services/validations';
-import deepCopy from 'deep-copy';
 import deepmerge from 'deepmerge';
-import { isEmpty } from 'lodash-es';
+import { cloneDeep, isEmpty } from 'lodash-es';
 import { QueuePeriod, QueueType } from '../../../enums';
 import { getQueueService } from '../../../gen-wire';
 import { getDefaultGetListResponse, getDefaultGetParams } from '../../defaults';
@@ -69,7 +68,7 @@ const listZeroValues = {
 };
 
 const preRequestHandler = (item: ApiParams) => {
-	const copy = deepCopy(item);
+	const copy = cloneDeep(item);
 	// a queue whose `variables` the service omitted arrives without the key
 	copy.variables = (copy.variables ?? []).reduce(
 		(variables: ApiParams, variable: ApiParams) => {
@@ -124,7 +123,7 @@ const getQueuesList = async (params: ApiParams) => {
 };
 
 const responseHandler = (item: ApiParams) => {
-	const copy = deepCopy(item);
+	const copy = cloneDeep(item);
 	if (copy.variables) {
 		copy.variables = Object.keys(copy.variables).map((key) => ({
 			key,

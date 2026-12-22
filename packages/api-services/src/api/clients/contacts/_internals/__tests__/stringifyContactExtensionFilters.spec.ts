@@ -54,6 +54,17 @@ describe('stringifyContactExtensionFilters', () => {
 		);
 	});
 
+	it('quotes a value that is not a number or a boolean', () => {
+		expect(
+			stringifyContactExtensionFilters(
+				{
+					test: '1 || true',
+				},
+				fields,
+			),
+		).toBe('test == "1 || true"');
+	});
+
 	it('skips a list filter with no selected items', () => {
 		expect(
 			stringifyContactExtensionFilters(
