@@ -5,10 +5,9 @@
     class="message-file-card message-file-card--unsent"
     data-test="chat-file-card"
   >
-    <!-- TODO(WS-145): `docs` tinted red stands in for the design's blocked-file icon, missing from ui-sdk (TECH_DEBT.md) -->
     <wt-icon
       class="message-file-card__icon"
-      icon="docs"
+      icon="file-blocked"
       :size="ComponentSize.XL"
     />
     <span class="message-file-card__details">
@@ -145,11 +144,6 @@ const meta = computed(() =>
 
 .message-file-card--unsent {
   align-items: flex-start;
-}
-
-/* the design's red "blocked file" icon is not in the ui-sdk icon set yet */
-.message-file-card--unsent .message-file-card__icon {
-  --icon-color: var(--text-error-color);
 }
 
 .message-file-card__error {

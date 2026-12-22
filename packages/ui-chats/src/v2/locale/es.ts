@@ -11,6 +11,7 @@ export default {
 		photoVideo: 'Foto/vídeo',
 		selected: 'Archivos seleccionados ({count})',
 		captionPlaceholder: 'Añade un pie de foto',
+		mediaCaptionPlaceholder: 'Pie de foto (opcional)',
 	},
 	history: {
 		today: 'Hoy',
@@ -26,8 +27,10 @@ export default {
 			unsupported_media: 'Formato de archivo no compatible',
 			recipient_unavailable: 'El destinatario no está disponible',
 			channel_unavailable: 'Canal no disponible, inténtalo más tarde',
-			send_failed: 'No enviado',
+			send_failed: 'No enviado | {count} archivos no enviados',
 		},
+		fileSendError: 'Error al enviar el archivo',
+		fileSendErrorRetry: 'Error al enviar el archivo. Inténtalo de nuevo',
 		retry: 'Reintentar',
 	},
 	systemNotice: {

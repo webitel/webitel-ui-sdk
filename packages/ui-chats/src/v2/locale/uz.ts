@@ -11,6 +11,7 @@ export default {
 		photoVideo: 'Foto/video',
 		selected: 'Tanlangan fayllar ({count})',
 		captionPlaceholder: "Izoh qo'shing",
+		mediaCaptionPlaceholder: 'Izoh (ixtiyoriy)',
 	},
 	history: {
 		today: 'Bugun',
@@ -26,8 +27,10 @@ export default {
 			unsupported_media: 'Fayl formati qoʻllab-quvvatlanmaydi',
 			recipient_unavailable: 'Qabul qiluvchi bilan bogʻlanib boʻlmaydi',
 			channel_unavailable: 'Kanal mavjud emas, keyinroq urinib koʻring',
-			send_failed: 'Yuborilmadi',
+			send_failed: 'Yuborilmadi | {count} ta fayl yuborilmadi',
 		},
+		fileSendError: 'Faylni yuborishda xatolik',
+		fileSendErrorRetry: 'Faylni yuborishda xatolik. Qayta urinib koʻring',
 		retry: 'Qayta urinish',
 	},
 	systemNotice: {

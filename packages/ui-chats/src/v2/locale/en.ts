@@ -9,6 +9,7 @@ const en = {
 		photoVideo: 'Photo/video',
 		selected: 'Selected files ({count})',
 		captionPlaceholder: 'Add a caption',
+		mediaCaptionPlaceholder: 'Caption (optional)',
 	},
 	history: {
 		today: 'Today',
@@ -24,8 +25,12 @@ const en = {
 			unsupported_media: 'Unsupported file format',
 			recipient_unavailable: 'Recipient is unreachable',
 			channel_unavailable: 'Channel unavailable, try again later',
-			send_failed: 'Not sent',
+			send_failed: 'Not sent | {count} files not sent',
 		},
+		/** the card of a file that was not sent (`send_failed`), with no Retry */
+		fileSendError: 'Error sending file',
+		/** the same, with Retry next to it */
+		fileSendErrorRetry: 'Error sending file. Please try again',
 		retry: 'Retry',
 	},
 	systemNotice: {

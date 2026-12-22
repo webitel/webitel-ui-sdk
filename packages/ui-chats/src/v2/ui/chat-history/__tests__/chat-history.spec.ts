@@ -446,6 +446,74 @@ describe('ChatHistory', () => {
 			expect(wrapper.find('.message-failure__reason').text()).toBe(text);
 		});
 
+		describe('with 2+ attachments', () => {
+			const twoImages = [
+				{
+					id: 'img-1',
+					url: 'https://example.test/a.png',
+					mime: 'image/png',
+				},
+				{
+					id: 'img-2',
+					url: 'https://example.test/b.png',
+					mime: 'image/png',
+				},
+			];
+			const fiveFiles = {
+				images: twoImages,
+				documents: [
+					'a.txt',
+					'b.txt',
+					'c.txt',
+				].map((name) => ({
+					id: name,
+					name,
+					mime: 'text/plain',
+				})),
+			};
+
+			it('counts the files that were not sent', () => {
+				const wrapper = setupFailed({
+					message: {
+						images: twoImages,
+					},
+				});
+				expect(wrapper.find('.message-failure__reason').text()).toBe(
+					'2 files not sent',
+				);
+			});
+
+			it('counts in the operator’s language', async () => {
+				const wrapper = setupFailed({
+					message: fiveFiles,
+				});
+				// legacy: false, so $i18n is the global composer
+				(
+					wrapper.vm.$i18n as unknown as {
+						locale: string;
+					}
+				).locale = 'uk';
+				await flushPromises();
+				expect(wrapper.find('.message-failure__reason').text()).toBe(
+					'Не надіслано файлів: 5',
+				);
+			});
+
+			it('keeps the reason of any other failure', () => {
+				const wrapper = setupFailed({
+					message: {
+						images: twoImages,
+						failure: {
+							code: 'file_too_large',
+						},
+					},
+				});
+				expect(wrapper.find('.message-failure__reason').text()).toBe(
+					'File exceeds channel limit',
+				);
+			});
+		});
+
 		it('keeps the channel’s own words for the tooltip', async () => {
 			const withWords = setupFailed({
 				message: {
@@ -619,6 +687,49 @@ describe('ChatHistory', () => {
 			);
 			expect(wrapper.find('a.message-file-card').exists()).toBe(false);
 			expect(wrapper.find('.message-file-card__meta').exists()).toBe(false);
+		});
+
+		it('does not tell to try a file again when no Retry is offered', () => {
+			const wrapper = setupFailed({
+				props: {
+					mode: ChatThreadMode.Readonly,
+				},
+				message: {
+					documents: [
+						{
+							id: 'doc-1',
+							mime: 'application/pdf',
+							name: 'report.pdf',
+						},
+					],
+				},
+			});
+			expect(retryButton(wrapper).exists()).toBe(false);
+			expect(
+				wrapper
+					.find('.message-file-card--unsent .message-file-card__error')
+					.text(),
+			).toBe('Error sending file');
+		});
+
+		it('tells to try a file again when it was not sent for no named reason', () => {
+			const wrapper = setupFailed({
+				message: {
+					documents: [
+						{
+							id: 'doc-1',
+							mime: 'application/pdf',
+							name: 'report.pdf',
+						},
+					],
+				},
+			});
+			const file = wrapper.find('.message-file-card--unsent');
+			expect(file.find('.message-file-card__error').text()).toBe(
+				'Error sending file. Please try again',
+			);
+			expect(file.findComponent(WtIcon).props('icon')).toBe('file-blocked');
+			expect(wrapper.find('.message-failure__reason').text()).toBe('Not sent');
 		});
 	});
 

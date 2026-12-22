@@ -11,6 +11,7 @@ export default {
 		photoVideo: 'Фото/відео',
 		selected: 'Вибрані файли ({count})',
 		captionPlaceholder: 'Додайте підпис',
+		mediaCaptionPlaceholder: 'Підпис (необовʼязково)',
 	},
 	history: {
 		today: 'Сьогодні',
@@ -26,8 +27,10 @@ export default {
 			unsupported_media: 'Непідтримуваний формат файлу',
 			recipient_unavailable: 'Отримувач недоступний',
 			channel_unavailable: 'Канал недоступний, спробуйте пізніше',
-			send_failed: 'Не надіслано',
+			send_failed: 'Не надіслано | Не надіслано файлів: {count}',
 		},
+		fileSendError: 'Помилка надсилання файлу',
+		fileSendErrorRetry: 'Помилка надсилання файлу. Спробуйте ще раз',
 		retry: 'Повторити',
 	},
 	systemNotice: {

@@ -1,6 +1,7 @@
 <template>
   <div
     :id="composerId"
+    ref="root"
     class="chat-composer"
   >
     <wt-textarea
@@ -61,7 +62,7 @@
         color="secondary"
         size="sm"
         :loading="isSending"
-        :disabled="isLocked || isAttachingInProgress || !canSend"
+        :disabled="!canSend"
         :title="t('composer.send')"
         @mousedown.prevent
         @click="send"
@@ -73,7 +74,14 @@
 <script setup lang="ts">
 import { WtButton, WtChatEmoji, WtTextarea } from '@webitel/ui-sdk/components';
 import insertTextAtCursor from 'insert-text-at-cursor';
-import { computed, nextTick, ref, useId, useTemplateRef } from 'vue';
+import {
+	computed,
+	nextTick,
+	onBeforeUnmount,
+	ref,
+	useId,
+	useTemplateRef,
+} from 'vue';
 
 import { useChatsV2I18n } from '../../locale/useChatsV2I18n';
 import {
@@ -108,9 +116,11 @@ const { t } = useChatsV2I18n();
 // unique per instance: the emoji popup teleports into its own composer
 const composerId = `chat-composer-${useId()}`;
 
+const root = useTemplateRef<HTMLElement>('root');
 const field = useTemplateRef<InstanceType<typeof WtTextarea>>('field');
 const fileInput = useTemplateRef<HTMLInputElement>('file-input');
 
+/** from Enter or Send until the text is out, the wait for the files included */
 const isSending = ref(false);
 /** `onAttach` pending: typing stays open, sending waits so text follows the files */
 const isAttachingInProgress = ref(false);
@@ -125,7 +135,14 @@ const picked = ref<{
 
 /** holds the field: disabled, or a text send in flight */
 const isLocked = computed(() => props.disabled || isSending.value);
-const canSend = computed(() => draft.value.trim().length > 0);
+const canSend = computed(
+	() =>
+		Boolean(props.onSend) &&
+		!isLocked.value &&
+		// the modal took the draft as its caption; Tab can still reach the field
+		!picked.value &&
+		draft.value.trim().length > 0,
+);
 
 const hasAction = (action: ChatComposerAction) =>
 	props.actions.includes(action);
@@ -162,27 +179,30 @@ function clear() {
 	draft.value = '';
 }
 
-async function send() {
-	if (
-		!props.onSend ||
-		isLocked.value ||
-		isAttachingInProgress.value ||
-		// the modal took the draft as its caption; Tab can still reach the field
-		picked.value ||
-		!canSend.value
-	)
-		return;
+/** Back to the field after a send, unless the operator moved on elsewhere. */
+function restoreFocus() {
+	const active = document.activeElement;
+	const isElsewhere = active !== document.body && !root.value?.contains(active);
+	if (!isElsewhere) focus();
+}
 
+async function send() {
+	if (!canSend.value) return;
 	isSending.value = true;
+	// while files upload the text waits: `attach` sends it after them
+	if (!isAttachingInProgress.value) await sendDraft();
+}
+
+async function sendDraft() {
 	try {
-		await props.onSend(draft.value);
+		await props.onSend?.(draft.value);
 		draft.value = '';
 	} finally {
 		// on reject the draft stays and the error propagates to the app
 		isSending.value = false;
 		// the field lost focus while disabled; put the operator back in it,
 		// to type on after a send or to retry after a failure
-		nextTick(focus);
+		nextTick(restoreFocus);
 	}
 }
 
@@ -235,12 +255,23 @@ async function attach(payload: { files: File[]; caption: string }) {
 	isAttachingInProgress.value = true;
 	try {
 		await props.onAttach(payload);
+	} catch (error) {
+		// the text is not sent after files that failed: the draft stays
+		isSending.value = false;
+		nextTick(restoreFocus);
+		throw error;
 	} finally {
 		// on reject the failed message stays in the history with Retry, and
 		// the error propagates to the app
 		isAttachingInProgress.value = false;
 	}
+	if (isSending.value) await sendDraft();
 }
+
+// a composer that is gone sends nothing; its draft stays with the v-model
+onBeforeUnmount(() => {
+	isSending.value = false;
+});
 
 const slotProps = computed<ChatComposerSlotProps>(() => ({
 	insertText,

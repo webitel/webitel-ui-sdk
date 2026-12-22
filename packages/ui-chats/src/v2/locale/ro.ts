@@ -11,6 +11,7 @@ export default {
 		photoVideo: 'Foto/video',
 		selected: 'Fișiere selectate ({count})',
 		captionPlaceholder: 'Adaugă o descriere',
+		mediaCaptionPlaceholder: 'Descriere (opțional)',
 	},
 	history: {
 		today: 'Astăzi',
@@ -26,8 +27,10 @@ export default {
 			unsupported_media: 'Format de fișier neacceptat',
 			recipient_unavailable: 'Destinatarul nu poate fi contactat',
 			channel_unavailable: 'Canal indisponibil, încearcă mai târziu',
-			send_failed: 'Netrimis',
+			send_failed: 'Netrimis | Fișiere netrimise: {count}',
 		},
+		fileSendError: 'Eroare la trimiterea fișierului',
+		fileSendErrorRetry: 'Eroare la trimiterea fișierului. Încearcă din nou',
 		retry: 'Reîncearcă',
 	},
 	systemNotice: {

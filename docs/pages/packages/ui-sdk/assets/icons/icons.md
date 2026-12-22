@@ -118,6 +118,10 @@ But! Specific colors should stay in svg-code. (for instance, red dot in `record`
 
 !["fill" should be removed](./assets/cleanup-svg-fill.png)
 
+6. **Multicolor icons** (for instance, `file-*`): every shape keeps its own `fill`, so `--icon-color` never shows through.
+Prefix gradient `id`s with the icon name (`file-pdf-gradient-0`): all icons live in one document, and Figma
+exports the same `id`s for every icon.
+
 
 ## Icons List
 
