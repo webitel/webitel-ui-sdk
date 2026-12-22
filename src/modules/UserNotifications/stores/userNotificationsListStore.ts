@@ -1,9 +1,6 @@
 import { useLocalStorage } from '@vueuse/core';
 import { UserNotificationsAPI } from '@webitel/api-services/api';
-import type {
-	EngineUserNotification,
-	EngineUserNotificationType,
-} from '@webitel/api-services/gen/models';
+import type { EngineUserNotification } from '@webitel/api-services/gen/models';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import type { UserNotificationsBroadcastMessage } from '../../../enums';
@@ -80,7 +77,10 @@ export const useUserNotificationsListStore = defineStore(
 			return loadList();
 		};
 
-		const applyRead = ({ ids, count }: UserNotificationsBroadcastMessage) => {
+		const updateReadState = ({
+			ids,
+			count,
+		}: UserNotificationsBroadcastMessage) => {
 			items.value.forEach((item) => {
 				if (!ids || ids.includes(String(item.id))) {
 					item.readAt = String(Date.now());
@@ -92,7 +92,7 @@ export const useUserNotificationsListStore = defineStore(
 			unreadCount.value = count;
 		};
 
-		const saveRead = async (ids?: string[]) => {
+		const sendRead = async (ids?: string[]) => {
 			const markedCount = await UserNotificationsAPI.markRead(
 				ids
 					? {
@@ -106,7 +106,7 @@ export const useUserNotificationsListStore = defineStore(
 				ids,
 				count: ids ? Math.max(unreadCount.value - markedCount, 0) : 0,
 			};
-			applyRead(notification);
+			updateReadState(notification);
 			broadcastChannel.postMessage(notification);
 		};
 
@@ -114,7 +114,7 @@ export const useUserNotificationsListStore = defineStore(
 			if (readAt || !id || markingIds.has(id)) return;
 			markingIds.add(id);
 			try {
-				await saveRead([
+				await sendRead([
 					String(id),
 				]);
 			} finally {
@@ -123,37 +123,33 @@ export const useUserNotificationsListStore = defineStore(
 		};
 
 		const markAllRead = async () => {
-			if (!search.value) return saveRead();
+			if (!search.value) return sendRead();
 			const ids = items.value
 				.filter(({ readAt }) => !readAt)
 				.map(({ id }) => String(id));
-			if (ids.length) return saveRead(ids);
+			if (ids.length) return sendRead(ids);
 		};
 
-		const addIncoming = ({
-			id,
-			message,
-			type,
-		}: {
+		const addIncoming = (event: {
 			id?: string;
 			message?: string;
 			type?: string;
 		}) => {
-			if (!id) return;
+			if (!event.id) return;
 			unreadCount.value += 1;
 			if (search.value) return;
 			items.value = [
 				{
-					id,
-					message,
-					type: type as EngineUserNotificationType,
+					...event,
 					createdAt: String(Date.now()),
-				},
+				} as EngineUserNotification,
 				...items.value,
 			];
 		};
 
-		broadcastChannel.addEventListener('message', ({ data }) => applyRead(data));
+		broadcastChannel.addEventListener('message', ({ data }) =>
+			updateReadState(data),
+		);
 
 		return {
 			unreadCount,
