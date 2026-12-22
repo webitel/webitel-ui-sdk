@@ -3,16 +3,12 @@ import { Client } from 'webitel-sdk';
 import eventBus from '../../../scripts/eventBus';
 import { useUserNotificationsListStore } from '../stores/userNotificationsListStore';
 
-const { host, protocol, origin } = window.location;
-
-const devEndpoint =
-	import.meta.env.VITE_WEB_SOCKET_URL ||
-	`${new URL(import.meta.env.VITE_API_URL, origin).origin.replace(/^http/, 'ws')}/ws`;
+const { host, protocol } = window.location;
 
 const endpoint =
 	import.meta.env.MODE === 'production'
 		? `${protocol}//${host}/ws`.replace(/^http/, 'ws')
-		: devEndpoint;
+		: import.meta.env.VITE_WEB_SOCKET_URL;
 
 export const useUserNotificationsSocket = () => {
 	const { addIncoming } = useUserNotificationsListStore();
