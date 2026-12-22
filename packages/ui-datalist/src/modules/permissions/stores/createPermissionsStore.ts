@@ -3,10 +3,7 @@ import { AccessRuleName } from '@webitel/api-services/enums';
 import { resolveGrants } from '@webitel/api-services/scripts';
 import type { StoreGeneric } from 'pinia';
 import { ref } from 'vue';
-import {
-	createDatalistStore,
-	makeThisToRefs,
-} from '../../_shared/createDatalistStore';
+import { createDatalistStore } from '../../_shared/createDatalistStore';
 import { tableStoreBody } from '../../table/createTableStore.store';
 import type { useTableStoreConfig } from '../../types/tableStore.types';
 import type {
@@ -24,10 +21,6 @@ export const permissionsStoreBody = (
 	permissionsApi: RawPermissionsApiModule,
 ) => {
 	const tableStore = tableStoreBody<PermissionEntity>(namespace, config);
-	const { dataList, selected, error, isLoading } = makeThisToRefs(
-		tableStore,
-		config.storeType,
-	);
 	const {
 		initialize: tableStoreInitialize,
 		loadDataList,
@@ -87,10 +80,7 @@ export const permissionsStoreBody = (
 		]);
 	};
 	const $reset = () => {
-		dataList.value = [];
-		selected.value = [];
-		error.value = null;
-		isLoading.value = false;
+		tableStore.$reset();
 		resetInfiniteScrollTableParamsToDefaults();
 		parentId.value = undefined;
 	};

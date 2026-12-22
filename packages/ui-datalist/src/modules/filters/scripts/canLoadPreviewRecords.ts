@@ -14,10 +14,13 @@ const isCustomLookupConfig = (
 } => 'field' in config;
 
 const readAccessObject = (config: AnyFilterConfig): WtObject | undefined => {
-	if (!('searchRecords' in config)) return undefined;
-	if (!('accessObject' in config.searchRecords)) return undefined;
+	if ('searchRecords' in config && 'accessObject' in config.searchRecords) {
+		return config.searchRecords.accessObject as WtObject | undefined;
+	}
 
-	return config.searchRecords.accessObject as WtObject | undefined;
+	return 'accessObject' in config
+		? (config.accessObject as WtObject | undefined)
+		: undefined;
 };
 
 export const canLoadPreviewRecords = (
@@ -28,8 +31,10 @@ export const canLoadPreviewRecords = (
 		return hasLookupFieldReadAccess(config.field, checker);
 	}
 
+	if (!('searchRecords' in config)) return true;
+
 	const accessObject = readAccessObject(config);
-	if (!accessObject) return true;
+	if (!accessObject) return false;
 
 	return checker?.(accessObject) ?? false;
 };

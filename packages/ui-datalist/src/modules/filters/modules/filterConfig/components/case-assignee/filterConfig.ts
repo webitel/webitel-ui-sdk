@@ -14,6 +14,7 @@ import CaseAssigneeFilterValuePreview from './case-assignee-filter-value-preview
 
 class CaseAssigneeFilterConfig extends WtSysTypeFilterConfig {
 	readonly name = FilterOption.CaseAssignee;
+	readonly accessObject = WtObject.Contact;
 	valueInputComponent = CaseAssigneeFilterValueField;
 	valuePreviewComponent = CaseAssigneeFilterValuePreview;
 

@@ -15,6 +15,14 @@ import type {
 	useTableStoreConfig,
 } from '../types/tableStore.types';
 
+const parseColumnWidths = (value: string): Record<string, string> => {
+	try {
+		return JSON.parse(value) ?? {};
+	} catch {
+		return {};
+	}
+};
+
 interface TableHeadersStoreBodyParams {
 	rawHeaders: DatalistTableHeader[];
 	id: string;
@@ -37,6 +45,12 @@ export const tableHeadersStoreBody = ({
 			.map((header) => header.field)
 			.filter((field) => !allowedFields.has(field)),
 	);
+
+	const isDeniedField = (field: string) =>
+		!allowedFields.has(field) &&
+		[
+			...deniedFields,
+		].some((denied) => field === denied || field.startsWith(`${denied}.`));
 
 	const headers = ref<DatalistTableHeader[]>(allowedHeaders);
 	const isReorderingColumn = ref(false);
@@ -144,7 +158,7 @@ export const tableHeadersStoreBody = ({
 		/* persisted state predates the gate, and unknown fields are revived below;
 		   an empty field is a leftover of a header persisted before it got a `field` */
 		const fields = persistedFields.filter(
-			(field) => field && !deniedFields.has(field),
+			(field) => field && !isDeniedField(field),
 		);
 
 		const fieldsSet = new Set(fields);
@@ -322,7 +336,7 @@ export const tableHeadersStoreBody = ({
 			const value = (await restore(name)) as string;
 			if (!value) return;
 
-			const parsedWidths = JSON.parse(value);
+			const parsedWidths = parseColumnWidths(value);
 			headers.value = headers.value.map((header) =>
 				parsedWidths[header.field]
 					? {

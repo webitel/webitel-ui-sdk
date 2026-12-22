@@ -156,10 +156,13 @@ const updateSearchMode = (nextSearchMode: string | object) => {
 			: (nextSearchMode as DynamicFilterSearchSearchModeOption).value;
 };
 
+const isKnownSearchMode = (mode: string | undefined) =>
+	!!props.searchModeOptions?.some(({ value }) => value === mode);
+
 const initialize = () => {
 	if (!hasSearchModes.value) return;
 
-	if (!searchMode.value) {
+	if (!isKnownSearchMode(searchMode.value)) {
 		searchMode.value = props.searchModeOptions?.[0]?.value;
 	}
 	restoreLocalSearchValue(searchMode.value ?? defaultSearchName);
@@ -171,6 +174,12 @@ const initialize = () => {
  */
 
 initialize();
+
+watch(searchMode, (mode) => {
+	if (mode && hasSearchModes.value && !isKnownSearchMode(mode)) {
+		searchMode.value = props.searchModeOptions?.[0]?.value;
+	}
+});
 
 /**
  * @description
