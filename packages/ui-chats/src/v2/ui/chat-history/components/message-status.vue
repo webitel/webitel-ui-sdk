@@ -20,14 +20,9 @@ const props = defineProps<{
 	status: ShownMessageStatus;
 }>();
 
-/**
- * As in DES-782.
- *
- * TODO(WS-145): the design's `clock` is not in the ui-sdk icon set yet;
- * `history` stands in for it until it is (TECH_DEBT.md).
- */
+/** As in DES-782. */
 const STATUS_ICONS: Record<ShownMessageStatus, string> = {
-	sending: 'history',
+	sending: 'clock',
 	delivered: 'chat-message-status-sent',
 	read: 'chat-message-status-read',
 };

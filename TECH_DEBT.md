@@ -15,7 +15,6 @@ when the debt is paid.
 
 | Issue | What stands in | Where | Unblocked by |
 |---|---|---|---|
-| [WS-145](https://webitel.atlassian.net/browse/WS-145) | `history` icon for the `sending` status; the design (DES-782, DS `5437-11711`) has `clock` | `packages/ui-chats/src/v2/ui/chat-history/components/message-status.vue` | `clock` in the `@webitel/ui-sdk` icon set |
 | [WS-143](https://webitel.atlassian.net/browse/WS-143) | `docs` / `table` / `preview-tag-*` icons on file cards; the design (`File icon` set, Figma `16340:4103`) has a coloured icon per extension | `packages/ui-chats/src/v2/scripts/fileTypes.ts` (`getFileIconName`) | the per-extension file icons in the `@webitel/ui-sdk` icon set |
 | [WS-145](https://webitel.atlassian.net/browse/WS-145) | `docs` icon tinted red for a file that was not sent; the design (File `type=Error`) has a red blocked-file icon | `packages/ui-chats/src/v2/ui/chat-history/components/message-attachments.vue` | the blocked-file icon in the `@webitel/ui-sdk` icon set |
 | [WS-218](https://webitel.atlassian.net/browse/WS-218) | `thread_started` / `thread_accepted` / `thread_closed` system notices the backend may never send | `packages/ui-chats/src/v2/scripts/resolveSystemNotice.ts` (`SYSTEM_NOTICES`) | backend answer to question 3 |

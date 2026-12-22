@@ -14,6 +14,8 @@ export default {
 	},
 	history: {
 		today: 'Hôm nay',
+		yesterday: 'Hôm qua',
+		newMessages: 'Tin nhắn mới',
 		waitingForOperator: 'Đang chờ nhân viên tiếp nhận…',
 		deletedMessage: 'Tin nhắn đã bị xóa',
 		unsupportedMessage: 'Loại tin nhắn không được hỗ trợ',

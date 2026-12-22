@@ -14,6 +14,8 @@ export default {
 	},
 	history: {
 		today: 'Dzisiaj',
+		yesterday: 'Wczoraj',
+		newMessages: 'Nowe wiadomości',
 		waitingForOperator: 'Oczekiwanie na przyjęcie przez operatora…',
 		deletedMessage: 'Wiadomość usunięta',
 		unsupportedMessage: 'Nieobsługiwany typ wiadomości',

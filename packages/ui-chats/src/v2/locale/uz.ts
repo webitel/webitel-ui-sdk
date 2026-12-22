@@ -14,6 +14,8 @@ export default {
 	},
 	history: {
 		today: 'Bugun',
+		yesterday: 'Kecha',
+		newMessages: 'Yangi xabarlar',
 		waitingForOperator: 'Operator qabul qilishi kutilmoqda…',
 		deletedMessage: 'Xabar oʻchirildi',
 		unsupportedMessage: 'Qoʻllab-quvvatlanmaydigan xabar turi',

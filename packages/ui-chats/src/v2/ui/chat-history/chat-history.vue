@@ -3,7 +3,11 @@
     <div
       ref="scroll-container"
       class="chat-history__scroll wt-scrollbar"
-      @scroll="handleChatScroll"
+      @scroll="handleScroll"
+      @wheel.passive="releaseUnreadHold"
+      @touchmove.passive="releaseUnreadHold"
+      @pointerdown="releaseUnreadHold"
+      @keydown="releaseUnreadHold"
     >
       <div
         ref="scroll-content"
@@ -25,11 +29,16 @@
           v-for="item of items"
           :key="item.key"
           class="chat-history__item"
-          :class="{ 'chat-history__entry': item.kind !== 'divider' }"
+          :class="{ 'chat-history__entry': item.kind === 'message' || item.kind === 'system' }"
         >
           <chat-date-divider
             v-if="item.kind === 'divider'"
             :date="item.date"
+          />
+          <chat-unread-divider
+            v-else-if="item.kind === 'unread'"
+            class="chat-history__unread"
+            @seen="emit('unread-seen')"
           />
           <chat-system-notice
             v-else-if="item.kind === 'system'"
@@ -69,8 +78,8 @@
 
     <scroll-to-bottom-btn
       v-if="showScrollToBottomBtn"
-      :new-message-count="newUnseenMessagesCount"
-      @scroll="scrollToBottom('smooth')"
+      :unread-count="isActive ? props.unreadCount : undefined"
+      @scroll="handleScrollToBottomClick"
     />
 
     <!-- mounted only while open: the gallery carries a hidden confirm popup and
@@ -89,7 +98,14 @@
 <script setup lang="ts">
 import { toReadStates } from '@webitel/chat-web-sdk';
 import { WtGalleria, WtIntersectionObserver } from '@webitel/ui-sdk/components';
-import { computed, provide, ref, useTemplateRef, watch } from 'vue';
+import {
+	computed,
+	onUnmounted,
+	provide,
+	ref,
+	useTemplateRef,
+	watch,
+} from 'vue';
 
 import { useChatScroll } from '../../../shared/composables/useChatScroll';
 import { useObserveHeightUntilStable } from '../../../shared/composables/useObserveHeightUntilStable';
@@ -107,11 +123,20 @@ import {
 import ChatDateDivider from './components/chat-date-divider.vue';
 import ChatMessage from './components/chat-message.vue';
 import ChatSystemNotice from './components/chat-system-notice.vue';
+import ChatUnreadDivider from './components/chat-unread-divider.vue';
 import ScrollToBottomBtn from './components/scroll-to-bottom-btn.vue';
 import { ChatGalleryKey } from './gallery';
 
-/** how long after (re)opening a thread late layout shifts still pin the bottom */
+/** how long after (re)opening a thread late layout shifts still pin the bottom (or the divider) */
 const SETTLE_TIMEOUT_MS = 2000;
+/** a thread opened at the New messages divider shows it this far down the viewport (D3) */
+const UNREAD_OPEN_OFFSET = 0.25;
+/**
+ * Tolerance of `bottom-change`: the stick-to-bottom one, so at the bottom
+ * means new messages stick and count as seen; any wider would leave a band
+ * where they do neither and still raise no divider.
+ */
+const BOTTOM_TOLERANCE_PX = 2;
 
 const props = withDefaults(defineProps<ChatHistoryProps>(), {
 	mode: ChatThreadMode.Active,
@@ -121,6 +146,15 @@ const props = withDefaults(defineProps<ChatHistoryProps>(), {
 const emit = defineEmits<{
 	seen: [
 		message: HistoryMessage,
+	];
+	/** the "New messages" divider has been fully in view for 1.5 s; once per `unreadFromId` */
+	'unread-seen': [];
+	/**
+	 * The view reached or left the bottom: on (re)opening where the opening
+	 * pins it (the bottom, or the New messages divider), then every change.
+	 */
+	'bottom-change': [
+		atBottom: boolean,
 	];
 }>();
 
@@ -133,7 +167,13 @@ const { t } = useChatsV2I18n();
 const scrollContainer = useTemplateRef<HTMLElement>('scroll-container');
 const scrollContent = useTemplateRef<HTMLElement>('scroll-content');
 
-const items = computed(() => toHistoryItems(props.messages));
+const isActive = computed(() => props.mode === ChatThreadMode.Active);
+
+const items = computed(() =>
+	toHistoryItems(props.messages, {
+		unreadFromId: isActive.value ? props.unreadFromId : undefined,
+	}),
+);
 
 // a timeline keeps them live; without one, the thread's as fetched
 const readStates = computed(
@@ -145,6 +185,8 @@ const isLoadingMore = ref(false);
 let lastSeenId: string | null = null;
 
 function handleSeen() {
+	// held at the divider, the bottom is not in view: nothing below it is read
+	if (isHoldingUnread) return;
 	const newest = props.messages.at(-1);
 	if (!newest || newest.id === lastSeenId) return;
 	lastSeenId = newest.id;
@@ -153,7 +195,6 @@ function handleSeen() {
 
 const {
 	showScrollToBottomBtn,
-	newUnseenMessagesCount,
 	scrollToBottom,
 	loadNextMessages,
 	handleChatScroll,
@@ -168,17 +209,165 @@ const {
 	isChatClosed: computed(() => false),
 	isLoading: isLoadingMore,
 	onBeforeStart: ({ scrollToBottom }) => {
-		scrollToBottom();
+		startOpening();
+		// decided before going down: the bottom marks everything seen
+		holdUnreadIfAbove();
+		if (!isHoldingUnread) scrollToBottom();
+		reportBottom();
 		startObserve();
 	},
+	shouldStickToBottom: () => !isHoldingUnread,
 	onSeen: handleSeen,
 });
 
+// Opening (D3): for SETTLE_TIMEOUT_MS after a thread (re)opens, layout shifts
+// re-pin the view: to the bottom, or to the New messages divider once it
+// turns out to be above the viewport at the bottom. It arrives with the
+// messages or a little later; a viewer who takes over meanwhile keeps their place.
+let isOpening = false;
+let openingTimer: ReturnType<typeof setTimeout> | null = null;
+let isHoldingUnread = false;
+let hasViewerTakenOver = false;
+let reportedAtBottom: boolean | null = null;
+
+function settleView() {
+	if (!isOpening || hasViewerTakenOver) return;
+	if (isHoldingUnread) scrollToUnread();
+	else scrollToBottom('instant');
+}
+
 const { startObserve } = useObserveHeightUntilStable(
 	scrollContainer,
-	() => scrollToBottom('instant'),
+	settleView,
 	SETTLE_TIMEOUT_MS,
 );
+
+// content grows with the viewport fixed: images above the divider push it down
+const { startObserve: startObserveContent, stopObserve: stopObserveContent } =
+	useObserveHeightUntilStable(
+		scrollContent,
+		() => isHoldingUnread && scrollToUnread(),
+		SETTLE_TIMEOUT_MS,
+	);
+
+function stopOpening() {
+	if (openingTimer) clearTimeout(openingTimer);
+	openingTimer = null;
+	isOpening = false;
+	isHoldingUnread = false;
+	stopObserveContent();
+}
+
+function startOpening() {
+	stopOpening();
+	isOpening = true;
+	hasViewerTakenOver = false;
+	reportedAtBottom = null;
+	openingTimer = setTimeout(() => {
+		stopOpening();
+		reportBottom();
+	}, SETTLE_TIMEOUT_MS);
+}
+
+/** the divider's offset from the top of the scrolled content, if it is drawn */
+function unreadDividerTop(): number | null {
+	const container = scrollContainer.value;
+	const divider = container?.querySelector('.chat-history__unread');
+	if (!container || !divider) return null;
+	return (
+		divider.getBoundingClientRect().top -
+		container.getBoundingClientRect().top +
+		container.scrollTop
+	);
+}
+
+function scrollToUnread() {
+	const container = scrollContainer.value;
+	const dividerTop = unreadDividerTop();
+	if (!container || dividerTop === null) return;
+	container.scrollTo({
+		top: dividerTop - container.clientHeight * UNREAD_OPEN_OFFSET,
+		behavior: 'instant',
+	});
+}
+
+function holdUnreadIfAbove() {
+	const container = scrollContainer.value;
+	if (!isOpening || isHoldingUnread || hasViewerTakenOver || !container) return;
+	const dividerTop = unreadDividerTop();
+	// none, or in view at the bottom: the bottom it stays
+	if (
+		dividerTop === null ||
+		dividerTop >= container.scrollHeight - container.clientHeight
+	)
+		return;
+	isHoldingUnread = true;
+	scrollToUnread();
+	startObserveContent();
+	reportBottom();
+}
+
+/**
+ * The viewer took over the view — scrolled, clicked or typed in the history,
+ * used the scroll button, sent a message: the opening holds nothing for them.
+ */
+function releaseUnreadHold() {
+	hasViewerTakenOver = true;
+	isHoldingUnread = false;
+	stopObserveContent();
+}
+
+function handleScrollToBottomClick() {
+	releaseUnreadHold();
+	scrollToBottom('smooth');
+}
+
+function isAtBottom(container: HTMLElement) {
+	return (
+		container.scrollHeight - container.scrollTop - container.clientHeight <=
+		BOTTOM_TOLERANCE_PX
+	);
+}
+
+/** while the opening pins the view, where it is pinned; then where it is */
+function viewAtBottom(): boolean | null {
+	if (isOpening && !hasViewerTakenOver) return !isHoldingUnread;
+	const container = scrollContainer.value;
+	// hidden (no layout) says nothing about the bottom
+	if (!container || container.clientHeight === 0) return null;
+	return isAtBottom(container);
+}
+
+function reportBottom() {
+	const atBottom = viewAtBottom();
+	if (atBottom === null || atBottom === reportedAtBottom) return;
+	reportedAtBottom = atBottom;
+	emit('bottom-change', atBottom);
+}
+
+function handleScroll() {
+	handleChatScroll();
+	reportBottom();
+}
+
+watch(items, holdUnreadIfAbove, {
+	flush: 'post',
+});
+
+// the operator's own message goes to the bottom; the divider must not pull it back
+watch(
+	() => props.messages.at(-1),
+	(newest) => {
+		if (
+			newest &&
+			isOpening &&
+			isSelfMessage(newest, props.thread, props.selfMemberId)
+		)
+			releaseUnreadHold();
+	},
+);
+
+onUnmounted(stopOpening);
 
 function handleLoadMore() {
 	const onLoadMore = props.onLoadMore;

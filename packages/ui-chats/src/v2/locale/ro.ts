@@ -14,6 +14,8 @@ export default {
 	},
 	history: {
 		today: 'Astăzi',
+		yesterday: 'Ieri',
+		newMessages: 'Mesaje noi',
 		waitingForOperator: 'Se așteaptă acceptarea de către operator…',
 		deletedMessage: 'Mesaj șters',
 		unsupportedMessage: 'Tip de mesaj neacceptat',
