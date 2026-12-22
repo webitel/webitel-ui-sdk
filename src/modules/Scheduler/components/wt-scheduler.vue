@@ -1,5 +1,8 @@
 <template>
-  <div class="wt-scheduler">
+  <div
+    :class="{ 'wt-scheduler--forecast-collapsed': forecastCollapsed }"
+    class="wt-scheduler"
+  >
     <div class="wt-scheduler__navigation">
       <wt-scheduler-date-navigator
         v-model="date"
@@ -16,12 +19,15 @@
       :is="viewComponents[view]"
       v-model:date="date"
       v-model:selected="selected"
+      v-model:forecast-collapsed="forecastCollapsed"
       :agents="agents"
       :total="total"
       :next="next"
       :schedule="schedule"
       :calendar="calendar"
       :holidays="holidays"
+      :forecast="forecast"
+      :planned="planned"
       :active-cell="cell"
       @select="select"
       @next="emit('next')"
@@ -144,6 +150,9 @@ const emit = defineEmits<{
 	];
 }>();
 
+/** [Claude] The Forecast row is collapsed; kept here so it stays when the view changes. */
+const forecastCollapsed = ref(false);
+
 const schedulerPopover = useTemplateRef('schedulerPopover');
 
 /** [Claude] The cell of the popover while it is open: the popover shows it, the cell has the Active frame. */
@@ -180,6 +189,11 @@ const viewComponents = {
   height: 100%;
 }
 
+.wt-scheduler--forecast-collapsed {
+  --wt-scheduler-forecast-row-height: var(--wt-scheduler-forecast-row-collapsed-height);
+  --wt-scheduler-forecast-item-value-height: 0;
+}
+
 .wt-scheduler__navigation {
   display: flex;
   justify-content: space-between;
@@ -192,6 +206,12 @@ const viewComponents = {
   display: block;
   overflow: visible;
   border-right: none;
+}
+
+.wt-scheduler .q-calendar-scheduler__head--resources,
+.wt-scheduler .q-calendar-resource__head--resources {
+  flex-direction: column;
+  align-items: stretch;
 }
 
 .wt-scheduler .q-calendar-scheduler__resource--text,

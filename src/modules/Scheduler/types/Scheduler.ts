@@ -3,13 +3,29 @@ import type {
 	WfmAgentSchedule,
 	WfmAgentWorkingSchedule,
 	WfmDateRange,
+	WfmForecastHour,
 	WfmHoliday,
 	WfmLookupEntity,
+	WfmReadWorkingSchedulePlannedResponse,
 	WfmScheduleCalendar,
 	WfmWorkingSchedule,
 } from '@webitel/api-services/gen/models';
 
 import type { getAgentDays } from '../scripts/agentDays';
+
+/**
+ * [Claude] TEMP: ReadWorkingScheduleForecast as agreed with the backend — `days` for Week and Month, `hours` for Day.
+ * The API still gives only `items`; after the backend ships it and `npm run gen:api`, replace this type with
+ * `WfmReadWorkingScheduleForecastResponse` and delete it.
+ */
+export interface SchedulerForecast {
+	/** [Claude] The agents a day needs: `{ date: '1791244800000', agents: 32 }`. */
+	days?: {
+		date?: string;
+		agents?: number;
+	}[];
+	hours?: WfmForecastHour[];
+}
 
 export interface SchedulerScheduleProps {
 	/** [Claude] None — the agents have no schedule (the Agents page): no navigation bounds, the day view is 24 hours. */
@@ -27,6 +43,10 @@ export interface SchedulerViewProps extends SchedulerScheduleProps {
 	calendar?: WfmScheduleCalendar;
 	/** [Claude] The holidays of the shown period: colored as a weekend. */
 	holidays?: WfmHoliday[];
+	/** [Claude] The agents the shown period needs, per day and per hour: the Forecast row; none — no row (the Agents page), `{}` — the row with 0. */
+	forecast?: SchedulerForecast;
+	/** [Claude] The agents on a shift in the shown period, per day and per 15 minutes: the planned bars of the Forecast row. */
+	planned?: WfmReadWorkingSchedulePlannedResponse;
 }
 
 /** [Claude] `wt-scheduler-{day,week,month}-view`: what `wt-scheduler` gives them besides its own props. */

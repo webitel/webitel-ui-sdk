@@ -16,7 +16,7 @@ import { fromUserTime } from './period';
  * [Claude] One hour of the day, in the user's time zone.
  * `getHour('2026-10-01', 14)` → `{ start: 1 Oct 14:00, end: 1 Oct 15:00 }`.
  */
-const getHour = (date: string, hour: number): Interval<Date> => {
+export const getHour = (date: string, hour: number): Interval<Date> => {
 	const start = fromUserTime(setHours(parseISO(date), hour));
 	return {
 		start,
