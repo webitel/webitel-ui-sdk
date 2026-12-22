@@ -11,6 +11,7 @@
     short-interval-label
     no-active-date
     :resource-min-height="0"
+    :class="dayClass"
     class="wt-scheduler-day-view"
     @change="emit('change', $event)"
     @click-time="select"
@@ -73,6 +74,7 @@ import { SchedulerView } from '../../../enums/SchedulerView';
 import { toAgentsWithDays } from '../../../scripts/agentsWithDays';
 import { getCellSelection, isActiveCell } from '../../../scripts/cell';
 import { getDayHourCells } from '../../../scripts/hourCells';
+import { getDayClass, getToday } from '../../../scripts/period';
 import type {
 	SchedulerCellClick,
 	SchedulerGridEmits,
@@ -97,6 +99,16 @@ const selectedIds = defineModel<string[]>('selectedIds', {
 const emit = defineEmits<SchedulerGridEmits>();
 
 const { locale } = useI18n();
+
+/** [Claude] The shown day: a weekend is red, today is blue. */
+const dayClass = computed(() =>
+	getDayClass({
+		date: date.value,
+		today: getToday(),
+		calendar: props.calendar,
+		holidays: props.holidays,
+	}),
+);
 
 /** [Claude] `startTimeAt – endTimeAt`: `540 – 1260` → `{ start: 9, count: 12 }`, none → `{ start: 0, count: 24 }`, `1320 – 360` → `{ start: 22, count: 8 }`. */
 const hours = computed(() => {
