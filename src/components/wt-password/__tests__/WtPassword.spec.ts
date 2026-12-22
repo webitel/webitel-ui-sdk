@@ -435,34 +435,18 @@ describe('WtPassword', () => {
 		).toBe(true);
 	});
 
-	describe('overflow tooltip', () => {
-		beforeAll(() => {
-			// [Claude] no canvas: inputs fall back to scrollWidth, which the tests set
-			vi.stubGlobal('OffscreenCanvas', undefined);
-		});
-
-		afterAll(() => {
-			vi.unstubAllGlobals();
-		});
-
+	describe('tooltip', () => {
 		afterEach(() => {
 			document.body.innerHTML = '';
 		});
 
-		const hoverCutInput = async (wrapper: VueWrapper) => {
-			const input = wrapper.find('input').element;
-			Object.defineProperty(input, 'scrollWidth', {
-				value: 200,
-				configurable: true,
-			});
-			Object.defineProperty(input, 'clientWidth', {
-				value: 100,
-				configurable: true,
-			});
-			// [Claude] browser order: pointerenter on the PrimeVue wrapper (measures, re-renders), then mouseenter on its input (v-tooltip)
-			wrapper
-				.find('.p-password')
-				.element.dispatchEvent(new Event('pointerenter'));
+		// [Claude] browser order: pointerenter, then mouseenter (v-tooltip); dispatched by hand,
+		// since wrapper.trigger() skips disabled elements and mouseenter doesn't bubble
+		const hoverTooltip = async (
+			pointerTarget: Element,
+			input: Element = pointerTarget,
+		) => {
+			pointerTarget.dispatchEvent(new Event('pointerenter'));
 			await nextTick();
 			input.dispatchEvent(new MouseEvent('mouseenter'));
 			await new Promise((resolve) => setTimeout(resolve));
@@ -471,26 +455,31 @@ describe('WtPassword', () => {
 			);
 		};
 
-		it('shows the full placeholder of an empty field while it is cut off', async () => {
+		const hoverPassword = (props: Record<string, unknown>) => {
 			const wrapper = mount(WtPassword, {
-				props: {
-					placeholder: 'A placeholder that does not fit',
-				},
+				props,
 				attachTo: document.body,
 			});
-			expect(await hoverCutInput(wrapper)).toBe(
-				'A placeholder that does not fit',
+			return hoverTooltip(
+				wrapper.find('.p-password').element,
+				wrapper.find('input').element,
 			);
+		};
+
+		it('shows the placeholder while the field is empty', async () => {
+			expect(
+				await hoverPassword({
+					placeholder: 'Placeholder',
+				}),
+			).toBe('Placeholder');
 		});
 
 		it('never shows the password itself', async () => {
-			const wrapper = mount(WtPassword, {
-				props: {
+			expect(
+				await hoverPassword({
 					modelValue: 'a-very-long-secret-password',
-				},
-				attachTo: document.body,
-			});
-			expect(await hoverCutInput(wrapper)).toBeNull();
+				}),
+			).toBeNull();
 		});
 	});
 });

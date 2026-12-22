@@ -49,10 +49,9 @@
       <template v-if="!chipsView" #value="{ value, placeholder }">
         <span 
           v-if="value && value.length"
-          v-tooltip="overflowTooltip"
+          v-tooltip="value.map((v: SelectOption) => getOptionLabel(v)).join(', ')"
           class="wt-multi-select__value"
           @mousedown.stop
-          @pointerenter="checkOverflow"
         >
           <template v-if="value.length > MAX_SELECTED_LABELS">
             {{ value.length }} {{ t('webitelUI.select.selectedItemsLabel') }}
@@ -63,9 +62,8 @@
         </span>
         <span
           v-else
-          v-tooltip="overflowTooltip"
+          v-tooltip="placeholder"
           class="p-placeholder wt-multi-select__placeholder"
-          @pointerenter="checkOverflow"
         >{{ placeholder }}&nbsp;</span>
       </template>
       <template #header>
@@ -143,7 +141,6 @@ import type { SuperCompatibleRegleFieldStatus } from '@regle/core';
 import type { SelectProps } from 'primevue';
 import { computed, ref, toRefs, useSlots, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useOverflowTooltip } from '../../composables/useOverflowTooltip/useOverflowTooltip';
 import { ChipColor, ComponentSize, MessageVariant } from '../../enums';
 import { useValidation } from '../../mixins/validationMixin/useValidation';
 import type {
@@ -273,17 +270,6 @@ const {
 	strictApiOptions: computed(() => props.strictApiOptions),
 	emit,
 });
-
-// [Claude] full selected labels (or placeholder) on hover while the select label cuts them off
-const { overflowTooltip, checkOverflow } = useOverflowTooltip(
-	() => {
-		const selected = toArray(model.value);
-		if (!selected.length) return props.placeholder || props.label;
-		if (selected.length > MAX_SELECTED_LABELS) return '';
-		return selected.map((option) => getOptionLabel(option)).join(', ');
-	},
-	(el) => el.closest('.p-multiselect-label'),
-);
 
 const slots = useSlots();
 

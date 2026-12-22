@@ -76,34 +76,18 @@ describe('WtInputNumber', () => {
 		expect(wrapper.text()).toContain('USD');
 	});
 
-	describe('overflow tooltip', () => {
-		beforeAll(() => {
-			// [Claude] no canvas: inputs fall back to scrollWidth, which the tests set
-			vi.stubGlobal('OffscreenCanvas', undefined);
-		});
-
-		afterAll(() => {
-			vi.unstubAllGlobals();
-		});
-
+	describe('tooltip', () => {
 		afterEach(() => {
 			document.body.innerHTML = '';
 		});
 
-		const hoverInput = async (wrapper, isCut) => {
-			const input = wrapper.find('input').element;
-			Object.defineProperty(input, 'scrollWidth', {
-				value: isCut ? 200 : 100,
-				configurable: true,
-			});
-			Object.defineProperty(input, 'clientWidth', {
-				value: 100,
-				configurable: true,
-			});
-			// [Claude] browser order: pointerenter on the PrimeVue wrapper (measures, re-renders), then mouseenter on its input (v-tooltip)
-			wrapper
-				.find('.p-inputnumber')
-				.element.dispatchEvent(new Event('pointerenter'));
+		// [Claude] browser order: pointerenter, then mouseenter (v-tooltip); dispatched by hand,
+		// since wrapper.trigger() skips disabled elements and mouseenter doesn't bubble
+		const hoverTooltip = async (
+			pointerTarget: Element,
+			input: Element = pointerTarget,
+		) => {
+			pointerTarget.dispatchEvent(new Event('pointerenter'));
 			await nextTick();
 			input.dispatchEvent(new MouseEvent('mouseenter'));
 			await new Promise((resolve) => setTimeout(resolve));
@@ -112,39 +96,33 @@ describe('WtInputNumber', () => {
 			);
 		};
 
-		it('shows the full placeholder of an empty field while it is cut off', async () => {
+		const hoverNumber = (props: Record<string, unknown>) => {
 			const wrapper = mount(WtInputNumber, {
-				props: {
-					placeholder: 'A placeholder that does not fit',
-				},
+				props,
 				attachTo: document.body,
 			});
-			expect(await hoverInput(wrapper, true)).toBe(
-				'A placeholder that does not fit',
-			);
-		});
+			const input = wrapper.find('input').element;
+			return {
+				shown: input.value,
+				tooltip: hoverTooltip(wrapper.find('.p-inputnumber').element, input),
+			};
+		};
 
 		it('shows the value as the input formats it', async () => {
-			const wrapper = mount(WtInputNumber, {
-				props: {
-					modelValue: 1000000,
-					useGrouping: true,
-				},
-				attachTo: document.body,
+			const { shown, tooltip } = hoverNumber({
+				modelValue: 1000000,
+				useGrouping: true,
 			});
-			const shown = wrapper.find('input').element.value;
 			expect(shown).not.toBe('1000000');
-			expect(await hoverInput(wrapper, true)).toBe(shown);
+			expect(await tooltip).toBe(shown);
 		});
 
-		it('shows nothing while the value fits', async () => {
-			const wrapper = mount(WtInputNumber, {
-				props: {
-					modelValue: 42,
-				},
-				attachTo: document.body,
-			});
-			expect(await hoverInput(wrapper, false)).toBeNull();
+		it('shows the placeholder while the value is empty', async () => {
+			expect(
+				await hoverNumber({
+					placeholder: 'Placeholder',
+				}).tooltip,
+			).toBe('Placeholder');
 		});
 	});
 });

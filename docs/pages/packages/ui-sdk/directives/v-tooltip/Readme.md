@@ -3,7 +3,6 @@ import ExampleTooltip from './examples/example-tooltip.vue';
 import ExampleTooltipPlacements from './examples/example-tooltip-placements.vue';
 import ExampleTooltipDisabledElement from './examples/example-tooltip-disabled-element.vue';
 import ExampleTooltipOptions from './examples/example-tooltip-options.vue';
-import ExampleTooltipTruncated from './examples/example-tooltip-truncated.vue';
 </script>
 
 # `v-tooltip`
@@ -84,25 +83,6 @@ A disabled `wt-button` still gets hover, so without `disabled` its tooltip would
 
 ::: details Code
 <<< ./examples/example-tooltip-disabled-element.vue
-:::
-
-## Only when the text is truncated
-
-`wt-input-text`, `wt-input-number`, `wt-password` (placeholder only) and the selects already show their full
-value or placeholder this way. For your own elements use `useOverflowTooltip` — the text must really be cut
-(`overflow: hidden`, `text-overflow: ellipsis`, `white-space: nowrap`).
-
-```js
-const { overflowTooltip, checkOverflow } = useOverflowTooltip(() => name);
-// <span v-tooltip="overflowTooltip" @pointerenter="checkOverflow">{{ name }}</span>
-```
-
-::: raw
-<ExampleTooltipTruncated />
-:::
-
-::: details Code
-<<< ./examples/example-tooltip-truncated.vue
 :::
 
 ## Good to know

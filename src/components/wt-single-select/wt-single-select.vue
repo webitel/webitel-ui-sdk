@@ -62,19 +62,17 @@
           v-bind="{ value, getOptionLabel, placeholder }"
         >
           <span
-            v-tooltip="overflowTooltip"
+            v-tooltip="getOptionLabel(value)"
             class="wt-single-select__value"
             @mousedown.stop
-            @pointerenter="checkOverflow"
           >
             {{ getOptionLabel(value) || placeholder }}&nbsp;
           </span>
         </slot>
         <span
           v-else
-          v-tooltip="overflowTooltip"
+          v-tooltip="placeholder"
           class="wt-single-select__placeholder"
-          @pointerenter="checkOverflow"
         >
           {{ placeholder }}&nbsp;
         </span>
@@ -123,7 +121,6 @@
 import type { SuperCompatibleRegleFieldStatus } from '@regle/core';
 import type { SelectProps } from 'primevue';
 import { computed, ref, toRefs, useSlots, useTemplateRef } from 'vue';
-import { useOverflowTooltip } from '../../composables/useOverflowTooltip/useOverflowTooltip';
 import { ComponentSize, MessageVariant } from '../../enums';
 import { useValidation } from '../../mixins/validationMixin/useValidation';
 import type {
@@ -252,15 +249,6 @@ const {
 	strictApiOptions: computed(() => props.strictApiOptions),
 	emit,
 });
-
-// [Claude] full selected label (or placeholder) on hover while the select label cuts it off
-const { overflowTooltip, checkOverflow } = useOverflowTooltip(
-	() =>
-		model.value
-			? getOptionLabel(model.value)
-			: props.placeholder || props.label,
-	(el) => el.closest('.p-select-label'),
-);
 
 const slots = useSlots();
 

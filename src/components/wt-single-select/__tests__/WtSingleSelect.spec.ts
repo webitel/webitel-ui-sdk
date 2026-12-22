@@ -185,93 +185,57 @@ describe('WtSingleSelect', () => {
 		vi.useRealTimers();
 	});
 
-	describe('overflow tooltip', () => {
-		beforeAll(() => {
-			// [Claude] no canvas: inputs fall back to scrollWidth, which the tests set
-			vi.stubGlobal('OffscreenCanvas', undefined);
-		});
-
-		afterAll(() => {
-			vi.unstubAllGlobals();
-		});
-
+	describe('tooltip', () => {
 		afterEach(() => {
 			document.body.innerHTML = '';
 		});
 
-		const setCut = (el, isCut) => {
-			Object.defineProperty(el, 'scrollWidth', {
-				value: isCut ? 200 : 100,
-				configurable: true,
-			});
-			Object.defineProperty(el, 'clientWidth', {
-				value: 100,
-				configurable: true,
-			});
-		};
-
-		// [Claude] dispatched by hand: wrapper.trigger() skips disabled elements
-		const hoverTooltip = async (el) => {
-			// [Claude] browser order: pointerenter (measures, re-renders), then mouseenter (v-tooltip)
-			el.dispatchEvent(new Event('pointerenter'));
+		// [Claude] browser order: pointerenter, then mouseenter (v-tooltip); dispatched by hand,
+		// since wrapper.trigger() skips disabled elements and mouseenter doesn't bubble
+		const hoverTooltip = async (
+			pointerTarget: Element,
+			input: Element = pointerTarget,
+		) => {
+			pointerTarget.dispatchEvent(new Event('pointerenter'));
 			await nextTick();
-			el.dispatchEvent(new MouseEvent('mouseenter'));
+			input.dispatchEvent(new MouseEvent('mouseenter'));
 			await new Promise((resolve) => setTimeout(resolve));
 			return (
 				document.body.querySelector('.p-tooltip-text')?.textContent ?? null
 			);
 		};
 
-		const mountSelect = (props) =>
+		const mountSelect = (props: Record<string, unknown>) =>
 			mount(WtSingleSelect, {
 				props,
 				attachTo: document.body,
 			});
 
-		it('shows the full selected label while the select cuts it off', async () => {
+		it('shows the selected label', async () => {
 			const wrapper = mountSelect({
 				options: [
 					{
-						label: 'An option label that does not fit',
+						label: 'Selected option',
 					},
 				],
 				modelValue: {
-					label: 'An option label that does not fit',
+					label: 'Selected option',
 				},
 			});
-			setCut(wrapper.find('.p-select-label').element, true);
 			expect(
 				await hoverTooltip(wrapper.find('.wt-single-select__value').element),
-			).toBe('An option label that does not fit');
+			).toBe('Selected option');
 		});
 
-		it('shows nothing while the selected label fits', async () => {
+		it('shows the placeholder while nothing is selected', async () => {
 			const wrapper = mountSelect({
-				options: [
-					{
-						label: 'Short',
-					},
-				],
-				modelValue: {
-					label: 'Short',
-				},
+				placeholder: 'Placeholder',
 			});
-			setCut(wrapper.find('.p-select-label').element, false);
-			expect(
-				await hoverTooltip(wrapper.find('.wt-single-select__value').element),
-			).toBeNull();
-		});
-
-		it('shows the full placeholder while nothing is selected and it is cut off', async () => {
-			const wrapper = mountSelect({
-				placeholder: 'A placeholder that does not fit',
-			});
-			setCut(wrapper.find('.p-select-label').element, true);
 			expect(
 				await hoverTooltip(
 					wrapper.find('.wt-single-select__placeholder').element,
 				),
-			).toBe('A placeholder that does not fit');
+			).toBe('Placeholder');
 		});
 	});
 });

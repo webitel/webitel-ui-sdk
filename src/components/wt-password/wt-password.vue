@@ -17,7 +17,7 @@
       <p-password
         :id="inputId"
         ref="password"
-        v-tooltip="overflowTooltip"
+        v-tooltip="tooltipText"
         v-model="shownValue"
         :disabled="disabled"
         :invalid="invalid"
@@ -28,7 +28,6 @@
         input-class="wt-password__input typo-body-1"
         v-bind="$attrs"
         @keyup="handleKeyup"
-        @pointerenter="checkOverflow"
       >
       </p-password>
       <p-input-group-addon
@@ -72,7 +71,6 @@ import type { PasswordProps } from 'primevue';
 import type { InputHTMLAttributes } from 'vue';
 import { computed, ref, toRefs, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useOverflowTooltip } from '../../composables/useOverflowTooltip/useOverflowTooltip';
 import { ComponentSize, MessageVariant, PasswordAction } from '../../enums';
 import { useValidation } from '../../mixins/validationMixin/useValidation';
 import type {
@@ -158,8 +156,8 @@ const { t } = useI18n();
 
 const shownLabel = computed(() => props.label || t('vocabulary.password'));
 
-// [Claude] only the placeholder can show in the tooltip, never the password itself
-const { overflowTooltip, checkOverflow } = useOverflowTooltip(() =>
+// [Claude] only the placeholder, never the password itself
+const tooltipText = computed(() =>
 	shownValue.value ? '' : props.placeholder || shownLabel.value,
 );
 

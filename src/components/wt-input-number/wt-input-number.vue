@@ -24,7 +24,7 @@
       <p-input-number
         :id="inputId"
         ref="inputNumber"
-        v-tooltip="overflowTooltip"
+        v-tooltip="tooltipText"
         :model-value="model"
         :use-grouping="useGrouping"
         :disabled="disabled"
@@ -41,7 +41,7 @@
         @keyup="handleKeyup"
         @input="emit('update:modelValue', $event.value)"
         @update:model-value="emit('update:modelValue', $event)"
-        @pointerenter="checkOverflow"
+        @pointerenter="readShownText"
       >
       <template #incrementbuttonicon>
           <wt-icon
@@ -79,8 +79,14 @@
 <script setup lang="ts">
 import type { SuperCompatibleRegleFieldStatus } from '@regle/core';
 import type { InputNumberProps } from 'primevue';
-import { computed, onMounted, toRefs, useSlots, useTemplateRef } from 'vue';
-import { useOverflowTooltip } from '../../composables/useOverflowTooltip/useOverflowTooltip';
+import {
+	computed,
+	onMounted,
+	ref,
+	toRefs,
+	useSlots,
+	useTemplateRef,
+} from 'vue';
 import { ComponentSize, MessageVariant } from '../../enums';
 import { useValidation } from '../../mixins/validationMixin/useValidation';
 import type {
@@ -136,11 +142,25 @@ const emit = defineEmits([
 
 const inputNumber = useTemplateRef('inputNumber');
 
-// [Claude] full value (or placeholder) on hover while it is cut off
-const { overflowTooltip, checkOverflow } = useOverflowTooltip(() =>
-	model.value === null || model.value === undefined
-		? props.placeholder || props.label
-		: String(model.value),
+/*
+ * [Claude] the tooltip repeats what the input shows (a formatted number like 1,000,000),
+ * read on pointerenter: it comes before v-tooltip's mouseenter, so the text is updated in time
+ */
+const shownText = ref('');
+
+const readShownText = (event: PointerEvent) => {
+	const target = event.currentTarget as HTMLElement;
+	const input =
+		target instanceof HTMLInputElement ? target : target.querySelector('input');
+	shownText.value = input?.value || input?.placeholder || '';
+};
+
+const tooltipText = computed(
+	() =>
+		shownText.value ||
+		(model.value === null || model.value === undefined
+			? props.placeholder || props.label
+			: String(model.value)),
 );
 
 const inputId = `input-number-${Math.random().toString(36).slice(2, 11)}`;
