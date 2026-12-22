@@ -29,7 +29,7 @@ export default {
 			channel_unavailable: 'Kanal mavjud emas, keyinroq urinib koʻring',
 			send_failed: 'Yuborilmadi | {count} ta fayl yuborilmadi',
 		},
-		fileSendError: 'Faylni yuborishda xatolik. Qayta urinib koʻring',
+		fileSendError: 'Faylni yuborishda xatolik',
 		retry: 'Qayta urinish',
 	},
 	systemNotice: {

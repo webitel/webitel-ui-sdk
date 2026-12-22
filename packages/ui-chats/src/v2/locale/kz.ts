@@ -29,7 +29,7 @@ export default {
 			channel_unavailable: 'Арна қолжетімсіз, кейінірек қайталап көріңіз',
 			send_failed: 'Жіберілмеді | {count} файл жіберілмеді',
 		},
-		fileSendError: 'Файлды жіберу қатесі. Қайталап көріңіз',
+		fileSendError: 'Файлды жіберу қатесі',
 		retry: 'Қайталау',
 	},
 	systemNotice: {

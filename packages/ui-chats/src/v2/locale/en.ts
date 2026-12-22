@@ -28,7 +28,7 @@ const en = {
 			send_failed: 'Not sent | {count} files not sent',
 		},
 		/** the card of a file that was not sent (`send_failed`) */
-		fileSendError: 'Error sending file. Please try again',
+		fileSendError: 'Error sending file',
 		retry: 'Retry',
 	},
 	systemNotice: {

@@ -29,7 +29,7 @@ export default {
 			channel_unavailable: 'Kênh không khả dụng, vui lòng thử lại sau',
 			send_failed: 'Chưa gửi | {count} tệp chưa gửi',
 		},
-		fileSendError: 'Lỗi gửi tệp. Vui lòng thử lại',
+		fileSendError: 'Lỗi gửi tệp',
 		retry: 'Thử lại',
 	},
 	systemNotice: {

@@ -29,7 +29,7 @@ export default {
 			channel_unavailable: 'Канал недоступен, попробуйте позже',
 			send_failed: 'Не отправлено | Не отправлено файлов: {count}',
 		},
-		fileSendError: 'Ошибка отправки файла. Попробуйте ещё раз',
+		fileSendError: 'Ошибка отправки файла',
 		retry: 'Повторить',
 	},
 	systemNotice: {

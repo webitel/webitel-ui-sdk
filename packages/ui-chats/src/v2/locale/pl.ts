@@ -29,7 +29,7 @@ export default {
 			channel_unavailable: 'Kanał niedostępny, spróbuj później',
 			send_failed: 'Nie wysłano | Nie wysłano plików: {count}',
 		},
-		fileSendError: 'Błąd wysyłania pliku. Spróbuj ponownie',
+		fileSendError: 'Błąd wysyłania pliku',
 		retry: 'Ponów',
 	},
 	systemNotice: {
