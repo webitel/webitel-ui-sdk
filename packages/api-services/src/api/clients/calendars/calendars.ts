@@ -1,4 +1,4 @@
-import deepCopy from 'deep-copy';
+import { cloneDeep } from 'lodash-es';
 import { getCalendarService } from '../../../gen-wire';
 import { getDefaultGetListResponse, getDefaultGetParams } from '../../defaults';
 import {
@@ -23,7 +23,7 @@ import type {
 const baseUrl = '/calendars';
 
 const mapCalendarToUi = (item: ApiParams) => {
-	const copy = deepCopy(item);
+	const copy = cloneDeep(item);
 	const defaultSingleObject = {
 		name: '',
 		timezone: {},
@@ -135,7 +135,7 @@ const fieldsToSend = [
 ];
 
 const preRequestHandler = (item: ApiParams) => {
-	const copy = deepCopy(item);
+	const copy = cloneDeep(item);
 	if (copy.timezone) {
 		copy.timezone.offset = undefined;
 	}

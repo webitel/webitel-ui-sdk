@@ -4,6 +4,28 @@ import camelToSnakeTransformer from '../../../api/transformers/camelToSnake/came
 import snakeToCamelTransformer from '../../../api/transformers/snakeToCamel/snakeToCamel.transformer';
 import { objCamelToSnake, objSnakeToCamel } from '../caseConverters';
 
+describe('reserved keys', () => {
+	it.each([
+		'__proto__',
+		'constructor',
+		'prototype',
+	])('leaves out %s', (key) => {
+		const source = JSON.parse(`{"${key}":{"is_admin":true},"user_id":1}`);
+
+		for (const result of [
+			objSnakeToCamel(source),
+			objSnakeToCamel(source, [
+				key,
+			]),
+			objCamelToSnake(source),
+		]) {
+			expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+			expect(Object.keys(result)).toHaveLength(1);
+			expect(result.isAdmin).toBeUndefined();
+		}
+	});
+});
+
 describe('objSnakeToCamel, default behavior', () => {
 	it('converts keys at every depth, through arrays', () => {
 		expect(

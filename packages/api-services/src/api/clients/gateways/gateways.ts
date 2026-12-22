@@ -16,6 +16,7 @@ import {
 	starToSearch,
 	translateError,
 } from '../../transformers';
+import { encodePathParam } from '../../url/requestUrl';
 import type {
 	AddItemParams,
 	ApiParams,
@@ -99,7 +100,7 @@ const getGateway = async ({ itemId: id }: GetItemParams) => {
 		port: null,
 	};
 
-	const url = `${baseUrl}/${id}`;
+	const url = `${baseUrl}/${encodePathParam(id)}`;
 
 	try {
 		const response = await instance.get(url);
@@ -170,7 +171,7 @@ const updateGateway = async ({
 	itemInstance,
 	itemId: id,
 }: UpdateItemParams) => {
-	const url = `${baseUrl}/${id}`;
+	const url = `${baseUrl}/${encodePathParam(id)}`;
 	try {
 		await instance.put(url, toRequestItem(itemInstance));
 	} catch (err) {
@@ -195,7 +196,7 @@ const patchGateway = async ({ changes, id }: PatchItemParams) => {
 		]),
 		camelToSnake(),
 	]);
-	const url = `${baseUrl}/${id}`;
+	const url = `${baseUrl}/${encodePathParam(id)}`;
 	try {
 		const response = await instance.patch(url, body);
 		return applyTransform(response.data, [
@@ -210,7 +211,7 @@ const patchGateway = async ({ changes, id }: PatchItemParams) => {
 };
 
 const deleteGateway = async ({ id }: DeleteItemParams) => {
-	const url = `${baseUrl}/${id}`;
+	const url = `${baseUrl}/${encodePathParam(id)}`;
 	try {
 		const response = await instance.delete(url);
 		return applyTransform(response.data, []);

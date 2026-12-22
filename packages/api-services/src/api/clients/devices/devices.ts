@@ -1,5 +1,4 @@
-import deepCopy from 'deep-copy';
-
+import { cloneDeep } from 'lodash-es';
 import { getDevices } from '../../../gen-wire';
 import { getDefaultGetListResponse, getDefaultGetParams } from '../../defaults';
 import {
@@ -106,7 +105,7 @@ const getDevice = async ({ itemId: id }: GetItemParams) => {
 
 /** An empty password means "keep the current one", so it must not be sent. */
 const preRequestHandler = (item: ApiParams) => {
-	const copy = deepCopy(item);
+	const copy = cloneDeep(item);
 	if (!copy.password) copy.password = undefined;
 	if (!copy.hotdesk) {
 		delete copy.hotdesk;

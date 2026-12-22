@@ -18,6 +18,7 @@ import {
 	starToSearch,
 	translateError,
 } from '../../transformers';
+import { encodePathParam } from '../../url/requestUrl';
 import type {
 	AddItemParams,
 	ApiParams,
@@ -104,7 +105,7 @@ const getRole = async ({ itemId: id }: GetItemParams) => {
 	};
 
 	try {
-		const response = await instance.get(`${baseUrl}/${id}`, {
+		const response = await instance.get(`${baseUrl}/${encodePathParam(id)}`, {
 			params: {
 				fields: fieldsToSend,
 			},
@@ -147,7 +148,10 @@ const updateRole = async ({ itemInstance, itemId: id }: UpdateItemParams) => {
 		// camelToSnake(), https://webitel.atlassian.net/browse/WTEL-7599
 	]);
 	try {
-		const response = await instance.put(`${baseUrl}/${id}`, item);
+		const response = await instance.put(
+			`${baseUrl}/${encodePathParam(id)}`,
+			item,
+		);
 		return response.data;
 	} catch (err) {
 		throw applyTransform(err, [
@@ -159,7 +163,7 @@ const updateRole = async ({ itemInstance, itemId: id }: UpdateItemParams) => {
 
 const deleteRole = async ({ id }: DeleteItemParams) => {
 	try {
-		const response = await instance.delete(`${baseUrl}/${id}`);
+		const response = await instance.delete(`${baseUrl}/${encodePathParam(id)}`);
 		return response.data;
 	} catch (err) {
 		throw applyTransform(err, [
