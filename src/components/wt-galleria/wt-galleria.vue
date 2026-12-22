@@ -155,8 +155,9 @@ const activeIndex = defineModel<number>('activeIndex', {
 });
 const currentImage = computed(() => props.value[activeIndex.value]);
 /**
- * p-galleria's thumbnail strip scrolls only when activeIndex changes, never to
- * the index it mounts with: it mounts with 0, then moves to activeIndex.
+ * PrimeVue's thumbnail strip scrolls to the active image only when its
+ * `activeIndex` prop changes, never on mount. So it mounts with 0 and gets the
+ * real index a tick later: that change of `shownIndex` is what scrolls it.
  */
 const isStripMounting = ref(false);
 const shownIndex = computed(() =>

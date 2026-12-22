@@ -120,8 +120,7 @@ But! Specific colors should stay in svg-code. (for instance, red dot in `record`
 
 6. **Multicolor icons** (for instance, `file-*`): every shape keeps its own `fill`, so `--icon-color` never shows through.
 Prefix gradient `id`s with the icon name (`file-pdf-gradient-0`): all icons live in one document, and Figma
-exports the same `id`s for every icon. `wt-icon` also suffixes the `id`s of an icon that has them, and their
-`url(#…)` / `href="#…"` references, per instance, so two copies of one icon never share a gradient.
+exports the same `id`s for every icon.
 
 
 ## Icons List

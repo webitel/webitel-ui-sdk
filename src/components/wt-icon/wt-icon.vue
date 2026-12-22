@@ -9,11 +9,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useId } from 'vue';
+import { computed } from 'vue';
 import { getIconFromRepository } from '../../assets/icons';
 import { ComponentSize, IconColor } from '../../enums';
 
-interface Props {
+export interface Props {
 	/**
 	 * Icon name
 	 * @example '<wt-icon icon="close"></wt-icon>'
@@ -36,33 +36,12 @@ const emit = defineEmits<{
 	click: MouseEvent[];
 }>();
 
-// ids are document-wide: two copies of one icon would share a gradient, and
-// url(#…) picks the first copy, which may sit in a display:none subtree
-const idSuffix = useId().replace(/[^\w-]/g, '-');
-
-const scopeIds = (svg: string) => {
-	const ids = [
-		...svg.matchAll(/\sid="([^"]+)"/g),
-	].map(([, id]) => id);
-	return ids.reduce(
-		(scoped, id) =>
-			scoped
-				.replaceAll(`id="${id}"`, `id="${id}-${idSuffix}"`)
-				.replaceAll(`url(#${id})`, `url(#${id}-${idSuffix})`)
-				.replaceAll(`href="#${id}"`, `href="#${id}-${idSuffix}"`),
-		svg,
-	);
-};
-
 const iconSvg = computed(() => {
 	const iconName = props.iconPrefix
 		? `${props.iconPrefix}-${props.icon}`
 		: props.icon;
 
-	const svg = getIconFromRepository(iconName);
-	if (!svg) return iconName;
-	// most icons define no ids: skip the work for them
-	return svg.includes('id="') ? scopeIds(svg) : svg;
+	return getIconFromRepository(iconName) || iconName;
 });
 </script>
 
