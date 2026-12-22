@@ -45,7 +45,7 @@
               v-tooltip="$t('webitelUI.searchBar.settingsHint')"
               :color="invalid ? 'error' : 'default'"
               icon="filter"
-              @click="toggle"
+              @click="toggle($event)"
             />
           </template>
 
@@ -80,9 +80,16 @@ export interface SearchMode {
 	[key: string]: unknown;
 }
 
+import vTooltip from 'primevue/tooltip';
 import { useValidation } from '../../mixins/validationMixin/useValidation';
 import type { CompatCustomValidator } from '../../mixins/validationMixin/vuelidate/useVuelidateValidation';
 import debounce from '../../scripts/debounce.js';
+import WtContextMenu from '../wt-context-menu/wt-context-menu.vue';
+import WtHint from '../wt-hint/wt-hint.vue';
+import WtIcon from '../wt-icon/wt-icon.vue';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
+import WtInputText from '../wt-input-text/wt-input-text.vue';
+import WtRadio from '../wt-radio/wt-radio.vue';
 
 const props = defineProps({
 	v: {

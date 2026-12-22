@@ -49,6 +49,10 @@ class="wt-header-actions__action__link typo-body-1"
 <script>
 import { FormatDateMode } from '@webitel/ui-sdk/enums';
 import { formatDate } from '@webitel/ui-sdk/utils';
+import Tooltip from 'primevue/tooltip';
+import Clickaway from '../../directives/clickaway/clickaway.js';
+import WtIcon from '../wt-icon/wt-icon.vue';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 
 /**
  * @component WtHeaderActions
@@ -59,6 +63,14 @@ import { formatDate } from '@webitel/ui-sdk/utils';
  */
 export default {
 	name: 'WtHeaderActions',
+	components: {
+		WtIcon,
+		WtIconBtn,
+	},
+	directives: {
+		clickaway: Clickaway,
+		tooltip: Tooltip,
+	},
 	props: {
 		/**
 		 * User info object. Should have preferredUsername or account and name or username fields for representation.

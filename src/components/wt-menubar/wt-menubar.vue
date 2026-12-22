@@ -16,6 +16,8 @@
  *
  * @description https://webitel.atlassian.net/browse/WTEL-7529?focusedCommentId=692643
  * */
+
+import PMenubar from 'primevue/menubar';
 import { useSlots } from 'vue';
 
 const slots = useSlots();

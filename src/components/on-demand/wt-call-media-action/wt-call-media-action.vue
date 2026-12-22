@@ -9,7 +9,7 @@
 			<wt-icon-btn
 				v-if="recordingFiles.length"
 				:icon="isOwnFilePlaying ? 'stop' : activatorIcon"
-				@click="toggle"
+				@click="toggle($event)"
 			/>
 		</template>
 		<template #option="{ text, id, icon: optionIcon }">
@@ -27,6 +27,9 @@ import {
 	EngineCallFileType,
 } from '@webitel/api-services/gen/models';
 import { computed } from 'vue';
+import WtContextMenu from '../../wt-context-menu/wt-context-menu.vue';
+import WtIcon from '../../wt-icon/wt-icon.vue';
+import WtIconBtn from '../../wt-icon-btn/wt-icon-btn.vue';
 
 interface Props {
 	files: Partial<Record<EngineCallFileType, EngineCallFile[]>>;

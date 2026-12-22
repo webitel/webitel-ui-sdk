@@ -66,7 +66,12 @@
 </template>
 
 <script setup>
+import vTooltip from 'primevue/tooltip';
 import { useI18n } from 'vue-i18n';
+import WtButton from '../../wt-button/wt-button.vue';
+import WtIcon from '../../wt-icon/wt-icon.vue';
+import WtIconBtn from '../../wt-icon-btn/wt-icon-btn.vue';
+import WtPopup from '../../wt-popup/wt-popup.vue';
 
 const props = defineProps({
 	/**

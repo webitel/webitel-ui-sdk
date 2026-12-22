@@ -63,6 +63,7 @@ import { isSafeUrlScheme } from '../../scripts/isSafeUrlScheme';
 import SettingsPanel, {
 	type MediaSettings,
 } from '../_shared/settings-panel/settings-panel.vue';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 import TimeGroup from '../wt-vidstack-player/components/panels/playback-controls-panel/components/time-group.vue';
 import { useVidstackSrc } from '../wt-vidstack-player/composables/useVidstackSrc';
 import type { SrcInput } from '../wt-vidstack-player/utils/normalizeVidstackMediaSrc';

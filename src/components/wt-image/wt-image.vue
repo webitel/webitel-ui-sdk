@@ -15,7 +15,7 @@ class="wt-image" :style="{
     <slot v-bind="{ alt, src }">
       <p-image
         :alt="alt"
-        :src="src"
+        :src="src as string"
         class="wt-image__img"
         @load="emit('load', $event)"
         @error="emit('error')"
@@ -28,9 +28,10 @@ class="wt-image" :style="{
 </template>
 
 <script setup lang="ts">
+import PImage from 'primevue/image';
 import { computed } from 'vue';
-
 import { IconColor } from '../../enums';
+import WtIcon from '../wt-icon/wt-icon.vue';
 
 const sizeToUnits = {
 	'3xs': '32px',

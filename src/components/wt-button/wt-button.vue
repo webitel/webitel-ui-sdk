@@ -65,7 +65,6 @@
 import type { ButtonProps } from 'primevue';
 import PButton from 'primevue/button';
 import { computed, inject, ref, toRef, useAttrs, watch } from 'vue';
-
 import {
 	ButtonColor,
 	ButtonVariant,

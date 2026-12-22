@@ -16,8 +16,9 @@
 </template>
 
 <script setup lang="ts">
-import { WtButton } from '@webitel/ui-sdk/components';
 import { ButtonVariant, ComponentSize } from '@webitel/ui-sdk/enums';
+import vTooltip from 'primevue/tooltip';
+import WtButton from '../../wt-button/wt-button.vue';
 import type { NavigationRailItem } from '../types/WtNavigationRail';
 
 defineProps<{

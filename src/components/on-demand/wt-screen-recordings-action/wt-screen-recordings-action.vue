@@ -1,7 +1,7 @@
 <template>
   <div class="wt-screen-recordings-action">
     <wt-context-menu
-      :options="contextOptions"
+      :options="contextOptions ?? []"
       max-width="400px"
       @click="handleOptionSelect"
     >
@@ -9,7 +9,7 @@
         <wt-icon-btn
           v-if="contextOptions?.length"
           icon="preview-tag-video"
-          @click="toggle"
+          @click="toggle($event)"
         />
       </template>
       <template #option="{ text }">
@@ -30,6 +30,9 @@ import { EngineCallFileType } from '@webitel/api-services/gen/models';
 import { computed } from 'vue';
 
 import { EMPTY_SYMBOL } from '../../../utils/index';
+import WtContextMenu from '../../wt-context-menu/wt-context-menu.vue';
+import WtIcon from '../../wt-icon/wt-icon.vue';
+import WtIconBtn from '../../wt-icon-btn/wt-icon-btn.vue';
 
 interface CallFile {
 	name?: string;

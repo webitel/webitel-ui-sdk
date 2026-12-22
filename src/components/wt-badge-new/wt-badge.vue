@@ -13,7 +13,6 @@
 
 <script setup lang="ts">
 import PBadge from 'primevue/badge';
-
 import { ComponentSize } from '../../enums';
 import type { BadgeSeverity } from './types/WtBadge';
 
