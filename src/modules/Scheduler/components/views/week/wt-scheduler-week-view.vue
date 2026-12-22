@@ -1,10 +1,11 @@
 <template>
   <q-calendar-scheduler
     :model-value="date"
-    :model-resources="getAgents"
+    :model-resources="agents"
     :locale="locale"
     :view="SchedulerView.Week"
     no-active-date
+    :resource-min-height="0"
     class="wt-scheduler-week-view"
   >
     <template #head-resources>
@@ -27,7 +28,10 @@
         name="day"
         :agent="resource"
         :date="timestamp.date">
-        <wt-scheduler-cell :day="resource.days[timestamp.date]" />
+        <wt-scheduler-cell
+          :day="resource.days[timestamp.date]"
+          :view="SchedulerView.Week"
+        />
       </slot>
     </template>
   </q-calendar-scheduler>
@@ -39,7 +43,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { SchedulerView } from '../../../enums/SchedulerView';
-import { getAgentDays } from '../../../scripts/agentDays';
+import { toAgentsWithDays } from '../../../scripts/agentsWithDays';
 import { getMonthDays } from '../../../scripts/period';
 import type { SchedulerViewProps } from '../../../types/Scheduler';
 import WtSchedulerCell from '../../cell/wt-scheduler-cell.vue';
@@ -55,7 +59,7 @@ const date = defineModel<string>('date', {
 
 const { t, locale } = useI18n();
 
-const getAgents = computed(() => getAgentDays(props.agents));
+const agents = computed(() => toAgentsWithDays(props.agents));
 </script>
 
 <style scoped>

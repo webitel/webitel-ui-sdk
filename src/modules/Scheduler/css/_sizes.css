@@ -13,6 +13,18 @@
 	--wt-scheduler-agent-info-gap: var(--spacing-3xs);
 	--wt-scheduler-agent-info-padding-x: var(--spacing-xs);
 
+	/* [Claude] Cell/height: a cell and each half of a Split (2 × 58). */
+	--wt-scheduler-cell-height: 58px;
+	/* [Claude] Cell: the shift in the cell (time, pauses). */
+	--wt-scheduler-cell-gap: var(--spacing-3xs);
+	--wt-scheduler-cell-padding-x: var(--spacing-3xs);
+	--wt-scheduler-cell-padding-y: var(--spacing-3xs);
+	/* [Claude] Cell/Label: the shift's time. */
+	--wt-scheduler-cell-label-padding-y: var(--spacing-3xs);
+	/* [Claude] Cell/Pauses: between the rows of pause chips; Cell/Pauses/Row: between the chips of a row. */
+	--wt-scheduler-cell-pauses-gap: var(--spacing-3xs);
+	--wt-scheduler-cell-pauses-row-gap: var(--spacing-3xs);
+
 	/* [Claude] Cell/Absence. */
 	--wt-scheduler-cell-absence-padding-x: var(--spacing-2xs);
 	--wt-scheduler-cell-absence-padding-y: var(--spacing-2xs);
