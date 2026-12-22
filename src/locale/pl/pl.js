@@ -1005,6 +1005,14 @@ export default {
 		select: {
 			selectedItemsLabel: 'elementów wybranych',
 		},
+		userNotificationsList: {
+			markAllAsRead: 'Oznacz wszystkie jako przeczytane',
+			emptyTitle: 'Brak powiadomień',
+			emptyText: 'Powiadomimy Cię, gdy wydarzy się coś ważnego.',
+			emptySearchTitle: 'Nie znaleziono powiadomień',
+			emptySearchText:
+				'Jesteś na bieżąco — nowe powiadomienia pojawią się tutaj.',
+		},
 	},
 	systemNotifications: {
 		download: {

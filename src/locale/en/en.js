@@ -1014,6 +1014,14 @@ export default deepmerge(
 			select: {
 				selectedItemsLabel: 'items selected',
 			},
+			userNotificationsList: {
+				markAllAsRead: 'Mark all as read',
+				emptyTitle: 'No notification yet',
+				emptyText: "We'll notify you when something important happens.",
+				emptySearchTitle: 'No notification found',
+				emptySearchText:
+					"You're all caught up — new notifications will appear here.",
+			},
 		},
 		systemNotifications: {
 			download: {
