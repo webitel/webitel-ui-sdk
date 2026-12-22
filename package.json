@@ -450,9 +450,9 @@
 			"types": "./types/modules/TableVariableColumnSelect/index.d.ts",
 			"import": "./src/modules/TableVariableColumnSelect/index.ts"
 		},
-		"./modules/UserNotificationsList": {
-			"types": "./types/modules/UserNotificationsList/index.d.ts",
-			"import": "./src/modules/UserNotificationsList/index.ts"
+		"./modules/UserNotifications": {
+			"types": "./types/modules/UserNotifications/index.d.ts",
+			"import": "./src/modules/UserNotifications/index.ts"
 		},
 		"./plugins*": {
 			"types": [
