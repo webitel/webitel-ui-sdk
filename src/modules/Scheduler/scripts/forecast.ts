@@ -1,8 +1,8 @@
 import type { WfmPlannedDay } from '@webitel/api-services/gen/models';
+import { utcDayTimestampToIsoDay } from '@webitel/api-services/utils';
 
 import { ForecastBarState } from '../enums/ForecastBarState';
 import type { SchedulerForecast } from '../types/Scheduler';
-import { fromUtcDayTimestamp } from './period';
 
 /** [Claude] A forecast or planned day, hour or slot: hours and slots have `startAt`, days only `date`. */
 interface ForecastItem {
@@ -27,7 +27,7 @@ const WARNING_SHARE = 0.75;
 export const getAgentsByTime = (items: ForecastItem[] = []) =>
 	Object.fromEntries(
 		items.map((item) => [
-			item.startAt ? Number(item.startAt) : fromUtcDayTimestamp(item.date),
+			item.startAt ? Number(item.startAt) : utcDayTimestampToIsoDay(item.date),
 			item.agents ?? 0,
 		]),
 	);

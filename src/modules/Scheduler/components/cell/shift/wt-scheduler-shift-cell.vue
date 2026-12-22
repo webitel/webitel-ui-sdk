@@ -37,9 +37,9 @@ import WtSchedulerPauseRows from './_internals/wt-scheduler-pause-rows.vue';
 
 const props = defineProps<{
 	shifts: WfmAgentScheduleShift[];
+	view: SchedulerView;
 	/** [Claude] Day: the pauses of the hour; none — the pauses of the shift. */
 	pauses?: WfmAgentScheduleShiftPause[];
-	view: SchedulerView;
 	/** [Claude] Its popover is open: the Active frame. */
 	isActive?: boolean;
 }>();
@@ -55,7 +55,7 @@ const cellPauses = computed(
 );
 </script>
 
-<style>
+<style scoped>
 .wt-scheduler-shift-cell {
   display: flex;
   flex: 1;

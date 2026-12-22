@@ -18,7 +18,7 @@
     <component
       :is="viewComponents[view]"
       v-model:date="date"
-      v-model:selected="selected"
+      v-model:selected-ids="selectedIds"
       v-model:forecast-collapsed="forecastCollapsed"
       :agents="agents"
       :total="total"
@@ -31,7 +31,7 @@
       :active-cell="cell"
       @select="select"
       @next="emit('next')"
-      @select-all="selected = agents.map(({ agent }) => agent?.id as string)"
+      @select-all="selectAll"
       @change="changeDays"
     >
       <template
@@ -51,23 +51,24 @@
     >
       <template #default="{ hide }">
         <template v-if="cell?.day">
-          <template v-if="cell.day.shifts?.length">
+          <wt-scheduler-absence-popover
+            v-if="hasAbsence(cell.day)"
+            :key="`${cell.agent.id}-${cell.date}`"
+            :day="cell.day"
+            @save="emit('save-absence', cell, $event); hide()"
+            @delete="emit('delete-absence', cell); hide()"
+            @cancel="hide()"
+          />
+          <template v-else-if="cell.day.shifts?.length">
             <wt-scheduler-shift-popover
               v-for="shift of cell.day.shifts"
               :key="shift.id"
               :date="cell.date"
               :shift="shift"
-              @edit="emit('edit', cell, shift); hide()"
-              @delete="emit('delete', cell, shift); hide()"
+              @edit="emit('edit-shift', cell, shift); hide()"
+              @delete="emit('delete-shift', cell, shift); hide()"
             />
           </template>
-          <wt-scheduler-absence-popover
-            v-else-if="hasAbsence(cell.day)"
-            :day="cell.day"
-            @save="emit('save', cell, $event); hide()"
-            @delete="emit('delete', cell); hide()"
-            @cancel="hide()"
-          />
         </template>
       </template>
     </wt-popover>
@@ -79,11 +80,15 @@ import type {
 	WfmAgentScheduleShift,
 	WfmDateRange,
 } from '@webitel/api-services/gen/models';
+import { dateToUtcDayTimestamp } from '@webitel/api-services/utils';
+import { parseISO } from 'date-fns';
 import { ref, useTemplateRef } from 'vue';
+
+import '../css/_variables.css';
 
 import WtPopover from '../../../components/wt-popover/wt-popover.vue';
 import { SchedulerView } from '../enums/SchedulerView';
-import { hasAbsence } from '../scripts/agentDays';
+import { hasAbsence } from '../scripts/agentsWithDays';
 import type {
 	SchedulerAbsenceChange,
 	SchedulerCellSelection,
@@ -99,7 +104,7 @@ import WtSchedulerMonthView from './views/month/wt-scheduler-month-view.vue';
 import WtSchedulerWeekView from './views/week/wt-scheduler-week-view.vue';
 
 // [Claude] `view` and `date` are models, not props.
-withDefaults(
+const props = withDefaults(
 	defineProps<
 		SchedulerViewProps & {
 			/** [Claude] The views the switcher offers, in order; all of them by default. */
@@ -121,26 +126,26 @@ const date = defineModel<string>('date', {
 });
 
 /** [Claude] The ids of the agents checked in the agents column, for the page's bulk actions; the page clears it after one. */
-const selected = defineModel<string[]>('selected', {
+const selectedIds = defineModel<string[]>('selectedIds', {
 	default: () => [],
 });
 
-/**
- * [Claude] The popover's actions, with its cell; the page does them. `edit` — open the shift modal; `save` — save the absence;
- * `delete` — the shift if it comes (`etag`), else the absence (`day.absenceId`).
- */
+/** [Claude] The popover's actions, with its cell; the page does them. Delete by `shift.etag` / `day.absenceId`. */
 const emit = defineEmits<{
-	edit: [
+	'edit-shift': [
 		selection: SchedulerCellSelection,
 		shift: WfmAgentScheduleShift,
 	];
-	save: [
+	'delete-shift': [
+		selection: SchedulerCellSelection,
+		shift: WfmAgentScheduleShift,
+	];
+	'save-absence': [
 		selection: SchedulerCellSelection,
 		change: SchedulerAbsenceChange,
 	];
-	delete: [
+	'delete-absence': [
 		selection: SchedulerCellSelection,
-		shift?: WfmAgentScheduleShift,
 	];
 	/** [Claude] Scrolled to the last agent while there is another page (`next`): the page appends it. */
 	next: [];
@@ -165,11 +170,18 @@ const select = (event: MouseEvent, selection: SchedulerCellSelection) => {
 	schedulerPopover.value?.show(event);
 };
 
-/** [Claude] The shown days → the period as the backend takes it: a `YYYY-MM-DD` day is read as its 00:00 UTC, in epoch ms. */
+/** [Claude] The header's checkbox with none selected: all the loaded agents. */
+const selectAll = () => {
+	selectedIds.value = props.agents
+		.map(({ agent }) => agent?.id)
+		.filter((id): id is string => !!id);
+};
+
+/** [Claude] The shown days → the period as the backend takes it. */
 const changeDays = ({ start, end }: SchedulerGridEmits['change'][0]) =>
 	emit('change', {
-		from: String(Date.parse(start)),
-		to: String(Date.parse(end)),
+		from: dateToUtcDayTimestamp(parseISO(start)),
+		to: dateToUtcDayTimestamp(parseISO(end)),
 	});
 
 const viewComponents = {
@@ -179,9 +191,7 @@ const viewComponents = {
 };
 </script>
 
-<style>
-@import "../css/_variables.css";
-
+<style scoped>
 .wt-scheduler {
   display: flex;
   flex-direction: column;
@@ -201,21 +211,21 @@ const viewComponents = {
   border-bottom: var(--calendar-border);
 }
 
-.wt-scheduler .q-calendar-scheduler__head--day,
-.wt-scheduler .q-calendar-resource__head--interval {
+.wt-scheduler :deep(.q-calendar-scheduler__head--day),
+.wt-scheduler :deep(.q-calendar-resource__head--interval) {
   display: block;
   overflow: visible;
   border-right: none;
 }
 
-.wt-scheduler .q-calendar-scheduler__head--resources,
-.wt-scheduler .q-calendar-resource__head--resources {
+.wt-scheduler :deep(.q-calendar-scheduler__head--resources),
+.wt-scheduler :deep(.q-calendar-resource__head--resources) {
   flex-direction: column;
   align-items: stretch;
 }
 
-.wt-scheduler .q-calendar-scheduler__resource--text,
-.wt-scheduler .q-calendar-resource__resource--text {
+.wt-scheduler :deep(.q-calendar-scheduler__resource--text),
+.wt-scheduler :deep(.q-calendar-resource__resource--text) {
   flex: 1;
   margin-left: 0;
 }

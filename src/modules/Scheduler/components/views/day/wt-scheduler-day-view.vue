@@ -2,7 +2,7 @@
   <!-- [Claude] QCalendarResource, not the scheduler: the day is split into the hours of the schedule. -->
   <q-calendar-resource
     :model-value="date"
-    :model-resources="getAgents"
+    :model-resources="agents"
     :locale="locale"
     :interval-minutes="minutesInHour"
     :interval-start="hours.start"
@@ -10,18 +10,15 @@
     :interval-header-height="0"
     short-interval-label
     no-active-date
-    @click-time="select"
-    @change="emit('change', $event)"
     :resource-min-height="0"
-    :class="{
-      'wt-scheduler-weekend': isWeekend({ date, calendar, holidays }),
-      'wt-scheduler-today': date === getToday(),
-    }"
+    :class="dayClass"
     class="wt-scheduler-day-view"
+    @change="emit('change', $event)"
+    @click-time="select"
   >
     <template #head-resources>
       <wt-scheduler-agents-header
-        v-model:selected="selected"
+        v-model:selected-ids="selectedIds"
         :total="total"
         @select-all="emit('selectAll')"
       />
@@ -47,12 +44,12 @@
 
     <template #resource-label="{ scope: { resource: agent, resourceIndex } }">
       <wt-scheduler-agent
-        v-model:selected="selected"
+        v-model:selected-ids="selectedIds"
         :agent="agent"
       />
       <!-- [Claude] On the last agent: once it is in view, the next page of agents is asked for. -->
       <wt-intersection-observer
-        v-if="resourceIndex === getAgents.length - 1"
+        v-if="resourceIndex === agents.length - 1"
         :can-load-more="next"
         @next="emit('next')"
       />
@@ -60,6 +57,7 @@
 
     <!-- [Claude] A cell per hour, as in Figma Day: an hour of a shift is filled whole, with the pauses that start in it. -->
     <template #resource-interval="{ scope: { timestamp, resource } }">
+      <!-- [Claude] `hour` is QCalendar's: after midnight it goes on past 23 on the same `date` (22:00–06:00 → hours 22–29). -->
       <slot
         name="day"
         :agent="resource"
@@ -67,9 +65,9 @@
         :hour="timestamp.hour"
       >
         <wt-scheduler-cell
-          v-bind="getHourDay(resource.days, timestamp)"
+          v-bind="resource.hourCells[timestamp.hour]"
           :view="SchedulerView.Day"
-          :is-active="isActiveCell(activeCell, resource.id, timestamp)"
+          :is-active="isActiveCell({ activeCell, agentId: resource.id, timestamp })"
         />
       </slot>
     </template>
@@ -78,6 +76,7 @@
 
 <script setup lang="ts">
 import { QCalendarResource } from '@quasar/quasar-ui-qcalendar/QCalendarResource';
+import { parseISO, setHours } from 'date-fns';
 import {
 	millisecondsInMinute,
 	minutesInDay,
@@ -88,11 +87,11 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { SchedulerView } from '../../../enums/SchedulerView';
-import { getAgentDays } from '../../../scripts/agentDays';
+import { toAgentsWithDays } from '../../../scripts/agentsWithDays';
 import { getCellSelection, isActiveCell } from '../../../scripts/cell';
 import { getAgentsByTime } from '../../../scripts/forecast';
-import { getHour, getHourDay } from '../../../scripts/hourDay';
-import { getToday, isWeekend } from '../../../scripts/period';
+import { getDayHourCells, getHourInterval } from '../../../scripts/hourCells';
+import { getDayClass, getToday } from '../../../scripts/period';
 import type {
 	SchedulerCellClick,
 	SchedulerCellTimestamp,
@@ -108,31 +107,28 @@ import WtSchedulerDayHeader from './wt-scheduler-day-header.vue';
 
 const props = defineProps<SchedulerGridProps>();
 
-const emit = defineEmits<SchedulerGridEmits>();
-
-const select = (click: SchedulerCellClick) =>
-	emit(
-		'select',
-		click.event,
-		getCellSelection(
-			click,
-			getHourDay(click.scope.resource.days, click.scope.timestamp).day,
-		),
-	);
-
 /** [Claude] The shown day, `YYYY-MM-DD`. */
 const date = defineModel<string>('date', {
 	required: true,
 });
 
-/** [Claude] The ids of the agents checked in the agents column. */
-const selected = defineModel<string[]>('selected', {
+const selectedIds = defineModel<string[]>('selectedIds', {
 	default: () => [],
 });
 
+const emit = defineEmits<SchedulerGridEmits>();
+
 const { locale } = useI18n();
 
-const getAgents = computed(() => getAgentDays(props.agents));
+/** [Claude] The shown day: a weekend is red, today is blue. */
+const dayClass = computed(() =>
+	getDayClass({
+		date: date.value,
+		today: getToday(),
+		calendar: props.calendar,
+		holidays: props.holidays,
+	}),
+);
 
 /** [Claude] `startTimeAt – endTimeAt`: `540 – 1260` → `{ start: 9, count: 12 }`, none → `{ start: 0, count: 24 }`, `1320 – 360` → `{ start: 22, count: 8 }`. */
 const hours = computed(() => {
@@ -148,6 +144,24 @@ const hours = computed(() => {
 			end > start ? end - start : end - start + minutesInDay / minutesInHour,
 	};
 });
+
+/** [Claude] The agents with their hour cells of the shown day: counted here once, not in the template per cell. */
+const agents = computed(() =>
+	toAgentsWithDays(props.agents).map((agent) => ({
+		...agent,
+		hourCells: getDayHourCells(agent.days, date.value, hours.value),
+	})),
+);
+
+const select = (click: SchedulerCellClick<(typeof agents.value)[number]>) =>
+	emit(
+		'select',
+		click.event,
+		getCellSelection(
+			click,
+			click.scope.resource.hourCells[click.scope.timestamp.hour]?.day,
+		),
+	);
 
 /** [Claude] A planned slot is 15 minutes, as the API gives it. */
 const SLOT_MS = 15 * millisecondsInMinute;
@@ -172,7 +186,7 @@ const forecastByStart = computed(() => {
 
 /** [Claude] The hour's forecast and its 4 planned slots, 0 for a slot the API left out. */
 const getForecastCell = ({ date, hour }: SchedulerCellTimestamp) => {
-	const { start, end } = getHour(date, hour);
+	const { start, end } = getHourInterval(setHours(parseISO(date), hour));
 	return {
 		forecast: forecastByStart.value.forecast[Number(start)] ?? 0,
 		// [Claude] 09:00–10:00 → 09:00, 09:15, 09:30, 09:45.

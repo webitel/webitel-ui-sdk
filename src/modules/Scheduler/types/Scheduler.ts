@@ -11,8 +11,6 @@ import type {
 	WfmWorkingSchedule,
 } from '@webitel/api-services/gen/models';
 
-import type { getAgentDays } from '../scripts/agentDays';
-
 /**
  * [Claude] TEMP: ReadWorkingScheduleForecast as agreed with the backend — `days` for Week and Month, `hours` for Day.
  * The API still gives only `items`; after the backend ships it and `npm run gen:api`, replace this type with
@@ -119,13 +117,20 @@ export interface SchedulerDayScope {
 	};
 }
 
+/** [Claude] An agent with their days by `YYYY-MM-DD` (`toAgentsWithDays`): QCalendar's resource. */
+export interface SchedulerAgent extends WfmLookupEntity {
+	days: Record<string, WfmAgentSchedule>;
+}
+
 /**
  * [Claude] What QCalendar sends on a click on a cell (`click-day-resource` in Week and Month, `click-time` in Day):
- * the agent with their days (`getAgentDays`), the cell's day and, in Day, its hour.
+ * the agent with their days (`toAgentsWithDays`; Day — with their hour cells too), the cell's day and, in Day, its hour.
  */
-export interface SchedulerCellClick {
+export interface SchedulerCellClick<
+	Resource extends SchedulerAgent = SchedulerAgent,
+> {
 	scope: {
-		resource: ReturnType<typeof getAgentDays>[number];
+		resource: Resource;
 		timestamp: SchedulerCellTimestamp;
 	};
 	event: MouseEvent;

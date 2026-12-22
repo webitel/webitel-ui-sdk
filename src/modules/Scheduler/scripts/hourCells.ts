@@ -8,16 +8,17 @@ import {
 	type Interval,
 	parseISO,
 	setHours,
+	subDays,
 } from 'date-fns';
 
-import { fromUserTime } from './period';
+import { fromUserTime, toIsoDay } from './period';
 
 /**
  * [Claude] One hour of the day, in the user's time zone.
- * `getHour('2026-10-01', 14)` → `{ start: 1 Oct 14:00, end: 1 Oct 15:00 }`.
+ * `getHourInterval(1 Oct 14:00)` → `{ start: 1 Oct 14:00, end: 1 Oct 15:00 }`.
  */
-export const getHour = (date: string, hour: number): Interval<Date> => {
-	const start = fromUserTime(setHours(parseISO(date), hour));
+export const getHourInterval = (hourStart: Date): Interval<Date> => {
+	const start = fromUserTime(hourStart);
 	return {
 		start,
 		end: addHours(start, 1),
@@ -25,38 +26,43 @@ export const getHour = (date: string, hour: number): Interval<Date> => {
 };
 
 /**
- * [Claude] The agent's shifts that run in the hour even for a minute, of any day.
+ * [Claude] The agent's shifts that run in the hour even for a minute: of the hour's day and of the day before,
+ * where a shift through midnight starts.
  * Hour 9: the shift 9:30–18:15 → yes; 22:00–06:00 of the day before → in hours 0–5 of the next day;
  * 8:00–9:00 → no, it ends where the hour starts.
  */
 const getHourShifts = (
 	days: Record<string, WfmAgentSchedule>,
-	hour: Interval<Date>,
-) =>
-	Object.values(days)
-		.flatMap((day) => day.shifts ?? [])
+	hourStart: Date,
+) => {
+	const hourInterval = getHourInterval(hourStart);
+	return [
+		days[toIsoDay(subDays(hourStart, 1))],
+		days[toIsoDay(hourStart)],
+	]
+		.flatMap((day) => day?.shifts ?? [])
 		.filter((shift) =>
-			areIntervalsOverlapping(hour, {
+			areIntervalsOverlapping(hourInterval, {
 				start: Number(shift.startAt),
 				end: Number(shift.endAt),
 			}),
 		);
+};
 
 /**
  * [Claude] The pauses of the shifts that start in the hour: a pause is shown once, in the hour it starts in.
  * Hour 13: 13:00–14:00 and 13:50–14:20 → yes; 12:45–13:15 → no (hour 12); 14:00–14:15 → no (hour 14).
  */
-const getHourPauses = (
-	shifts: WfmAgentScheduleShift[],
-	{ start, end }: Interval<Date>,
-) =>
-	shifts
+const getHourPauses = (shifts: WfmAgentScheduleShift[], hourStart: Date) => {
+	const { start, end } = getHourInterval(hourStart);
+	return shifts
 		.flatMap((shift) => shift.pauses ?? [])
 		.filter(
 			(pause) =>
 				Number(pause.startAt) >= Number(start) &&
 				Number(pause.startAt) < Number(end),
 		);
+};
 
 /**
  * [Claude] What one hour cell of the Day view (Figma: a cell per hour) shows, from the agent's days as they came:
@@ -71,25 +77,43 @@ const getHourPauses = (
  * - hour 19 → no shifts (empty).
  * A split 9:00–12:30 and 12:30–18:00: hour 12 → both shifts (one green cell), the pauses of both.
  *
- * `date`, `hour` — the hour cell of QCalendar (`timestamp` of `#resource-interval`).
+ * `date`, `hour` — the hour cell of QCalendar (`timestamp` of `#resource-interval`); after midnight the hour goes on
+ * past 23 on the same `date` (22:00–06:00 → hours 22–29).
  */
-export const getHourDay = (
+const getHourCell = (
 	days: Record<string, WfmAgentSchedule>,
-	{
-		date,
-		hour,
-	}: {
-		date: string;
-		hour: number;
-	},
+	date: string,
+	hour: number,
 ) => {
-	const theHour = getHour(date, hour);
-	const shifts = getHourShifts(days, theHour);
+	const hourStart = setHours(parseISO(date), hour);
+	const shifts = getHourShifts(days, hourStart);
 	return {
 		day: {
 			...days[date],
 			shifts,
 		},
-		pauses: getHourPauses(shifts, theHour),
+		pauses: getHourPauses(shifts, hourStart),
 	};
+};
+
+/**
+ * [Claude] All the hour cells of the Day view for one agent, by QCalendar's hour: `start` 22, `count` 8 → hours 22–29.
+ * Counted once per agent, not per render of every cell.
+ */
+export const getDayHourCells = (
+	days: Record<string, WfmAgentSchedule>,
+	date: string,
+	{
+		start,
+		count,
+	}: {
+		start: number;
+		count: number;
+	},
+) => {
+	const cells: Record<number, ReturnType<typeof getHourCell>> = {};
+	for (let hour = start; hour < start + count; hour++) {
+		cells[hour] = getHourCell(days, date, hour);
+	}
+	return cells;
 };

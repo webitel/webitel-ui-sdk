@@ -1,6 +1,6 @@
 <template>
   <!-- [Claude] Figma Absence popover: the content of the popover, `wt-scheduler` opens it on an absence. -->
-  <wt-scheduler-popover-wrapper :date="fromUtcDayTimestamp(day.date)">
+  <wt-scheduler-popover-wrapper :date="utcDayTimestampToIsoDay(day.date)">
     <template #title>
       {{ t('webitelUI.scheduler.absence') }}
     </template>
@@ -34,6 +34,7 @@
       <wt-datepicker
         v-model="dateTo"
         :label="t('webitelUI.scheduler.endDate')"
+        :min-date="endMinDate"
         timezone="UTC"
       />
     </div>
@@ -49,6 +50,7 @@
       </wt-button>
       <wt-button
         :size="ComponentSize.SM"
+        :disabled="!hasDates"
         @click="save"
       >
         {{ t('reusable.save') }}
@@ -59,6 +61,8 @@
 
 <script setup lang="ts">
 import { WfmAbsenceType } from '@webitel/api-services/gen/models';
+import { utcDayTimestampToIsoDay } from '@webitel/api-services/utils';
+import { toZonedTime } from 'date-fns-tz';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -71,7 +75,6 @@ import {
 	ComponentSize,
 	IconAction,
 } from '../../../../../enums';
-import { fromUtcDayTimestamp } from '../../../scripts/period';
 import type {
 	SchedulerAbsenceChange,
 	SchedulerAbsenceDay,
@@ -108,10 +111,19 @@ const selectedAbsence = ref(props.day.absence);
  * [Claude] Both dates start at the clicked day. The day comes as the backend sends it (00:00 UTC, epoch ms), and
  * `wt-datepicker` in UTC shows that day and gives the chosen one back the same way, so it goes to the backend as is.
  */
-const dateFrom = ref(Number(props.day.date));
-const dateTo = ref(Number(props.day.date));
+const dateFrom = ref<number | null>(Number(props.day.date));
+const dateTo = ref<number | null>(Number(props.day.date));
 
-const save = () =>
+/** [Claude] The end can't go before the start: the start's day as `wt-datepicker` in UTC shows it. */
+const endMinDate = computed(() =>
+	dateFrom.value ? toZonedTime(dateFrom.value, 'UTC') : undefined,
+);
+
+/** [Claude] Both dates are chosen: none goes to the backend as `'null'`. */
+const hasDates = computed(() => !!dateFrom.value && !!dateTo.value);
+
+const save = () => {
+	if (!dateFrom.value || !dateTo.value) return;
 	emit('save', {
 		absence: selectedAbsence.value,
 		date: {
@@ -119,9 +131,10 @@ const save = () =>
 			to: String(dateTo.value),
 		},
 	});
+};
 </script>
 
-<style>
+<style scoped>
 .wt-scheduler-absence-popover__types,
 .wt-scheduler-absence-popover__dates {
   display: flex;
