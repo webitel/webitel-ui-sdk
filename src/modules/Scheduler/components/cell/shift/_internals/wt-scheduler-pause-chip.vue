@@ -44,7 +44,7 @@ const color = computed(
 );
 </script>
 
-<style>
+<style scoped>
 .wt-scheduler-pause-chip {
   display: flex;
   overflow: hidden;

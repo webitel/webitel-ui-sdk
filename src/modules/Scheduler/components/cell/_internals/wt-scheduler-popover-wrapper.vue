@@ -39,7 +39,7 @@ const day = computed(() =>
 );
 </script>
 
-<style>
+<style scoped>
 .wt-scheduler-popover-wrapper {
   display: flex;
   flex-direction: column;

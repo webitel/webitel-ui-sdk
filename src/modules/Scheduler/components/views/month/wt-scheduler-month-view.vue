@@ -1,14 +1,14 @@
 <template>
   <q-calendar-scheduler
     :model-value="date"
-    :model-resources="getAgents"
+    :model-resources="agents"
     :locale="locale"
     :view="SchedulerView.Month"
     no-active-date
-    @click-day-resource="emit('select', $event.event, getCellSelection($event))"
     @change="emit('change', $event)"
     :resource-min-height="0"
     class="wt-scheduler-month-view"
+    @click-day-resource="select"
   >
     <template #head-resources>
       <wt-scheduler-agents-header
@@ -32,7 +32,7 @@
       />
       <!-- [Claude] On the last agent: once it is in view, the next page of agents is asked for. -->
       <wt-intersection-observer
-        v-if="resourceIndex === getAgents.length - 1"
+        v-if="resourceIndex === agents.length - 1"
         :can-load-more="next"
         @next="emit('next')"
       />
@@ -47,7 +47,7 @@
         <wt-scheduler-cell
           :day="resource.days[timestamp.date]"
           :view="SchedulerView.Month"
-          :is-active="isActiveCell(activeCell, resource.id, timestamp)"
+          :is-active="isActiveCell({ activeCell, agentId: resource.id, timestamp })"
         />
       </slot>
     </template>
@@ -60,10 +60,11 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { SchedulerView } from '../../../enums/SchedulerView';
-import { getAgentDays } from '../../../scripts/agentDays';
+import { toAgentsWithDays } from '../../../scripts/agentsWithDays';
 import { getCellSelection, isActiveCell } from '../../../scripts/cell';
 import { getMonthDays } from '../../../scripts/period';
 import type {
+	SchedulerCellClick,
 	SchedulerGridEmits,
 	SchedulerGridProps,
 } from '../../../types/Scheduler';
@@ -73,8 +74,6 @@ import WtSchedulerAgentsHeader from '../../wt-scheduler-agents-header.vue';
 import WtSchedulerMonthHeader from './wt-scheduler-month-header.vue';
 
 const props = defineProps<SchedulerGridProps>();
-
-const emit = defineEmits<SchedulerGridEmits>();
 
 /** [Claude] Any day of the shown month, `YYYY-MM-DD`. */
 const date = defineModel<string>('date', {
@@ -86,9 +85,14 @@ const selected = defineModel<string[]>('selected', {
 	default: () => [],
 });
 
+const emit = defineEmits<SchedulerGridEmits>();
+
 const { locale } = useI18n();
 
-const getAgents = computed(() => getAgentDays(props.agents));
+const agents = computed(() => toAgentsWithDays(props.agents));
+
+const select = (click: SchedulerCellClick) =>
+	emit('select', click.event, getCellSelection(click));
 </script>
 
 <style scoped>
