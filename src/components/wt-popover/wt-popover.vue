@@ -15,6 +15,8 @@
       :close-on-escape="closeOnEscape"
       :unstyled="unstyled"
       v-on="attrs"
+      @show="emit('show')"
+      @hide="emit('hide')"
     >
       <slot name="default" v-bind="{ hide, toggle }" />
     </p-popover>
@@ -22,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-import type { PopoverEmitsOptions, PopoverProps } from 'primevue';
+import type { PopoverProps } from 'primevue';
 import { useAttrs, useTemplateRef } from 'vue';
 import { usePopoverOverlayFix } from './_internals/composables/usePopoverOverlayFix';
 
@@ -49,7 +51,11 @@ const props = withDefaults(defineProps<Props>(), {
 	unstyled: false,
 	disabled: false,
 });
-defineEmits<PopoverEmitsOptions>();
+// [Claude] Declared emits don't fall through `attrs`, so PrimeVue's `show` and `hide` are passed on here.
+const emit = defineEmits<{
+	show: [];
+	hide: [];
+}>();
 
 usePopoverOverlayFix(innerPopover, wrapper);
 

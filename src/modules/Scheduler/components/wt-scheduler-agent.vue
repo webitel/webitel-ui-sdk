@@ -41,7 +41,7 @@ const emit = defineEmits<{
 }>();
 </script>
 
-<style>
+<style scoped>
 .wt-scheduler-agent {
   display: flex;
   flex: 1;

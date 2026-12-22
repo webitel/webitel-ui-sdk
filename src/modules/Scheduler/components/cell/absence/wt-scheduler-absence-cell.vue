@@ -1,6 +1,9 @@
 <template>
   <div
-    :class="`wt-scheduler-absence-cell--${modifier}`"
+    :class="[
+      `wt-scheduler-absence-cell--${modifier}`,
+      { 'wt-scheduler-absence-cell--active': isActive },
+    ]"
     class="wt-scheduler-absence-cell"
   >
     <span class="wt-scheduler-absence-cell__label typo-caption-bold">
@@ -16,6 +19,8 @@ import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
 	absence: WfmAbsenceType;
+	/** [Claude] Its popover is open; in the Absence popover — the chosen type. */
+	isActive?: boolean;
 }>();
 
 const { t } = useI18n();
@@ -41,6 +46,16 @@ const modifier = computed(() =>
       transparent 1px calc(9px / sqrt(2))
     ),
     var(--wt-scheduler-absence-cell-background-color);
+  cursor: pointer;
+}
+
+.wt-scheduler-absence-cell:hover {
+  box-shadow: var(--wt-scheduler-cell-hover-shadow) var(--wt-scheduler-absence-cell-border-color);
+}
+
+.wt-scheduler-absence-cell--active,
+.wt-scheduler-absence-cell--active:hover {
+  box-shadow: var(--wt-scheduler-cell-active-shadow) var(--wt-scheduler-absence-cell-border-color);
 }
 
 .wt-scheduler-absence-cell__label {
@@ -56,17 +71,20 @@ const modifier = computed(() =>
   --wt-scheduler-absence-cell-background-color: var(--wt-scheduler-cell-vacation-background-color);
   --wt-scheduler-absence-cell-hatch-color: var(--wt-scheduler-cell-vacation-hatch-color);
   --wt-scheduler-absence-cell-text-color: var(--wt-scheduler-cell-vacation-text-color);
+  --wt-scheduler-absence-cell-border-color: var(--wt-scheduler-cell-vacation-border-color);
 }
 
 .wt-scheduler-absence-cell--sickday {
   --wt-scheduler-absence-cell-background-color: var(--wt-scheduler-cell-sickday-background-color);
   --wt-scheduler-absence-cell-hatch-color: var(--wt-scheduler-cell-sickday-hatch-color);
   --wt-scheduler-absence-cell-text-color: var(--wt-scheduler-cell-sickday-text-color);
+  --wt-scheduler-absence-cell-border-color: var(--wt-scheduler-cell-sickday-border-color);
 }
 
 .wt-scheduler-absence-cell--dayoff {
   --wt-scheduler-absence-cell-background-color: var(--wt-scheduler-cell-dayoff-background-color);
   --wt-scheduler-absence-cell-hatch-color: var(--wt-scheduler-cell-dayoff-hatch-color);
   --wt-scheduler-absence-cell-text-color: var(--wt-scheduler-cell-dayoff-text-color);
+  --wt-scheduler-absence-cell-border-color: var(--wt-scheduler-cell-dayoff-border-color);
 }
 </style>

@@ -25,6 +25,12 @@
 	--wt-scheduler-cell-pauses-gap: var(--spacing-3xs);
 	--wt-scheduler-cell-pauses-row-gap: var(--spacing-3xs);
 
+	/* [Claude] Cell/hoverBorderWidth: the frame of a cell under the pointer, drawn as a shadow inside so the cell does not grow;
+	   the cell adds its color: `box-shadow: var(--wt-scheduler-cell-hover-shadow) <color>`. */
+	--wt-scheduler-cell-hover-shadow: inset 0 0 0 1px;
+	/* [Claude] Cell/activeBorderWidth: the frame of the cell whose popover is open and of the chosen type in the Absence popover. */
+	--wt-scheduler-cell-active-shadow: inset 0 0 0 2px;
+
 	/* [Claude] Cell/Absence. */
 	--wt-scheduler-cell-absence-padding-x: var(--spacing-2xs);
 	--wt-scheduler-cell-absence-padding-y: var(--spacing-2xs);
@@ -40,4 +46,9 @@
 	--wt-scheduler-pause-chip-border-radius: var(--border-radius);
 	/* [Claude] PauseChip/dotSize: 6px, not on the spacing scale. */
 	--wt-scheduler-pause-chip-dot-size: 6px;
+
+	/* [Claude] Shift popover and Absence popover: 320px wide whatever the cell (Figma Popover/maxWidth; the lib token is still 500px). */
+	--wt-scheduler-popover-width: 320px;
+	/* [Claude] Shift popover: the pauses list fits 5 chips (popover up to 172px), more scroll, the header stays (Figma spec «Вміст і висота»). */
+	--wt-scheduler-popover-pauses-max-height: 96px;
 }

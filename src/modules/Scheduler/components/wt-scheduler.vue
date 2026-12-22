@@ -17,6 +17,8 @@
       v-model:date="date"
       :agents="agents"
       :schedule="schedule"
+      :active-cell="cell"
+      @select="select"
     >
       <template
         v-for="(_, name) in $slots"
@@ -28,12 +30,51 @@
         />
       </template>
     </component>
+
+    <wt-popover
+      ref="schedulerPopover"
+      @hide="cell = null"
+    >
+      <template #default="{ hide }">
+        <template v-if="cell?.day">
+          <wt-scheduler-absence-popover
+            v-if="hasAbsence(cell.day)"
+            :key="`${cell.agent.id}-${cell.date}`"
+            :day="cell.day"
+            @save="emit('save-absence', cell, $event); hide()"
+            @delete="emit('delete-absence', cell); hide()"
+            @cancel="hide()"
+          />
+          <template v-else-if="cell.day.shifts?.length">
+            <wt-scheduler-shift-popover
+              v-for="shift of cell.day.shifts"
+              :key="shift.id"
+              :date="cell.date"
+              :shift="shift"
+              @edit="emit('edit-shift', cell, shift); hide()"
+              @delete="emit('delete-shift', cell, shift); hide()"
+            />
+          </template>
+        </template>
+      </template>
+    </wt-popover>
   </div>
 </template>
 
 <script setup lang="ts">
+import type { WfmAgentScheduleShift } from '@webitel/api-services/gen/models';
+import { ref, useTemplateRef } from 'vue';
+
+import WtPopover from '../../../components/wt-popover/wt-popover.vue';
 import { SchedulerView } from '../enums/SchedulerView';
-import type { SchedulerViewProps } from '../types/Scheduler';
+import { hasAbsence } from '../scripts/agentsWithDays';
+import type {
+	SchedulerAbsenceChange,
+	SchedulerCellSelection,
+	SchedulerViewProps,
+} from '../types/Scheduler';
+import WtSchedulerAbsencePopover from './cell/absence/wt-scheduler-absence-popover.vue';
+import WtSchedulerShiftPopover from './cell/shift/wt-scheduler-shift-popover.vue';
 import WtSchedulerDateNavigator from './navigation/wt-scheduler-date-navigator.vue';
 import WtSchedulerViewSwitcher from './navigation/wt-scheduler-view-switcher.vue';
 import WtSchedulerDayView from './views/day/wt-scheduler-day-view.vue';
@@ -61,6 +102,37 @@ const view = defineModel<SchedulerView>('view', {
 const date = defineModel<string>('date', {
 	required: true,
 });
+
+/** [Claude] The popover's actions, with its cell; the page does them. Delete by `shift.etag` / `day.absenceId`. */
+const emit = defineEmits<{
+	'edit-shift': [
+		selection: SchedulerCellSelection,
+		shift: WfmAgentScheduleShift,
+	];
+	'delete-shift': [
+		selection: SchedulerCellSelection,
+		shift: WfmAgentScheduleShift,
+	];
+	'save-absence': [
+		selection: SchedulerCellSelection,
+		change: SchedulerAbsenceChange,
+	];
+	'delete-absence': [
+		selection: SchedulerCellSelection,
+	];
+}>();
+
+const schedulerPopover = useTemplateRef('schedulerPopover');
+
+/** [Claude] The cell of the popover while it is open: the popover shows it, the cell has the Active frame. */
+const cell = ref<SchedulerCellSelection | null>(null);
+
+/** [Claude] A click on a cell with shifts or an absence opens the popover; an empty cell opens nothing. */
+const select = (event: MouseEvent, selection: SchedulerCellSelection) => {
+	if (!selection.day?.shifts?.length && !hasAbsence(selection.day)) return;
+	cell.value = selection;
+	schedulerPopover.value?.show(event);
+};
 
 const viewComponents = {
 	[SchedulerView.Day]: WtSchedulerDayView,

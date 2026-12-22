@@ -12,6 +12,7 @@
     no-active-date
     :resource-min-height="0"
     class="wt-scheduler-day-view"
+    @click-time="select"
   >
     <template #head-resources>
       {{ t('objects.resource', 2) }}
@@ -41,6 +42,7 @@
         <wt-scheduler-cell
           v-bind="resource.hourCells[timestamp.hour]"
           :view="SchedulerView.Day"
+          :is-active="isActiveCell({ activeCell, agentId: resource.id, timestamp })"
         />
       </slot>
     </template>
@@ -55,18 +57,25 @@ import { useI18n } from 'vue-i18n';
 
 import { SchedulerView } from '../../../enums/SchedulerView';
 import { toAgentsWithDays } from '../../../scripts/agentsWithDays';
+import { getCellSelection, isActiveCell } from '../../../scripts/cell';
 import { getDayHourCells } from '../../../scripts/hourCells';
-import type { SchedulerViewProps } from '../../../types/Scheduler';
+import type {
+	SchedulerCellClick,
+	SchedulerGridEmits,
+	SchedulerGridProps,
+} from '../../../types/Scheduler';
 import WtSchedulerCell from '../../cell/wt-scheduler-cell.vue';
 import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
 import WtSchedulerDayHeader from './wt-scheduler-day-header.vue';
 
-const props = defineProps<SchedulerViewProps>();
+const props = defineProps<SchedulerGridProps>();
 
 /** [Claude] The shown day, `YYYY-MM-DD`. */
 const date = defineModel<string>('date', {
 	required: true,
 });
+
+const emit = defineEmits<SchedulerGridEmits>();
 
 const { t, locale } = useI18n();
 
@@ -92,6 +101,16 @@ const agents = computed(() =>
 		hourCells: getDayHourCells(agent.days, date.value, hours.value),
 	})),
 );
+
+const select = (click: SchedulerCellClick<(typeof agents.value)[number]>) =>
+	emit(
+		'select',
+		click.event,
+		getCellSelection(
+			click,
+			click.scope.resource.hourCells[click.scope.timestamp.hour]?.day,
+		),
+	);
 
 /** [Claude] Header height from the design. QCalendarResource fixes it (20px by default); the week and month scheduler grows with its content. */
 const HEADER_HEIGHT = 51;
