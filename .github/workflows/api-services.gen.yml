@@ -3,14 +3,22 @@ name: webitel api-services pkg generate api
 on:
 #  https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/manually-running-a-workflow
   workflow_dispatch:
+    inputs:
+      protos_sha:
+        description: webitel/protos commit to generate from (head of main if empty)
+        required: false
+        type: string
 
 jobs:
   generate:
     permissions:
       contents: write
+      pull-requests: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Use Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
@@ -18,19 +26,51 @@ jobs:
           node-version: 26
           package-manager-cache: false
 
+      - name: Resolve protos commit
+        id: protos
+        env:
+          INPUT_SHA: ${{ inputs.protos_sha }}
+        run: |
+          sha="$INPUT_SHA"
+          if [[ -z "$sha" ]]; then
+            sha="$(git ls-remote https://github.com/webitel/protos refs/heads/main | cut -f1)"
+          fi
+          if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::protos_sha must be a full 40-character commit SHA"
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
       - name: API generation, building types, formatting
         id: make-all
+        env:
+          PROTOS_SHA: ${{ steps.protos.outputs.sha }}
 
         run: |
+          npm ci --prefix tools/codegen --ignore-scripts
           cd packages/api-services
           npm ci
           npm run gen:api
           (npm run build:types || true)
           (npm run format:all || true)
 
-      # Commit all changed files back to the repository
-      - uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
-        with:
-          commit_message: 'ci: generate api services'
-          commit_options: '--no-verify'
-        
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROTOS_SHA: ${{ steps.protos.outputs.sha }}
+        run: |
+          git add packages/api-services
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          branch="ci/api-services-gen-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit --no-verify -m "ci: generate api services" -m "webitel/protos@$PROTOS_SHA"
+          gh auth setup-git
+          git push origin "$branch"
+          gh pr create --base "$GITHUB_REF_NAME" --head "$branch" \
+            --title "ci: generate api services" \
+            --body "Generated from webitel/protos@$PROTOS_SHA."
