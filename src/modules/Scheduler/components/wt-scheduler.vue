@@ -15,7 +15,7 @@
     <component
       :is="viewComponents[view]"
       v-model:date="date"
-      v-model:selected="selected"
+      v-model:selected-ids="selectedIds"
       :agents="agents"
       :total="total"
       :next="next"
@@ -23,7 +23,7 @@
       :active-cell="cell"
       @select="select"
       @next="emit('next')"
-      @select-all="selected = agents.map(({ agent }) => agent?.id as string)"
+      @select-all="selectAll"
       @change="changeDays"
     >
       <template
@@ -72,6 +72,8 @@ import type {
 	WfmAgentScheduleShift,
 	WfmDateRange,
 } from '@webitel/api-services/gen/models';
+import { dateToUtcDayTimestamp } from '@webitel/api-services/utils';
+import { parseISO } from 'date-fns';
 import { ref, useTemplateRef } from 'vue';
 
 import WtPopover from '../../../components/wt-popover/wt-popover.vue';
@@ -92,7 +94,7 @@ import WtSchedulerMonthView from './views/month/wt-scheduler-month-view.vue';
 import WtSchedulerWeekView from './views/week/wt-scheduler-week-view.vue';
 
 // [Claude] `view` and `date` are models, not props.
-withDefaults(
+const props = withDefaults(
 	defineProps<
 		SchedulerViewProps & {
 			/** [Claude] The views the switcher offers, in order; all of them by default. */
@@ -114,7 +116,7 @@ const date = defineModel<string>('date', {
 });
 
 /** [Claude] The ids of the agents checked in the agents column, for the page's bulk actions; the page clears it after one. */
-const selected = defineModel<string[]>('selected', {
+const selectedIds = defineModel<string[]>('selectedIds', {
 	default: () => [],
 });
 
@@ -155,11 +157,18 @@ const select = (event: MouseEvent, selection: SchedulerCellSelection) => {
 	schedulerPopover.value?.show(event);
 };
 
-/** [Claude] The shown days → the period as the backend takes it: a `YYYY-MM-DD` day is read as its 00:00 UTC, in epoch ms. */
+/** [Claude] The header's checkbox with none selected: all the loaded agents. */
+const selectAll = () => {
+	selectedIds.value = props.agents
+		.map(({ agent }) => agent?.id)
+		.filter((id): id is string => !!id);
+};
+
+/** [Claude] The shown days → the period as the backend takes it. */
 const changeDays = ({ start, end }: SchedulerGridEmits['change'][0]) =>
 	emit('change', {
-		from: String(Date.parse(start)),
-		to: String(Date.parse(end)),
+		from: dateToUtcDayTimestamp(parseISO(start)),
+		to: dateToUtcDayTimestamp(parseISO(end)),
 	});
 
 const viewComponents = {

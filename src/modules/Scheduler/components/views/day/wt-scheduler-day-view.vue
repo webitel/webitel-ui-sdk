@@ -10,14 +10,14 @@
     :interval-header-height="HEADER_HEIGHT"
     short-interval-label
     no-active-date
-    @change="emit('change', $event)"
     :resource-min-height="0"
     class="wt-scheduler-day-view"
+    @change="emit('change', $event)"
     @click-time="select"
   >
     <template #head-resources>
       <wt-scheduler-agents-header
-        v-model:selected="selected"
+        v-model:selected-ids="selectedIds"
         :total="total"
         @select-all="emit('selectAll')"
       />
@@ -33,7 +33,7 @@
 
     <template #resource-label="{ scope: { resource: agent, resourceIndex } }">
       <wt-scheduler-agent
-        v-model:selected="selected"
+        v-model:selected-ids="selectedIds"
         :agent="agent"
       />
       <!-- [Claude] On the last agent: once it is in view, the next page of agents is asked for. -->
@@ -90,8 +90,7 @@ const date = defineModel<string>('date', {
 	required: true,
 });
 
-/** [Claude] The ids of the agents checked in the agents column. */
-const selected = defineModel<string[]>('selected', {
+const selectedIds = defineModel<string[]>('selectedIds', {
 	default: () => [],
 });
 
