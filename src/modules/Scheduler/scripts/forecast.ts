@@ -33,10 +33,13 @@ export const getAgentsByTime = (items: ForecastItem[] = []) =>
 	);
 
 /** [Claude] Week and Month: forecast and planned by `YYYY-MM-DD`, and `max` — the full bar height. */
-export const getForecastByDays = (
-	forecast?: SchedulerForecast['days'],
-	planned?: WfmPlannedDay[],
-) => {
+export const getForecastByDays = ({
+	forecast,
+	planned,
+}: {
+	forecast?: SchedulerForecast['days'];
+	planned?: WfmPlannedDay[];
+}) => {
 	const forecastDays = getAgentsByTime(forecast);
 	const plannedDays = getAgentsByTime(planned);
 	return {

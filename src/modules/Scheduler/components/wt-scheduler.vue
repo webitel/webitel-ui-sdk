@@ -1,8 +1,5 @@
 <template>
-  <div
-    :class="{ 'wt-scheduler--forecast-collapsed': forecastCollapsed }"
-    class="wt-scheduler"
-  >
+  <div class="wt-scheduler">
     <div class="wt-scheduler__navigation">
       <wt-scheduler-date-navigator
         v-model="date"
@@ -197,11 +194,6 @@ const viewComponents = {
   flex-direction: column;
   min-height: 0;
   height: 100%;
-}
-
-.wt-scheduler--forecast-collapsed {
-  --wt-scheduler-forecast-row-height: var(--wt-scheduler-forecast-row-collapsed-height);
-  --wt-scheduler-forecast-item-value-height: 0;
 }
 
 .wt-scheduler__navigation {

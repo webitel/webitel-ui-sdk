@@ -106,12 +106,12 @@ const selectedIds = defineModel<string[]>('selectedIds', {
 	default: () => [],
 });
 
-const emit = defineEmits<SchedulerGridEmits>();
-
 /** [Claude] The Forecast row is collapsed: bars without numbers. */
 const forecastCollapsed = defineModel<boolean>('forecastCollapsed', {
 	default: false,
 });
+
+const emit = defineEmits<SchedulerGridEmits>();
 
 const { locale } = useI18n();
 
@@ -122,7 +122,10 @@ const select = (click: SchedulerCellClick) =>
 
 /** [Claude] Once for the week, not in each day's cell. */
 const forecastDays = computed(() =>
-	getForecastByDays(props.forecast?.days, props.planned?.days),
+	getForecastByDays({
+		forecast: props.forecast?.days,
+		planned: props.planned?.days,
+	}),
 );
 
 const today = getToday();

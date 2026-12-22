@@ -36,7 +36,7 @@
       />
       <wt-scheduler-day-forecast-cell
         v-if="forecast"
-        v-bind="getForecastCell(timestamp)"
+        v-bind="forecastCells[timestamp.hour]"
         :max="forecastByStart.max"
         :collapsed="forecastCollapsed"
       />
@@ -94,7 +94,6 @@ import { getDayHourCells, getHourInterval } from '../../../scripts/hourCells';
 import { getDayClass, getToday } from '../../../scripts/period';
 import type {
 	SchedulerCellClick,
-	SchedulerCellTimestamp,
 	SchedulerGridEmits,
 	SchedulerGridProps,
 } from '../../../types/Scheduler';
@@ -114,6 +113,11 @@ const date = defineModel<string>('date', {
 
 const selectedIds = defineModel<string[]>('selectedIds', {
 	default: () => [],
+});
+
+/** [Claude] The Forecast row is collapsed: bars without numbers. */
+const forecastCollapsed = defineModel<boolean>('forecastCollapsed', {
+	default: false,
 });
 
 const emit = defineEmits<SchedulerGridEmits>();
@@ -166,11 +170,6 @@ const select = (click: SchedulerCellClick<(typeof agents.value)[number]>) =>
 /** [Claude] A planned slot is 15 minutes, as the API gives it. */
 const SLOT_MS = 15 * millisecondsInMinute;
 
-/** [Claude] The Forecast row is collapsed: bars without numbers. */
-const forecastCollapsed = defineModel<boolean>('forecastCollapsed', {
-	default: false,
-});
-
 /**
  * [Claude] The forecast hours and the planned slots by their start, once for the day, not in each hour;
  * `max` — the biggest planned slot (100% of a bar's height: the Day row has no forecast bars).
@@ -185,8 +184,8 @@ const forecastByStart = computed(() => {
 });
 
 /** [Claude] The hour's forecast and its 4 planned slots, 0 for a slot the API left out. */
-const getForecastCell = ({ date, hour }: SchedulerCellTimestamp) => {
-	const { start, end } = getHourInterval(setHours(parseISO(date), hour));
+const getForecastCell = (hour: number) => {
+	const { start, end } = getHourInterval(setHours(parseISO(date.value), hour));
 	return {
 		forecast: forecastByStart.value.forecast[Number(start)] ?? 0,
 		// [Claude] 09:00–10:00 → 09:00, 09:15, 09:30, 09:45.
@@ -199,6 +198,18 @@ const getForecastCell = ({ date, hour }: SchedulerCellTimestamp) => {
 		),
 	};
 };
+
+/** [Claude] The forecast cells of the shown day by QCalendar's hour (22–29 after midnight): counted once, not in the template per hour. */
+const forecastCells = computed(() =>
+	Object.fromEntries(
+		range(hours.value.start, hours.value.start + hours.value.count).map(
+			(hour) => [
+				hour,
+				getForecastCell(hour),
+			],
+		),
+	),
+);
 </script>
 
 <style scoped>

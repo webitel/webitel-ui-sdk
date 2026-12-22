@@ -1,9 +1,7 @@
 <template>
   <div
-    :style="{
-      height,
-      background: `var(--wt-scheduler-forecast-bar-${state}-color)`,
-    }"
+    :class="`wt-scheduler-forecast-bar--${state}`"
+    :style="{ height }"
     class="wt-scheduler-forecast-bar"
   >
     <span
@@ -41,6 +39,22 @@ const height = computed(() =>
   position: relative;
   flex: 1;
   border-radius: var(--wt-scheduler-forecast-item-bar-border-radius);
+}
+
+.wt-scheduler-forecast-bar--target {
+  background: var(--wt-scheduler-forecast-bar-target-color);
+}
+
+.wt-scheduler-forecast-bar--error {
+  background: var(--wt-scheduler-forecast-bar-error-color);
+}
+
+.wt-scheduler-forecast-bar--warning {
+  background: var(--wt-scheduler-forecast-bar-warning-color);
+}
+
+.wt-scheduler-forecast-bar--success {
+  background: var(--wt-scheduler-forecast-bar-success-color);
 }
 
 .wt-scheduler-forecast-bar__value {

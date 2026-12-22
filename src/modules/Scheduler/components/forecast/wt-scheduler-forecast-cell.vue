@@ -1,18 +1,14 @@
 <template>
-  <wt-scheduler-forecast-cell-wrapper>
-    <wt-tooltip>
-      <template #activator>
-        <wt-scheduler-forecast-bar
-          v-for="(bar, index) in bars"
-          :key="index"
-          :value="bar.value"
-          :state="bar.state"
-          :max="max"
-          :collapsed="collapsed"
-        />
-      </template>
-      {{ t('webitelUI.scheduler.forecast') }}: {{ forecast }} / {{ t('webitelUI.scheduler.planned') }}: {{ planned }}
-    </wt-tooltip>
+  <wt-scheduler-forecast-cell-wrapper :collapsed="collapsed">
+    <wt-scheduler-forecast-bar
+      v-for="(bar, index) in bars"
+      :key="index"
+      v-tooltip="tooltip"
+      :value="bar.value"
+      :state="bar.state"
+      :max="max"
+      :collapsed="collapsed"
+    />
   </wt-scheduler-forecast-cell-wrapper>
 </template>
 
@@ -37,6 +33,12 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+
+/** [Claude] The same text over both bars of the day. */
+const tooltip = computed(
+	() =>
+		`${t('webitelUI.scheduler.forecast')}: ${props.forecast} / ${t('webitelUI.scheduler.planned')}: ${props.planned}`,
+);
 
 const bars = computed(() => [
 	{

@@ -1,5 +1,12 @@
 <template>
-  <div class="wt-scheduler-forecast-cell-wrapper">
+  <!--
+    [Claude] Figma «Forecast Bar Cell» without its content: the frame, the row height and the room over the bars for their numbers.
+    Each view fills it: `#top` — what goes over the bars (Day: the hour's forecast), default — the bars with `v-tooltip`.
+  -->
+  <div
+    :class="{ 'wt-scheduler-forecast-cell-wrapper--collapsed': collapsed }"
+    class="wt-scheduler-forecast-cell-wrapper"
+  >
     <slot name="top" />
     <div class="wt-scheduler-forecast-cell-wrapper__bars">
       <slot />
@@ -8,10 +15,9 @@
 </template>
 
 <script setup lang="ts">
-/**
- * [Claude] Figma «Forecast Bar Cell» without its content: the frame, the row height and the room over the bars for their numbers.
- * Each view fills it: `#top` — what goes over the bars (Day: the hour's forecast), default — the bars, each group in a `wt-tooltip`.
- */
+defineProps<{
+	collapsed?: boolean;
+}>();
 </script>
 
 <style scoped>
@@ -25,22 +31,20 @@
   border-right: var(--calendar-border);
 }
 
-.wt-scheduler-forecast-cell-wrapper__bars {
-  display: flex;
-  flex: 1;
-  gap: var(--wt-scheduler-forecast-cell-bars-gap);
-  min-height: 0;
-  padding-top: var(--wt-scheduler-forecast-item-value-height);
+.wt-scheduler-forecast-cell-wrapper--collapsed {
+  height: var(--wt-scheduler-forecast-row-collapsed-height);
 }
-</style>
 
-<style>
-.wt-scheduler-forecast-cell-wrapper__bars > .wt-tooltip,
-.wt-scheduler-forecast-cell-wrapper__bars > .wt-tooltip > .wt-tooltip__activator {
+.wt-scheduler-forecast-cell-wrapper__bars {
   display: flex;
   flex: 1;
   align-items: flex-end;
   gap: var(--wt-scheduler-forecast-cell-bars-gap);
-  height: 100%;
+  min-height: 0;
+  padding-top: var(--wt-scheduler-forecast-item-value-height);
+}
+
+.wt-scheduler-forecast-cell-wrapper--collapsed .wt-scheduler-forecast-cell-wrapper__bars {
+  padding-top: 0;
 }
 </style>

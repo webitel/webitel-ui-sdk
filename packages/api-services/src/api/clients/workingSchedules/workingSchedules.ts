@@ -224,9 +224,12 @@ const getWorkingScheduleForecast = async ({
 					'date.to': date.to,
 				},
 			);
-		return applyTransform(response.data, [
-			snakeToCamel(),
-		]) as WfmReadWorkingScheduleForecastResponse;
+		return applyTransform<WfmReadWorkingScheduleForecastResponse>(
+			response.data,
+			[
+				snakeToCamel(),
+			],
+		);
 	} catch (err) {
 		throw applyTransform(err, [
 			notify,
@@ -248,9 +251,12 @@ const getWorkingSchedulePlanned = async ({
 					'date.to': date.to,
 				},
 			);
-		return applyTransform(response.data, [
-			snakeToCamel(),
-		]) as WfmReadWorkingSchedulePlannedResponse;
+		return applyTransform<WfmReadWorkingSchedulePlannedResponse>(
+			response.data,
+			[
+				snakeToCamel(),
+			],
+		);
 	} catch (err) {
 		throw applyTransform(err, [
 			notify,
