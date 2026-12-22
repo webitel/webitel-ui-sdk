@@ -1,11 +1,11 @@
 <template>
   <wt-popover class="user-notifications-popover">
     <template #activator="{ toggle }">
-      <div class="user-notifications-popover__bell">
-        <wt-icon-btn
-          icon="bell"
-          @click="openPopover($event, toggle)"
-        />
+      <div
+        class="user-notifications-popover__bell"
+        @click="openPopover($event, toggle)"
+      >
+        <wt-icon-btn icon="bell" />
         <wt-badge-new
           v-if="badge"
           :value="badge"
@@ -153,6 +153,9 @@ onMounted(loadUnreadCount);
 .user-notifications-popover__bell {
   position: relative;
   display: flex;
+  margin: 0 calc(var(--spacing-2xs) * -1);
+  padding: 0 var(--spacing-2xs);
+  cursor: pointer;
 }
 
 .user-notifications-popover__bell-badge {
