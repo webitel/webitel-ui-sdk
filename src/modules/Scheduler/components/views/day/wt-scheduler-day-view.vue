@@ -2,7 +2,7 @@
   <!-- [Claude] QCalendarResource, not the scheduler: the day is split into the hours of the schedule. -->
   <q-calendar-resource
     :model-value="date"
-    :model-resources="getAgents"
+    :model-resources="agents"
     :locale="locale"
     :interval-minutes="minutesInHour"
     :interval-start="hours.start"
@@ -31,6 +31,7 @@
 
     <!-- [Claude] A cell per hour, as in Figma Day: an hour of a shift is filled whole, with the pauses that start in it. -->
     <template #resource-interval="{ scope: { timestamp, resource } }">
+      <!-- [Claude] `hour` is QCalendar's: after midnight it goes on past 23 on the same `date` (22:00–06:00 → hours 22–29). -->
       <slot
         name="day"
         :agent="resource"
@@ -38,7 +39,7 @@
         :hour="timestamp.hour"
       >
         <wt-scheduler-cell
-          v-bind="getHourDay(resource.days, timestamp)"
+          v-bind="resource.hourCells[timestamp.hour]"
           :view="SchedulerView.Day"
         />
       </slot>
@@ -53,8 +54,8 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { SchedulerView } from '../../../enums/SchedulerView';
-import { getAgentDays } from '../../../scripts/agentDays';
-import { getHourDay } from '../../../scripts/hourDay';
+import { toAgentsWithDays } from '../../../scripts/agentsWithDays';
+import { getDayHourCells } from '../../../scripts/hourCells';
 import type { SchedulerViewProps } from '../../../types/Scheduler';
 import WtSchedulerCell from '../../cell/wt-scheduler-cell.vue';
 import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
@@ -68,8 +69,6 @@ const date = defineModel<string>('date', {
 });
 
 const { t, locale } = useI18n();
-
-const getAgents = computed(() => getAgentDays(props.agents));
 
 /** [Claude] `startTimeAt – endTimeAt`: `540 – 1260` → `{ start: 9, count: 12 }`, none → `{ start: 0, count: 24 }`, `1320 – 360` → `{ start: 22, count: 8 }`. */
 const hours = computed(() => {
@@ -85,6 +84,14 @@ const hours = computed(() => {
 			end > start ? end - start : end - start + minutesInDay / minutesInHour,
 	};
 });
+
+/** [Claude] The agents with their hour cells of the shown day: counted here once, not in the template per cell. */
+const agents = computed(() =>
+	toAgentsWithDays(props.agents).map((agent) => ({
+		...agent,
+		hourCells: getDayHourCells(agent.days, date.value, hours.value),
+	})),
+);
 
 /** [Claude] Header height from the design. QCalendarResource fixes it (20px by default); the week and month scheduler grows with its content. */
 const HEADER_HEIGHT = 51;
