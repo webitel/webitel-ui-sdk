@@ -91,4 +91,21 @@ describe('reloadOnStaleChunk', () => {
 		await nextTick();
 		expect(reload).toHaveBeenCalledTimes(1);
 	});
+
+	it('holds a deferred reload while offline, until back online', async () => {
+		const isReloadable = ref(false);
+		reloadOnStaleChunk({
+			canReload: () => isReloadable.value,
+		});
+		firePreloadError();
+
+		vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+		isReloadable.value = true;
+		await nextTick();
+		expect(reload).not.toHaveBeenCalled();
+
+		vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+		window.dispatchEvent(new Event('online'));
+		expect(reload).toHaveBeenCalledTimes(1);
+	});
 });

@@ -46,6 +46,18 @@ export const reloadOnStaleChunk = ({
 }: ReloadOnStaleChunkOptions = {}) => {
 	let isReloadPending = false;
 
+	// a deferred reload: the call may have ended with the network, so wait for it too
+	const reloadWhenAllowed = () => {
+		if (!canReload()) return;
+		if (!navigator.onLine) {
+			window.addEventListener('online', reloadWhenAllowed, {
+				once: true,
+			});
+			return;
+		}
+		reload();
+	};
+
 	window.addEventListener('vite:preloadError', (event) => {
 		// a chunk failed for the network, not a new deploy: a reload would only open the browser's offline page
 		// https://webitel.atlassian.net/browse/WS-218
@@ -61,9 +73,7 @@ export const reloadOnStaleChunk = ({
 		if (!canReload()) {
 			if (isReloadPending) return;
 			isReloadPending = true;
-			watch(canReload, (isReloadable) => {
-				if (isReloadable) reload();
-			});
+			watch(canReload, reloadWhenAllowed);
 			return;
 		}
 
