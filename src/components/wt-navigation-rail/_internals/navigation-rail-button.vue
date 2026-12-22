@@ -5,7 +5,7 @@
     :aria-label="item.label"
     :aria-current="active ? 'page' : undefined"
     :badge="item.badge ? String(item.badge.value) : undefined"
-    :badge-severity="item.badge?.severity ?? 'success'"
+    :badge-severity="item.badge?.severity ?? BadgeSeverity.SUCCESS"
     :disabled="item.disabled"
     :icon="item.icon"
     :size="ComponentSize.SM"
@@ -16,7 +16,11 @@
 </template>
 
 <script setup lang="ts">
-import { ButtonVariant, ComponentSize } from '@webitel/ui-sdk/enums';
+import {
+	BadgeSeverity,
+	ButtonVariant,
+	ComponentSize,
+} from '@webitel/ui-sdk/enums';
 import vTooltip from 'primevue/tooltip';
 import WtButton from '../../wt-button/wt-button.vue';
 import type { NavigationRailItem } from '../types/WtNavigationRail';
