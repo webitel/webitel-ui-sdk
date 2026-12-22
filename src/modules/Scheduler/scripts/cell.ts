@@ -6,7 +6,7 @@ import type {
 
 /**
  * [Claude] The clicked cell for the popover: the agent, the day and what the cell shows of it. Week, Month: the day;
- * Day passes the day of the hour (`getHourDay`). `wt-scheduler-{day,week,month}-view`.
+ * Day passes the day of the hour (`getDayHourCells`). `wt-scheduler-{day,week,month}-view`.
  */
 export const getCellSelection = (
 	{ scope: { resource, timestamp } }: SchedulerCellClick,

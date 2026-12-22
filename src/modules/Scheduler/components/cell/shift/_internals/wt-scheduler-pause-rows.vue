@@ -7,11 +7,11 @@
       v-for="pause of shownPauses"
       :key="pause.id"
       :pause="pause"
-      :size="view === SchedulerView.Month ? ComponentSize.SM : ComponentSize.MD"
+      :size="chipSize"
     />
     <wt-scheduler-pause-more-chip
       v-if="hiddenPauses.length"
-      :pauses="hiddenPauses"
+      :count="hiddenPauses.length"
     />
   </div>
 </template>
@@ -53,13 +53,18 @@ const shownPauses = computed(() => {
 	);
 });
 
+/** [Claude] Month: only the dots; Day, Week: the dot and the time. */
+const chipSize = computed(() =>
+	props.view === SchedulerView.Month ? ComponentSize.SM : ComponentSize.MD,
+);
+
 /** [Claude] The pauses without a chip, in «+N». */
 const hiddenPauses = computed(() =>
 	props.pauses.slice(shownPauses.value.length),
 );
 </script>
 
-<style>
+<style scoped>
 .wt-scheduler-pause-rows {
   display: flex;
   gap: var(--wt-scheduler-cell-pauses-gap) var(--wt-scheduler-cell-pauses-row-gap);

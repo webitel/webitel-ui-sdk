@@ -4,8 +4,8 @@
     :class="`wt-scheduler-cell--${view}`"
   >
     <wt-scheduler-absence-cell
-      v-if="hasAbsence(day)"
-      :absence="day.absence"
+      v-if="absence"
+      :absence="absence"
       :is-active="isActive"
     />
     <wt-scheduler-shift-cell
@@ -23,24 +23,32 @@ import type {
 	WfmAgentSchedule,
 	WfmAgentScheduleShiftPause,
 } from '@webitel/api-services/gen/models';
+import { WfmAbsenceType } from '@webitel/api-services/gen/models';
+import { computed } from 'vue';
 
 import type { SchedulerView } from '../../enums/SchedulerView';
-import { hasAbsence } from '../../scripts/agentDays';
 import WtSchedulerAbsenceCell from './absence/wt-scheduler-absence-cell.vue';
 import WtSchedulerShiftCell from './shift/wt-scheduler-shift-cell.vue';
 
-defineProps<{
+const props = defineProps<{
+	view: SchedulerView;
 	/** [Claude] The agent's day of the schedule; none — an empty cell. */
 	day?: WfmAgentSchedule;
-	/** [Claude] Day: the pauses of the hour (`getHourDay`); none — the pauses of the shift. */
+	/** [Claude] Day: the pauses of the hour (`getDayHourCells`); none — the pauses of the shift. */
 	pauses?: WfmAgentScheduleShiftPause[];
-	view: SchedulerView;
 	/** [Claude] Its popover is open: the Active frame. */
 	isActive?: boolean;
 }>();
+
+/** [Claude] The absence of the day; `UNSPECIFIED` is no absence. */
+const absence = computed(() =>
+	props.day?.absence !== WfmAbsenceType.AbsenceTypeUnspecified
+		? props.day?.absence
+		: undefined,
+);
 </script>
 
-<style>
+<style scoped>
 .wt-scheduler-cell {
   display: flex;
   height: 100%;

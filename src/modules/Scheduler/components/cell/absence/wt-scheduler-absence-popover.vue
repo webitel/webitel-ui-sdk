@@ -1,6 +1,6 @@
 <template>
   <!-- [Claude] Figma Absence popover: the content of the popover, `wt-scheduler` opens it on an absence. -->
-  <wt-scheduler-popover-wrapper :date="fromUtcDayTimestamp(day.date)">
+  <wt-scheduler-popover-wrapper :date="utcDayTimestampToIsoDay(day.date)">
     <template #title>
       {{ t('webitelUI.scheduler.absence') }}
     </template>
@@ -59,6 +59,7 @@
 
 <script setup lang="ts">
 import { WfmAbsenceType } from '@webitel/api-services/gen/models';
+import { utcDayTimestampToIsoDay } from '@webitel/api-services/utils';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -71,7 +72,6 @@ import {
 	ComponentSize,
 	IconAction,
 } from '../../../../../enums';
-import { fromUtcDayTimestamp } from '../../../scripts/period';
 import type {
 	SchedulerAbsenceChange,
 	SchedulerAbsenceDay,

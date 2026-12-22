@@ -1,20 +1,18 @@
 <template>
   <!-- [Claude] Figma PauseChip, Type=More: the pauses that have no chip in the cell. -->
   <div class="wt-scheduler-pause-more-chip">
-    +{{ pauses.length }}
+    +{{ count }}
   </div>
 </template>
 
 <script setup lang="ts">
-import type { WfmAgentScheduleShiftPause } from '@webitel/api-services/gen/models';
-
 defineProps<{
-	/** [Claude] The hidden pauses themselves, not their count: a click will show them. */
-	pauses: WfmAgentScheduleShiftPause[];
+	/** [Claude] How many pauses have no chip; the pauses themselves stay in the parent, for the click. */
+	count: number;
 }>();
 </script>
 
-<style>
+<style scoped>
 .wt-scheduler-pause-more-chip {
   display: flex;
   justify-content: center;

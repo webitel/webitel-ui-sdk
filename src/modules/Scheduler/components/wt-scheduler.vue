@@ -66,7 +66,7 @@ import { ref, useTemplateRef } from 'vue';
 
 import WtPopover from '../../../components/wt-popover/wt-popover.vue';
 import { SchedulerView } from '../enums/SchedulerView';
-import { hasAbsence } from '../scripts/agentDays';
+import { hasAbsence } from '../scripts/agentsWithDays';
 import type {
 	SchedulerAbsenceChange,
 	SchedulerCellSelection,
