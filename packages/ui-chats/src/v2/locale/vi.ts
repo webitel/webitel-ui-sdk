@@ -30,6 +30,7 @@ export default {
 			send_failed: 'Chưa gửi | {count} tệp chưa gửi',
 		},
 		fileSendError: 'Lỗi gửi tệp',
+		fileSendErrorRetry: 'Lỗi gửi tệp. Vui lòng thử lại',
 		retry: 'Thử lại',
 	},
 	systemNotice: {

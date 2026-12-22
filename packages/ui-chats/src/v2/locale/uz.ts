@@ -30,6 +30,7 @@ export default {
 			send_failed: 'Yuborilmadi | {count} ta fayl yuborilmadi',
 		},
 		fileSendError: 'Faylni yuborishda xatolik',
+		fileSendErrorRetry: 'Faylni yuborishda xatolik. Qayta urinib koʻring',
 		retry: 'Qayta urinish',
 	},
 	systemNotice: {

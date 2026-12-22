@@ -689,7 +689,30 @@ describe('ChatHistory', () => {
 			expect(wrapper.find('.message-file-card__meta').exists()).toBe(false);
 		});
 
-		it('says on the card that the file was not sent, with no advice to retry', () => {
+		it('does not tell to try a file again when no Retry is offered', () => {
+			const wrapper = setupFailed({
+				props: {
+					mode: ChatThreadMode.Readonly,
+				},
+				message: {
+					documents: [
+						{
+							id: 'doc-1',
+							mime: 'application/pdf',
+							name: 'report.pdf',
+						},
+					],
+				},
+			});
+			expect(retryButton(wrapper).exists()).toBe(false);
+			expect(
+				wrapper
+					.find('.message-file-card--unsent .message-file-card__error')
+					.text(),
+			).toBe('Error sending file');
+		});
+
+		it('tells to try a file again when it was not sent for no named reason', () => {
 			const wrapper = setupFailed({
 				message: {
 					documents: [
@@ -703,7 +726,7 @@ describe('ChatHistory', () => {
 			});
 			const file = wrapper.find('.message-file-card--unsent');
 			expect(file.find('.message-file-card__error').text()).toBe(
-				'Error sending file',
+				'Error sending file. Please try again',
 			);
 			expect(file.findComponent(WtIcon).props('icon')).toBe('file-blocked');
 			expect(wrapper.find('.message-failure__reason').text()).toBe('Not sent');

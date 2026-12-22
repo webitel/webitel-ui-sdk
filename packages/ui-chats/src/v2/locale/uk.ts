@@ -30,6 +30,7 @@ export default {
 			send_failed: 'Не надіслано | Не надіслано файлів: {count}',
 		},
 		fileSendError: 'Помилка надсилання файлу',
+		fileSendErrorRetry: 'Помилка надсилання файлу. Спробуйте ще раз',
 		retry: 'Повторити',
 	},
 	systemNotice: {

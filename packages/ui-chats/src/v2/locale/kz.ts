@@ -30,6 +30,7 @@ export default {
 			send_failed: 'Жіберілмеді | {count} файл жіберілмеді',
 		},
 		fileSendError: 'Файлды жіберу қатесі',
+		fileSendErrorRetry: 'Файлды жіберу қатесі. Қайталап көріңіз',
 		retry: 'Қайталау',
 	},
 	systemNotice: {

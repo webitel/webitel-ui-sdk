@@ -30,6 +30,7 @@ export default {
 			send_failed: 'Nie wysłano | Nie wysłano plików: {count}',
 		},
 		fileSendError: 'Błąd wysyłania pliku',
+		fileSendErrorRetry: 'Błąd wysyłania pliku. Spróbuj ponownie',
 		retry: 'Ponów',
 	},
 	systemNotice: {

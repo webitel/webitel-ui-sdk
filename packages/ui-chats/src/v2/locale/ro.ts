@@ -30,6 +30,7 @@ export default {
 			send_failed: 'Netrimis | Fișiere netrimise: {count}',
 		},
 		fileSendError: 'Eroare la trimiterea fișierului',
+		fileSendErrorRetry: 'Eroare la trimiterea fișierului. Încearcă din nou',
 		retry: 'Reîncearcă',
 	},
 	systemNotice: {
