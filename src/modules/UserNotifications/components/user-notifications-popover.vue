@@ -10,7 +10,7 @@
       >
         <wt-icon-btn icon="bell" />
         <wt-badge-new
-          v-if="badge"
+          v-if="unreadCount"
           :value="badge"
           severity="error"
           class="user-notifications-popover__bell-badge"
@@ -121,10 +121,9 @@ const {
 const searchValue = ref(search.value);
 const menuKey = ref(0);
 
-const badge = computed(() => {
-	if (!unreadCount.value) return undefined;
-	return unreadCount.value > 10 ? '10+' : String(unreadCount.value);
-});
+const badge = computed(() =>
+	unreadCount.value > 10 ? '10+' : unreadCount.value,
+);
 
 const menuOptions = computed(() => [
 	{
