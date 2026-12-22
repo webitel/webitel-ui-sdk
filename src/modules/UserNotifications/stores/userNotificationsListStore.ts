@@ -104,7 +104,7 @@ export const useUserNotificationsListStore = defineStore(
 			);
 			const notification = {
 				ids,
-				count: Math.max(unreadCount.value - markedCount, 0),
+				count: ids ? Math.max(unreadCount.value - markedCount, 0) : 0,
 			};
 			applyRead(notification);
 			broadcastChannel.postMessage(notification);

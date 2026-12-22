@@ -3,7 +3,7 @@ import { Client } from 'webitel-sdk';
 import eventBus from '../../../scripts/eventBus';
 import { useUserNotificationsListStore } from '../stores/userNotificationsListStore';
 
-const { hostname, protocol, origin } = window.location;
+const { host, protocol, origin } = window.location;
 
 const devEndpoint =
 	import.meta.env.VITE_WEB_SOCKET_URL ||
@@ -11,7 +11,7 @@ const devEndpoint =
 
 const endpoint =
 	import.meta.env.MODE === 'production'
-		? `${protocol}//${hostname}/ws`.replace(/^http/, 'ws')
+		? `${protocol}//${host}/ws`.replace(/^http/, 'ws')
 		: devEndpoint;
 
 export const useUserNotificationsSocket = () => {
@@ -39,8 +39,12 @@ export const useUserNotificationsSocket = () => {
 			registerWebDevice: false,
 		});
 		client.on('show_message', showIncoming);
-		await client.connect();
-		await client.auth();
+		try {
+			await client.connect();
+			await client?.auth();
+		} catch (err) {
+			console.error(err);
+		}
 	});
 
 	onUnmounted(() => {

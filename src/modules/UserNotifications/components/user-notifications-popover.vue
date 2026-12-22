@@ -23,7 +23,7 @@
       @click="menuKey++"
     >
       <header class="user-notifications-popover__header">
-        <h3 class="typo-body-1-bold">{{ $t('vocabulary.notification', 1) }}</h3>
+        <h3 class="typo-body-1-bold">{{ $t('vocabulary.notification', 2) }}</h3>
         <wt-badge-new
           v-if="unreadCount"
           :value="unreadCount"
