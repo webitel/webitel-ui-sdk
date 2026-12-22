@@ -1,9 +1,6 @@
 import { useLocalStorage } from '@vueuse/core';
 import { UserNotificationsAPI } from '@webitel/api-services/api';
-import type {
-	EngineUserNotification,
-	EngineUserNotificationType,
-} from '@webitel/api-services/gen/models';
+import type { EngineUserNotification } from '@webitel/api-services/gen/models';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import type { UserNotificationsBroadcastMessage } from '../../../enums';
@@ -133,25 +130,19 @@ export const useUserNotificationsListStore = defineStore(
 			if (ids.length) return sendRead(ids);
 		};
 
-		const addIncoming = ({
-			id,
-			message,
-			type,
-		}: {
+		const addIncoming = (event: {
 			id?: string;
 			message?: string;
 			type?: string;
 		}) => {
-			if (!id) return;
+			if (!event.id) return;
 			unreadCount.value += 1;
 			if (search.value) return;
 			items.value = [
 				{
-					id,
-					message,
-					type: type as EngineUserNotificationType,
+					...event,
 					createdAt: String(Date.now()),
-				},
+				} as EngineUserNotification,
 				...items.value,
 			];
 		};
