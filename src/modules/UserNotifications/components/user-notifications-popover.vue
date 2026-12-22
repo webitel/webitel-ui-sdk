@@ -13,7 +13,7 @@
           v-if="unreadCount"
           :value="badge"
           severity="error"
-          class="user-notifications-popover__bell-badge"
+          class="user-notifications-popover__badge user-notifications-popover__bell-badge"
         />
       </div>
     </template>
@@ -28,7 +28,7 @@
           v-if="unreadCount"
           :value="unreadCount"
           severity="info"
-          class="user-notifications-popover__counter"
+          class="user-notifications-popover__badge user-notifications-popover__counter"
         />
         <div class="user-notifications-popover__actions">
           <wt-icon-btn
@@ -170,6 +170,9 @@ onMounted(loadUnreadCount);
   position: absolute;
   top: calc(-1 * var(--spacing-2xs));
   left: 50%;
+}
+
+.user-notifications-popover__badge {
   width: auto;
   min-width: 16px;
   padding: 0 var(--spacing-2xs);
@@ -196,12 +199,7 @@ onMounted(loadUnreadCount);
 }
 
 .user-notifications-popover__counter {
-  width: auto;
-  min-width: 0;
-  padding: 0 var(--spacing-2xs);
-  border-radius: 50px;
   font-weight: 700;
-  line-height: 1;
 }
 
 .user-notifications-popover__actions {
