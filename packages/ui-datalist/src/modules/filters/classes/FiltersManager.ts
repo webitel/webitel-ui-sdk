@@ -227,7 +227,6 @@ class FiltersManager implements IFiltersManager {
 			const name = filterNameFromSnapshotKey(snapshotKey);
 			const valueProp = filterValuePropFromSnapshotKey(snapshotKey);
 
-			// keys that are neither `_lbl` nor `_val`
 			if (name === undefined || valueProp === undefined) continue;
 			if (this.config?.isRestorableName?.(name) === false) continue;
 
