@@ -1,18 +1,7 @@
 import { BadgeScheme } from '@webitel/styleguide/component-schemes';
+import { BadgeSeverity } from '../../../../../enums';
 
-const colors = [
-	'secondary',
-	'info',
-	'success',
-	'warn',
-	'error',
-	'online',
-	'dnd',
-	'busy',
-	'pause',
-	'onlineCc',
-	'offline',
-];
+const colors = Object.values(BadgeSeverity);
 
 const generateCustomColorCss = ({ colorName, dt }) => `
         .p-badge--${colorName} {

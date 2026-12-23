@@ -29,7 +29,7 @@
 			:size="buttonSizeMap[size]"
 			:icon="microphoneIcon"
 			:badge="micBadge ?? undefined"
-			badge-severity="error"
+			:badge-severity="BadgeSeverity.ERROR"
 			variant="outlined"
 			color="secondary"
 			badge-absolute-position
@@ -44,7 +44,7 @@
 			:size="buttonSizeMap[size]"
 			:icon="videoCamIcon"
 			:badge="videoBadge ?? undefined"
-			badge-severity="error"
+			:badge-severity="BadgeSeverity.ERROR"
 			variant="outlined"
 			color="secondary"
 			badge-absolute-position
@@ -106,7 +106,7 @@
 import { computed, inject, ref } from 'vue';
 import WtButton from '../../../../../components/wt-button/wt-button.vue';
 import { ControlsGroup } from '../../../../../components/wt-vidstack-player/components';
-import { ComponentSize } from '../../../../../enums';
+import { BadgeSeverity, ComponentSize } from '../../../../../enums';
 import { VideoCallAction } from '../../../../../modules/CallSession/modules/VideoCall/enums/VideoCallAction.enum';
 import type { ScreenshotStatus } from '../../../../../modules/CallSession/types';
 import type { ResultCallbacks } from '../../../../../types';
