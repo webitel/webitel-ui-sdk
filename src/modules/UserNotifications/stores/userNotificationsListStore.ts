@@ -97,7 +97,7 @@ export const useUserNotificationsListStore = defineStore(
 			count,
 		}: UserNotificationsBroadcastMessage) => {
 			items.value.forEach((item) => {
-				if (!ids || ids.includes(String(item.id))) {
+				if (!item.readAt && (!ids || ids.includes(String(item.id)))) {
 					item.readAt = String(Date.now());
 				}
 			});
