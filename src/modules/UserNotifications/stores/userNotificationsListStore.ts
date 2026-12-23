@@ -27,6 +27,7 @@ export const useUserNotificationsListStore = defineStore(
 			false,
 		);
 		const markingIds = new Set<string>();
+		let loadAbortController = new AbortController();
 		const broadcastChannel = new BroadcastChannel(
 			BroadcastChannelName.UserNotifications,
 		);
@@ -48,22 +49,28 @@ export const useUserNotificationsListStore = defineStore(
 			});
 
 		const loadList = async () => {
+			loadAbortController.abort();
+			loadAbortController = new AbortController();
+			const { signal } = loadAbortController;
 			isLoading.value = true;
 			try {
 				const response = await fetchPage(1);
+				if (signal.aborted) return;
 				items.value = response.items;
 				next.value = response.next;
 				page.value = 1;
 			} finally {
-				isLoading.value = false;
+				if (!signal.aborted) isLoading.value = false;
 			}
 		};
 
 		const loadNextPage = async () => {
 			if (!next.value || isLoading.value) return;
+			const { signal } = loadAbortController;
 			isLoading.value = true;
 			try {
 				const response = await fetchPage(page.value + 1);
+				if (signal.aborted) return;
 				items.value = [
 					...items.value,
 					...response.items,
@@ -71,7 +78,7 @@ export const useUserNotificationsListStore = defineStore(
 				next.value = response.next;
 				page.value += 1;
 			} finally {
-				isLoading.value = false;
+				if (!signal.aborted) isLoading.value = false;
 			}
 		};
 
