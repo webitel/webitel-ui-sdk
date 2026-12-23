@@ -129,6 +129,7 @@ export default (/*{ mode }*/) => {
 		],
 		test: {
 			alias: {
+				'@webitel/ui-sdk/src': resolve(__dirname, 'src'),
 				'@webitel/ui-sdk': resolve(__dirname, 'src'),
 			},
 			globals: true,

@@ -133,7 +133,7 @@ import DeleteConfirmationPopup from '@webitel/ui-sdk/src/modules/DeleteConfirmat
 import { useDeleteConfirmationPopup } from '@webitel/ui-sdk/src/modules/DeleteConfirmationPopup/composables/useDeleteConfirmationPopup';
 import { useTableEmpty } from '@webitel/ui-sdk/src/modules/TableComponentModule/composables/useTableEmpty';
 import { storeToRefs } from 'pinia';
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { DatetimeFormat } from 'vue-i18n';
 
 import { useDownloadAction } from '../../../composables/useDownloadAction/useDownloadAction';
@@ -180,6 +180,7 @@ const {
 	next,
 	shownHeaders,
 	filtersManager,
+	isFiltersRestoring,
 } = storeToRefs(tableStore);
 
 const {
@@ -197,18 +198,33 @@ const {
 
 /* [Claude] nested in the entity's card: the list persists to sessionStorage only, so the card can $reset it on leave without writing into the next route's query */
 const pinEntityFilter = () => {
+	if (!props.entityIdKey || !props.entityIdValue) return false;
+
+	const pinned = filtersManager.value.getFilter(props.entityIdKey)?.value;
+	if (pinned === props.entityIdValue) return false;
+
 	/* [Claude] the store is shared by every entity, so an id left by the previous one is overwritten, not kept */
-	if (props.entityIdKey && props.entityIdValue) {
-		addFilter({
-			name: props.entityIdKey,
-			value: props.entityIdValue,
-		});
-	}
+	addFilter({
+		name: props.entityIdKey,
+		value: props.entityIdValue,
+	});
+
+	return true;
 };
+
+watch(
+	isFiltersRestoring,
+	(isRestoring) => {
+		if (!isRestoring && pinEntityFilter()) updatePage(1);
+	},
+	{
+		flush: 'sync',
+	},
+);
 
 initialize({
 	parentId: props.entityIdValue,
-}).then(pinEntityFilter);
+});
 
 const initializeDefaultFilters = () => {
 	pinEntityFilter();

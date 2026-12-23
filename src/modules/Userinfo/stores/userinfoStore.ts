@@ -96,9 +96,9 @@ export const createUserinfoStore = () => {
 			await runBeforeLogout();
 			try {
 				await logout();
+			} finally {
 				clearSessionUser();
 				clearStorageNotifications();
-			} finally {
 				clearAccountStorage();
 				notifyLogout();
 				window.location.href = authUrl;

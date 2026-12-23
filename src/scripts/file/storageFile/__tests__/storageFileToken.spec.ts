@@ -72,6 +72,44 @@ describe('storage file helpers', () => {
 		expect(options.headers['X-Webitel-Access']).toBe('a&b');
 	});
 
+	it.each([
+		[
+			'opening',
+			(url: string) =>
+				openStorageFileInNewTab({
+					url,
+				}),
+		],
+		[
+			'saving',
+			(url: string) => saveUrlAsFile(url, 'fallback'),
+		],
+	])('moves the token from the url to a header when %s', async (_, request) => {
+		const fetchMock = vi.fn().mockResolvedValue({
+			ok: false,
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		await request('/api/x?access_token=t&fetch_thumbnail=false');
+
+		const [url, options] = fetchMock.mock.calls[0];
+		expect(url).toMatch(/\/api\/x\?fetch_thumbnail=false$/);
+		expect(options.headers['X-Webitel-Access']).toBe('t');
+	});
+
+	it('keeps a url without a token as it is', async () => {
+		const fetchMock = vi.fn().mockResolvedValue({
+			ok: false,
+		});
+		vi.stubGlobal('fetch', fetchMock);
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		await saveUrlAsFile('/api/x?uuid=1', 'fallback');
+
+		expect(fetchMock).toHaveBeenCalledWith('/api/x?uuid=1', undefined);
+	});
+
 	it('saves a fetched file under the name the server gives', async () => {
 		vi.stubGlobal(
 			'fetch',

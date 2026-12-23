@@ -2,7 +2,9 @@ import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+	getSessionUser,
 	LOGOUT_MARKER_KEY,
+	notifySessionUser,
 	onRemoteLogout,
 } from '../../../../scripts/sessionHooks';
 import { logout } from '../../api/UserinfoAPI';
@@ -49,11 +51,16 @@ describe('logoutUser', () => {
 	it('clears the account state when the request fails', async () => {
 		vi.mocked(logout).mockRejectedValue(new Error('offline'));
 
-		await expect(createUserinfoStore()().logoutUser()).rejects.toThrow(
-			'offline',
-		);
+		const store = createUserinfoStore()();
+		store.userId = '7';
+		notifySessionUser('7');
+		localStorage.setItem('usersWithShownNotifications', '["7"]');
+
+		await expect(store.logoutUser()).rejects.toThrow('offline');
 
 		expectCleared();
+		expect(getSessionUser()).toBeNull();
+		expect(localStorage.getItem('usersWithShownNotifications')).toBe('[]');
 	});
 
 	it('tells subscribers about a logout in another tab', () => {

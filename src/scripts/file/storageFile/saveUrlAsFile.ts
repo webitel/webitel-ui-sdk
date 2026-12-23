@@ -1,3 +1,4 @@
+import { moveTokenToHeader } from './moveTokenToHeader';
 import { saveBlobAsFile } from './saveBlobAsFile';
 
 const getServerFileName = (disposition?: string | null) => {
@@ -15,7 +16,8 @@ const getServerFileName = (disposition?: string | null) => {
 
 export const saveUrlAsFile = async (url: string, fallbackName: string) => {
 	try {
-		const response = await fetch(url);
+		const request = moveTokenToHeader(url);
+		const response = await fetch(request.url, request.options);
 		if (!response.ok) {
 			throw new Error(`Failed to fetch file: ${response.statusText}`);
 		}
