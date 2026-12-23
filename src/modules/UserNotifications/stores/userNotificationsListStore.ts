@@ -96,7 +96,7 @@ export const useUserNotificationsListStore = defineStore(
 			const markedCount = await UserNotificationsAPI.markRead(
 				ids
 					? {
-							ids,
+							id: ids,
 						}
 					: {
 							all: true,
