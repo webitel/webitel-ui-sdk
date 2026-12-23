@@ -5,6 +5,7 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { BroadcastChannelName } from '../../../enums';
 
+// same page size as other infinite scroll lists, e.g. useInfiniteScroll in Workspace
 const PAGE_SIZE = 20;
 
 interface UserNotificationsBroadcastMessage {
