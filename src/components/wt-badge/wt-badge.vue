@@ -11,7 +11,7 @@
       :value="props.value"
       :class="[
         props.color && `wt-badge--color-${props.color}`,
-        { 'wt-badge--overlay': $slots.default },
+        { 'wt-badge--overlay': $slots.default, 'wt-badge--no-padding': $slots['badge-content'] },
 				`wt-badge--size-${size}`,
       ]"
       class="wt-badge"
@@ -58,5 +58,9 @@ const props = withDefaults(defineProps<Props>(), {
   position: absolute;
   top: 0;
   right: 0;
+}
+
+.wt-badge--no-padding {
+  padding: 0;
 }
 </style>

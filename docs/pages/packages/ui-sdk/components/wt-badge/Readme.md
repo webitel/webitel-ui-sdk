@@ -37,7 +37,7 @@ Wrap any element in the default slot to position the badge over its top-right co
 
 ## Example With Button
 
-Badge on a `wt-button` can be placed either outside (overlaying the button's corner) or inside (as part of the button's own content).
+Wrap a `wt-button` in the default slot to overlay the badge on its corner.
 
 ::: raw
 <ExampleWithButton/>

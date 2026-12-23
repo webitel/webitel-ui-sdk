@@ -23,8 +23,9 @@ const generateCustomColorCss = ({ colorName, dt }) => `
 
 const generateCustomSizeCss = ({ size, dt }) => `
         .wt-badge--size-${size} {
-            width: ${dt(`badge.${size}.minWidth`)};
-            height: ${dt(`badge.${size}.height`)};
+            min-width: ${dt(`badge.${size}.minWidth`)};
+						padding: ${dt(`badge.${size}.padding`)};
+						height: ${dt(`badge.${size}.height`)};
 						font-size: ${dt(`badge.${size}.fontSize`)};
         }
 `;
