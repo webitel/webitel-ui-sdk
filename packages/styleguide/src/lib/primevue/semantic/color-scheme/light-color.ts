@@ -43,7 +43,7 @@ const lightColor = {
 		color: '{red.400}',
 		hoverColor: '{red.350}',
 		activeColor: '{red.300}',
-		foreground: '{red.50}',
+		foreground: '{red.100}',
 		foregroundHover: '{red.100}',
 		highlightColor: '{red.100}',
 		onHighlightColor: '{red.600}',
