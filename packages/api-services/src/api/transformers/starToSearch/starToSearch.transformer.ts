@@ -4,8 +4,8 @@ const starToSearchTransformer =
 	(path = 'search') =>
 	(params: object) => {
 		const copy = cloneDeep(params);
-		const value: string | undefined = get(copy, path);
-		if (!value || value.slice(-1) === '*') return copy;
+		const value: unknown = get(copy, path);
+		if (typeof value !== 'string' || !value || value.endsWith('*')) return copy;
 		return set(copy, path, `${value}*`);
 	};
 
