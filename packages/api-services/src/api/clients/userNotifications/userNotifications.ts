@@ -1,4 +1,8 @@
 import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
+import type {
+	CountUserNotificationParams,
+	EngineMarkReadUserNotificationRequest,
+} from '../../../gen-wire';
 import {
 	getUserNotificationService,
 	SearchUserNotificationQueryParams,
@@ -43,7 +47,9 @@ const getUserNotificationsList = async (params: ApiParams) => {
 	}
 };
 
-const getUserNotificationsCount = async ({ read }: { read?: boolean } = {}) => {
+const getUserNotificationsCount = async ({
+	read,
+}: Pick<CountUserNotificationParams, 'read'> = {}) => {
 	try {
 		const response = await getUserNotificationService().countUserNotification({
 			read,
@@ -56,19 +62,12 @@ const getUserNotificationsCount = async ({ read }: { read?: boolean } = {}) => {
 	}
 };
 
-const markUserNotificationsRead = async ({
-	ids,
-	all,
-}: {
-	ids?: string[];
-	all?: boolean;
-}) => {
+const markUserNotificationsRead = async (
+	params: EngineMarkReadUserNotificationRequest,
+) => {
 	try {
 		const response =
-			await getUserNotificationService().markReadUserNotification({
-				id: ids,
-				all,
-			});
+			await getUserNotificationService().markReadUserNotification(params);
 		return Number(response.data.count ?? 0);
 	} catch (err) {
 		throw applyTransform(err, [
