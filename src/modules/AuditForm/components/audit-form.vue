@@ -45,6 +45,7 @@ import type {
 	EngineQuestionAnswer,
 } from '@webitel/api-services/gen/models';
 import { cloneDeep } from 'lodash-es';
+import Sortable from 'sortablejs';
 import {
 	computed,
 	nextTick,
@@ -52,6 +53,7 @@ import {
 	provide,
 	reactive,
 	ref,
+	toRef,
 	useTemplateRef,
 	watch,
 } from 'vue';
@@ -102,7 +104,7 @@ const isQuestionAdded = reactive({
 
 const isAnswersTouched = ref(false);
 
-provide('readonly', props.readonly);
+provide('readonly', toRef(props, 'readonly'));
 provide('mode', props.mode);
 
 const isInvalidForm = computed(() => !!v$.value.$errors.length);
@@ -144,7 +146,7 @@ function deleteQuestion({ key }) {
 }
 
 function changeQuestionsOrder({ oldIndex, newIndex }) {
-	if (newIndex === 0) return;
+	if (props.readonly || newIndex === 0) return;
 	const questions = [
 		...props.questions,
 	];
@@ -210,9 +212,19 @@ function handleResultCommentUpdate(value) {
 
 const sortableWrapper = useTemplateRef('sortableWrapper');
 
+const isDragDisabled = computed(
+	() => props.mode !== AuditFormMode.Create || props.readonly,
+);
+
+watch(isDragDisabled, (disabled) =>
+	Sortable.get(sortableWrapper.value)?.option('disabled', disabled),
+);
+
 const { reloadSortable } = useDestroyableSortable(sortableWrapper, {
 	handle: '.audit-form-question-read__drag-icon',
-	disabled: props.mode !== 'create',
+	get disabled() {
+		return isDragDisabled.value;
+	},
 	filter: '.audit-form-question--sort-ignore',
 	onEnd: ({ newIndex, oldIndex }) => {
 		if (newIndex === oldIndex) return;

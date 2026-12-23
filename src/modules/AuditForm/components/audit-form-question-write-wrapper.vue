@@ -66,7 +66,7 @@
 <script lang="ts" setup>
 import type { EngineQuestion } from '@webitel/api-services/gen/models';
 import { EngineAuditQuestionType } from '@webitel/api-services/gen/models';
-import { computed, inject } from 'vue';
+import { computed, inject, type Ref, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import WtIconBtn from '../../../components/wt-icon-btn/wt-icon-btn.vue';
@@ -81,7 +81,7 @@ import AuditFormQuestionScore from './form-questions/score/audit-form-question-s
 import AuditFormQuestionYes from './form-questions/yes/audit-form-question-yes.vue';
 
 const questionModel = defineModel<EngineQuestion>('question');
-const readonly = inject<boolean>('readonly', false);
+const readonly = inject<Ref<boolean>>('readonly', ref(false));
 
 const props = defineProps({
 	first: {
@@ -119,7 +119,7 @@ const QuestionType = [
 const prettifiedQuestionType = computed(() =>
 	QuestionType.find(({ value }) => value === questionModel.value.type),
 );
-const isQuestionActionDisabled = computed(() => props.first || readonly);
+const isQuestionActionDisabled = computed(() => props.first || readonly.value);
 
 const QuestionTypeComponent = computed(() => {
 	if (questionModel.value.type === EngineAuditQuestionType.QuestionOption)
@@ -132,7 +132,7 @@ const QuestionTypeComponent = computed(() => {
 });
 
 function updateQuestion({ path, value }) {
-	if (readonly) return;
+	if (readonly.value) return;
 	questionModel.value = updateObject({
 		obj: questionModel.value,
 		path,
@@ -141,7 +141,7 @@ function updateQuestion({ path, value }) {
 }
 
 function handleQuestionTypeChange(type) {
-	if (readonly) return;
+	if (readonly.value) return;
 	emit('answer-type:change');
 	const commonFields = {
 		question: questionModel.value.question,

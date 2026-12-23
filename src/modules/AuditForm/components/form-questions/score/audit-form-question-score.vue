@@ -43,6 +43,7 @@
         :label="`${score}`"
         :selected="answerModel?.score"
         :value="score"
+        :disabled="readonly"
         @update:selected="updateAnswer"
       />
     </div>
@@ -56,7 +57,7 @@ import type {
 	EngineQuestion,
 	EngineQuestionAnswer,
 } from '@webitel/api-services/gen/models';
-import { computed, inject, onMounted } from 'vue';
+import { computed, inject, onMounted, type Ref, ref } from 'vue';
 
 import WtDivider from '../../../../../components/wt-divider/wt-divider.vue';
 import WtRadio from '../../../../../components/wt-radio/wt-radio.vue';
@@ -65,7 +66,7 @@ import updateObject from '../../../../../scripts/updateObject.js';
 
 const answerModel = defineModel<EngineQuestionAnswer | null>('answer');
 const questionModel = defineModel<EngineQuestion>('question');
-const readonly = inject<boolean>('readonly', false);
+const readonly = inject<Ref<boolean>>('readonly', ref(false));
 
 defineProps({
 	mode: {
@@ -102,18 +103,24 @@ const v$ = useVuelidate(
 	},
 );
 
+const MAX_SCORE_OPTIONS = 101;
+
 const scoreRange = computed(() => {
-	if (questionModel.value.min > questionModel.value.max) return [];
-	const result = [];
-	let i = +questionModel.value.min;
-	do {
-		result.push(i);
-		i += 1;
-	} while (i <= questionModel.value.max);
-	return result;
+	const min = Number(questionModel.value.min);
+	const max = Number(questionModel.value.max);
+	if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min > max) {
+		return [];
+	}
+	return Array.from(
+		{
+			length: Math.min(max - min + 1, MAX_SCORE_OPTIONS),
+		},
+		(_, index) => min + index,
+	);
 });
 
 function updateAnswer(score) {
+	if (readonly.value) return;
 	answerModel.value = answerModel.value
 		? {
 				...answerModel.value,
@@ -125,7 +132,7 @@ function updateAnswer(score) {
 }
 
 function updateQuestion({ path, value }: { path: string; value: unknown }) {
-	if (readonly) return;
+	if (readonly.value) return;
 	questionModel.value = updateObject({
 		obj: questionModel.value,
 		path,

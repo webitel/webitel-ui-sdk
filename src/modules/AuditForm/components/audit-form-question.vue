@@ -33,7 +33,7 @@ import type {
 	EngineQuestionAnswer,
 } from '@webitel/api-services/gen/models';
 import { EngineAuditQuestionType } from '@webitel/api-services/gen/models';
-import { computed, inject, onMounted, ref } from 'vue';
+import { computed, inject, onMounted, type Ref, ref } from 'vue';
 
 import vClickaway from '../../../directives/clickaway/clickaway.js';
 import isEmpty from '../../../scripts/isEmpty.js';
@@ -41,7 +41,7 @@ import QuestionRead from './audit-form-question-read-wrapper.vue';
 import QuestionWrite from './audit-form-question-write-wrapper.vue';
 
 const mode = inject('mode');
-const readonly = inject<boolean>('readonly', false);
+const readonly = inject<Ref<boolean>>('readonly', ref(false));
 
 const questionModel = defineModel<EngineQuestion>('question');
 const answerModel = defineModel<EngineQuestionAnswer | null>('answer');
@@ -112,7 +112,6 @@ const component = computed(() => {
 		if (state.value === QuestionState.SAVED) return QuestionRead;
 		return QuestionWrite;
 	}
-	if (readonly) return QuestionRead;
 	return QuestionRead;
 });
 

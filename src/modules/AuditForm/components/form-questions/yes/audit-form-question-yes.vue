@@ -21,6 +21,7 @@
       <wt-checkbox
         :label="t('vocabulary.yes')"
         :selected="isYes"
+        :disabled="readonly"
         @update:selected="toggleYes"
       />
     </div>
@@ -32,7 +33,7 @@ import type {
 	EngineQuestion,
 	EngineQuestionAnswer,
 } from '@webitel/api-services/gen/models';
-import { computed, inject } from 'vue';
+import { computed, inject, type Ref, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import WtCheckbox from '../../../../../components/wt-checkbox/wt-checkbox.vue';
@@ -41,7 +42,7 @@ import updateObject from '../../../../../scripts/updateObject.js';
 
 const questionModel = defineModel<EngineQuestion>('question');
 const answerModel = defineModel<EngineQuestionAnswer | null>('answer');
-const readonly = inject<boolean>('readonly', false);
+const readonly = inject<Ref<boolean>>('readonly', ref(false));
 
 defineProps<{
 	/**
@@ -53,7 +54,7 @@ defineProps<{
 const { t } = useI18n();
 
 function updateQuestion({ path, value }: { path: string; value: unknown }) {
-	if (readonly) return;
+	if (readonly.value) return;
 	questionModel.value = updateObject({
 		obj: questionModel.value,
 		path,
@@ -64,6 +65,7 @@ function updateQuestion({ path, value }: { path: string; value: unknown }) {
 const isYes = computed(() => answerModel.value?.score === 1);
 
 function toggleYes(value: boolean | string[]) {
+	if (readonly.value) return;
 	const boolValue = typeof value === 'boolean' ? value : value.length > 0;
 	answerModel.value = answerModel.value
 		? {
