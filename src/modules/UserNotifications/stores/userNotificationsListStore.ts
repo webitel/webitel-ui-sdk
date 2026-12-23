@@ -22,7 +22,10 @@ export const useUserNotificationsListStore = defineStore(
 		const next = ref(false);
 		const isLoading = ref(false);
 		const search = ref('');
-		const isUnreadOnly = useLocalStorage('userNotificationsUnreadOnly', false);
+		const isUnreadOnly = useLocalStorage(
+			'userNotifications/list/unreadOnly',
+			false,
+		);
 		const markingIds = new Set<string>();
 		const broadcastChannel = new BroadcastChannel(
 			BroadcastChannelName.UserNotifications,
