@@ -531,6 +531,30 @@
 					"size": {
 						"$type": "dimension",
 						"$value": "60px"
+					},
+					"iconSize": {
+						"$type": "dimension",
+						"$value": "28px"
+					},
+					"Badge": {
+						"size": {
+							"$type": "dimension",
+							"$value": "22px"
+						},
+						"borderWidth": {
+							"$type": "dimension",
+							"$value": "2px"
+						}
+					},
+					"Hover": {
+						"size": {
+							"$type": "dimension",
+							"$value": "68px"
+						},
+						"iconSize": {
+							"$type": "dimension",
+							"$value": "32px"
+						}
 					}
 				}
 			},
