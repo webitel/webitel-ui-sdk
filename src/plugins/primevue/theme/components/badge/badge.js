@@ -23,10 +23,13 @@ const generateCustomColorCss = ({ colorName, dt }) => `
 
 const generateCustomSizeCss = ({ size, dt }) => `
         .wt-badge--size-${size} {
+            box-sizing: border-box;
             min-width: ${dt(`badge.${size}.minWidth`)};
-						padding: ${dt(`badge.${size}.padding`)};
-						height: ${dt(`badge.${size}.height`)};
-						font-size: ${dt(`badge.${size}.fontSize`)};
+            height: ${dt(`badge.${size}.height`)};
+            padding: 0 ${dt(`badge.${size}.padding`)};
+            font-size: ${dt(`badge.${size}.fontSize`)};
+            line-height: ${dt(`badge.${size}.height`)};
+            font-variant-numeric: tabular-nums;
         }
 `;
 
@@ -47,7 +50,12 @@ const badge = {
 			size: 'lg',
 			dt,
 		})}
-    
+
+    /* [Claude] single-char badge (PrimeVue adds p-badge-circle) stays a circle: no side padding */
+    .wt-badge.p-badge-circle {
+        padding: 0;
+    }
+
     ${colors
 			.map((color) =>
 				generateCustomColorCss({
@@ -56,8 +64,6 @@ const badge = {
 				}),
 			)
 			.join('')}
-
-		font-weight: ${dt('badge.fontWeight')};
   `,
 };
 
