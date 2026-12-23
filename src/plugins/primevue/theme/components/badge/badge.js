@@ -23,7 +23,8 @@ const generateCustomColorCss = ({ colorName, dt }) => `
 
 const generateCustomSizeCss = ({ size, dt }) => `
         .p-badge--${size} {
-            width: ${dt(`badge.${size}.width`)};
+            width: fit-content;
+            min-width: ${dt(`badge.${size}.width`)};
             height: ${dt(`badge.${size}.height`)};
         }
 `;
