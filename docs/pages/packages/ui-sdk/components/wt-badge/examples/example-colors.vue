@@ -43,6 +43,16 @@ const currentSize = ref(tabs[1]);
       :key="color"
       :color="color"
       :size="currentSize.value"
+      value="44"
+    />
+  </div>
+
+  <div style="display: flex; gap: 10px; align-items: center; margin-top: 10px">
+    <wt-badge
+      v-for="color in Object.values(BadgeColor)"
+      :key="color"
+      :color="color"
+      :size="currentSize.value"
     />
   </div>
 </template>
