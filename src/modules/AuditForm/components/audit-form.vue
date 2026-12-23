@@ -45,7 +45,6 @@ import type {
 	EngineQuestionAnswer,
 } from '@webitel/api-services/gen/models';
 import { cloneDeep } from 'lodash-es';
-import Sortable from 'sortablejs';
 import {
 	computed,
 	nextTick,
@@ -216,24 +215,25 @@ const isDragDisabled = computed(
 	() => props.mode !== AuditFormMode.Create || props.readonly,
 );
 
-watch(isDragDisabled, (disabled) =>
-	Sortable.get(sortableWrapper.value)?.option('disabled', disabled),
+const { reloadSortable, setSortableOption } = useDestroyableSortable(
+	sortableWrapper,
+	{
+		handle: '.audit-form-question-read__drag-icon',
+		get disabled() {
+			return isDragDisabled.value;
+		},
+		filter: '.audit-form-question--sort-ignore',
+		onEnd: ({ newIndex, oldIndex }) => {
+			if (newIndex === oldIndex) return;
+			changeQuestionsOrder({
+				oldIndex,
+				newIndex,
+			});
+		},
+	},
 );
 
-const { reloadSortable } = useDestroyableSortable(sortableWrapper, {
-	handle: '.audit-form-question-read__drag-icon',
-	get disabled() {
-		return isDragDisabled.value;
-	},
-	filter: '.audit-form-question--sort-ignore',
-	onEnd: ({ newIndex, oldIndex }) => {
-		if (newIndex === oldIndex) return;
-		changeQuestionsOrder({
-			oldIndex,
-			newIndex,
-		});
-	},
-});
+watch(isDragDisabled, (disabled) => setSortableOption('disabled', disabled));
 
 watch(v$, () =>
 	emit('update:validation', {
