@@ -14,7 +14,7 @@ interface UserNotificationsBroadcastMessage {
 }
 
 export const useUserNotificationsListStore = defineStore(
-	'userNotificationsList',
+	'userNotifications/list',
 	() => {
 		const unreadCount = ref(0);
 		const items = ref<EngineUserNotification[]>([]);
