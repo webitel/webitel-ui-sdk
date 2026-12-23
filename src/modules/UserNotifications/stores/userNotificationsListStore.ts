@@ -3,10 +3,14 @@ import { UserNotificationsAPI } from '@webitel/api-services/api';
 import type { EngineUserNotification } from '@webitel/api-services/gen/models';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import type { UserNotificationsBroadcastMessage } from '../../../enums';
 import { BroadcastChannelName } from '../../../enums';
 
 const PAGE_SIZE = 20;
+
+interface UserNotificationsBroadcastMessage {
+	ids?: string[];
+	count: number;
+}
 
 export const useUserNotificationsListStore = defineStore(
 	'userNotificationsList',
