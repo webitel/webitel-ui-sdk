@@ -94,3 +94,16 @@ describe('formatMessageTime', () => {
 		expect(formatMessageTime(lateEveningUtc)).toBe('06:30');
 	});
 });
+
+describe('timestamps out of range', () => {
+	it('formats to an empty string', () => {
+		expect(formatMessageTime(9e15)).toBe('');
+		expect(
+			formatDividerDate(9e15, {
+				locale: 'en',
+				todayLabel: 'Today',
+				now,
+			}),
+		).toBe('');
+	});
+});

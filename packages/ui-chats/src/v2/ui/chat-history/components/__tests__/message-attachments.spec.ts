@@ -427,4 +427,16 @@ describe('MessageAttachments — second review fixes', () => {
 
 		expect(wrapper.find('.message-file-card__meta').exists()).toBe(false);
 	});
+
+	it('shows a file name without bidi control characters', () => {
+		const wrapper = setup({
+			id: 'd1',
+			url: 'https://example.test/file',
+			name: 'report\u202Efdp.zip',
+		});
+
+		expect(wrapper.find('.message-file-card__name').text()).toBe(
+			'reportfdp.zip',
+		);
+	});
 });

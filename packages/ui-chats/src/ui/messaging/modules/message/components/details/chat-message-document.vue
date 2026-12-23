@@ -8,8 +8,8 @@
       <wt-icon class="chat-message-document__icon" icon="attach" />
     </div>
     <div class="chat-message-document__info-wrapper">
-      <a class="chat-message-document__name typo-subtitle-2" :title="props.file.name">
-        {{ props.file.name }}
+      <a class="chat-message-document__name typo-subtitle-2" :title="fileName">
+        {{ fileName }}
       </a>
       <div class="chat-message-document__size typo-caption">
         {{ documentSize }}
@@ -22,6 +22,7 @@
 import { prettifyFileSize } from '@webitel/ui-sdk/scripts';
 import { computed } from 'vue';
 import { isSafeAttachmentUrl } from '../../../../../../shared/scripts/isSafeAttachmentUrl';
+import { stripBidiControls } from '../../../../../../shared/scripts/stripBidiControls';
 import type { ChatMessageFile } from '../../../../types/ChatMessage.types';
 
 const props = withDefaults(
@@ -33,6 +34,7 @@ const props = withDefaults(
 		selfSide: false,
 	},
 );
+const fileName = computed(() => stripBidiControls(props.file?.name ?? ''));
 const documentSize = computed(() => {
 	if (!props.file) return '';
 	return prettifyFileSize(props.file.size);
@@ -48,7 +50,7 @@ function downloadDocument() {
 	a.target = '_blank';
 	a.rel = 'noopener noreferrer';
 	// empty `download` lets the browser derive the filename from the URL
-	a.download = props.file.name ?? '';
+	a.download = fileName.value;
 	a.click();
 }
 </script>

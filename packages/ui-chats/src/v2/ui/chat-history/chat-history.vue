@@ -145,8 +145,10 @@ const isLoadingMore = ref(false);
 let lastSeenId: string | null = null;
 
 function handleSeen() {
+	if (props.mode !== ChatThreadMode.Active) return;
 	const newest = props.messages.at(-1);
 	if (!newest || newest.id === lastSeenId) return;
+	if (newest.threadId && newest.threadId !== props.thread.id) return;
 	lastSeenId = newest.id;
 	emit('seen', newest);
 }
@@ -155,6 +157,7 @@ const {
 	showScrollToBottomBtn,
 	newUnseenMessagesCount,
 	scrollToBottom,
+	markSeenIfAtBottom,
 	loadNextMessages,
 	handleChatScroll,
 } = useChatScroll<HistoryMessage>({
@@ -227,6 +230,11 @@ function downloadGalleryImage(index: number) {
 		window.open(image.src, '_blank', 'noopener,noreferrer');
 	}
 }
+
+watch(
+	() => props.mode,
+	() => markSeenIfAtBottom(),
+);
 
 watch(
 	() => props.thread.id,

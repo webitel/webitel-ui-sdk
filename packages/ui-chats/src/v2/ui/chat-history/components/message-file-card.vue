@@ -11,7 +11,7 @@
       :size="ComponentSize.XL"
     />
     <span class="message-file-card__details">
-      <span class="message-file-card__name typo-body-2-bold">{{ props.file.name }}</span>
+      <span class="message-file-card__name typo-body-2-bold">{{ name }}</span>
       <span class="message-file-card__error typo-body-2-bold">{{ props.failureReason }}</span>
     </span>
   </div>
@@ -28,7 +28,7 @@
       <wt-loader size="sm" />
     </span>
     <span class="message-file-card__details">
-      <span class="message-file-card__name typo-body-2-bold">{{ props.file.name }}</span>
+      <span class="message-file-card__name typo-body-2-bold">{{ name }}</span>
       <span
         v-if="meta"
         class="message-file-card__meta typo-body-2"
@@ -51,7 +51,7 @@
       :size="ComponentSize.XL"
     />
     <span class="message-file-card__details">
-      <span class="message-file-card__name typo-body-2-bold">{{ props.file.name }}</span>
+      <span class="message-file-card__name typo-body-2-bold">{{ name }}</span>
       <span
         v-if="meta"
         class="message-file-card__meta typo-body-2"
@@ -67,6 +67,7 @@ import { prettifyFileSize } from '@webitel/ui-sdk/scripts';
 import { computed } from 'vue';
 
 import { toSafeAttachmentUrl } from '../../../../shared/scripts/isSafeAttachmentUrl';
+import { stripBidiControls } from '../../../../shared/scripts/stripBidiControls';
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import type { ChatFileCard } from '../../../scripts/attachments';
 import { getFileExtension, getFileIconName } from '../../../scripts/fileTypes';
@@ -81,16 +82,20 @@ const props = defineProps<{
 
 const { t } = useChatsV2I18n();
 
+const name = computed(
+	() => props.file.name && stripBidiControls(props.file.name),
+);
+
 const icon = computed(() =>
 	getFileIconName({
-		name: props.file.name,
+		name: name.value,
 		mime: props.file.mime,
 	}),
 );
 
 const extension = computed(() =>
 	getFileExtension({
-		name: props.file.name,
+		name: name.value,
 		mime: props.file.mime,
 	}),
 );
