@@ -11,7 +11,7 @@ interface FileToDownload {
 interface DownloadFilesAsZipParams {
 	filesToDownload: FileToDownload[];
 	apiUrl: string;
-	token: string;
+	token?: string;
 }
 
 export const downloadFilesAsZip = async ({
@@ -21,7 +21,9 @@ export const downloadFilesAsZip = async ({
 }: DownloadFilesAsZipParams) => {
 	if (!filesToDownload?.length) return;
 
-	if (!token) throw new Error('Failed to download files: no access token');
+	const accessToken = token || localStorage.getItem('access-token');
+	if (!accessToken)
+		throw new Error('Failed to download files: no access token');
 
 	const zip = new JSZip();
 	const toUniqueName = createUniqueNameResolver();
@@ -34,7 +36,7 @@ export const downloadFilesAsZip = async ({
 		try {
 			const response = await fetch(fileUrl, {
 				headers: {
-					'X-Webitel-Access': token,
+					'X-Webitel-Access': accessToken,
 				},
 			});
 			if (!response.ok) throw new Error(`Failed to download ${name}`);
