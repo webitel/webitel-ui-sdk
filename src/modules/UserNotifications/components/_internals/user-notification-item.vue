@@ -48,9 +48,8 @@ const isUnread = computed(() => !props.notification.readAt);
 
 const view = computed(
 	() =>
-		TypeToViewMap[
-			props.notification.type ?? EngineUserNotificationType.Unspecified
-		],
+		TypeToViewMap[props.notification.type] ??
+		TypeToViewMap[EngineUserNotificationType.Info],
 );
 </script>
 

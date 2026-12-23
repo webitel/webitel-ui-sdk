@@ -1,19 +1,14 @@
 import { EngineUserNotificationType } from '@webitel/api-services/gen/models';
 import { MessageColor } from '../../../enums';
 
+type NotificationType = Exclude<EngineUserNotificationType, 'unspecified'>;
+
 interface NotificationView {
 	icon: string;
 	color: MessageColor;
 }
 
-export const TypeToViewMap: Record<
-	EngineUserNotificationType,
-	NotificationView
-> = {
-	[EngineUserNotificationType.Unspecified]: {
-		icon: 'rounded-info',
-		color: MessageColor.INFO,
-	},
+export const TypeToViewMap: Record<NotificationType, NotificationView> = {
 	[EngineUserNotificationType.Info]: {
 		icon: 'rounded-info',
 		color: MessageColor.INFO,
