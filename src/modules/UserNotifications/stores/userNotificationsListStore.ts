@@ -18,7 +18,6 @@ export const useUserNotificationsListStore = defineStore(
 	() => {
 		const unreadCount = ref(0);
 		const items = ref<EngineUserNotification[]>([]);
-		const page = ref(1);
 		const next = ref(false);
 		const isLoading = ref(false);
 		const search = ref('');
@@ -58,7 +57,6 @@ export const useUserNotificationsListStore = defineStore(
 				if (signal.aborted) return;
 				items.value = response.items;
 				next.value = response.next;
-				page.value = 1;
 			} finally {
 				if (!signal.aborted) isLoading.value = false;
 			}
@@ -69,14 +67,18 @@ export const useUserNotificationsListStore = defineStore(
 			const { signal } = loadAbortController;
 			isLoading.value = true;
 			try {
-				const response = await fetchPage(page.value + 1);
+				const response = await fetchPage(
+					Math.floor(items.value.length / PAGE_SIZE) + 1,
+				);
 				if (signal.aborted) return;
+				const loadedIds = items.value.map(({ id }) => id);
 				items.value = [
 					...items.value,
-					...response.items,
+					...response.items.filter(
+						({ id }: EngineUserNotification) => !loadedIds.includes(id),
+					),
 				];
 				next.value = response.next;
-				page.value += 1;
 			} finally {
 				if (!signal.aborted) isLoading.value = false;
 			}
