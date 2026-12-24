@@ -101,6 +101,7 @@ import EmptyImageDark from '../../TableComponentModule/_internals/assets/empty-f
 import EmptyImageLight from '../../TableComponentModule/_internals/assets/empty-filters-light.svg';
 import { useUserNotificationsWidgetStore } from '../stores/userNotificationsWidgetStore';
 import UserNotificationItem from './_internals/user-notification-item.vue';
+import '../css/_variables.css';
 
 const { t } = useI18n();
 const darkMode = inject('darkMode');
