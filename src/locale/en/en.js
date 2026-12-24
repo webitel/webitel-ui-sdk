@@ -1016,9 +1016,9 @@ export default deepmerge(
 			},
 			userNotificationsWidget: {
 				markAllAsRead: 'Mark all as read',
-				emptyTitle: 'No notification yet',
+				emptyTitle: 'No notifications yet',
 				emptyText: "We'll notify you when something important happens.",
-				emptySearchTitle: 'No notification found',
+				emptySearchTitle: 'No notifications found',
 				emptySearchText:
 					"You're all caught up — new notifications will appear here.",
 			},
