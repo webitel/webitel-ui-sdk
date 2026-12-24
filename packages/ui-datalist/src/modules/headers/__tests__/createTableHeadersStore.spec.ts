@@ -18,6 +18,7 @@ const routes = [
 const id = 'cases/headers';
 /* the `fields` route query key is namespaced by the table's storagePath */
 const fieldsQueryKey = `${id}/fields`;
+const hiddenFieldsQueryKey = `${id}/hiddenFields`;
 
 const rawHeaders = [
 	{
@@ -232,6 +233,7 @@ describe('tableHeadersStoreBody', () => {
 				name: 'cases',
 				query: {
 					[fieldsQueryKey]: 'createdAt',
+					[hiddenFieldsQueryKey]: 'name,subject',
 				},
 			});
 
@@ -306,6 +308,72 @@ describe('tableHeadersStoreBody', () => {
 				'subject',
 			]);
 			expect(store.headers.value.some(({ field }) => !field)).toBe(false);
+		});
+
+		// [Claude] WTEL-11106
+		describe('a column added after the fields were persisted', () => {
+			it('shows a new default-shown column missing from persisted fields', async () => {
+				/* `subject` is new: neither shown nor hidden by the user */
+				localStorage.setItem(fieldsQueryKey, 'name');
+
+				const store = await setUpStore();
+
+				expect(store.fields.value).toEqual([
+					'name',
+					'subject',
+				]);
+			});
+
+			it('keeps a new column hidden when its header is hidden by default', async () => {
+				localStorage.setItem(fieldsQueryKey, 'subject,name');
+
+				const store = await setUpStore();
+
+				expect(store.fields.value).toEqual([
+					'subject',
+					'name',
+				]);
+			});
+
+			it('keeps a column the user has hidden hidden', async () => {
+				localStorage.setItem(fieldsQueryKey, 'name');
+				localStorage.setItem(hiddenFieldsQueryKey, 'subject');
+
+				const store = await setUpStore();
+
+				expect(store.fields.value).toEqual([
+					'name',
+				]);
+			});
+
+			it('persists the default-shown columns the user hides', async () => {
+				const store = await setUpStore();
+
+				store.updateShownHeaders(
+					store.headers.value.map((header) => ({
+						...header,
+						show: header.field !== 'subject',
+					})),
+				);
+				await flushWrites();
+
+				expect(localStorage.getItem(hiddenFieldsQueryKey)).toBe('subject');
+				expect(router.currentRoute.value.query[hiddenFieldsQueryKey]).toBe(
+					'subject',
+				);
+			});
+
+			it('does not write empty hidden fields on sort', async () => {
+				const store = await setUpStore();
+
+				store.updateSort(store.headers.value[0], 'asc');
+				await flushWrites();
+
+				expect(localStorage.getItem(hiddenFieldsQueryKey)).toBeNull();
+				expect(
+					router.currentRoute.value.query[hiddenFieldsQueryKey],
+				).toBeUndefined();
+			});
 		});
 
 		describe('a nested list', () => {
@@ -409,6 +477,7 @@ describe('tableHeadersStoreBody', () => {
 				name: 'cases',
 				query: {
 					[fieldsQueryKey]: 'agent,createdAt',
+					[hiddenFieldsQueryKey]: 'name,subject',
 				},
 			});
 
@@ -452,6 +521,7 @@ describe('tableHeadersStoreBody', () => {
 				name: 'cases',
 				query: {
 					[fieldsQueryKey]: 'member',
+					[hiddenFieldsQueryKey]: 'name,subject',
 				},
 			});
 
