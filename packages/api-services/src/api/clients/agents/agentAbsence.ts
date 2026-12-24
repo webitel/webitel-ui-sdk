@@ -20,6 +20,7 @@ import {
 	notify,
 	sanitizeToWire,
 	snakeToCamel,
+	starToSearch,
 } from '../../transformers';
 import type { ApiId, ApiParams } from '../_shared/types';
 
@@ -31,13 +32,15 @@ export type AgentAbsenceListAggs = Pick<
 
 /**
  * [Claude] `params` by the datalist's filter names: `date` — the period, `{ from, to }`;
- * `team`, `supervisor`, `skill` — the chosen ids.
+ * `team`, `supervisor`, `skill` — the chosen ids; `search` — the agent's name, by its start as the Webitel search does.
  */
 const getAgentAbsenceList = async (params: ApiParams) => {
 	const requestParams = applyTransform(params, [
 		merge(getDefaultGetParams()),
-		({ date, team, supervisor, skill, ...rest }: ApiParams) => ({
+		starToSearch('search'),
+		({ date, team, supervisor, skill, search, ...rest }: ApiParams) => ({
 			...rest,
+			q: search,
 			'date.from': date?.from,
 			'date.to': date?.to,
 			team_id: team,
