@@ -13,8 +13,8 @@ interface UserNotificationsBroadcastMessage {
 	count: number;
 }
 
-export const useUserNotificationsListStore = defineStore(
-	'userNotifications/list',
+export const useUserNotificationsWidgetStore = defineStore(
+	'userNotifications/widget',
 	() => {
 		const unreadCount = ref(0);
 		const items = ref<EngineUserNotification[]>([]);
@@ -22,7 +22,7 @@ export const useUserNotificationsListStore = defineStore(
 		const isLoading = ref(false);
 		const search = ref('');
 		const isUnreadOnly = useLocalStorage(
-			'userNotifications/list/unreadOnly',
+			'userNotifications/widget/unreadOnly',
 			false,
 		);
 		const markingIds = new Set<string>();
