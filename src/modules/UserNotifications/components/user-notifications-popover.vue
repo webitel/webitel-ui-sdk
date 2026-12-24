@@ -105,9 +105,9 @@ import UserNotificationItem from './_internals/user-notification-item.vue';
 const { t } = useI18n();
 const darkMode = inject('darkMode');
 
-const store = useUserNotificationsListStore();
+const userNotificationsListStore = useUserNotificationsListStore();
 const { unreadCount, items, next, isLoading, search, isUnreadOnly } =
-	storeToRefs(store);
+	storeToRefs(userNotificationsListStore);
 const {
 	loadUnreadCount,
 	loadList,
@@ -116,7 +116,7 @@ const {
 	toggleUnreadOnly,
 	markRead,
 	markAllRead,
-} = store;
+} = userNotificationsListStore;
 
 const searchValue = ref(search.value);
 const menuKey = ref(0);

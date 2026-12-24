@@ -3,22 +3,30 @@ import { UserNotificationsAPI } from '@webitel/api-services/api';
 import type { EngineUserNotification } from '@webitel/api-services/gen/models';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import type { UserNotificationsBroadcastMessage } from '../../../enums';
 import { BroadcastChannelName } from '../../../enums';
 
+// same page size as other infinite scroll lists, e.g. useInfiniteScroll in Workspace
 const PAGE_SIZE = 20;
 
+interface UserNotificationsBroadcastMessage {
+	ids?: string[];
+	count: number;
+}
+
 export const useUserNotificationsListStore = defineStore(
-	'userNotificationsList',
+	'userNotifications/list',
 	() => {
 		const unreadCount = ref(0);
 		const items = ref<EngineUserNotification[]>([]);
-		const page = ref(1);
 		const next = ref(false);
 		const isLoading = ref(false);
 		const search = ref('');
-		const isUnreadOnly = useLocalStorage('userNotificationsUnreadOnly', false);
+		const isUnreadOnly = useLocalStorage(
+			'userNotifications/list/unreadOnly',
+			false,
+		);
 		const markingIds = new Set<string>();
+		let loadAbortController = new AbortController();
 		const broadcastChannel = new BroadcastChannel(
 			BroadcastChannelName.UserNotifications,
 		);
@@ -40,30 +48,39 @@ export const useUserNotificationsListStore = defineStore(
 			});
 
 		const loadList = async () => {
+			loadAbortController.abort();
+			loadAbortController = new AbortController();
+			const { signal } = loadAbortController;
 			isLoading.value = true;
 			try {
 				const response = await fetchPage(1);
+				if (signal.aborted) return;
 				items.value = response.items;
 				next.value = response.next;
-				page.value = 1;
 			} finally {
-				isLoading.value = false;
+				if (!signal.aborted) isLoading.value = false;
 			}
 		};
 
 		const loadNextPage = async () => {
 			if (!next.value || isLoading.value) return;
+			const { signal } = loadAbortController;
 			isLoading.value = true;
 			try {
-				const response = await fetchPage(page.value + 1);
+				const response = await fetchPage(
+					Math.floor(items.value.length / PAGE_SIZE) + 1,
+				);
+				if (signal.aborted) return;
+				const loadedIds = items.value.map(({ id }) => id);
 				items.value = [
 					...items.value,
-					...response.items,
+					...response.items.filter(
+						({ id }: EngineUserNotification) => !loadedIds.includes(id),
+					),
 				];
 				next.value = response.next;
-				page.value += 1;
 			} finally {
-				isLoading.value = false;
+				if (!signal.aborted) isLoading.value = false;
 			}
 		};
 
@@ -82,7 +99,7 @@ export const useUserNotificationsListStore = defineStore(
 			count,
 		}: UserNotificationsBroadcastMessage) => {
 			items.value.forEach((item) => {
-				if (!ids || ids.includes(String(item.id))) {
+				if (!item.readAt && (!ids || ids.includes(String(item.id)))) {
 					item.readAt = String(Date.now());
 				}
 			});
@@ -96,7 +113,7 @@ export const useUserNotificationsListStore = defineStore(
 			const markedCount = await UserNotificationsAPI.markRead(
 				ids
 					? {
-							ids,
+							id: ids,
 						}
 					: {
 							all: true,

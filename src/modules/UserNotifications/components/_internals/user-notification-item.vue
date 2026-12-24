@@ -5,10 +5,10 @@
     @click="emit('click', $event)"
   >
     <div
-      :class="`user-notification-item__toast--${color}`"
+      :class="`user-notification-item__toast--${view.color}`"
       class="user-notification-item__toast"
     >
-      <wt-icon :icon="icon" />
+      <wt-icon :icon="view.icon" />
       <div class="user-notification-item__text">
         <p class="typo-body-1-bold">{{ $t('vocabulary.notification', 1) }}</p>
         <p class="typo-body-1">
@@ -33,9 +33,7 @@
 import type { EngineUserNotification } from '@webitel/api-services/gen/models';
 import { EngineUserNotificationType } from '@webitel/api-services/gen/models';
 import { computed } from 'vue';
-import { TypeToSeverityMap } from '../../../../components/wt-toast/types';
-import { MessageColor } from '../../../../enums';
-import { TypeToIconMap } from '../../maps/typeToIconMap';
+import { TypeToViewMap } from '../../maps/typeToViewMap';
 import './user-notification-item-tokens.css';
 
 const props = defineProps<{
@@ -48,18 +46,10 @@ const emit = defineEmits([
 
 const isUnread = computed(() => !props.notification.readAt);
 
-const color = computed(
+const view = computed(
 	() =>
-		TypeToSeverityMap[
-			props.notification.type as keyof typeof TypeToSeverityMap
-		] ?? MessageColor.INFO,
-);
-
-const icon = computed(
-	() =>
-		TypeToIconMap[
-			props.notification.type ?? EngineUserNotificationType.Unspecified
-		],
+		TypeToViewMap[props.notification.type] ??
+		TypeToViewMap[EngineUserNotificationType.Info],
 );
 </script>
 
