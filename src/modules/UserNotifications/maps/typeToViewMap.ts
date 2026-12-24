@@ -1,7 +1,10 @@
 import { EngineUserNotificationType } from '@webitel/api-services/gen/models';
 import { MessageColor } from '../../../enums';
 
-type NotificationType = Exclude<EngineUserNotificationType, 'unspecified'>;
+export type NotificationType = Exclude<
+	EngineUserNotificationType,
+	'unspecified'
+>;
 
 interface NotificationView {
 	icon: string;

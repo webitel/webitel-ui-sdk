@@ -33,6 +33,7 @@
 import type { EngineUserNotification } from '@webitel/api-services/gen/models';
 import { EngineUserNotificationType } from '@webitel/api-services/gen/models';
 import { computed } from 'vue';
+import type { NotificationType } from '../../maps/typeToViewMap';
 import { TypeToViewMap } from '../../maps/typeToViewMap';
 import './user-notification-item-tokens.css';
 
@@ -48,7 +49,7 @@ const isUnread = computed(() => !props.notification.readAt);
 
 const view = computed(
 	() =>
-		TypeToViewMap[props.notification.type] ??
+		TypeToViewMap[props.notification.type as NotificationType] ??
 		TypeToViewMap[EngineUserNotificationType.Info],
 );
 </script>
