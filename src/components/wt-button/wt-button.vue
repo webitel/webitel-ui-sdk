@@ -3,7 +3,6 @@
     :class="{
         'p-button--width-by-content': widthByContent || icon,
         'p-button--wide': wide,
-        'p-button--with-badge': props.badge,
         'p-button--loading': showLoader,
         'p-button--icon': icon,
         [`p-button--size-${size}`]: true,
