@@ -49,6 +49,7 @@
       <template v-if="!chipsView" #value="{ value, placeholder }">
         <span 
           v-if="value && value.length"
+          v-tooltip="value.map((v: SelectOption) => getOptionLabel(v)).join(', ')"
           class="wt-multi-select__value"
           @mousedown.stop
         >
@@ -59,7 +60,11 @@
             {{ value.map((v: SelectOption) => getOptionLabel(v)).join(', ') }}
           </template>
         </span>
-        <span v-else class="p-placeholder">{{ placeholder }}&nbsp;</span>
+        <span
+          v-else
+          v-tooltip="placeholder"
+          class="p-placeholder wt-multi-select__placeholder"
+        >{{ placeholder }}&nbsp;</span>
       </template>
       <template #header>
         <wt-input-text
@@ -311,6 +316,12 @@ const handleDropdownHide = () => {
 .wt-multi-select__value {
   cursor: text;
   user-select: text;
+}
+
+/* [Claude] a disabled select sets pointer-events: none on its content; the label still gets hover for its tooltip */
+.wt-multi-select__value,
+.wt-multi-select__placeholder {
+  pointer-events: auto;
 }
 
 .wt-multi-select__option-label {

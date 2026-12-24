@@ -3,7 +3,6 @@ import ExampleTooltip from './examples/example-tooltip.vue';
 import ExampleTooltipPlacements from './examples/example-tooltip-placements.vue';
 import ExampleTooltipDisabledElement from './examples/example-tooltip-disabled-element.vue';
 import ExampleTooltipOptions from './examples/example-tooltip-options.vue';
-import ExampleTooltipTruncated from './examples/example-tooltip-truncated.vue';
 </script>
 
 # `v-tooltip`
@@ -84,16 +83,6 @@ A disabled `wt-button` still gets hover, so without `disabled` its tooltip would
 
 ::: details Code
 <<< ./examples/example-tooltip-disabled-element.vue
-:::
-
-## Only when the text is truncated
-
-::: raw
-<ExampleTooltipTruncated />
-:::
-
-::: details Code
-<<< ./examples/example-tooltip-truncated.vue
 :::
 
 ## Good to know

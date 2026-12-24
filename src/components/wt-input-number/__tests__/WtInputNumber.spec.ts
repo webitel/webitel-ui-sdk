@@ -74,4 +74,48 @@ describe('WtInputNumber', () => {
 		expect(wrapper.text()).toContain('$');
 		expect(wrapper.text()).toContain('USD');
 	});
+
+	describe('tooltip', () => {
+		afterEach(() => {
+			document.body.innerHTML = '';
+		});
+
+		// [Claude] v-tooltip listens on the inner input; dispatched by hand, since mouseenter doesn't bubble
+		const hoverTooltip = async (input: Element) => {
+			input.dispatchEvent(new MouseEvent('mouseenter'));
+			await new Promise((resolve) => setTimeout(resolve));
+			return (
+				document.body.querySelector('.p-tooltip-text')?.textContent ?? null
+			);
+		};
+
+		const hoverNumber = (props: Record<string, unknown>) => {
+			const wrapper = mount(WtInputNumber, {
+				props,
+				attachTo: document.body,
+			});
+			const input = wrapper.find('input').element;
+			return {
+				shown: input.value,
+				tooltip: hoverTooltip(input),
+			};
+		};
+
+		it('shows the value as the input formats it', async () => {
+			const { shown, tooltip } = hoverNumber({
+				modelValue: 1000000,
+				useGrouping: true,
+			});
+			expect(shown).not.toBe('1000000');
+			expect(await tooltip).toBe(shown);
+		});
+
+		it('shows the placeholder while the value is empty', async () => {
+			expect(
+				await hoverNumber({
+					placeholder: 'Placeholder',
+				}).tooltip,
+			).toBe('Placeholder');
+		});
+	});
 });

@@ -1,4 +1,5 @@
 import { mount, shallowMount } from '@vue/test-utils';
+import { nextTick } from 'vue';
 
 import WtInputText from '../wt-input-text.vue';
 
@@ -129,5 +130,69 @@ describe('WtInputText', () => {
 		});
 		await input.vm.$emit('focus', new Event('focus'));
 		expect(wrapper.emitted().focus).toBeTruthy();
+	});
+
+	describe('tooltip', () => {
+		afterEach(() => {
+			document.body.innerHTML = '';
+		});
+
+		// [Claude] browser order: pointerenter, then mouseenter (v-tooltip); dispatched by hand,
+		// since wrapper.trigger() skips disabled elements and mouseenter doesn't bubble
+		const hoverTooltip = async (
+			pointerTarget: Element,
+			input: Element = pointerTarget,
+		) => {
+			pointerTarget.dispatchEvent(new Event('pointerenter'));
+			await nextTick();
+			input.dispatchEvent(new MouseEvent('mouseenter'));
+			await new Promise((resolve) => setTimeout(resolve));
+			return (
+				document.body.querySelector('.p-tooltip-text')?.textContent ?? null
+			);
+		};
+
+		const hoverInput = (props: Record<string, unknown>) => {
+			const input = mount(WtInputText, {
+				props,
+				attachTo: document.body,
+			}).find('input').element;
+			return hoverTooltip(input);
+		};
+
+		it('shows the value', async () => {
+			expect(
+				await hoverInput({
+					modelValue: 'Some value',
+					placeholder: 'Placeholder',
+				}),
+			).toBe('Some value');
+		});
+
+		it('shows the placeholder while the value is empty', async () => {
+			expect(
+				await hoverInput({
+					placeholder: 'Placeholder',
+				}),
+			).toBe('Placeholder');
+		});
+
+		it('shows the value of a disabled input too', async () => {
+			expect(
+				await hoverInput({
+					modelValue: 'Read-only value',
+					disabled: true,
+				}),
+			).toBe('Read-only value');
+		});
+
+		it('never shows a hidden value', async () => {
+			expect(
+				await hoverInput({
+					modelValue: 'secret-token-value',
+					hideInputValue: true,
+				}),
+			).toBeNull();
+		});
 	});
 });

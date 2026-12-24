@@ -55,8 +55,12 @@
           </template>
         </wt-input-text>
       </template>
-      <template v-if="model" #value="{ value, placeholder }">
-        <slot name="value" v-bind="{ value, getOptionLabel, placeholder }">
+      <template #value="{ value, placeholder }">
+        <slot
+          v-if="model"
+          name="value"
+          v-bind="{ value, getOptionLabel, placeholder }"
+        >
           <span
             v-tooltip="getOptionLabel(value)"
             class="wt-single-select__value"
@@ -65,6 +69,13 @@
             {{ getOptionLabel(value) || placeholder }}&nbsp;
           </span>
         </slot>
+        <span
+          v-else
+          v-tooltip="placeholder"
+          class="wt-single-select__placeholder"
+        >
+          {{ placeholder }}&nbsp;
+        </span>
       </template>
       <template #option="{ option }">
         <slot name="option" v-bind="{ option, getOptionLabel }">
@@ -314,6 +325,12 @@ const onFilterEnter = () => {
 .wt-single-select__value {
   cursor: text;
   user-select: text;
+}
+
+/* [Claude] a disabled select sets pointer-events: none on its content; the label still gets hover for its tooltip */
+.wt-single-select__value,
+.wt-single-select__placeholder {
+  pointer-events: auto;
 }
 
 .wt-single-select__input {

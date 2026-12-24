@@ -17,6 +17,7 @@
       <p-password
         :id="inputId"
         ref="password"
+        v-tooltip="tooltipText"
         v-model="shownValue"
         :disabled="disabled"
         :invalid="invalid ?? undefined"
@@ -159,6 +160,11 @@ const isPasswordVisible = ref(false);
 const { t } = useI18n();
 
 const shownLabel = computed(() => props.label || t('vocabulary.password'));
+
+// [Claude] only the placeholder, never the password itself
+const tooltipText = computed(() =>
+	shownValue.value ? '' : props.placeholder || shownLabel.value,
+);
 
 const requiredLabel = computed(() => {
 	return props.required ? `${shownLabel.value}*` : shownLabel.value;

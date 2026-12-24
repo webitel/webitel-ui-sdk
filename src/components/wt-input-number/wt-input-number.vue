@@ -24,6 +24,7 @@
       <p-input-number
         :id="inputId"
         ref="inputNumber"
+        v-tooltip="tooltipText"
         :model-value="model"
         :use-grouping="useGrouping"
         :disabled="disabled"
@@ -138,6 +139,17 @@ const emit = defineEmits([
 ]);
 
 const inputNumber = useTemplateRef('inputNumber');
+
+// [Claude] the value as the input shows it (PrimeVue's formatValue, e.g. 1,000,000), or the placeholder
+const tooltipText = computed(() => {
+	if (model.value === null || model.value === undefined) {
+		return props.placeholder || props.label;
+	}
+	const primeInputNumber = inputNumber.value as unknown as {
+		formatValue?: (value: number) => string;
+	} | null;
+	return primeInputNumber?.formatValue?.(model.value) ?? String(model.value);
+});
 
 const inputId = `input-number-${Math.random().toString(36).slice(2, 11)}`;
 
