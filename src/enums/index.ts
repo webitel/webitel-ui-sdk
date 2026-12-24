@@ -13,7 +13,6 @@ export {
 export { default as AbstractUserStatus } from './AbstractUserStatus/AbstractUserStatus.enum.js';
 export { default as AgentStatus } from './AgentStatus/AgentStatus.enum.js';
 export { BroadcastChannelName } from './BroadcastChannelName/BroadcastChannelName';
-export type { UserNotificationsBroadcastMessage } from './BroadcastChannelName/UserNotificationsBroadcastMessage';
 export type {
 	UserSettingsBroadcastMessage,
 	WebphoneBroadcastMessage,

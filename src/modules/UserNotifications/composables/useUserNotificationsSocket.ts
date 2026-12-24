@@ -1,6 +1,6 @@
 import { onMounted, onUnmounted } from 'vue';
 import { Client } from 'webitel-sdk';
-import eventBus from '../../../scripts/eventBus';
+import { useEventBus } from '../../../composables';
 import { useUserNotificationsListStore } from '../stores/userNotificationsListStore';
 
 const { host, protocol } = window.location;
@@ -11,8 +11,13 @@ const endpoint =
 		: import.meta.env.VITE_WEB_SOCKET_URL;
 
 export const useUserNotificationsSocket = () => {
+	const eventBus = useEventBus();
 	const { addIncoming } = useUserNotificationsListStore();
-	let client: Client | null = null;
+	const client = new Client({
+		endpoint,
+		token: localStorage.getItem('access-token') ?? '',
+		registerWebDevice: false,
+	});
 
 	const showIncoming = (event: {
 		id?: string;
@@ -20,7 +25,7 @@ export const useUserNotificationsSocket = () => {
 		type?: string;
 		timeout?: number;
 	}) => {
-		eventBus.$emit('notification', {
+		eventBus?.$emit('notification', {
 			type: event.type,
 			text: event.message,
 			timeout: event.timeout,
@@ -28,23 +33,12 @@ export const useUserNotificationsSocket = () => {
 		addIncoming(event);
 	};
 
+	client.on('show_message', showIncoming);
+
 	onMounted(async () => {
-		client = new Client({
-			endpoint,
-			token: localStorage.getItem('access-token') ?? '',
-			registerWebDevice: false,
-		});
-		client.on('show_message', showIncoming);
-		try {
-			await client.connect();
-			await client?.auth();
-		} catch (err) {
-			console.error(err);
-		}
+		await client.connect();
+		await client.auth();
 	});
 
-	onUnmounted(() => {
-		client?.destroy();
-		client = null;
-	});
+	onUnmounted(() => client.destroy());
 };
