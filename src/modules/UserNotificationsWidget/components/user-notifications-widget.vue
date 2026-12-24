@@ -1,11 +1,11 @@
 <template>
   <wt-popover
-    class="user-notifications-popover"
-    :pt="{ root: { class: 'user-notifications-popover__overlay' } }"
+    class="user-notifications-widget"
+    :pt="{ root: { class: 'user-notifications-widget__overlay' } }"
   >
     <template #activator="{ toggle }">
       <div
-        class="user-notifications-popover__bell"
+        class="user-notifications-widget__bell"
         @click="openPopover($event, toggle)"
       >
         <wt-icon-btn icon="bell" />
@@ -13,24 +13,24 @@
           v-if="unreadCount"
           :value="badge"
           severity="error"
-          class="user-notifications-popover__badge user-notifications-popover__bell-badge"
+          class="user-notifications-widget__badge user-notifications-widget__bell-badge"
         />
       </div>
     </template>
 
     <div
-      class="user-notifications-popover__content"
+      class="user-notifications-widget__content"
       @click="menuKey++"
     >
-      <header class="user-notifications-popover__header">
+      <header class="user-notifications-widget__header">
         <h3 class="typo-body-1-bold">{{ $t('vocabulary.notification', 2) }}</h3>
         <wt-badge-new
           v-if="unreadCount"
           :value="unreadCount"
           severity="info"
-          class="user-notifications-popover__badge user-notifications-popover__counter"
+          class="user-notifications-widget__badge user-notifications-widget__counter"
         />
-        <div class="user-notifications-popover__actions">
+        <div class="user-notifications-widget__actions">
           <wt-icon-btn
             icon="chat-badged"
             :color="isUnreadOnly ? IconColor.ACTIVE : IconColor.DEFAULT"
@@ -71,7 +71,7 @@
       />
       <ul
         v-else
-        class="user-notifications-popover__list wt-scrollbar"
+        class="user-notifications-widget__list wt-scrollbar"
       >
         <li
           v-for="notification of items"
@@ -99,15 +99,15 @@ import { useI18n } from 'vue-i18n';
 import { ComponentSize, IconColor } from '../../../enums';
 import EmptyImageDark from '../../TableComponentModule/_internals/assets/empty-filters-dark.svg';
 import EmptyImageLight from '../../TableComponentModule/_internals/assets/empty-filters-light.svg';
-import { useUserNotificationsListStore } from '../stores/userNotificationsListStore';
+import { useUserNotificationsWidgetStore } from '../stores/userNotificationsWidgetStore';
 import UserNotificationItem from './_internals/user-notification-item.vue';
 
 const { t } = useI18n();
 const darkMode = inject('darkMode');
 
-const userNotificationsListStore = useUserNotificationsListStore();
+const userNotificationsWidgetStore = useUserNotificationsWidgetStore();
 const { unreadCount, items, next, isLoading, search, isUnreadOnly } =
-	storeToRefs(userNotificationsListStore);
+	storeToRefs(userNotificationsWidgetStore);
 const {
 	loadUnreadCount,
 	loadList,
@@ -116,7 +116,7 @@ const {
 	toggleUnreadOnly,
 	markRead,
 	markAllRead,
-} = userNotificationsListStore;
+} = userNotificationsWidgetStore;
 
 const searchValue = ref(search.value);
 const menuKey = ref(0);
@@ -127,7 +127,7 @@ const badge = computed(() =>
 
 const menuOptions = computed(() => [
 	{
-		text: t('webitelUI.userNotificationsList.markAllAsRead'),
+		text: t('webitelUI.userNotificationsWidget.markAllAsRead'),
 		disabled: search.value
 			? !items.value.some(({ readAt }) => !readAt)
 			: !unreadCount.value,
@@ -137,8 +137,8 @@ const menuOptions = computed(() => [
 const emptyState = computed(() => {
 	const key = search.value || isUnreadOnly.value ? 'emptySearch' : 'empty';
 	return {
-		title: t(`webitelUI.userNotificationsList.${key}Title`),
-		text: t(`webitelUI.userNotificationsList.${key}Text`),
+		title: t(`webitelUI.userNotificationsWidget.${key}Title`),
+		text: t(`webitelUI.userNotificationsWidget.${key}Text`),
 	};
 });
 
@@ -152,13 +152,13 @@ onMounted(loadUnreadCount);
 </script>
 
 <style>
-.p-popover.user-notifications-popover__overlay {
+.p-popover.user-notifications-widget__overlay {
   animation: none;
 }
 </style>
 
 <style scoped>
-.user-notifications-popover__bell {
+.user-notifications-widget__bell {
   position: relative;
   display: flex;
   margin: 0 calc(var(--spacing-2xs) * -1);
@@ -166,20 +166,20 @@ onMounted(loadUnreadCount);
   cursor: pointer;
 }
 
-.user-notifications-popover__bell-badge {
+.user-notifications-widget__bell-badge {
   position: absolute;
   top: calc(-1 * var(--spacing-2xs));
   left: 50%;
 }
 
-.user-notifications-popover__badge {
+.user-notifications-widget__badge {
   width: auto;
   min-width: 16px;
   padding: 0 var(--spacing-2xs);
   border-radius: var(--border-radius--pill);
 }
 
-.user-notifications-popover__content {
+.user-notifications-widget__content {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
@@ -187,29 +187,29 @@ onMounted(loadUnreadCount);
   max-height: calc(100vh - 2 * var(--spacing-2xl));
 }
 
-.user-notifications-popover__content .wt-empty {
+.user-notifications-widget__content .wt-empty {
   width: 100%;
   min-width: 0;
 }
 
-.user-notifications-popover__header {
+.user-notifications-widget__header {
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
 }
 
-.user-notifications-popover__counter {
+.user-notifications-widget__counter {
   font-weight: 700;
 }
 
-.user-notifications-popover__actions {
+.user-notifications-widget__actions {
   display: flex;
   gap: var(--spacing-md);
   margin-left: auto;
   padding: var(--spacing-xs);
 }
 
-.user-notifications-popover__list {
+.user-notifications-widget__list {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
