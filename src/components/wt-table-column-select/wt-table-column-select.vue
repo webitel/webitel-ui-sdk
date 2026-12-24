@@ -58,7 +58,7 @@
               <wt-checkbox
                 :label="shownColLabel(column)"
                 :selected="column.show"
-                @update:selected="column.show = $event"
+                @update:selected="column.show = $event as boolean"
               />
             </li>
           </ul>
@@ -90,9 +90,16 @@
 
 <script setup lang="ts">
 import deepCopy from 'deep-copy';
+import vTooltip from 'primevue/tooltip';
 import { computed, inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-
+import WtButton from '../wt-button/wt-button.vue';
+import WtCheckbox from '../wt-checkbox/wt-checkbox.vue';
+import WtEmpty from '../wt-empty/wt-empty.vue';
+import WtIcon from '../wt-icon/wt-icon.vue';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
+import WtInputText from '../wt-input-text/wt-input-text.vue';
+import WtPopup from '../wt-popup/wt-popup.vue';
 import EmptyImageDark from './_internals/assets/empty-dark.svg';
 import EmptyImageLight from './_internals/assets/empty-light.svg';
 

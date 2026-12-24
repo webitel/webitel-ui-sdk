@@ -1,4 +1,6 @@
+import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
+import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
 import {
 	AgentStatus,
@@ -6,7 +8,6 @@ import {
 	ChannelState,
 	ChannelType,
 } from 'webitel-sdk';
-
 import {
 	AdminSections,
 	AuditorSections,
@@ -17,11 +18,11 @@ import {
 	QueueType,
 	RelativeDatetimeValue,
 	SupervisorSections,
+	WfmSections,
 	WtApplication,
 } from '../../enums';
-import { AccessMode } from '../../modules/ObjectPermissions/enums/AccessMode.enum';
 import { snakeToCamel } from '../../scripts/caseConverters';
-import { SortSymbols } from '../../scripts/sortQueryAdapters.js';
+import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
 export default {
 	// describes reusable buttons, actions, default titles, and other ui elements
@@ -226,6 +227,18 @@ export default {
 		joinedAt: 'Приєднано',
 		leavingAt: 'Покинуто',
 		offeringAt: 'Запропоновано',
+		startedAt: 'Початок',
+		userStatus: {
+			userStatus: 'Статус користувача',
+			[UserStatus.Active]: 'Активний',
+			[UserStatus.Deactivated]: 'Деактивований',
+		},
+		triggerJobState: {
+			[EngineTriggerJobState.Idle]: 'Неактивний',
+			[EngineTriggerJobState.Active]: 'Активний',
+			[EngineTriggerJobState.Done]: 'Завершений',
+			[EngineTriggerJobState.Error]: 'Помилка',
+		},
 		stopCause: {
 			stopCause: 'Причина припинення',
 			abandoned: 'Втрачений',
@@ -249,6 +262,7 @@ export default {
 			timeout: 'Тайм-аут',
 			endless: 'Нескінченний',
 			transferred: 'Переведений',
+			shutdown: 'Вимкнення',
 		},
 		flow: {
 			name: 'Схема | Схеми',
@@ -419,8 +433,6 @@ export default {
 				[AdminSections.Buckets]: 'Кошики',
 				[AdminSections.Media]: 'Медіафайли',
 				[AdminSections.ShiftTemplates]: 'Шаблон змін',
-				[AdminSections.PauseTemplates]: 'Шаблон пауз',
-				[AdminSections.WorkingConditions]: 'Умови роботи',
 				[AdminSections.Blacklist]: 'Cписки',
 				[AdminSections.Calendars]: 'Календарі',
 				[AdminSections.Regions]: 'Розташування',
@@ -448,7 +460,15 @@ export default {
 			},
 		},
 		[WtApplication.Wfm]: {
-			name: 'WFM',
+			name: 'Workforce Management',
+			sections: {
+				[WfmSections.Agents]: 'Агенти',
+				[WfmSections.Schedules]: 'Розклади',
+				[WfmSections.ForecastCalculation]: 'Розрахунок прогнозу',
+				[WfmSections.ShiftTemplates]: 'Шаблон змін',
+				[WfmSections.PauseTemplates]: 'Шаблон пауз',
+				[WfmSections.WorkingConditions]: 'Умови роботи',
+			},
 		},
 		[WtApplication.Meet]: {
 			theCameraIsTurnedOff: 'Камера вимкнута',
@@ -457,6 +477,7 @@ export default {
 	},
 	validation: {
 		hourRange: 'Години мають бути від 00 до 23',
+		timerangeEndNotEqualStart: 'Час кінця не може дорівнювати часу початку',
 		timerangeStartLessThanEnd: 'Час Від не може бути більший ніж До',
 		timerangeNotIntersect: 'Інтервали часу в один день не можуть перетинатися',
 		required: "Обов'язкове поле",
@@ -512,8 +533,36 @@ export default {
 		sipPasswordSymbolsValidator:
 			'Пароль не може містити спецсимволи та пробіли',
 		loginValidator: () => `Введіть логін у форматі імʼя${'@'}домен`,
+		metaApiVersion: 'Має бути у форматі vXX.X (наприклад, v24.0)',
 	},
 	webitelUI: {
+		debugRecorder: {
+			chipTitle: 'Іде запис для дебагу. Натисніть, щоб побачити дії.',
+			title: 'Запис для дебагу',
+			recordingOn: 'Запис увімкнено.',
+			summary: 'Подій: {count}, з {since}.',
+			download: 'Завантажити архів',
+			stop: 'Зупинити й видалити дані…',
+			confirm:
+				'Запис зупиниться в усіх застосунках Webitel, а все записане буде видалено. Цю дію не можна скасувати. Якщо архів потрібен підтримці, спершу завантажте його.',
+			confirmDelete: 'Видалити й зупинити',
+			cancel: 'Скасувати',
+			preparing: 'Готуємо архів…',
+			deleting: 'Видаляємо…',
+			failed:
+				'Не вдалося. Спробуйте ще раз або скористайтеся webitelDebug у консолі.',
+			stopped: 'Запис для дебагу зупинено, записані дані видалено.',
+			signInToDownload:
+				'Щоб завантажити архів, увійдіть як користувач, під яким велися записи.',
+			chipTitleArchive:
+				'Запис для дебагу зупинено. Натисніть, щоб завантажити або видалити архів.',
+			ended: 'Запис зупинено. Архів зберігається, доки ви його не видалите.',
+			deleteData: 'Видалити дані…',
+			confirmArchive:
+				'Усе записане буде видалено. Це не можна скасувати. Спершу завантажте архів, якщо він потрібен саппорту.',
+			delete: 'Видалити',
+			deleted: 'Записані дані видалено.',
+		},
 		searchBar: {
 			placeholder: 'Пошук',
 			settingsHint: 'Налаштування пошуку',
@@ -543,6 +592,7 @@ export default {
 			history: 'History',
 			grafana: 'Grafana',
 			crm: 'CRM',
+			wfm: 'WFM',
 		},
 		headerActions: {
 			account: 'Аккаунт',
@@ -621,6 +671,10 @@ export default {
 			copy: 'Копіювати',
 			copied: 'Скопійовано!',
 		},
+		password: {
+			hashHint:
+				'Введіть значення лише якщо хочете його перезаписати (або задати нове). Порожнє значення залишить пароль незмінним',
+		},
 		auditForm: {
 			question: 'Критерій',
 			option: 'Варіант | Варіанти',
@@ -643,9 +697,9 @@ export default {
 				'Ви впевнені, що хочете\n видалити {count} запис? | Ви впевнені, що хочете\n видалити {count} записів?',
 			deleteAll: 'ВСІ',
 		},
-		saveCopyPopup: {
+		saveCopy: {
 			title: 'Зберегти копію',
-			name: "Ім'я копії",
+			successNotification: 'Копію збережено!',
 		},
 		dummy: {
 			text: 'Записи у розділі ще не створені',
@@ -770,6 +824,13 @@ export default {
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
 			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
+			},
+			action: 'Дія',
+			object: ({ linked }) => {
+				return linked('reusable.object');
+			},
 			joinedAt: ({ linked }) => {
 				return linked('objects.joinedAt');
 			},
@@ -778,6 +839,12 @@ export default {
 			},
 			offeringAt: ({ linked }) => {
 				return linked('objects.offeringAt');
+			},
+			startedAt: ({ linked }) => {
+				return linked('objects.startedAt');
+			},
+			triggerJobState: ({ linked }) => {
+				return linked('objects.callReportingResult.result');
 			},
 			stopCause: ({ linked }) => {
 				return linked('objects.stopCause.stopCause');
@@ -802,6 +869,9 @@ export default {
 			},
 			tags: ({ linked }) => {
 				return linked('vocabulary.tag');
+			},
+			flowType: ({ linked }) => {
+				return linked('vocabulary.type');
 			},
 			impacted: ({ linked }) => {
 				return linked('cases.impacted');
@@ -868,6 +938,9 @@ export default {
 			user: ({ linked }) => {
 				return linked('objects.user');
 			},
+			modifiedBy: ({ linked }) => {
+				return linked('reusable.modifiedBy');
+			},
 			variable: ({ linked }) => {
 				return linked('vocabulary.variables');
 			},
@@ -925,6 +998,16 @@ export default {
 		},
 	},
 	systemNotifications: {
+		download: {
+			inProgress: 'Триває завантаження: {loaded}/{total} записів',
+			inProgressCount: 'Триває завантаження. Завантажено записів: {count}',
+			success: 'Завантажено успішно',
+			successWithSkipped: 'Завантаження завершено. Пропущено файлів: {count}.',
+		},
+		import: {
+			inProgress: 'Триває імпорт: {loaded}/{total} записів',
+			success: 'Успішно імпортовано',
+		},
 		success: {
 			update: ({ named }) => `${named('entity')} було оновлено`,
 			create: ({ named }) => `${named('entity')} було збережено`,
@@ -937,13 +1020,22 @@ export default {
 			licenseExpirationSoonMessage:
 				'Ваша ліцензія {name}  завершиться через {amount} днів',
 			licenseExpirationMessage: 'Ваша ліцензія {name}  завершилася',
+			tokenExpirationSoonMessage:
+				'Термін дії токена “{name}” закінчиться через {amount} дн.',
+			tokenExpirationLessThanDayMessage:
+				'Термін дії токена “{name}” закінчиться менш ніж через 1 день',
+			tokenExpirationMessage: 'Термін дії токена “{name}” закінчився',
 		},
 	},
 	errorNotifications: {
+		downloadFailed: 'Не вдалося завантажити дані. Спробуйте ще раз.',
+		importFailed: 'Не вдалося імпортувати дані. Спробуйте ще раз.',
 		websocketDisconnect:
 			'Втрачено WebSocket з’єднання . Перезавантажте сторінку.',
 		chatHistoryApi: 'Сталася помилка завантаження історії чату',
 		markChatProcessed: 'Не вдалося перемістити чат у "Закриті"',
+		chunkLoadError:
+			'Не вдалося завантажити сторінку. Оновіть сторінку або спробуйте пізніше.',
 	},
 	connectionQuality: {
 		high: 'Відмінна якість мережі.',

@@ -8,7 +8,7 @@ export const BadgeColor = {
 	DND: 'dnd',
 	BUSY: 'busy',
 	PAUSE: 'pause',
-	ONLINECC: 'onlineCc',
+	ONLINE_CC: 'onlineCc',
 	OFFLINE: 'offline',
 } as const;
 

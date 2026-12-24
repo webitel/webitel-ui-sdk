@@ -50,6 +50,11 @@ export const uiSdkRoutes = [
 				collapsed: true,
 			},
 			{
+				text: 'Directives',
+				items: resolveItems('directives/**/*.md'),
+				collapsed: true,
+			},
+			{
 				text: 'Composables',
 				items: resolveItems('composables/**/*.md'),
 				collapsed: true,
@@ -86,25 +91,18 @@ export const uiSdkRoutes = [
 						]),
 					},
 					{
-						text: 'Module: Object Permissions',
+						text: 'Module: Debug Recorder',
 						collapsed: true,
-						items: [
-							...resolveItems([
-								'modules/ObjectPermissions/index.md',
-							]),
-							{
-								text: 'Components',
-								items: resolveItems([
-									'modules/ObjectPermissions/components/**/*.md',
-								]),
-							},
-							{
-								text: 'Store',
-								items: resolveItems([
-									'modules/ObjectPermissions/store/**/*.md',
-								]),
-							},
-						],
+						items: resolveItems([
+							'modules/DebugRecorder/**/*.md',
+						]),
+					},
+					{
+						text: 'Module: System Settings',
+						collapsed: true,
+						items: resolveItems([
+							'modules/SystemSettings/**/*.md',
+						]),
 					},
 					{
 						text: 'Module: Table Component Module',
@@ -242,6 +240,17 @@ export const uiSdkRoutes = [
 			{
 				text: 'Store',
 				items: resolveItems('store/**/*.md'),
+				collapsed: true,
+			},
+			{
+				text: 'Utils',
+				items: [
+					...resolveItems('utils/index.md'),
+					...resolveItems([
+						'utils/**/*.md',
+						'!utils/index.md',
+					]),
+				],
 				collapsed: true,
 			},
 			{

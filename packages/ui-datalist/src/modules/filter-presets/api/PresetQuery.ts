@@ -1,21 +1,22 @@
-import type {
-	EngineCreatePresetQueryRequest,
-	EnginePresetQuery,
-} from '@webitel/api-services/gen/models';
-import { getPresetQueryService } from '@webitel/api-services/gen-wire';
 import {
 	getDefaultGetListResponse,
 	getDefaultGetParams,
-} from '@webitel/ui-sdk/api/defaults/index';
-import applyTransform, {
+} from '@webitel/api-services/api/defaults';
+import {
+	applyTransform,
 	camelToSnake,
 	merge,
 	notify,
 	skipIf,
 	snakeToCamel,
 	starToSearch,
-} from '@webitel/ui-sdk/api/transformers/index';
-import type { Id } from '@webitel/ui-sdk/api/types/ApiModule';
+} from '@webitel/api-services/api/transformers';
+import type { ApiRequestOptions, Id } from '@webitel/api-services/api/types';
+import type {
+	EngineCreatePresetQueryRequest,
+	EnginePresetQuery,
+} from '@webitel/api-services/gen/models';
+import { getPresetQueryService } from '@webitel/api-services/gen-wire';
 
 const isConflictError = (err: unknown): boolean =>
 	typeof err === 'object' &&
@@ -27,16 +28,7 @@ const isConflictError = (err: unknown): boolean =>
 		}
 	).status === 409;
 
-type GetPresetListRequestConfig = {
-	transformers: {
-		useStarToSearch?: boolean;
-	};
-};
-
-const getPresetList = async (
-	params?: unknown,
-	config?: GetPresetListRequestConfig,
-) => {
+const getPresetList = async (params?: unknown, config?: ApiRequestOptions) => {
 	const useStarToSearch = config?.transformers?.useStarToSearch ?? true;
 
 	const { page, size, search, sort, fields, presetNamespace, id } =
@@ -46,23 +38,28 @@ const getPresetList = async (
 				useStarToSearch ? starToSearch('search')(params) : params,
 		]);
 	try {
-		const response = await getPresetQueryService().searchPresetQuery({
-			page,
-			size,
-			// the generated param is `q`; `search` is what the datalist store sends
-			q: search,
-			sort: sort || '-created_at',
-			fields: fields || [
-				'id',
-				'name',
-				'preset',
-				'description',
-			],
-			id,
-			section: [
-				presetNamespace,
-			],
-		});
+		const response = await getPresetQueryService().searchPresetQuery(
+			{
+				page,
+				size,
+				// the generated param is `q`; `search` is what the datalist store sends
+				q: search,
+				sort: sort || '-created_at',
+				fields: fields || [
+					'id',
+					'name',
+					'preset',
+					'description',
+				],
+				id,
+				section: [
+					presetNamespace,
+				],
+			},
+			{
+				signal: config?.signal,
+			},
+		);
 		const { items, next } = applyTransform(response.data, [
 			snakeToCamel(),
 			merge(getDefaultGetListResponse()),

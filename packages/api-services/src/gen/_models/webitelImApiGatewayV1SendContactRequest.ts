@@ -15,6 +15,8 @@ import type { WebitelImApiGatewayV1SendContactRequestMetadata } from './webitelI
 export interface WebitelImApiGatewayV1SendContactRequest {
 	/** Email must be valid if provided. */
 	email?: string;
+	/** Platform message id, when the channel reports one. */
+	externalId?: string;
 	/** Set by providers when the channel reports this message was forwarded to us. */
 	forwardOrigin?: WebitelImApiGatewayV1ForwardOriginInput;
 	/** Arbitrary metadata. */
@@ -23,10 +25,18 @@ export interface WebitelImApiGatewayV1SendContactRequest {
 	name?: string;
 	/** Phone number in E.164 format recommended. */
 	phoneNumber?: string;
+	/** ID of the message this is a reply to, as reported by the external channel. */
+	replyToExternalId?: string;
 	replyToMessageId?: string;
+	/**
+	 * Id of a message of the caller that failed to reach a recipient, when this
+	 * send is its retry. The failed message is removed from the history in the
+	 * same transaction and announced deleted with replaced_by = the new id.
+	 */
+	retryOf?: string;
 	sendAs?: WebitelImApiGatewayV1PeerIdentity;
 	/** Optional send ID for idempotency. */
 	sendId?: string;
-	/** Recipient of the message. */
+	/** Recipient of the message. OPTIONAL: when empty, the Application's default contact (allow_contacts) is used. */
 	to?: WebitelImApiGatewayV1Peer;
 }

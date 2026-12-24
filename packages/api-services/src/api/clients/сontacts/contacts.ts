@@ -8,10 +8,12 @@ import {
 import { getDefaultGetListResponse, getDefaultGetParams } from '../../defaults';
 import {
 	applyTransform,
+	camelToSnake,
 	merge,
 	notify,
 	sanitizeToWire,
 	snakeToCamel,
+	translateError,
 } from '../../transformers';
 import { generatePermissionsApi } from '../_shared/generatePermissionsApi';
 import type {
@@ -20,6 +22,7 @@ import type {
 	DeleteItemParams,
 	GetItemParams,
 } from '../_shared/types';
+import { stringifyContactExtensionFilters } from './_internals/stringifyContactExtensionFilters';
 import { ContactsSearchMode } from './enums/ContactsSearchMode';
 
 const baseUrl = '/contacts';
@@ -118,20 +121,30 @@ const getList = async (params: ApiParams) => {
 	]);
 
 	try {
-		const response = await getContacts().searchContacts({
-			...searchParams,
-			sort: searchParams.sort
-				? [
-						searchParams.sort,
-					]
-				: [
-						'+name',
-					],
-			fields: [
-				'mode',
-				...(searchParams.fields || []),
-			],
-		});
+		const response = await getContacts().searchContacts(
+			{
+				...searchParams,
+				sort: searchParams.sort
+					? [
+							searchParams.sort,
+						]
+					: [
+							'+name',
+						],
+				fields: [
+					'mode',
+					...(searchParams.fields || []),
+				],
+			},
+			{
+				params: {
+					filters: stringifyContactExtensionFilters(
+						params,
+						params.extensionFields,
+					),
+				},
+			},
+		);
 
 		const { items, next } = applyTransform(
 			{
@@ -152,6 +165,7 @@ const getList = async (params: ApiParams) => {
 		};
 	} catch (err) {
 		throw applyTransform(err, [
+			translateError,
 			notify,
 		]);
 	}
@@ -289,15 +303,17 @@ const sanitizeListFields = (itemInstance: ApiParams) => {
 const add = async ({ itemInstance }: AddItemParams) => {
 	// `name`/`managers[].user`/`timezones[].timezone`/`groups[].group` are
 	// expected already in the shape `ContactsInputContact` declares (e.g.
-	// `name: { commonName }`, not a plain string) — callers build the draft
-	// against the raw `Contact` type now, so no request-side wrapping happens
-	// here anymore.
+	// `name: { commonName }`, not a plain string). Nested keys are rewritten
+	// to the wire spelling below (`commonName` -> `common_name`).
 	const item = applyTransform(itemInstance, [
 		sanitizeManagers,
 		sanitizeTimezones,
 		sanitizeGroups,
 		sanitizeListFields,
 		sanitizeToWire(createFieldsToSend),
+		camelToSnake([
+			'custom',
+		]),
 	]);
 	try {
 		const response = await getContacts().createContact(item);
@@ -321,6 +337,9 @@ const update = async ({ itemInstance }: AddItemParams) => {
 		sanitizeGroups,
 		sanitizeListFields,
 		sanitizeToWire(updateFieldsToSend),
+		camelToSnake([
+			'custom',
+		]),
 	]);
 	try {
 		const response = await getContacts().updateContact(etag, item, {

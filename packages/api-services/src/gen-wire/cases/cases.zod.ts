@@ -63,6 +63,15 @@ export const SearchCasesResponse = zod
 							})
 							.optional()
 							.describe('Author or reporter of the case.'),
+						close_article: zod
+							.object({
+								id: zod.string().optional(),
+								name: zod.string().optional(),
+							})
+							.optional()
+							.describe(
+								'Knowledge base article chosen as the close reason; id only.',
+							),
 						close_reason: zod
 							.object({
 								id: zod.string().optional(),
@@ -248,6 +257,13 @@ export const SearchCasesResponse = zod
 							})
 							.optional()
 							.describe('Group associated with the case.'),
+						has_next: zod.boolean().optional(),
+						has_prev: zod
+							.boolean()
+							.optional()
+							.describe(
+								'Whether a case exists before/after this one in the list it is being viewed in.',
+							),
 						id: zod.string().optional().describe('Unique case ID.'),
 						impacted: zod
 							.object({
@@ -549,6 +565,7 @@ export const SearchCasesResponse = zod
 							.describe('Current status of the case.'),
 						status_condition: zod
 							.object({
+								archived: zod.boolean().optional(),
 								created_at: zod.string().optional(),
 								created_by: zod
 									.object({
@@ -627,6 +644,13 @@ export const CreateCaseBody = zod
 			})
 			.optional()
 			.describe('Optional assignee ID.'),
+		close_article: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional()
+			.describe('Optional knowledge base article chosen as the close reason.'),
 		close_reason: zod
 			.object({
 				id: zod.string().optional(),
@@ -797,6 +821,13 @@ export const CreateCaseResponse = zod
 			})
 			.optional()
 			.describe('Author or reporter of the case.'),
+		close_article: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional()
+			.describe('Knowledge base article chosen as the close reason; id only.'),
 		close_reason: zod
 			.object({
 				id: zod.string().optional(),
@@ -970,6 +1001,13 @@ export const CreateCaseResponse = zod
 			})
 			.optional()
 			.describe('Group associated with the case.'),
+		has_next: zod.boolean().optional(),
+		has_prev: zod
+			.boolean()
+			.optional()
+			.describe(
+				'Whether a case exists before/after this one in the list it is being viewed in.',
+			),
 		id: zod.string().optional().describe('Unique case ID.'),
 		impacted: zod
 			.object({
@@ -1267,6 +1305,7 @@ export const CreateCaseResponse = zod
 			.describe('Current status of the case.'),
 		status_condition: zod
 			.object({
+				archived: zod.boolean().optional(),
 				created_at: zod.string().optional(),
 				created_by: zod
 					.object({
@@ -1325,17 +1364,42 @@ export const ExportCasesQueryParams = zod.object({
 export const ExportCasesResponse = zod.object({
 	error: zod
 		.object({
-			code: zod.int().optional(),
+			code: zod
+				.int()
+				.optional()
+				.describe(
+					'The status code, which should be an enum value of\n[google.rpc.Code][google.rpc.Code].',
+				),
 			details: zod
 				.array(
-					zod.object({
-						'@type': zod.string().optional(),
-					}),
+					zod
+						.object({
+							'@type': zod
+								.string()
+								.optional()
+								.describe(
+									'Identifies the type of the serialized Protobuf message with a URI reference\nconsisting of a prefix ending in a slash and the fully-qualified type name.\n\nExample: type.googleapis.com/google.protobuf.StringValue\n\nThis string must contain at least one `/` character, and the content after\nthe last `/` must be the fully-qualified name of the type in canonical\nform, without a leading dot. Do not write a scheme on these URI references\nso that clients do not attempt to contact them.\n\nThe prefix is arbitrary and Protobuf implementations are expected to\nsimply strip off everything up to and including the last `/` to identify\nthe type. `type.googleapis.com/` is a common default prefix that some\nlegacy implementations require. This prefix does not indicate the origin of\nthe type, and URIs containing it are not expected to respond to any\nrequests.\n\nAll type URL strings must be legal URI references with the additional\nrestriction (for the text format) that the content of the reference\nmust consist only of alphanumeric characters, percent-encoded escapes, and\ncharacters in the following set (not including the outer backticks):\n`/-.~_!$&()*+,;=`. Despite our allowing percent encodings, implementations\nshould not unescape them to prevent confusion with existing parsers. For\nexample, `type.googleapis.com%2FFoo` should be rejected.\n\nIn the original design of `Any`, the possibility of launching a type\nresolution service at these type URLs was considered but Protobuf never\nimplemented one and considers contacting these URLs to be problematic and\na potential security issue. Do not attempt to contact type URLs.',
+								),
+						})
+						.describe(
+							"`Any` contains an arbitrary serialized protocol buffer message along with a\nURL that describes the type of the serialized message.\n\nIn its binary encoding, an `Any` is an ordinary message; but in other wire\nforms like JSON, it has a special encoding. The format of the type URL is\ndescribed on the `type_url` field.\n\nProtobuf APIs provide utilities to interact with `Any` values:\n\n- A 'pack' operation accepts a message and constructs a generic `Any` wrapper\n  around it.\n- An 'unpack' operation reads the content of an `Any` message, either into an\n  existing message or a new one. Unpack operations must check the type of the\n  value they unpack against the declared `type_url`.\n- An 'is' operation decides whether an `Any` contains a message of the given\n  type, i.e. whether it can 'unpack' that type.\n\nThe JSON format representation of an `Any` follows one of these cases:\n\n- For types without special-cased JSON encodings, the JSON format\n  representation of the `Any` is the same as that of the message, with an\n  additional `@type` field which contains the type URL.\n- For types with special-cased JSON encodings (typically called 'well-known'\n  types, listed in https://protobuf.dev/programming-guides/json/#any), the\n  JSON format representation has a key `@type` which contains the type URL\n  and a key `value` which contains the JSON-serialized value.\n\nThe text format representation of an `Any` is like a message with one field\nwhose name is the type URL in brackets. For example, an `Any` containing a\n`foo.Bar` message may be written `[type.googleapis.com/foo.Bar] { a: 2 }`.",
+						),
 				)
-				.optional(),
-			message: zod.string().optional(),
+				.optional()
+				.describe(
+					'A list of messages that carry the error details.  There is a common set of\nmessage types for APIs to use.',
+				),
+			message: zod
+				.string()
+				.optional()
+				.describe(
+					'A developer-facing error message, which should be in English. Any\nuser-facing error message should be localized and sent in the\n[google.rpc.Status.details][google.rpc.Status.details] field, or localized\nby the client.',
+				),
 		})
-		.optional(),
+		.optional()
+		.describe(
+			'The `Status` type defines a logical error model that is suitable for\ndifferent programming environments, including REST APIs and RPC APIs. It is\nused by [gRPC](https://github.com/grpc). Each `Status` message contains\nthree pieces of data: error code, error message, and error details.\n\nYou can find out more about this error model and how to work with it in the\n[API Design Guide](https://cloud.google.com/apis/design/errors).',
+		),
 	result: zod
 		.object({
 			data: zod.string().optional(),
@@ -1376,6 +1440,13 @@ export const DeleteCaseResponse = zod
 			})
 			.optional()
 			.describe('Author or reporter of the case.'),
+		close_article: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional()
+			.describe('Knowledge base article chosen as the close reason; id only.'),
 		close_reason: zod
 			.object({
 				id: zod.string().optional(),
@@ -1549,6 +1620,13 @@ export const DeleteCaseResponse = zod
 			})
 			.optional()
 			.describe('Group associated with the case.'),
+		has_next: zod.boolean().optional(),
+		has_prev: zod
+			.boolean()
+			.optional()
+			.describe(
+				'Whether a case exists before/after this one in the list it is being viewed in.',
+			),
 		id: zod.string().optional().describe('Unique case ID.'),
 		impacted: zod
 			.object({
@@ -1846,6 +1924,7 @@ export const DeleteCaseResponse = zod
 			.describe('Current status of the case.'),
 		status_condition: zod
 			.object({
+				archived: zod.boolean().optional(),
 				created_at: zod.string().optional(),
 				created_by: zod
 					.object({
@@ -1897,6 +1976,12 @@ export const LocateCaseQueryParams = zod.object({
 		.array(zod.string())
 		.optional()
 		.describe('List of fields to include in the response.'),
+	q: zod.string().optional().describe('filters for next/prev case'),
+	qin: zod.string().optional(),
+	sort: zod.string().optional(),
+	filters: zod.array(zod.string()).optional(),
+	filters_v1: zod.string().optional(),
+	contact_id: zod.string().optional(),
 });
 
 export const locateCaseResponseRelatedDataItemRelationTypeDefault = `RELATION_TYPE_UNSPECIFIED`;
@@ -1918,6 +2003,13 @@ export const LocateCaseResponse = zod
 			})
 			.optional()
 			.describe('Author or reporter of the case.'),
+		close_article: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional()
+			.describe('Knowledge base article chosen as the close reason; id only.'),
 		close_reason: zod
 			.object({
 				id: zod.string().optional(),
@@ -2091,6 +2183,13 @@ export const LocateCaseResponse = zod
 			})
 			.optional()
 			.describe('Group associated with the case.'),
+		has_next: zod.boolean().optional(),
+		has_prev: zod
+			.boolean()
+			.optional()
+			.describe(
+				'Whether a case exists before/after this one in the list it is being viewed in.',
+			),
 		id: zod.string().optional().describe('Unique case ID.'),
 		impacted: zod
 			.object({
@@ -2388,6 +2487,589 @@ export const LocateCaseResponse = zod
 			.describe('Current status of the case.'),
 		status_condition: zod
 			.object({
+				archived: zod.boolean().optional(),
+				created_at: zod.string().optional(),
+				created_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				description: zod.string().optional(),
+				final: zod.boolean().optional(),
+				id: zod.string().optional(),
+				initial: zod.boolean().optional(),
+				name: zod.string().optional(),
+				status_id: zod.string().optional(),
+				updated_at: zod.string().optional(),
+				updated_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+			})
+			.optional()
+			.describe('Status condition from status lookup.'),
+		subject: zod.string().optional().describe('Subject of the case.'),
+		updated_at: zod
+			.string()
+			.optional()
+			.describe('Last update timestamp (in milliseconds since Unix epoch).'),
+		updated_by: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional()
+			.describe('Last updater of the case.'),
+		ver: zod.int().optional().describe('Version number of the case.'),
+	})
+	.describe('Message representing a case.');
+
+/**
+ * @summary RPC method to step one case forward or backward through the list.
+ */
+export const LocateCaseNeighborParams = zod.object({
+	etag: zod
+		.string()
+		.describe('Etag of the case currently open, to step away from.'),
+});
+
+export const locateCaseNeighborQueryDirectionDefault = `CASE_NAV_DIRECTION_UNSPECIFIED`;
+
+export const LocateCaseNeighborQueryParams = zod.object({
+	direction: zod
+		.enum([
+			'CASE_NAV_DIRECTION_UNSPECIFIED',
+			'NEXT',
+			'PREV',
+		])
+		.default(locateCaseNeighborQueryDirectionDefault)
+		.describe('Required: which way to step.'),
+	fields: zod
+		.array(zod.string())
+		.optional()
+		.describe('List of fields to include in the response.'),
+	q: zod
+		.string()
+		.optional()
+		.describe(
+			'Same list context as LocateCaseRequest, and it must match what that call used.',
+		),
+	qin: zod.string().optional(),
+	sort: zod.string().optional(),
+	filters: zod.array(zod.string()).optional(),
+	filters_v1: zod.string().optional(),
+	contact_id: zod.string().optional(),
+});
+
+export const locateCaseNeighborResponseRelatedDataItemRelationTypeDefault = `RELATION_TYPE_UNSPECIFIED`;
+export const locateCaseNeighborResponseSourceTypeDefault = `TYPE_UNSPECIFIED`;
+
+export const LocateCaseNeighborResponse = zod
+	.object({
+		assignee: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional()
+			.describe('Assignee responsible for resolving the case.'),
+		author: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional()
+			.describe('Author or reporter of the case.'),
+		close_article: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional()
+			.describe('Knowledge base article chosen as the close reason; id only.'),
+		close_reason: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional(),
+		close_reason_group: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional()
+			.describe('Close reason group, immutable once set.'),
+		close_result: zod.string().optional(),
+		comments: zod
+			.object({
+				items: zod
+					.array(
+						zod
+							.object({
+								author: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional()
+									.describe('Contact-author of the comment.'),
+								can_edit: zod
+									.boolean()
+									.optional()
+									.describe(
+										'Indicates if the comment can be edited by current user.',
+									),
+								case_id: zod
+									.string()
+									.optional()
+									.describe('Optional relation to the associated case.'),
+								created_at: zod
+									.string()
+									.optional()
+									.describe(
+										'Timestamp (in milliseconds) of when the comment was created.',
+									),
+								created_by: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional()
+									.describe('User who created the comment.'),
+								edited: zod
+									.boolean()
+									.optional()
+									.describe(
+										'Indicates if the comment was edited; true if created_at < updated_at.',
+									),
+								etag: zod.string().optional(),
+								id: zod
+									.string()
+									.optional()
+									.describe(
+										'Main identifier for read, update, and delete operations.',
+									),
+								role_ids: zod.array(zod.string()).optional(),
+								text: zod
+									.string()
+									.optional()
+									.describe('The content of the comment.'),
+								updated_at: zod
+									.string()
+									.optional()
+									.describe('Timestamp (in milliseconds) of the last update.'),
+								updated_by: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional()
+									.describe('User who last updated the comment.'),
+								ver: zod
+									.int()
+									.optional()
+									.describe(
+										'Version number of the comment, used for concurrency control.',
+									),
+							})
+							.describe('Represents a comment associated with a case.'),
+					)
+					.optional()
+					.describe('List of comments on the current page.'),
+				next: zod
+					.boolean()
+					.optional()
+					.describe('Flag to indicate if more pages are available.'),
+				page: zod.string().optional().describe('Current page number.'),
+			})
+			.optional()
+			.describe('List of comments on the case.'),
+		contact_info: zod
+			.string()
+			.optional()
+			.describe('Contact information for the case.'),
+		created_at: zod
+			.string()
+			.optional()
+			.describe('Creation timestamp (in milliseconds since Unix epoch).'),
+		created_by: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional()
+			.describe('Creator of the case.'),
+		custom: zod
+			.looseObject({})
+			.optional()
+			.describe('Custom data extension fields ..'),
+		dc: zod.string().optional(),
+		description: zod
+			.string()
+			.optional()
+			.describe('Detailed description of the case.'),
+		difference_in_reaction: zod.string().optional(),
+		difference_in_resolve: zod.string().optional(),
+		etag: zod.string().optional().describe('Unique etag identifier.'),
+		files: zod
+			.object({
+				items: zod
+					.array(
+						zod
+							.object({
+								created_at: zod
+									.string()
+									.optional()
+									.describe('Creation timestamp in Unix milliseconds.'),
+								created_by: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+										type: zod.string().optional(),
+									})
+									.optional()
+									.describe('Creator of the file.'),
+								id: zod.string().optional().describe('Storage file ID.'),
+								mime: zod
+									.string()
+									.optional()
+									.describe('MIME type of the file.'),
+								name: zod.string().optional().describe('File name.'),
+								size: zod.string().optional().describe('File size in bytes.'),
+								source: zod.string().optional(),
+								url: zod.string().optional(),
+							})
+							.describe('Metadata for a file associated with a case.'),
+					)
+					.optional()
+					.describe('List of case files.'),
+				next: zod
+					.boolean()
+					.optional()
+					.describe('Indicator if there is a next page.'),
+				page: zod.string().optional().describe('Current page number.'),
+			})
+			.optional()
+			.describe('List of attached files.'),
+		group: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+				type: zod.string().optional(),
+			})
+			.optional()
+			.describe('Group associated with the case.'),
+		has_next: zod.boolean().optional(),
+		has_prev: zod
+			.boolean()
+			.optional()
+			.describe(
+				'Whether a case exists before/after this one in the list it is being viewed in.',
+			),
+		id: zod.string().optional().describe('Unique case ID.'),
+		impacted: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional()
+			.describe('Impacted contact (defaults to reporter if null).'),
+		links: zod
+			.object({
+				items: zod
+					.array(
+						zod.object({
+							author: zod
+								.object({
+									id: zod.string().optional(),
+									name: zod.string().optional(),
+								})
+								.optional(),
+							created_at: zod.string().optional(),
+							created_by: zod
+								.object({
+									id: zod.string().optional(),
+									name: zod.string().optional(),
+								})
+								.optional(),
+							etag: zod.string().optional(),
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+							updated_at: zod.string().optional(),
+							updated_by: zod
+								.object({
+									id: zod.string().optional(),
+									name: zod.string().optional(),
+								})
+								.optional(),
+							url: zod.string().optional(),
+							ver: zod.int().optional(),
+						}),
+					)
+					.optional(),
+				next: zod.boolean().optional(),
+				page: zod.string().optional(),
+			})
+			.optional()
+			.describe('List of attached links.'),
+		name: zod
+			.string()
+			.optional()
+			.describe('Name of the case (may serve as an ID in docs).'),
+		planned_reaction_at: zod
+			.string()
+			.optional()
+			.describe('Planned reaction time (in milliseconds).'),
+		planned_resolve_at: zod
+			.string()
+			.optional()
+			.describe('Planned resolution time (in milliseconds).'),
+		priority: zod
+			.object({
+				color: zod.string(),
+				created_at: zod.string(),
+				created_by: zod.object({
+					id: zod.string().optional(),
+					name: zod.string().optional(),
+				}),
+				description: zod.string().optional(),
+				id: zod.string(),
+				name: zod.string(),
+				updated_at: zod.string(),
+				updated_by: zod.object({
+					id: zod.string().optional(),
+					name: zod.string().optional(),
+				}),
+			})
+			.optional()
+			.describe('Priority level of the case.'),
+		rating: zod.string().optional(),
+		rating_comment: zod.string().optional(),
+		reacted_at: zod.string().optional(),
+		related: zod
+			.object({
+				data: zod
+					.array(
+						zod
+							.object({
+								created_at: zod
+									.string()
+									.optional()
+									.describe(
+										'Timestamp (in milliseconds) of when the relation was created.',
+									),
+								created_by: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional()
+									.describe('User who created the relation.'),
+								etag: zod
+									.string()
+									.optional()
+									.describe('Etag for the related case entity.'),
+								id: zod
+									.string()
+									.optional()
+									.describe('Unique identifier for the related case.'),
+								primary_case: zod
+									.object({
+										color: zod.string().optional(),
+										etag: zod.string().optional(),
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+										subject: zod.string().optional(),
+										ver: zod.int().optional(),
+									})
+									.optional()
+									.describe('Primary case details.'),
+								related_case: zod
+									.object({
+										color: zod.string().optional(),
+										etag: zod.string().optional(),
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+										subject: zod.string().optional(),
+										ver: zod.int().optional(),
+									})
+									.optional()
+									.describe('Related case details.'),
+								relation_type: zod
+									.enum([
+										'RELATION_TYPE_UNSPECIFIED',
+										'DUPLICATES',
+										'IS_DUPLICATED_BY',
+										'BLOCKS',
+										'IS_BLOCKED_BY',
+										'CAUSES',
+										'IS_CAUSED_BY',
+										'IS_CHILD_OF',
+										'IS_PARENT_OF',
+										'RELATES_TO',
+									])
+									.default(
+										locateCaseNeighborResponseRelatedDataItemRelationTypeDefault,
+									)
+									.describe('Relation type between cases.'),
+								updated_at: zod
+									.string()
+									.optional()
+									.describe('Timestamp (in milliseconds) of the last update.'),
+								updated_by: zod
+									.object({
+										id: zod.string().optional(),
+										name: zod.string().optional(),
+									})
+									.optional()
+									.describe('User who last updated the relation.'),
+								ver: zod
+									.int()
+									.optional()
+									.describe(
+										'Version number of the related case, used for concurrency control.',
+									),
+							})
+							.describe(
+								'Represents a related case with its relationship details.',
+							),
+					)
+					.optional()
+					.describe('List of related cases on the current page.'),
+				next: zod
+					.boolean()
+					.optional()
+					.describe('Flag to indicate if more pages are available.'),
+				page: zod.string().optional().describe('Current page number.'),
+			})
+			.optional()
+			.describe('List of related cases.'),
+		reporter: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional()
+			.describe('Reporter of the issue (null if anonymous).'),
+		resolved_at: zod.string().optional(),
+		role_ids: zod.array(zod.string()).optional(),
+		service: zod
+			.object({
+				assignee: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				catalog_id: zod.string().optional(),
+				code: zod.string().optional(),
+				created_at: zod.string().optional(),
+				created_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				default_priority: zod
+					.object({
+						color: zod.string(),
+						created_at: zod.string(),
+						created_by: zod.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						}),
+						description: zod.string().optional(),
+						id: zod.string(),
+						name: zod.string(),
+						updated_at: zod.string(),
+						updated_by: zod.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						}),
+					})
+					.optional()
+					.describe(
+						'Priority message represents a priority entity with metadata.',
+					),
+				description: zod.string().optional(),
+				group: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+						type: zod.string().optional(),
+					})
+					.optional(),
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+				root_id: zod.string().optional(),
+				searched: zod.boolean().optional(),
+				service: zod.array(zod.unknown()).optional(),
+				sla: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				state: zod.boolean().optional(),
+				updated_at: zod.string().optional(),
+				updated_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+			})
+			.optional()
+			.describe('Service associated with the case.'),
+		sla: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional()
+			.describe('SLA associated with the case.'),
+		sla_condition: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional()
+			.describe('List of SLA conditions.'),
+		source: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+				type: zod
+					.enum([
+						'TYPE_UNSPECIFIED',
+						'CALL',
+						'CHAT',
+						'SOCIAL_MEDIA',
+						'EMAIL',
+						'API',
+						'MANUAL',
+					])
+					.default(locateCaseNeighborResponseSourceTypeDefault)
+					.describe(
+						'Represents a source type for the source entity.\n\n - TYPE_UNSPECIFIED: Unspecified source type.\n - CALL: Phone call source type.\n - CHAT: Chat source type.\n - SOCIAL_MEDIA: Social media source type.\n - EMAIL: Email source type.\n - API: API source type.\n - MANUAL: Manual source type.',
+					),
+			})
+			.optional()
+			.describe('Source of the case.'),
+		status: zod
+			.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			})
+			.optional()
+			.describe('Current status of the case.'),
+		status_condition: zod
+			.object({
+				archived: zod.boolean().optional(),
 				created_at: zod.string().optional(),
 				created_by: zod
 					.object({
@@ -2458,6 +3140,12 @@ export const UpdateCase2Body = zod.object({
 			name: zod.string().optional(),
 		})
 		.optional(),
+	close_article: zod
+		.object({
+			id: zod.string().optional(),
+			name: zod.string().optional(),
+		})
+		.optional(),
 	close_reason: zod
 		.object({
 			id: zod.string().optional(),
@@ -2517,6 +3205,7 @@ export const UpdateCase2Body = zod.object({
 		.optional(),
 	status_condition: zod
 		.object({
+			archived: zod.boolean().optional(),
 			created_at: zod.string().optional(),
 			created_by: zod
 				.object({
@@ -2571,6 +3260,15 @@ export const UpdateCase2Response = zod.object({
 				})
 				.optional()
 				.describe('Author or reporter of the case.'),
+			close_article: zod
+				.object({
+					id: zod.string().optional(),
+					name: zod.string().optional(),
+				})
+				.optional()
+				.describe(
+					'Knowledge base article chosen as the close reason; id only.',
+				),
 			close_reason: zod
 				.object({
 					id: zod.string().optional(),
@@ -2746,6 +3444,13 @@ export const UpdateCase2Response = zod.object({
 				})
 				.optional()
 				.describe('Group associated with the case.'),
+			has_next: zod.boolean().optional(),
+			has_prev: zod
+				.boolean()
+				.optional()
+				.describe(
+					'Whether a case exists before/after this one in the list it is being viewed in.',
+				),
 			id: zod.string().optional().describe('Unique case ID.'),
 			impacted: zod
 				.object({
@@ -3047,6 +3752,7 @@ export const UpdateCase2Response = zod.object({
 				.describe('Current status of the case.'),
 			status_condition: zod
 				.object({
+					archived: zod.boolean().optional(),
 					created_at: zod.string().optional(),
 					created_by: zod
 						.object({
@@ -3128,6 +3834,12 @@ export const UpdateCaseBody = zod.object({
 			name: zod.string().optional(),
 		})
 		.optional(),
+	close_article: zod
+		.object({
+			id: zod.string().optional(),
+			name: zod.string().optional(),
+		})
+		.optional(),
 	close_reason: zod
 		.object({
 			id: zod.string().optional(),
@@ -3187,6 +3899,7 @@ export const UpdateCaseBody = zod.object({
 		.optional(),
 	status_condition: zod
 		.object({
+			archived: zod.boolean().optional(),
 			created_at: zod.string().optional(),
 			created_by: zod
 				.object({
@@ -3241,6 +3954,15 @@ export const UpdateCaseResponse = zod.object({
 				})
 				.optional()
 				.describe('Author or reporter of the case.'),
+			close_article: zod
+				.object({
+					id: zod.string().optional(),
+					name: zod.string().optional(),
+				})
+				.optional()
+				.describe(
+					'Knowledge base article chosen as the close reason; id only.',
+				),
 			close_reason: zod
 				.object({
 					id: zod.string().optional(),
@@ -3416,6 +4138,13 @@ export const UpdateCaseResponse = zod.object({
 				})
 				.optional()
 				.describe('Group associated with the case.'),
+			has_next: zod.boolean().optional(),
+			has_prev: zod
+				.boolean()
+				.optional()
+				.describe(
+					'Whether a case exists before/after this one in the list it is being viewed in.',
+				),
 			id: zod.string().optional().describe('Unique case ID.'),
 			impacted: zod
 				.object({
@@ -3717,6 +4446,7 @@ export const UpdateCaseResponse = zod.object({
 				.describe('Current status of the case.'),
 			status_condition: zod
 				.object({
+					archived: zod.boolean().optional(),
 					created_at: zod.string().optional(),
 					created_by: zod
 						.object({
@@ -3824,6 +4554,15 @@ export const SearchCases2Response = zod
 							})
 							.optional()
 							.describe('Author or reporter of the case.'),
+						close_article: zod
+							.object({
+								id: zod.string().optional(),
+								name: zod.string().optional(),
+							})
+							.optional()
+							.describe(
+								'Knowledge base article chosen as the close reason; id only.',
+							),
 						close_reason: zod
 							.object({
 								id: zod.string().optional(),
@@ -4009,6 +4748,13 @@ export const SearchCases2Response = zod
 							})
 							.optional()
 							.describe('Group associated with the case.'),
+						has_next: zod.boolean().optional(),
+						has_prev: zod
+							.boolean()
+							.optional()
+							.describe(
+								'Whether a case exists before/after this one in the list it is being viewed in.',
+							),
 						id: zod.string().optional().describe('Unique case ID.'),
 						impacted: zod
 							.object({
@@ -4310,6 +5056,7 @@ export const SearchCases2Response = zod
 							.describe('Current status of the case.'),
 						status_condition: zod
 							.object({
+								archived: zod.boolean().optional(),
 								created_at: zod.string().optional(),
 								created_by: zod
 									.object({

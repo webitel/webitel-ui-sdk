@@ -1,7 +1,8 @@
 <template>
   <wt-multi-select
     :label="labelValue"
-    :search-method="props.filterConfig.searchRecords"
+    :disabled="!hasReadAccess"
+    :search-method="searchMethod"
     :model-value="selectedOptions"
     :v="!disableValidation && v$.model"
     chips-view
@@ -15,10 +16,15 @@
 import { useVuelidate } from '@vuelidate/core';
 import { required } from '@vuelidate/validators';
 import { WtMultiSelect } from '@webitel/ui-sdk/components';
+import { WtObject } from '@webitel/ui-sdk/enums';
 import { computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { WtSysTypeFilterConfig } from '../../classes/FilterConfig';
+import {
+	type GatedFilterSearch,
+	useFilterReadAccess,
+} from '../../composables/useFilterReadAccess';
 
 /**
  * Queue tags are free-form strings, so the filter stores names rather than ids
@@ -43,6 +49,16 @@ const emit = defineEmits<{
 	];
 }>();
 const { t } = useI18n();
+
+// [Claude] the access object comes from the config's gated search, so flow tags reuse this field
+const accessObject =
+	(
+		props.filterConfig.searchRecords as Partial<
+			GatedFilterSearch<unknown[], unknown>
+		>
+	).accessObject ?? WtObject.Queue;
+const { hasReadAccess, gateSearch } = useFilterReadAccess(accessObject);
+const searchMethod = gateSearch(props.filterConfig.searchRecords);
 
 const labelValue = computed(() =>
 	t(

@@ -7,9 +7,7 @@
 
 export interface ApiUpdatePasswordRequest {
 	confirmPassword?: string;
-	domain?: string;
-	id?: string;
 	oldPassword?: string;
+	passwordChangeToken?: string;
 	userPassword?: string;
-	username?: string;
 }

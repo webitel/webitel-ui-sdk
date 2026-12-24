@@ -7,5 +7,7 @@
 import type { WfmAbsence } from './wfmAbsence';
 
 export type AgentAbsenceServiceCreateAgentAbsenceBody = {
+	/** Deletes the agent's shifts on that day, the ones storage.absence.shifts_to_delete listed. */
+	deleteShifts?: boolean;
 	item?: WfmAbsence;
 };

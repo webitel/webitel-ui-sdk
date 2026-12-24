@@ -9,5 +9,8 @@ import type { WebitelImApiGatewayV1UserAgent } from './webitelImApiGatewayV1User
 export interface WebitelImApiGatewayV1Device {
 	app?: WebitelImApiGatewayV1UserAgent;
 	ip?: string;
+	/** PUSH token (notifications) registration. */
 	push?: string;
+	/** VoIP PUSH (incoming calls) registration. */
+	voip?: string;
 }

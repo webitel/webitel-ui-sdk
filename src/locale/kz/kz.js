@@ -1,4 +1,6 @@
+import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
+import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
 import {
 	AgentStatus,
@@ -6,7 +8,6 @@ import {
 	ChannelState,
 	ChannelType,
 } from 'webitel-sdk';
-
 import {
 	AdminSections,
 	AuditorSections,
@@ -17,11 +18,11 @@ import {
 	QueueType,
 	RelativeDatetimeValue,
 	SupervisorSections,
+	WfmSections,
 	WtApplication,
 } from '../../enums';
-import { AccessMode } from '../../modules/ObjectPermissions/enums/AccessMode.enum';
 import { snakeToCamel } from '../../scripts/caseConverters';
-import { SortSymbols } from '../../scripts/sortQueryAdapters.js';
+import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
 export default {
 	// describes reusable buttons, actions, default titles, and other ui elements
@@ -231,6 +232,18 @@ export default {
 		joinedAt: 'Қосылған күні',
 		leavingAt: 'Шыққан күні',
 		offeringAt: 'Ұсынылған күні',
+		startedAt: 'Бастау',
+		userStatus: {
+			userStatus: 'Пайдаланушы күйі',
+			[UserStatus.Active]: 'Белсенді',
+			[UserStatus.Deactivated]: 'Өшірілген',
+		},
+		triggerJobState: {
+			[EngineTriggerJobState.Idle]: 'Қалған',
+			[EngineTriggerJobState.Active]: 'Активті',
+			[EngineTriggerJobState.Done]: 'Аяқталды',
+			[EngineTriggerJobState.Error]: 'Ақау',
+		},
 		stopCause: {
 			stopCause: 'Аяқталу себебі',
 			abandoned: 'Абандондалды',
@@ -254,6 +267,7 @@ export default {
 			timeout: 'Таймақ',
 			endless: 'Аяқсыз',
 			transferred: 'Ауыстырылды',
+			shutdown: 'Өшіру',
 		},
 		flow: {
 			name: 'Ағын схемасы | Ағын схемалары',
@@ -374,7 +388,7 @@ export default {
 		[WtApplication.Audit]: {
 			name: 'Аудит',
 			sections: {
-				[AuditorSections.Scorecards]: 'Бағалау карточкалары',
+				[AuditorSections.Scorecards]: 'Сауалнамалар',
 			},
 		},
 		[WtApplication.Crm]: {
@@ -420,8 +434,6 @@ export default {
 				[AdminSections.Buckets]: 'Шелектер',
 				[AdminSections.Media]: 'Медиа файлдары',
 				[AdminSections.ShiftTemplates]: 'Ауысым үлгілері',
-				[AdminSections.PauseTemplates]: 'Пауза үлгілері',
-				[AdminSections.WorkingConditions]: 'Жұмыс шарттары',
 				[AdminSections.Blacklist]: 'Тізімдер',
 				[AdminSections.Calendars]: 'Күнтізбелер',
 				[AdminSections.Regions]: 'Орналасулар',
@@ -450,7 +462,15 @@ export default {
 			},
 		},
 		[WtApplication.Wfm]: {
-			name: 'WFM',
+			name: 'Жұмыс күшін басқару',
+			sections: {
+				[WfmSections.Agents]: 'Агенттер',
+				[WfmSections.Schedules]: 'Кестелер',
+				[WfmSections.ForecastCalculation]: 'Болжамды есептеу',
+				[WfmSections.ShiftTemplates]: 'Ауысым үлгілері',
+				[WfmSections.PauseTemplates]: 'Пауза үлгілері',
+				[WfmSections.WorkingConditions]: 'Жұмыс шарттары',
+			},
 		},
 		[WtApplication.Meet]: {
 			theCameraIsTurnedOff: 'Камера өшірілген',
@@ -459,6 +479,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Сағат 00-ден 23-ке дейін болуы керек',
+		timerangeEndNotEqualStart:
+			'Аяқталу уақыты басталу уақытына тең болмауы керек',
 		timerangeStartLessThanEnd:
 			'"Бастап" уақыты "Дейін" уақытынан кеш болмауы керек',
 		timerangeNotIntersect:
@@ -515,8 +537,38 @@ export default {
 		sipPasswordSymbolsValidator:
 			'Құпия сөзде арнайы таңбалар мен бос орындар болмауы керек',
 		loginValidator: () => `Логинді есім${'@'}домен форматында енгізіңіз`,
+		metaApiVersion: 'vXX.X форматында болуы керек (мысалы, v24.0)',
 	},
 	webitelUI: {
+		debugRecorder: {
+			chipTitle:
+				'Ақауларды іздеуге арналған жазба жүріп жатыр. Әрекеттерді көру үшін басыңыз.',
+			title: 'Ақауларды іздеуге арналған жазба',
+			recordingOn: 'Жазба қосулы.',
+			summary: 'Оқиғалар: {count}, {since} бастап.',
+			download: 'Мұрағатты жүктеп алу',
+			stop: 'Тоқтату және деректерді жою…',
+			confirm:
+				'Жазба Webitel-дің барлық қолданбаларында тоқтайды, ал барлық жазылған деректер жойылады. Бұл әрекетті болдырмау мүмкін емес. Егер мұрағат қолдау қызметіне қажет болса, алдымен оны жүктеп алыңыз.',
+			confirmDelete: 'Жою және тоқтату',
+			cancel: 'Болдырмау',
+			preparing: 'Мұрағат дайындалуда…',
+			deleting: 'Жойылуда…',
+			failed:
+				'Сәтсіз аяқталды. Қайталап көріңіз немесе консольдегі webitelDebug-ті пайдаланыңыз.',
+			stopped:
+				'Ақауларды іздеуге арналған жазба тоқтатылды, жазылған деректер жойылды.',
+			signInToDownload:
+				'Мұрағатты жүктеп алу үшін жазба жүргізілген пайдаланушы ретінде кіріңіз.',
+			chipTitleArchive:
+				'Ақауларды іздеуге арналған жазба тоқтатылды. Мұрағатты жүктеп алу немесе жою үшін басыңыз.',
+			ended: 'Жазба тоқтатылды. Мұрағат сіз оны жойғанша сақталады.',
+			deleteData: 'Деректерді жою…',
+			confirmArchive:
+				'Жазылғанның бәрі жойылады. Мұны болдырмау мүмкін емес. Қолдау қызметіне қажет болса, алдымен мұрағатты жүктеп алыңыз.',
+			delete: 'Жою',
+			deleted: 'Жазылған деректер жойылды.',
+		},
 		searchBar: {
 			placeholder: 'Іздеу',
 			settingsHint: 'Іздеу режимі',
@@ -546,6 +598,7 @@ export default {
 			history: 'Тарих',
 			grafana: 'Grafana',
 			crm: 'CRM',
+			wfm: 'WFM',
 		},
 		headerActions: {
 			account: 'Есеп',
@@ -628,6 +681,10 @@ export default {
 			copy: 'Көшіру',
 			copied: 'Буферге көшірілді!',
 		},
+		password: {
+			hashHint:
+				'Мәніңізді өзгерту үшін (немесе жаңа құру үшін) бос өрісті қалпына келтіру үшін, бос өрісті қалпына келтіру керек',
+		},
 		auditForm: {
 			question: 'Критерий',
 			option: 'Опция | Опциялар',
@@ -650,9 +707,9 @@ export default {
 				'Сіз шынымен {count} жазбаны жойғыңыз келетініне сенімдісіз бе? | Сіз шынымен {count} жазбаны жойғыңыз келетініне сенімдісіз бе?',
 			deleteAll: 'БАРЛЫҒЫ',
 		},
-		saveCopyPopup: {
+		saveCopy: {
 			title: 'Көшірмені сақтау',
-			name: 'Көшірме атауы',
+			successNotification: 'Көшірме сақталды!',
 		},
 		dummy: {
 			text: 'Әзірге жазбалар жоқ',
@@ -778,6 +835,13 @@ export default {
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
 			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
+			},
+			action: 'Амал',
+			object: ({ linked }) => {
+				return linked('reusable.object');
+			},
 			joinedAt: ({ linked }) => {
 				return linked('objects.joinedAt');
 			},
@@ -786,6 +850,12 @@ export default {
 			},
 			offeringAt: ({ linked }) => {
 				return linked('objects.offeringAt');
+			},
+			startedAt: ({ linked }) => {
+				return linked('objects.startedAt');
+			},
+			triggerJobState: ({ linked }) => {
+				return linked('objects.callReportingResult.result');
 			},
 			stopCause: ({ linked }) => {
 				return linked('objects.stopCause.stopCause');
@@ -810,6 +880,9 @@ export default {
 			},
 			tags: ({ linked }) => {
 				return linked('vocabulary.tag');
+			},
+			flowType: ({ linked }) => {
+				return linked('vocabulary.type');
 			},
 			impacted: ({ linked }) => {
 				return linked('cases.impacted');
@@ -876,6 +949,9 @@ export default {
 			user: ({ linked }) => {
 				return linked('objects.user');
 			},
+			modifiedBy: ({ linked }) => {
+				return linked('reusable.modifiedBy');
+			},
 			variable: ({ linked }) => {
 				return linked('vocabulary.variables');
 			},
@@ -933,6 +1009,18 @@ export default {
 		},
 	},
 	systemNotifications: {
+		download: {
+			inProgress: 'Жүктеу жүріп жатыр. Жүктелген жазбалар: {loaded}/{total}.',
+			inProgressCount: 'Жүктеу жүріп жатыр. Жүктелген жазбалар: {count}',
+			success: 'Сәтті жүктелді',
+			successWithSkipped:
+				'Жүктеу аяқталды. Өткізіп жіберілген файлдар: {count}.',
+		},
+		import: {
+			inProgress:
+				'Импорттау жүріп жатыр. Импортталған жазбалар: {loaded}/{total}.',
+			success: 'Сәтті импортталды',
+		},
 		success: {
 			update: ({ named }) => `${named('entity').toLowerCase()} жаңартылды`,
 			create: ({ named }) => `${named('entity').toLowerCase()} сақталды`,
@@ -946,12 +1034,21 @@ export default {
 			licenseExpirationSoonMessage:
 				'Сіздің лицензия {name} {amount} күннен кейін мерзімі аяқталады',
 			licenseExpirationMessage: 'Сіздің лицензия {name} мерзімі аяқталды',
+			tokenExpirationSoonMessage:
+				'“{name}” токенінің мерзімі {amount} күннен кейін аяқталады',
+			tokenExpirationLessThanDayMessage:
+				'“{name}” токенінің мерзімі 1 күннен аз уақытта аяқталады',
+			tokenExpirationMessage: '“{name}” токенінің мерзімі аяқталды',
 		},
 	},
 	errorNotifications: {
+		downloadFailed: 'Деректерді жүктеу мүмкін болмады. Қайталап көріңіз.',
+		importFailed: 'Деректерді импорттау мүмкін болмады. Қайталап көріңіз.',
 		websocketDisconnect: 'WebSocket қосылымы үзілді. Бетті қайта жүктеңіз.',
 		chatHistoryApi: 'Чат тарихын жүктеу кезінде қате орын алды',
 		markChatProcessed: 'Чатты "Жабылған" күйіне ауыстыру сәтсіз аяқталды',
+		chunkLoadError:
+			'Бетті жүктеу мүмкін болмады. Бетті жаңартыңыз немесе кейінірек қайталап көріңіз.',
 	},
 	connectionQuality: {
 		high: 'Желі сапасы отличная.',

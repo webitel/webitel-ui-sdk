@@ -1,16 +1,23 @@
 import debounce from '../debounce.js';
 
 describe('debounce', () => {
-	it('debounces call', async () => {
-		let isFnCalled = false;
-		let fn = () => {
-			isFnCalled = true;
-		};
-		fn = debounce(fn, 50);
-		fn();
-		expect(isFnCalled).toBeFalsy();
-		await setTimeout(() => {
-			expect(isFnCalled).toBeTruthy();
-		}, 100);
+	beforeEach(() => {
+		vi.useFakeTimers();
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it('calls the function once, after the wait', () => {
+		const fn = vi.fn();
+		const debounced = debounce(fn, {}, 50);
+
+		debounced();
+		debounced();
+		expect(fn).not.toHaveBeenCalled();
+
+		vi.advanceTimersByTime(50);
+		expect(fn).toHaveBeenCalledOnce();
 	});
 });

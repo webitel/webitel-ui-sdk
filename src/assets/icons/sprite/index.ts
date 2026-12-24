@@ -76,7 +76,10 @@ import comment from './comment.svg?raw';
 import conference from './conference.svg?raw';
 import consultativeTransfer from './consultative-transfer.svg?raw';
 import consultativeTransferFilled from './consultative-transfer--filled.svg?raw';
+import contactBook from './contact-book.svg?raw';
+import contactBookFilled from './contact-book--filled.svg?raw';
 import contacts from './contacts.svg?raw';
+import contactsFilled from './contacts--filled.svg?raw';
 import copy from './copy.svg?raw';
 import customChatGateway from './custom-chat-gateway.svg?raw';
 import customProvider from './custom-provider.svg?raw';
@@ -98,6 +101,31 @@ import exportExel from './export-exel.svg?raw';
 import eyeClosed from './eye--closed.svg?raw';
 import eyeOpened from './eye--opened.svg?raw';
 import falseIc from './false-ic.svg?raw';
+import fileAny from './file-any.svg?raw';
+import fileAvi from './file-avi.svg?raw';
+import fileBlocked from './file-blocked.svg?raw';
+import fileCss from './file-css.svg?raw';
+import fileCsv from './file-csv.svg?raw';
+import fileDll from './file-dll.svg?raw';
+import fileDoc from './file-doc.svg?raw';
+import fileEps from './file-eps.svg?raw';
+import fileExe from './file-exe.svg?raw';
+import fileGif from './file-gif.svg?raw';
+import fileJpg from './file-jpg.svg?raw';
+import fileMdd from './file-mdd.svg?raw';
+import fileMkv from './file-mkv.svg?raw';
+import fileMp4 from './file-mp4.svg?raw';
+import filePdf from './file-pdf.svg?raw';
+import filePhp from './file-php.svg?raw';
+import filePng from './file-png.svg?raw';
+import filePpt from './file-ppt.svg?raw';
+import filePsd from './file-psd.svg?raw';
+import fileRaw from './file-raw.svg?raw';
+import fileSvg from './file-svg.svg?raw';
+import fileTxt from './file-txt.svg?raw';
+import fileWav from './file-wav.svg?raw';
+import fileXls from './file-xls.svg?raw';
+import fileXml from './file-xml.svg?raw';
 import filter from './filter.svg?raw';
 import flipCamera from './flip-camera.svg?raw';
 import flows from './flows.svg?raw';
@@ -105,7 +133,10 @@ import generate from './generate.svg?raw';
 import google from './google.svg?raw';
 import group from './group.svg?raw';
 import history from './history.svg?raw';
+import historyFilled from './history--filled.svg?raw';
 import hold from './hold.svg?raw';
+import home from './home.svg?raw';
+import homeFilled from './home--filled.svg?raw';
 import idle from './idle.svg?raw';
 import impacted from './impacted.svg?raw';
 import importCsv from './import-csv.svg?raw';
@@ -113,6 +144,7 @@ import instagram from './instagram.svg?raw';
 import job from './job.svg?raw';
 import jobAccept from './job--accept.svg?raw';
 import jobEnd from './job--end.svg?raw';
+import jobFilled from './job--filled.svg?raw';
 import json from './json.svg?raw';
 import like from './like.svg?raw';
 import link from './link.svg?raw';
@@ -148,6 +180,8 @@ import openPip from './open-pip.svg?raw';
 import options from './options.svg?raw';
 import pause from './pause.svg?raw';
 import pauseFilled from './pause--filled.svg?raw';
+import pgtFirst from './pgt-first.svg?raw';
+import pgtLast from './pgt-last.svg?raw';
 import pin from './pin.svg?raw';
 import play from './play.svg?raw';
 import playback050 from './playback-0.50.svg?raw';
@@ -240,6 +274,7 @@ import unpin from './unpin.svg?raw';
 import updateCalls from './update-calls.svg?raw';
 import upload from './upload.svg?raw';
 import user from './user.svg?raw';
+import userFilled from './user--filled.svg?raw';
 import variableSelect from './variable-select.svg?raw';
 import versions from './versions.svg?raw';
 import videoCallOrientation from './video-call-orientation.svg?raw';
@@ -333,6 +368,7 @@ export default objCamelToKebab({
 	job,
 	'job--accept': jobAccept,
 	'job--end': jobEnd,
+	'job--filled': jobFilled,
 
 	checkbox,
 	'checkbox--checked': checkboxChecked,
@@ -345,7 +381,10 @@ export default objCamelToKebab({
 	columnSelect,
 	comment,
 	variableSelect,
+	'contact-book': contactBook,
+	'contact-book--filled': contactBookFilled,
 	contacts,
+	'contacts--filled': contactsFilled,
 	copy,
 	customChatGateway,
 	docs,
@@ -358,6 +397,31 @@ export default objCamelToKebab({
 	'eye--closed': eyeClosed,
 	'eye--opened': eyeOpened,
 	'table-filter': tableFilter,
+	fileAny,
+	fileAvi,
+	fileBlocked,
+	fileCss,
+	fileCsv,
+	fileDll,
+	fileDoc,
+	fileEps,
+	fileExe,
+	fileGif,
+	fileJpg,
+	fileMdd,
+	fileMkv,
+	fileMp4,
+	filePdf,
+	filePhp,
+	filePng,
+	filePpt,
+	filePsd,
+	fileRaw,
+	fileSvg,
+	fileTxt,
+	fileWav,
+	fileXls,
+	fileXml,
 	filter,
 	flipCamera,
 	flows,
@@ -366,7 +430,10 @@ export default objCamelToKebab({
 	google,
 	group,
 	history,
+	'history--filled': historyFilled,
 	hold,
+	home,
+	'home--filled': homeFilled,
 	impacted,
 	'import-csv': importCsv,
 	like,
@@ -402,6 +469,8 @@ export default objCamelToKebab({
 	numpad,
 	pause,
 	'pause--filled': pauseFilled,
+	pgtFirst,
+	pgtLast,
 	play,
 	'playback-0.50': playback050,
 	'playback-0.75': playback075,
@@ -439,6 +508,7 @@ export default objCamelToKebab({
 	tick,
 	upload,
 	user,
+	'user--filled': userFilled,
 	error,
 	warning,
 	union,

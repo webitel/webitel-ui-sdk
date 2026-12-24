@@ -1,5 +1,6 @@
 import { defineAsyncComponent } from 'vue';
 
+import WtRichTextEditorSkeleton from './on-demand/wt-rich-text-editor/_internals/wt-rich-text-editor-skeleton.vue';
 import WtReplaceTransition from './transitions/cases/wt-replace-transition.vue';
 import WtAppHeader from './wt-app-header/wt-app-header.vue';
 import WtAppNavigator from './wt-app-header/wt-app-navigator.vue';
@@ -12,6 +13,7 @@ import WtCallMediaMetric from './wt-call-media-metric/wt-call-media-metric.vue';
 import WtCard from './wt-card/wt-card.vue';
 import WtCheckbox from './wt-checkbox/wt-checkbox.vue';
 import WtChip from './wt-chip/wt-chip.vue';
+import WtContentWrapper from './wt-content-wrapper/wt-content-wrapper.vue';
 import WtDatetimeText from './wt-datetime-text/wt-datetime-text.vue';
 import WtDivider from './wt-divider/wt-divider.vue';
 import WtEmpty from './wt-empty/wt-empty.vue';
@@ -28,12 +30,15 @@ import WtInputText from './wt-input-text/wt-input-text.vue';
 import WtIntersectionObserver from './wt-intersection-observer/wt-intersection-observer.vue';
 import WtItemLink from './wt-item-link/wt-item-link.vue';
 import WtLabel from './wt-label/wt-label.vue';
+import WtLayout from './wt-layout/wt-layout.vue';
 import WtLoadBar from './wt-load-bar/wt-load-bar.vue';
 import WtLoader from './wt-loader/wt-loader.vue';
 import WtLogo from './wt-logo/wt-logo.vue';
 import WtMessage from './wt-message/wt-message.vue';
 import WtMultiSelect from './wt-multi-select/wt-multi-select.vue';
 import WtNavigationBar from './wt-navigation-bar/wt-navigation-bar.vue';
+import WtNavigationRail from './wt-navigation-rail/wt-navigation-rail.vue';
+import WtPage from './wt-page/wt-page.vue';
 import WtPageWrapper from './wt-page-wrapper/wt-page-wrapper.vue';
 import WtPassword from './wt-password/wt-password.vue';
 import WtPopup from './wt-popup/wt-popup.vue';
@@ -43,8 +48,8 @@ import WtRoundedAction from './wt-rounded-action/wt-rounded-action.vue';
 import WtSingleSelect from './wt-single-select/wt-single-select.vue';
 import WtSwitcher from './wt-switcher/wt-switcher.vue';
 import WtTextarea from './wt-textarea/wt-textarea.vue';
+import WtTimeTooltip from './wt-time-tooltip/wt-time-tooltip.vue';
 import WtToast from './wt-toast/wt-toast.vue';
-import WtTooltip from './wt-tooltip/wt-tooltip.vue';
 
 // Async components - heavy or rarely used components
 /** @type {typeof import('./wt-action-bar/wt-action-bar.vue').default} */
@@ -117,6 +122,10 @@ const WtPlayer = defineAsyncComponent(
 const WtPopover = defineAsyncComponent(
 	() => import('./wt-popover/wt-popover.vue'),
 );
+/** @type {typeof import('./wt-collapsible-search-bar/wt-collapsible-search-bar.vue').default} */
+const WtCollapsibleSearchBar = defineAsyncComponent(
+	() => import('./wt-collapsible-search-bar/wt-collapsible-search-bar.vue'),
+);
 /** @type {typeof import('./wt-search-bar/wt-search-bar.vue').default} */
 const WtSearchBar = defineAsyncComponent(
 	() => import('./wt-search-bar/wt-search-bar.vue'),
@@ -180,6 +189,17 @@ const WtNavigationMenu = defineAsyncComponent(
 	() =>
 		import('./on-demand/wt-navigation-menu/components/wt-navigation-menu.vue'),
 );
+/**
+ * TinyMCE lives in this chunk alone: an app that never renders an editor never
+ * downloads it. The skeleton covers the download.
+ * @type {typeof import('./on-demand/wt-rich-text-editor/wt-rich-text-editor.vue').default}
+ */
+const WtRichTextEditor = defineAsyncComponent({
+	loader: () =>
+		import('./on-demand/wt-rich-text-editor/wt-rich-text-editor.vue'),
+	loadingComponent: WtRichTextEditorSkeleton,
+	delay: 0,
+});
 /** @type {typeof import('./on-demand/wt-selection-popup/wt-selection-popup.vue').default} */
 const WtSelectionPopup = defineAsyncComponent(
 	() => import('./on-demand/wt-selection-popup/wt-selection-popup.vue'),
@@ -207,6 +227,11 @@ const WtSendMessagePopup = defineAsyncComponent(
 	() => import('./on-demand/wt-send-message-popup/wt-send-message-popup.vue'),
 );
 
+/** @type {typeof import('./wt-editable-list/wt-editable-list.vue').default} */
+const WtEditableList = defineAsyncComponent(
+	() => import('./wt-editable-list/wt-editable-list.vue'),
+);
+
 /** @type {typeof import('./wt-inline-add-panel/wt-inline-add-panel.vue').default} */
 const WtInlineAddPanel = defineAsyncComponent(
 	() => import('./wt-inline-add-panel/wt-inline-add-panel.vue'),
@@ -224,13 +249,16 @@ const Components = {
 	WtIndicator,
 	WtButton,
 	WtChip,
+	WtCollapsibleSearchBar,
 	WtConfirmDialog,
+	WtContentWrapper,
 	WtDivider,
-	WtTooltip,
 	WtLabel,
+	WtLayout,
 	WtLoader,
 	WtRoundedAction,
 	WtReplaceTransition,
+	WtRichTextEditor,
 	WtCheckbox,
 	WtDatepicker,
 	WtIconBtn,
@@ -259,6 +287,8 @@ const Components = {
 	WtHeaderActions,
 	WtErrorPage,
 	WtNotificationsBar,
+	WtNavigationRail,
+	WtPage,
 	WtPageWrapper,
 	WtDualPanel,
 	WtPagination,
@@ -289,11 +319,13 @@ const Components = {
 	WtChatEmoji,
 	WtExpansionCard,
 	WtDatetimeText,
+	WtTimeTooltip,
 	WtCard,
 	WtSingleSelect,
 	WtMultiSelect,
 	WtScreenRecordingsAction,
 	WtInlineAddPanel,
+	WtEditableList,
 	WtCallMediaAction,
 	WtCallMediaMetric,
 	WtSendMessagePopup,
@@ -314,7 +346,9 @@ export {
 	WtChatEmoji,
 	WtCheckbox,
 	WtChip,
+	WtCollapsibleSearchBar,
 	WtConfirmDialog,
+	WtContentWrapper,
 	WtContextMenu,
 	WtCopyAction,
 	WtDatepicker,
@@ -323,6 +357,7 @@ export {
 	WtDivider,
 	WtDualPanel,
 	WtDummy,
+	WtEditableList,
 	WtEmpty,
 	WtErrorPage,
 	WtExpansionCard,
@@ -343,6 +378,7 @@ export {
 	WtIntersectionObserver,
 	WtItemLink,
 	WtLabel,
+	WtLayout,
 	WtLoadBar,
 	WtLoader,
 	WtLogo,
@@ -350,7 +386,9 @@ export {
 	WtMultiSelect,
 	WtNavigationBar,
 	WtNavigationMenu,
+	WtNavigationRail,
 	WtNotificationsBar,
+	WtPage,
 	WtPageHeader,
 	WtPageWrapper,
 	WtPagination,
@@ -361,6 +399,7 @@ export {
 	WtProgressBar,
 	WtRadio,
 	WtReplaceTransition,
+	WtRichTextEditor,
 	WtRoundedAction,
 	WtScreenRecordingsAction,
 	WtSearchBar,
@@ -379,8 +418,8 @@ export {
 	WtTextarea,
 	WtTimeInput,
 	WtTimepicker,
+	WtTimeTooltip,
 	WtToast,
-	WtTooltip,
 	WtTree,
 	WtTreeTable,
 	WtTypeExtensionValueInput,

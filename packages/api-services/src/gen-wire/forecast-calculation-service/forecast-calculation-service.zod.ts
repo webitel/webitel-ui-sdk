@@ -102,6 +102,92 @@ export const ForecastCalculationServiceCreateForecastCalculationResponse =
 			.optional(),
 	});
 
+/**
+ * @summary Runs the procedure of a form, saved or not, to check what it returns. The first argument is
+always the caller's domain id, which the form cannot set, and the procedure must filter by it.
+The form's arguments follow in their order: $__teamId() - team_id; $__timeFrom() and
+$__timeTo() - the start of the first day of date and the start of the day after the last one,
+in time_zone; $__timezone() - time_zone; any other argument as text. team_id is read as the
+caller, so a team of another domain is not found. Refusals:
+storage.forecast_calculation.procedure (404) and procedure_ambiguous - no or several such functions in schema wfm; timeout, read_only,
+too_many_rows (more than 10000 hours) - the procedure ran too long, wrote or returned too
+much; busy (503) - no free connection to the forecast database.
+ */
+export const ForecastCalculationServiceExecuteForecastCalculationBody =
+	zod.object({
+		date: zod
+			.object({
+				from: zod.string().optional(),
+				to: zod.string().optional().describe('The last day, included.'),
+			})
+			.optional()
+			.describe(
+				"DateRange is an inclusive range of calendar dates. A date anywhere in WFM is a day, not\nan instant: 00:00 UTC of that day in epoch milliseconds, the same for every client\nwhatever its time zone. Any other value is refused, so a local midnight shows up as\nan error instead of a day shifted by the client's offset.",
+			),
+		item: zod
+			.object({
+				args: zod.array(zod.string()).optional(),
+				created_at: zod.string().optional(),
+				created_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				description: zod.string().optional(),
+				domain_id: zod.string().optional(),
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+				procedure: zod.string().optional(),
+				updated_at: zod.string().optional(),
+				updated_by: zod
+					.object({
+						id: zod.string().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+			})
+			.optional()
+			.describe('The form as it is; only procedure and args are used.'),
+		size: zod
+			.int()
+			.optional()
+			.describe('How many hours to return; 20 when absent.'),
+		team_id: zod.string().optional(),
+		time_zone: zod
+			.string()
+			.optional()
+			.describe('IANA name, such as "Europe/Kyiv".'),
+	});
+
+export const ForecastCalculationServiceExecuteForecastCalculationResponse =
+	zod.object({
+		items: zod
+			.array(
+				zod.object({
+					agents: zod.int().optional().describe('Agents needed.'),
+					date: zod
+						.string()
+						.optional()
+						.describe(
+							"The day of the hour in the zone of the schedule's calendar, a date as in DateRange:\n00:00 UTC of the day, epoch milliseconds.",
+						),
+					start_at: zod
+						.string()
+						.optional()
+						.describe('Start of the hour, epoch milliseconds.'),
+				}),
+			)
+			.optional()
+			.describe(
+				'The first size hours, in time order; date is the day in time_zone.',
+			),
+		total: zod
+			.string()
+			.optional()
+			.describe('All the hours the procedure returned.'),
+	});
+
 export const ForecastCalculationServiceDeleteForecastCalculationParams =
 	zod.object({
 		id: zod.string(),
@@ -147,30 +233,6 @@ export const ForecastCalculationServiceReadForecastCalculationResponse =
 					})
 					.optional(),
 			})
-			.optional(),
-	});
-
-export const ForecastCalculationServiceExecuteForecastCalculationParams =
-	zod.object({
-		id: zod.string(),
-	});
-
-export const ForecastCalculationServiceExecuteForecastCalculationQueryParams =
-	zod.object({
-		team_id: zod.string().optional(),
-		'forecast_data.from': zod.string().optional(),
-		'forecast_data.to': zod.string().optional(),
-	});
-
-export const ForecastCalculationServiceExecuteForecastCalculationResponse =
-	zod.object({
-		items: zod
-			.array(
-				zod.object({
-					agents: zod.string().optional(),
-					timestamp: zod.string().optional(),
-				}),
-			)
 			.optional(),
 	});
 

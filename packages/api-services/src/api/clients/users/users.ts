@@ -1,4 +1,8 @@
+import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
 import deepCopy from 'deep-copy';
+
+import { UserStatus } from '../../../enums';
+import { getUsers, SearchUsersQueryParams } from '../../../gen-wire';
 import {
 	getDefaultGetListResponse,
 	getDefaultGetParams,
@@ -12,7 +16,9 @@ import {
 	merge,
 	mergeEach,
 	notify,
+	notifyServerError,
 	sanitize,
+	sanitizeToWire,
 	snakeToCamel,
 } from '../../transformers';
 import { generatePermissionsApi } from '../_shared/generatePermissionsApi';
@@ -47,16 +53,42 @@ const fieldsToSend = [
 	'forcePasswordChange',
 ];
 
-const getUsersList = async (params: ApiParams) => {
-	const fieldsToSend = [
-		'page',
-		'size',
-		'q',
-		'sort',
-		'fields',
-		'id',
-		'not_user_id',
+const presenceListFields = [
+	'presence.status',
+	'dnd',
+];
+
+const toWireListFields = (fields?: string[]) =>
+	fields && [
+		...new Set(
+			fields.map((field) =>
+				presenceListFields.includes(field) ? 'presence' : field,
+			),
+		),
 	];
+
+const mapUserStatusToWire = ({ userStatus, ...params }: ApiParams) =>
+	userStatus === UserStatus.Deactivated
+		? {
+				...params,
+				deleted: true,
+			}
+		: params;
+
+const DeletedAt = {
+	Deactivated: '1',
+	Active: '0',
+} as const;
+
+const withDeactivated = (item: ApiParams) => ({
+	...item,
+	deactivated: Boolean(item.deletedAt && item.deletedAt !== DeletedAt.Active),
+});
+
+const getUsersList = async (params: ApiParams) => {
+	const listFieldsToSend = getShallowFieldsToSendFromZodSchema(
+		SearchUsersQueryParams,
+	);
 
 	const defaultObject = {
 		name: '',
@@ -69,9 +101,11 @@ const getUsersList = async (params: ApiParams) => {
 		merge(getDefaultGetParams()),
 		(params) => ({
 			...params,
-			q: params.search,
+			q: params.q ?? params.search,
+			fields: toWireListFields(params.fields),
 		}),
-		sanitize(fieldsToSend),
+		mapUserStatusToWire,
+		sanitizeToWire(listFieldsToSend),
 		camelToSnake(),
 		generateUrl(baseUrl),
 	]);
@@ -86,6 +120,7 @@ const getUsersList = async (params: ApiParams) => {
 		return {
 			items: applyTransform(items, [
 				mergeEach(defaultObject),
+				(items: ApiParams[]) => items.map(withDeactivated),
 			]),
 			next,
 		};
@@ -96,44 +131,57 @@ const getUsersList = async (params: ApiParams) => {
 	}
 };
 
-const getUser = async ({ itemId: id }: GetItemParams) => {
-	const defaultObject = {
-		roles: [],
-		license: [],
-		devices: [],
-		device: {},
-		generateDevice: false,
-		variables: [
+const userItemDefaultObject = {
+	roles: [],
+	license: [],
+	devices: [],
+	device: {},
+	generateDevice: false,
+	variables: [
+		{
+			key: '',
+			value: '',
+		},
+	],
+};
+
+// [Claude] shared by get/add/update: the card shows the add/update response without re-fetching the user
+const itemResponseHandler = (item: ApiParams) => {
+	const copy = deepCopy(item);
+	if (copy.license) {
+		copy.license.forEach((item: ApiParams) => {
+			item.name = item.prod;
+		});
+	}
+	if (copy.profile) {
+		copy.variables = Object.keys(copy.profile).map((key) => ({
+			key,
+			value: copy.profile[key],
+		}));
+	} else {
+		copy.variables = [
 			{
 				key: '',
 				value: '',
 			},
-		],
-	};
+		];
+	}
+	return withDeactivated(copy);
+};
 
-	const itemResponseHandler = (item: ApiParams) => {
-		const copy = deepCopy(item);
-		if (copy.license) {
-			copy.license.forEach((item: ApiParams) => {
-				item.name = item.prod;
-			});
-		}
-		if (copy.profile) {
-			copy.variables = Object.keys(copy.profile).map((key) => ({
-				key,
-				value: copy.profile[key],
-			}));
-		} else {
-			copy.variables = [
-				{
-					key: '',
-					value: '',
-				},
-			];
-		}
-		return copy;
-	};
+// [Claude] add/update responses echo license as `{ id }` only (see preRequestHandler) — take names from the sent item
+const restoreLicenseNames =
+	(sentLicense: ApiParams[] = []) =>
+	(item: ApiParams) => ({
+		...item,
+		license: item.license.map((license: ApiParams) => ({
+			...license,
+			name:
+				license.name ?? sentLicense.find(({ id }) => id === license.id)?.name,
+		})),
+	});
 
+const getUser = async ({ itemId: id }: GetItemParams) => {
 	const url = `${baseUrl}/${id}`;
 
 	try {
@@ -142,7 +190,7 @@ const getUser = async ({ itemId: id }: GetItemParams) => {
 			snakeToCamel([
 				'profile',
 			]),
-			merge(defaultObject),
+			merge(userItemDefaultObject),
 			itemResponseHandler,
 		]);
 	} catch (err) {
@@ -179,13 +227,26 @@ const preRequestHandler = (item: ApiParams) => {
 	return copy;
 };
 
-const addUser = async ({ itemInstance }: AddItemParams) => {
+const addUser = async ({
+	itemInstance,
+	// [Claude] imports show their own localized error, so they turn off the toast for network errors (WTEL-11052)
+	notifyNetworkError = true,
+}: AddItemParams & {
+	notifyNetworkError?: boolean;
+}) => {
 	const item = applyTransform(itemInstance, [
 		preRequestHandler,
 		sanitize(fieldsToSend),
 		camelToSnake([
 			'profile',
 		]),
+		(item: ApiParams) =>
+			itemInstance.deactivated
+				? {
+						...item,
+						deleted_at: DeletedAt.Deactivated,
+					}
+				: item,
 	]);
 	const url = applyTransform(baseUrl, [
 		addQueryParamsToUrl(
@@ -202,10 +263,13 @@ const addUser = async ({ itemInstance }: AddItemParams) => {
 			snakeToCamel([
 				'profile',
 			]),
+			merge(userItemDefaultObject),
+			itemResponseHandler,
+			restoreLicenseNames(itemInstance.license),
 		]);
 	} catch (err) {
 		throw applyTransform(err, [
-			notify,
+			notifyNetworkError ? notify : notifyServerError,
 		]);
 	}
 };
@@ -234,6 +298,9 @@ const updateUser = async ({ itemInstance, itemId: id }: UpdateItemParams) => {
 			snakeToCamel([
 				'profile',
 			]),
+			merge(userItemDefaultObject),
+			itemResponseHandler,
+			restoreLicenseNames(itemInstance.license),
 		]);
 	} catch (err) {
 		throw applyTransform(err, [
@@ -257,6 +324,33 @@ const patchUser = async ({ changes, id }: PatchItemParams) => {
 				'profile',
 			]),
 		]);
+	} catch (err) {
+		throw applyTransform(err, [
+			notify,
+		]);
+	}
+};
+
+const setUserDeactivated = async ({
+	id,
+	deactivated,
+}: {
+	id: string;
+	deactivated: boolean;
+}) => {
+	try {
+		// [Claude] deleted_at is int64, so the generated ApiInputUser types it as a string
+		await getUsers().updateUser2(
+			id,
+			{
+				deleted_at: deactivated ? DeletedAt.Deactivated : DeletedAt.Active,
+			},
+			{
+				fields: [
+					'deleted_at',
+				],
+			},
+		);
 	} catch (err) {
 		throw applyTransform(err, [
 			notify,
@@ -308,6 +402,18 @@ const getUsersLookup = (params: Parameters<typeof getUsersList>[0]) =>
 		],
 	});
 
+const generateUserTotpUrl = async ({ id }: DeleteItemParams) => {
+	const url = `${baseUrl}/${id}/2fa`;
+	try {
+		const response = await instance.post(url, {});
+		return applyTransform(response.data, []);
+	} catch (err) {
+		throw applyTransform(err, [
+			notify,
+		]);
+	}
+};
+
 const logoutUser = async ({ id }: DeleteItemParams) => {
 	const url = `${baseUrl}/${id}/logout`;
 	try {
@@ -343,6 +449,8 @@ export const UsersAPI = {
 	delete: deleteUser,
 	getLookup: getUsersLookup,
 	patchUserPresence,
+	setUserDeactivated,
+	generateTotpUrl: generateUserTotpUrl,
 	logoutUser,
 	logoutMultipleUsers,
 

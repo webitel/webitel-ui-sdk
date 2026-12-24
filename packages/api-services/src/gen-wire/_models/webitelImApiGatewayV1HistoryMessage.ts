@@ -4,6 +4,7 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
+import type { WebitelImApiGatewayV1DeliveryFailure } from './webitelImApiGatewayV1DeliveryFailure';
 import type { WebitelImApiGatewayV1Document } from './webitelImApiGatewayV1Document';
 import type { WebitelImApiGatewayV1ForwardOrigin } from './webitelImApiGatewayV1ForwardOrigin';
 import type { WebitelImApiGatewayV1HistoryMessageMetadata } from './webitelImApiGatewayV1HistoryMessageMetadata';
@@ -11,10 +12,8 @@ import type { WebitelImApiGatewayV1Image } from './webitelImApiGatewayV1Image';
 import type { WebitelImApiGatewayV1Interactive } from './webitelImApiGatewayV1Interactive';
 import type { WebitelImApiGatewayV1InteractiveCallback } from './webitelImApiGatewayV1InteractiveCallback';
 import type { WebitelImApiGatewayV1MessageContact } from './webitelImApiGatewayV1MessageContact';
-import type { WebitelImApiGatewayV1MessageDeliveryStatus } from './webitelImApiGatewayV1MessageDeliveryStatus';
 import type { WebitelImApiGatewayV1MessageLocation } from './webitelImApiGatewayV1MessageLocation';
 import type { WebitelImApiGatewayV1MessageReaction } from './webitelImApiGatewayV1MessageReaction';
-import type { WebitelImApiGatewayV1MessageRecipientStatus } from './webitelImApiGatewayV1MessageRecipientStatus';
 import type { WebitelImApiGatewayV1ReplyToMessage } from './webitelImApiGatewayV1ReplyToMessage';
 import type { WebitelImApiGatewayV1System } from './webitelImApiGatewayV1System';
 import type { WebitelImApiGatewayV1ThreadMember } from './webitelImApiGatewayV1ThreadMember';
@@ -27,6 +26,12 @@ export interface WebitelImApiGatewayV1HistoryMessage {
 	/** Message body content. */
 	body?: string;
 	contact?: WebitelImApiGatewayV1MessageContact;
+	/**
+	 * Conversation the message belongs to. Empty for messages outside any
+	 * conversation: internal threads, a welcome before the client's first
+	 * message, messages sent before conversations were introduced.
+	 */
+	conversation_id?: string;
 	/** Message creation timestamp (Unix time, milliseconds). */
 	created_at?: string;
 	/**
@@ -42,16 +47,15 @@ export interface WebitelImApiGatewayV1HistoryMessage {
 	 * the message is live.
 	 */
 	deleted_by?: WebitelImApiGatewayV1ThreadMember;
-	/**
-	 * Aggregated delivery status across recipients: FAILED when every
-	 * recipient failed, otherwise the minimal status among non-failed ones.
-	 * UNSPECIFIED for messages without per-recipient tracking (historical).
-	 */
-	delivery_status?: WebitelImApiGatewayV1MessageDeliveryStatus;
 	/** List of document attachments. */
 	documents?: WebitelImApiGatewayV1Document[];
 	/** Message last update timestamp (Unix time, milliseconds). */
 	edited_at?: string;
+	/**
+	 * Members the message could not be delivered to, with the provider's reason.
+	 * Empty when it reached everyone; an entry is dropped once a later delivery succeeds.
+	 */
+	failures?: WebitelImApiGatewayV1DeliveryFailure[];
 	/**
 	 * Set when this message is a forward. Never populated for a deleted
 	 * message: the tombstone must not leak the origin name.
@@ -68,6 +72,12 @@ export interface WebitelImApiGatewayV1HistoryMessage {
 	 * Can contain structured data depending on message type.
 	 */
 	metadata?: WebitelImApiGatewayV1HistoryMessageMetadata;
+	/**
+	 * Thread the message was originally posted in, when it differs from
+	 * thread_id: the message comes from an earlier conversation merged into
+	 * this thread after the guest logged in. Empty otherwise.
+	 */
+	origin_thread_id?: string;
 	/** Metadata for button reaction for interactive message. */
 	reacted_metadata?: WebitelImApiGatewayV1InteractiveCallback;
 	/** Emoji reactions currently held on the message, aggregated per emoji. */
@@ -83,8 +93,6 @@ export interface WebitelImApiGatewayV1HistoryMessage {
 	sender?: WebitelImApiGatewayV1ThreadMember;
 	/** Per-thread monotonic sequence number, assigned on message creation. */
 	seq?: string;
-	/** Per-recipient delivery details. */
-	statuses?: WebitelImApiGatewayV1MessageRecipientStatus[];
 	/** System message content. */
 	system?: WebitelImApiGatewayV1System;
 	/** Identifier of the thread the message belongs to. */

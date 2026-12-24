@@ -6,13 +6,23 @@
  */
 
 export type AgentAbsenceServiceSearchAgentsAbsencesParams = {
+	dateFrom?: string;
+	/**
+	 * The last day, included.
+	 */
+	dateTo?: string;
+	teamId?: string[];
+	supervisorId?: string[];
+	skillId?: string[];
 	/**
 	 * Searches by agent name.
 	 */
 	q?: string;
 	page?: number;
 	size?: number;
+	/**
+	 * +name when absent.
+	 */
 	sort?: string;
 	fields?: string[];
-	filters?: string[];
 };

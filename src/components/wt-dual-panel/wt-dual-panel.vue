@@ -25,6 +25,8 @@ import { computed, ref } from 'vue';
 
 import { ComponentSize, IconAction } from '../../enums';
 
+import WtIconAction from '../wt-icon-action/wt-icon-action.vue';
+
 const props = defineProps({
 	hideHeader: {
 		type: Boolean,

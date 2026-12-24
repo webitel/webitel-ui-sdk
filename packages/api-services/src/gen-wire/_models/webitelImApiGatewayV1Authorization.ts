@@ -7,6 +7,7 @@
 import type { WebitelImApiGatewayV1AccessToken } from './webitelImApiGatewayV1AccessToken';
 import type { WebitelImApiGatewayV1AuthContact } from './webitelImApiGatewayV1AuthContact';
 import type { WebitelImApiGatewayV1Device } from './webitelImApiGatewayV1Device';
+import type { WebitelImApiGatewayV1VoipAccount } from './webitelImApiGatewayV1VoipAccount';
 
 export interface WebitelImApiGatewayV1Authorization {
 	app_id?: string;
@@ -17,4 +18,10 @@ export interface WebitelImApiGatewayV1Authorization {
 	/** Session (device) display name. */
 	name?: string;
 	token?: WebitelImApiGatewayV1AccessToken;
+	/**
+	 * OPTIONAL. VoIP / SIP account of this session (device).
+	 * Issued only for the external Contact session ([access_token] with the "voip"
+	 * scope, or Application JWT), while calls are enabled for the Application.
+	 */
+	voip?: WebitelImApiGatewayV1VoipAccount;
 }

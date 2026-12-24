@@ -11,9 +11,10 @@ export interface WfmAgentScheduleShiftPause {
 	createdAt?: string;
 	createdBy?: WfmLookupEntity;
 	domainId?: string;
-	end?: string;
+	endAt?: string;
 	id?: string;
-	start?: string;
+	/** Epoch milliseconds, inside the shift. */
+	startAt?: string;
 	updatedAt?: string;
 	updatedBy?: WfmLookupEntity;
 }

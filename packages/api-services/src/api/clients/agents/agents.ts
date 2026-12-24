@@ -1,9 +1,15 @@
-import { getAgentService } from '../../../gen-wire';
-//  @author @Lera
-// fixme: change on library
-//  https://webitel.atlassian.net/browse/WTEL-7842?focusedCommentId=702198
-//
-import { convertDuration } from '../../../scripts';
+import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
+import { FormatDateMode, UserStatus } from '../../../enums';
+import {
+	CreateAgentBody,
+	getAgentService,
+	PatchAgentBody,
+	SearchAgentQueryParams,
+	SearchUserStatusQueryParams,
+	UpdateAgentBody,
+} from '../../../gen-wire';
+import { convertDuration, normalizeDatetimeRange } from '../../../scripts';
+import { formatDate } from '../../../utils';
 import { getDefaultGetListResponse, getDefaultGetParams } from '../../defaults';
 import {
 	applyTransform,
@@ -11,7 +17,7 @@ import {
 	merge,
 	mergeEach,
 	notify,
-	sanitize,
+	sanitizeToWire,
 	snakeToCamel,
 	starToSearch,
 } from '../../transformers';
@@ -40,27 +46,9 @@ const getAgentsList = async (params: ApiParams) => {
 			statusDuration: convertStatusDuration(item.statusDuration),
 		}));
 	};
-	const fieldsToSend = [
-		'page',
-		'size',
-		'q',
-		'sort',
-		'fields',
-		'id',
-		'allow_channels',
-		'team_id',
-		'region_id',
-		'auditor_id',
-		'skill_id',
-		'queue_id',
-		'is_supervisor',
-		'not_supervisor',
-		'user_id',
-		'not_team_id',
-		'supervisor_id',
-		'not_skill_id',
-		'not_user_id',
-	];
+	const fieldsToSend = getShallowFieldsToSendFromZodSchema(
+		SearchAgentQueryParams,
+	);
 	const requestParams = applyTransform(params, [
 		camelToSnake(),
 		merge(getDefaultGetParams()),
@@ -75,8 +63,10 @@ const getAgentsList = async (params: ApiParams) => {
 			team_id: params.team_id ?? params.team,
 			skill_id: params.skill_id ?? params.skill,
 			not_supervisor: params.not_supervisor ?? params.is_not_supervisor,
+			user_deactivated:
+				params.user_status === UserStatus.Deactivated || undefined,
 		}),
-		sanitize(fieldsToSend),
+		sanitizeToWire(fieldsToSend),
 	]);
 
 	try {
@@ -136,24 +126,9 @@ const getAgent = async ({
 	}
 };
 
-const fieldsToSend = [
-	'user',
-	'team',
-	'supervisor',
-	'auditor',
-	'region',
-	'greetingMedia',
-	'progressiveCount',
-	'chatCount',
-	'taskCount',
-	'isSupervisor',
-	'screenControl',
-	'extraChatCount',
-];
-
 const addAgent = async ({ itemInstance }: AddItemParams) => {
 	const item = applyTransform(itemInstance, [
-		sanitize(fieldsToSend),
+		sanitizeToWire(getShallowFieldsToSendFromZodSchema(CreateAgentBody)),
 		camelToSnake(),
 	]);
 	try {
@@ -170,7 +145,7 @@ const addAgent = async ({ itemInstance }: AddItemParams) => {
 
 const patchAgent = async ({ changes, id }: PatchItemParams) => {
 	const body = applyTransform(changes, [
-		sanitize(fieldsToSend),
+		sanitizeToWire(getShallowFieldsToSendFromZodSchema(PatchAgentBody)),
 		camelToSnake(),
 	]);
 	try {
@@ -187,7 +162,7 @@ const patchAgent = async ({ changes, id }: PatchItemParams) => {
 
 const updateAgent = async ({ itemInstance, itemId: id }: UpdateItemParams) => {
 	const item = applyTransform(itemInstance, [
-		sanitize(fieldsToSend),
+		sanitizeToWire(getShallowFieldsToSendFromZodSchema(UpdateAgentBody)),
 		camelToSnake(),
 	]);
 	try {
@@ -213,11 +188,51 @@ const deleteAgent = async ({ id }: DeleteItemParams) => {
 	}
 };
 
-/**
- * Per-agent status/occupancy statistics over a time window — the supervisor
- * agents table. Durations come back raw; formatting them is the caller's job.
- */
+/** Per-agent status/occupancy statistics over a time window — the supervisor agents table. */
 const getAgentStatusStatistics = async (params: ApiParams) => {
+	const defaultParams = {
+		search: '',
+		sort: '+name',
+		fields: [],
+		from: new Date().setHours(0, 0, 0, 0),
+		to: new Date().setHours(23, 59, 59, 999),
+		utilizationFrom: '0',
+	};
+
+	const defaultObject = {
+		offline: 0,
+		online: 0,
+		pause: 0,
+		statusDuration: 0,
+		transferred: 0,
+		missed: 0,
+		utilization: 0,
+		occupancy: 0,
+		callTime: 0,
+		chatTime: 0,
+	};
+
+	const listResponseHandler = (items: ApiParams[]) => {
+		return items.map((item) => {
+			const merged = {
+				...defaultObject,
+				...item,
+			};
+			return {
+				...merged,
+				_isSelected: false,
+				statusDuration: convertStatusDuration(merged.statusDuration),
+				utilization: `${merged.utilization.toFixed(2)}%`,
+				occupancy: `${merged.occupancy.toFixed(2)}%`,
+				online: convertDuration(merged.online),
+				offline: convertDuration(merged.offline),
+				pause: convertDuration(merged.pause),
+				callTime: convertDuration(merged.callTime),
+				chatTime: convertDuration(merged.chatTime),
+			};
+		});
+	};
+
 	const {
 		page,
 		size,
@@ -227,7 +242,6 @@ const getAgentStatusStatistics = async (params: ApiParams) => {
 		fields,
 		from,
 		to,
-		status,
 		queue,
 		team,
 		skill,
@@ -235,9 +249,14 @@ const getAgentStatusStatistics = async (params: ApiParams) => {
 		auditor,
 		region,
 		utilizationFrom,
-		utilizationTo,
+		// the filter is named after the progress bar it drives
+		utilizationProgress,
+		// the generated param is `status`; `agentStatus` is what the datalist store sends
+		agentStatus,
 		callNow,
+		userStatus,
 	} = applyTransform(params, [
+		merge(defaultParams),
 		merge(getDefaultGetParams()),
 	]);
 
@@ -250,25 +269,28 @@ const getAgentStatusStatistics = async (params: ApiParams) => {
 			sort,
 			fields,
 			agent_id: ids,
-			'time.from': from,
-			'time.to': to,
-			status,
+			'time.from': from == null ? undefined : String(from),
+			'time.to': to == null ? undefined : String(to),
+			status: agentStatus,
 			queue_id: queue,
 			team_id: team,
 			'utilization.from': utilizationFrom,
-			'utilization.to': utilizationTo,
+			'utilization.to': utilizationProgress,
 			has_call: callNow,
 			skill_id: skill,
 			region_id: region,
 			supervisor_id: supervisor,
 			auditor_id: auditor,
+			user_deactivated: userStatus === UserStatus.Deactivated || undefined,
 		});
 		const { items, next } = applyTransform(response.data, [
 			snakeToCamel(),
 			merge(getDefaultGetListResponse()),
 		]);
 		return {
-			items,
+			items: applyTransform(items, [
+				listResponseHandler,
+			]),
 			next,
 		};
 	} catch (err) {
@@ -333,7 +355,13 @@ const getAgentQueues = async (params: ApiParams) => {
 			merge(getDefaultGetListResponse()),
 		]);
 		return {
-			items,
+			items: applyTransform(items, [
+				mergeEach({
+					countMembers: 0,
+					waitingMembers: 0,
+					type: 0,
+				}),
+			]),
 			next,
 		};
 	} catch (err) {
@@ -382,17 +410,31 @@ const getAgentsLookup = (params: Parameters<typeof getAgentsList>[0]) =>
 	});
 
 const getAgentHistory = async (params: ApiParams) => {
-	const {
-		parentId,
-		from,
-		to,
-		page,
-		size,
-		sort = '-joined_at',
-	} = applyTransform(params, [
+	const defaultParams = {
+		sort: '-joined_at',
+	};
+
+	const { parentId, joinedAt, page, size, sort } = applyTransform(params, [
 		merge(getDefaultGetParams()),
+		merge(defaultParams),
 		starToSearch('search'),
 	]);
+
+	const normalizedJoinedAt = normalizeDatetimeRange(joinedAt);
+
+	const listResponseHandler = (items: ApiParams[]) => {
+		return items.map((item) => ({
+			...item,
+			from: formatDate(+item.joinedAt, FormatDateMode.DATETIME),
+			to: item.duration
+				? formatDate(
+						+item.joinedAt + item.duration * 1000,
+						FormatDateMode.DATETIME,
+					)
+				: null,
+			duration: convertDuration(item.duration),
+		}));
+	};
 
 	try {
 		const response = await getAgentService().searchAgentStateHistory({
@@ -404,15 +446,23 @@ const getAgentHistory = async (params: ApiParams) => {
 					]
 				: undefined,
 			sort,
-			'joined_at.from': from,
-			'joined_at.to': to,
+			'joined_at.from':
+				normalizedJoinedAt?.from == null
+					? undefined
+					: String(normalizedJoinedAt.from),
+			'joined_at.to':
+				normalizedJoinedAt?.to == null
+					? undefined
+					: String(normalizedJoinedAt.to),
 		});
 		const { items, next } = applyTransform(response.data, [
 			snakeToCamel(),
 			merge(getDefaultGetListResponse()),
 		]);
 		return {
-			items,
+			items: applyTransform(items, [
+				listResponseHandler,
+			]),
 			next,
 		};
 	} catch (err) {
@@ -450,14 +500,9 @@ const getAgentUsersOptions = async (params: ApiParams) => {
 };
 
 const getUsersStatus = async (params: ApiParams) => {
-	const fieldsToSend = [
-		'page',
-		'size',
-		'q',
-		'sort',
-		'fields',
-		'not_user_id',
-	];
+	const fieldsToSend = getShallowFieldsToSendFromZodSchema(
+		SearchUserStatusQueryParams,
+	);
 	const requestParams = applyTransform(params, [
 		camelToSnake(),
 		merge(getDefaultGetParams()),
@@ -466,7 +511,7 @@ const getUsersStatus = async (params: ApiParams) => {
 			...params,
 			q: params.search,
 		}),
-		sanitize(fieldsToSend),
+		sanitizeToWire(fieldsToSend),
 	]);
 
 	try {

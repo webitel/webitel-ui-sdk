@@ -1,0 +1,19 @@
+:root {
+	--wt-content-wrapper-background-color: var(--p-surface-0);
+
+	--wt-content-wrapper-compact-border-radius: var(--p-border-radius-none);
+	--wt-content-wrapper-compact-padding: var(--spacing-3xs);
+	--wt-content-wrapper-compact-gap: var(--spacing-3xs);
+
+	--wt-content-wrapper-default-border-radius: var(--p-border-radius-lg);
+	--wt-content-wrapper-default-padding: var(--spacing-2xs);
+	--wt-content-wrapper-default-gap: var(--spacing-2xs);
+
+	--wt-content-wrapper-comfortable-border-radius: var(--p-border-radius-xl);
+	--wt-content-wrapper-comfortable-padding: var(--spacing-xs);
+	--wt-content-wrapper-comfortable-gap: var(--spacing-xs);
+}
+
+:root.theme--dark {
+	--wt-content-wrapper-background-color: var(--p-surface-800);
+}

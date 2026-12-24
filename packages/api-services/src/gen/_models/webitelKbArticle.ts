@@ -7,6 +7,7 @@
 import type { GeneralLookup } from './generalLookup';
 import type { WebitelKbArticleState } from './webitelKbArticleState';
 import type { WebitelKbArticleType } from './webitelKbArticleType';
+import type { WebitelKbArticleVersion } from './webitelKbArticleVersion';
 import type { WebitelKbIndexState } from './webitelKbIndexState';
 
 /**
@@ -25,12 +26,18 @@ export interface WebitelKbArticle {
 	domainId?: string;
 	/** Concurrency token encoding id and ver. */
 	etag?: string;
+	/** Whether the article is the home page of its space. */
+	home?: boolean;
 	/** Unique identifier of the article. */
 	id?: string;
 	/** Indexing state. */
 	indexState?: WebitelKbIndexState;
+	/** Newest saved version, only when requested in fields. */
+	latest?: WebitelKbArticleVersion;
 	/** Parent article id; 0 for a top-level article. */
 	parentId?: string;
+	/** Published version, only when requested in fields. */
+	published?: WebitelKbArticleVersion;
 	/** Published version id; 0 if not yet published. */
 	publishedVersionId?: string;
 	/** Space the article belongs to. */
@@ -47,4 +54,6 @@ export interface WebitelKbArticle {
 	updatedBy?: GeneralLookup;
 	/** Optimistic-lock counter. */
 	ver?: number;
+	/** Number of saved versions, only when requested in fields. */
+	versionCount?: string;
 }

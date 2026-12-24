@@ -1,9 +1,15 @@
 import { useRegleSchema } from '@regle/schemas';
 import { getQueueDefaults } from '@webitel/api-services/api';
 import { QueueType } from '@webitel/api-services/enums';
-import { queueSchema } from '@webitel/api-services/validations';
+import { getDefaultsFromZodSchema } from '@webitel/api-services/utils';
+import {
+	caseCloseFieldsChecks,
+	caseSchema,
+	queueSchema,
+	resourceSchema,
+} from '@webitel/api-services/validations';
 import { describe, expect, it } from 'vitest';
-import { effectScope, ref } from 'vue';
+import { effectScope, nextTick, ref } from 'vue';
 
 /**
  * A card whose required-ness comes from a root `superRefine` — the queue, whose
@@ -51,6 +57,34 @@ describe('card validation of a root-level required rule', () => {
 		expect(calendarErrors).toHaveLength(1);
 	});
 
+	it.each([
+		QueueType.OUTBOUND_IVR_QUEUE,
+		QueueType.OUTBOUND_JOB_QUEUE,
+	])('reports a cleared calendar and schema of queue type %s on the fields', async (type) => {
+		const state = ref({
+			...getQueueDefaults(type),
+			name: 'a queue',
+			calendar: {},
+			schema: {},
+		});
+		const scope = effectScope(true);
+		// biome-ignore lint/suspicious/noExplicitAny: regle's inferred state type
+		let r$: any;
+
+		scope.run(() => {
+			({ r$ } = useRegleSchema(state, queueSchema as never));
+		});
+
+		const result = await r$.$validate();
+
+		expect(result.valid).toBe(false);
+		expect(r$.$error).toBe(true);
+		expect(r$.$fields.calendar.$error).toBe(true);
+		expect(r$.$fields.calendar.$errors.id).toHaveLength(1);
+		expect(r$.$fields.schema.$error).toBe(true);
+		expect(r$.$fields.schema.$errors.id).toHaveLength(1);
+	});
+
 	it('accepts the same draft once the calendar is filled', async () => {
 		const { valid, rootError } = await validateDraft({
 			...getQueueDefaults(QueueType.PREVIEW_DIALER),
@@ -63,5 +97,72 @@ describe('card validation of a root-level required rule', () => {
 
 		expect(valid).toBe(true);
 		expect(rootError).toBe(false);
+	});
+});
+
+describe('card validation of the close reason on a new final case', () => {
+	const caseCardSchema = caseSchema
+		.passthrough()
+		.check(...caseCloseFieldsChecks);
+
+	it('reports the missing close reason on the field', async () => {
+		const state = ref(getDefaultsFromZodSchema(caseCardSchema, {}) as never);
+		const scope = effectScope(true);
+		// biome-ignore lint/suspicious/noExplicitAny: regle's inferred state type
+		let r$: any;
+
+		scope.run(() => {
+			({ r$ } = useRegleSchema(state, caseCardSchema as never, {
+				autoDirty: true,
+				syncState: {
+					onValidate: true,
+				},
+			}));
+		});
+		await nextTick();
+
+		(state.value as Record<string, unknown>).statusCondition = {
+			id: '1',
+			final: true,
+		};
+		await nextTick();
+
+		const result = await r$.$validate();
+
+		expect(result.valid).toBe(false);
+		expect(r$.$fields.closeReason.$error).toBe(true);
+		expect(r$.$fields.closeReason.$errors).toHaveLength(1);
+		expect(r$.$fields.closeResult.$error).toBe(true);
+	});
+});
+
+/**
+ * [Claude] A required lookup cleared by the select becomes `{}`. regle builds a
+ * nested status for it, so the required issue has to land on `id` — otherwise
+ * the field shows no error and save stays enabled.
+ *
+ * [WTEL-10632](https://webitel.atlassian.net/browse/WTEL-10632)
+ */
+describe('card validation of a cleared required lookup', () => {
+	it('reports a cleared resource gateway on the field', async () => {
+		const state = ref({
+			...getDefaultsFromZodSchema(resourceSchema, {}),
+			name: 'a resource',
+			gateway: {},
+		});
+		const scope = effectScope(true);
+		// biome-ignore lint/suspicious/noExplicitAny: regle's inferred state type
+		let r$: any;
+
+		scope.run(() => {
+			({ r$ } = useRegleSchema(state, resourceSchema as never));
+		});
+
+		const result = await r$.$validate();
+
+		expect(result.valid).toBe(false);
+		expect(r$.$error).toBe(true);
+		expect(r$.$fields.gateway.$error).toBe(true);
+		expect(r$.$fields.gateway.$errors.id).toHaveLength(1);
 	});
 });

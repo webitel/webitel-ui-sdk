@@ -8,7 +8,7 @@ export default [
 	},
 	{
 		locale: 'webitelUI.statusSelect.pause',
-		color: 'primary',
+		color: 'warning',
 		value: AgentStatus.PAUSE,
 	},
 	{
@@ -18,7 +18,7 @@ export default [
 	},
 	{
 		locale: 'webitelUI.statusSelect.breakOut',
-		color: 'break-out',
+		color: 'error',
 		value: AgentStatus.BREAK_OUT,
 	},
 ];

@@ -4,8 +4,8 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
-import type { WfmReadWorkingScheduleForecastResponseItems } from './wfmReadWorkingScheduleForecastResponseItems';
+import type { WfmForecastHour } from './wfmForecastHour';
 
 export interface WfmReadWorkingScheduleForecastResponse {
-	items?: WfmReadWorkingScheduleForecastResponseItems;
+	items?: WfmForecastHour[];
 }

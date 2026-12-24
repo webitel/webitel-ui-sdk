@@ -9,22 +9,33 @@ import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 import axios from '../../api/axios/genClient';
 
 import type {
+	ThreadManagementGetCountersParams,
 	ThreadManagementGetParams,
+	ThreadManagementLocateVariablesParams,
+	ThreadManagementRemoveMemberParams,
 	ThreadManagementSearchLeftParams,
 	ThreadManagementSearchParams,
 	ThreadManagementSearchVariablesParams,
 	WebitelImApiGatewayV1AddMemberResponse,
+	WebitelImApiGatewayV1GetCountersResponse,
 	WebitelImApiGatewayV1GetUnreadSummaryResponse,
+	WebitelImApiGatewayV1HandBackToBotResponse,
+	WebitelImApiGatewayV1ListContactCandidatesResponse,
 	WebitelImApiGatewayV1RemoveMemberResponse,
 	WebitelImApiGatewayV1SearchLeftResponse,
 	WebitelImApiGatewayV1SearchThreadResponse,
 	WebitelImApiGatewayV1SearchVariablesResponse,
+	WebitelImApiGatewayV1SetCrmContactResponse,
+	WebitelImApiGatewayV1TakeOverFromBotResponse,
 	WebitelImApiGatewayV1Thread,
 	WebitelImApiGatewayV1ThreadManagementAddMemberBody,
 	WebitelImApiGatewayV1ThreadManagementCreateRequest,
 	WebitelImApiGatewayV1ThreadManagementCreateResponse,
 	WebitelImApiGatewayV1ThreadManagementFlushVariablesBody,
+	WebitelImApiGatewayV1ThreadManagementHandBackToBotBody,
+	WebitelImApiGatewayV1ThreadManagementSetCrmContactBody,
 	WebitelImApiGatewayV1ThreadManagementSetVariablesBody,
+	WebitelImApiGatewayV1ThreadManagementTakeOverFromBotBody,
 	WebitelImApiGatewayV1ThreadManagementTransferBody,
 	WebitelImApiGatewayV1ThreadVariables,
 	WebitelImApiGatewayV1TransferResponse,
@@ -39,13 +50,20 @@ export const // --- title start
 		(axiosInstance: AxiosInstance = axios) => {
 			// --- header end
 			/**
+			 * Thread.variables are the thread's own variables merged with the variables of the open conversation; with none open, only the thread's own. LocateVariables returns the variables of a given conversation.
+			 *
+			 * Example request:
+			 *
+			 * ```
+			 * GET /im/v1/threads?ids=0193a7c2-5b1e-7d40-9f3a-1c2e4b6d8f01&fields=id,type,members,last_msg,variables,unread_count,channel
+			 * ```
 			 * @summary Search threads with filters
 			 */
 			const threadManagementSearch = (
 				params?: ThreadManagementSearchParams,
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1SearchThreadResponse>> => {
-				return axiosInstance.get(`/v1/threads`, {
+				return axiosInstance.get(`/im/v1/threads`, {
 					...options,
 					params: {
 						...params,
@@ -60,10 +78,26 @@ export const // --- title start
 				AxiosResponse<WebitelImApiGatewayV1ThreadManagementCreateResponse>
 			> => {
 				return axiosInstance.post(
-					`/v1/threads`,
+					`/im/v1/threads`,
 					webitelImApiGatewayV1ThreadManagementCreateRequest,
 					options,
 				);
+			};
+			/**
+ * @summary Returns the caller's chat counters for the chat panel tabs: every active
+chat, the active chats outside Snoozed, and the snoozed chats.
+ */
+			const threadManagementGetCounters = (
+				params?: ThreadManagementGetCountersParams,
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<WebitelImApiGatewayV1GetCountersResponse>> => {
+				return axiosInstance.get(`/im/v1/threads/counters`, {
+					...options,
+					params: {
+						...params,
+						...options?.params,
+					},
+				});
 			};
 			/**
 			 * @summary Search threads that the caller has left from
@@ -72,7 +106,7 @@ export const // --- title start
 				params?: ThreadManagementSearchLeftParams,
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1SearchLeftResponse>> => {
-				return axiosInstance.get(`/v1/threads/left`, {
+				return axiosInstance.get(`/im/v1/threads/left`, {
 					...options,
 					params: {
 						...params,
@@ -89,9 +123,14 @@ chats with unread messages and the total number of unread messages.
 			): Promise<
 				AxiosResponse<WebitelImApiGatewayV1GetUnreadSummaryResponse>
 			> => {
-				return axiosInstance.get(`/v1/threads/unread`, options);
+				return axiosInstance.get(`/im/v1/threads/unread`, options);
 			};
 			/**
+			 * Example request:
+			 *
+			 * ```
+			 * GET /im/v1/threads/0193a7c2-5b1e-7d40-9f3a-1c2e4b6d8f01
+			 * ```
 			 * @summary Returns a single thread by its identifier.
 			 */
 			const threadManagementGet = (
@@ -99,13 +138,74 @@ chats with unread messages and the total number of unread messages.
 				params?: ThreadManagementGetParams,
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1Thread>> => {
-				return axiosInstance.get(`/v1/threads/${id}`, {
+				return axiosInstance.get(`/im/v1/threads/${id}`, {
 					...options,
 					params: {
 						...params,
 						...options?.params,
 					},
 				});
+			};
+			/**
+			 * @summary Hands the conversation to the thread's bot; the operator stays in the thread.
+			 */
+			const threadManagementHandBackToBot = (
+				threadId: string,
+				webitelImApiGatewayV1ThreadManagementHandBackToBotBody: WebitelImApiGatewayV1ThreadManagementHandBackToBotBody,
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<WebitelImApiGatewayV1HandBackToBotResponse>> => {
+				return axiosInstance.post(
+					`/im/v1/threads/${threadId}/bot/handback`,
+					webitelImApiGatewayV1ThreadManagementHandBackToBotBody,
+					options,
+				);
+			};
+			/**
+			 * @summary Takes the conversation from the thread's bot back to the operator.
+			 */
+			const threadManagementTakeOverFromBot = (
+				threadId: string,
+				webitelImApiGatewayV1ThreadManagementTakeOverFromBotBody: WebitelImApiGatewayV1ThreadManagementTakeOverFromBotBody,
+				options?: AxiosRequestConfig,
+			): Promise<
+				AxiosResponse<WebitelImApiGatewayV1TakeOverFromBotResponse>
+			> => {
+				return axiosInstance.post(
+					`/im/v1/threads/${threadId}/bot/takeover`,
+					webitelImApiGatewayV1ThreadManagementTakeOverFromBotBody,
+					options,
+				);
+			};
+			/**
+ * @summary Lists the CRM contact candidates identified for the thread, verified
+first, filtered by the caller's access to CRM contacts.
+ */
+			const threadManagementListContactCandidates = (
+				threadId: string,
+				options?: AxiosRequestConfig,
+			): Promise<
+				AxiosResponse<WebitelImApiGatewayV1ListContactCandidatesResponse>
+			> => {
+				return axiosInstance.get(
+					`/im/v1/threads/${threadId}/contact_candidates`,
+					options,
+				);
+			};
+			/**
+ * @summary Sets (or clears) the CRM contact selected by the operator for the thread.
+Needs read access to the contact. With write access, the thread's IM
+contact is also linked to it, unless another CRM contact holds it.
+ */
+			const threadManagementSetCrmContact = (
+				threadId: string,
+				webitelImApiGatewayV1ThreadManagementSetCrmContactBody: WebitelImApiGatewayV1ThreadManagementSetCrmContactBody,
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<WebitelImApiGatewayV1SetCrmContactResponse>> => {
+				return axiosInstance.put(
+					`/im/v1/threads/${threadId}/crm_contact`,
+					webitelImApiGatewayV1ThreadManagementSetCrmContactBody,
+					options,
+				);
 			};
 			/**
 			 * @summary Add member to the thread.
@@ -116,7 +216,7 @@ chats with unread messages and the total number of unread messages.
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1AddMemberResponse>> => {
 				return axiosInstance.post(
-					`/v1/threads/${threadId}/members`,
+					`/im/v1/threads/${threadId}/members`,
 					webitelImApiGatewayV1ThreadManagementAddMemberBody,
 					options,
 				);
@@ -127,11 +227,18 @@ chats with unread messages and the total number of unread messages.
 			const threadManagementRemoveMember = (
 				threadId: string,
 				memberId: string,
+				params?: ThreadManagementRemoveMemberParams,
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1RemoveMemberResponse>> => {
 				return axiosInstance.delete(
-					`/v1/threads/${threadId}/members/${memberId}`,
-					options,
+					`/im/v1/threads/${threadId}/members/${memberId}`,
+					{
+						...options,
+						params: {
+							...params,
+							...options?.params,
+						},
+					},
 				);
 			};
 			/**
@@ -144,21 +251,44 @@ It adds a new member to the thread and removes the initiator from the thread.
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1TransferResponse>> => {
 				return axiosInstance.post(
-					`/v1/threads/${threadId}/transfer`,
+					`/im/v1/threads/${threadId}/transfer`,
 					webitelImApiGatewayV1ThreadManagementTransferBody,
 					options,
 				);
 			};
 			/**
+			 * Returns the thread's own variables merged with the variables of the open conversation, or of conversation_id when passed; with none open and none passed, only the thread's own.
+			 *
+			 * Example request:
+			 *
+			 * ```
+			 * GET /im/v1/threads/0193a7c2-5b1e-7d40-9f3a-1c2e4b6d8f01/variables?conversation_id=0193a7c2-6a80-7c2e-b1d4-2e9f0a7c5d22
+			 * ```
 			 * @summary Retrieves all variables for a specific thread.
 			 */
 			const threadManagementLocateVariables = (
 				threadId: string,
+				params?: ThreadManagementLocateVariablesParams,
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1ThreadVariables>> => {
-				return axiosInstance.get(`/v1/threads/${threadId}/variables`, options);
+				return axiosInstance.get(`/im/v1/threads/${threadId}/variables`, {
+					...options,
+					params: {
+						...params,
+						...options?.params,
+					},
+				});
 			};
 			/**
+ * Without scope the variables go to the thread's open conversation, or to the thread when no conversation is open. VARIABLE_SCOPE_THREAD keeps them for every conversation of the thread. The conversation is never passed: it is always the open one.
+ *
+ * Example request:
+ *
+ * ```
+ * POST /im/v1/threads/0193a7c2-5b1e-7d40-9f3a-1c2e4b6d8f01/variables
+ *
+ * {"variables":[{"key":"language","value":"uk"}],"scope":"VARIABLE_SCOPE_THREAD"}
+ * ```
  * @summary Sets or updates variables for a specific thread.
 Existing variables with the same keys will be overwritten if were setted by the caller.
 New variables will be created if they do not exist.
@@ -169,12 +299,21 @@ New variables will be created if they do not exist.
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1ThreadVariables>> => {
 				return axiosInstance.post(
-					`/v1/threads/${threadId}/variables`,
+					`/im/v1/threads/${threadId}/variables`,
 					webitelImApiGatewayV1ThreadManagementSetVariablesBody,
 					options,
 				);
 			};
 			/**
+ * scope works as in SetVariables.
+ *
+ * Example request:
+ *
+ * ```
+ * DELETE /im/v1/threads/0193a7c2-5b1e-7d40-9f3a-1c2e4b6d8f01/variables/flush
+ *
+ * {"keys":["order_id"],"scope":"VARIABLE_SCOPE_CONVERSATION"}
+ * ```
  * @summary Removes specified variables from a thread with caller's permission.
 If no keys are provided, all variables may be removed
 depending on implementation.
@@ -184,10 +323,13 @@ depending on implementation.
 				webitelImApiGatewayV1ThreadManagementFlushVariablesBody: WebitelImApiGatewayV1ThreadManagementFlushVariablesBody,
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1ThreadVariables>> => {
-				return axiosInstance.delete(`/v1/threads/${threadId}/variables/flush`, {
-					data: webitelImApiGatewayV1ThreadManagementFlushVariablesBody,
-					...options,
-				});
+				return axiosInstance.delete(
+					`/im/v1/threads/${threadId}/variables/flush`,
+					{
+						data: webitelImApiGatewayV1ThreadManagementFlushVariablesBody,
+						...options,
+					},
+				);
 			};
 			/**
  * @summary Searches thread variables across multiple threads.
@@ -199,7 +341,7 @@ Supports pagination and field projection.
 			): Promise<
 				AxiosResponse<WebitelImApiGatewayV1SearchVariablesResponse>
 			> => {
-				return axiosInstance.get(`/v1/variables`, {
+				return axiosInstance.get(`/im/v1/variables`, {
 					...options,
 					params: {
 						...params,
@@ -212,9 +354,14 @@ Supports pagination and field projection.
 			return {
 				threadManagementSearch,
 				threadManagementCreate,
+				threadManagementGetCounters,
 				threadManagementSearchLeft,
 				threadManagementGetUnreadSummary,
 				threadManagementGet,
+				threadManagementHandBackToBot,
+				threadManagementTakeOverFromBot,
+				threadManagementListContactCandidates,
+				threadManagementSetCrmContact,
 				threadManagementAddMember,
 				threadManagementRemoveMember,
 				threadManagementTransfer,
@@ -228,12 +375,22 @@ export type ThreadManagementSearchResult =
 	AxiosResponse<WebitelImApiGatewayV1SearchThreadResponse>;
 export type ThreadManagementCreateResult =
 	AxiosResponse<WebitelImApiGatewayV1ThreadManagementCreateResponse>;
+export type ThreadManagementGetCountersResult =
+	AxiosResponse<WebitelImApiGatewayV1GetCountersResponse>;
 export type ThreadManagementSearchLeftResult =
 	AxiosResponse<WebitelImApiGatewayV1SearchLeftResponse>;
 export type ThreadManagementGetUnreadSummaryResult =
 	AxiosResponse<WebitelImApiGatewayV1GetUnreadSummaryResponse>;
 export type ThreadManagementGetResult =
 	AxiosResponse<WebitelImApiGatewayV1Thread>;
+export type ThreadManagementHandBackToBotResult =
+	AxiosResponse<WebitelImApiGatewayV1HandBackToBotResponse>;
+export type ThreadManagementTakeOverFromBotResult =
+	AxiosResponse<WebitelImApiGatewayV1TakeOverFromBotResponse>;
+export type ThreadManagementListContactCandidatesResult =
+	AxiosResponse<WebitelImApiGatewayV1ListContactCandidatesResponse>;
+export type ThreadManagementSetCrmContactResult =
+	AxiosResponse<WebitelImApiGatewayV1SetCrmContactResponse>;
 export type ThreadManagementAddMemberResult =
 	AxiosResponse<WebitelImApiGatewayV1AddMemberResponse>;
 export type ThreadManagementRemoveMemberResult =

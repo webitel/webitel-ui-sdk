@@ -1,4 +1,5 @@
 import type {
+	DownloadCallScreenrecordingArchiveParams,
 	ListCallExportsParams,
 	ListScreenrecordingExportsParams,
 } from '@webitel/api-services/gen/models';
@@ -7,6 +8,8 @@ import {
 	CreateCallExportBody,
 	CreateScreenrecordingExportBody,
 	DownloadCallArchiveQueryParams,
+	DownloadCallScreenrecordingArchiveQueryParams,
+	DownloadPdfArchiveQueryParams,
 	DownloadScreenrecordingArchiveQueryParams,
 	DownloadScreenshotArchiveQueryParams,
 	getPdfService,
@@ -17,6 +20,11 @@ import type {
 	ListCallExportsParams as ListCallExportsWireParams,
 	ListScreenrecordingExportsParams as ListScreenrecordingExportsWireParams,
 } from '../../../gen-wire/_models';
+import type {
+	DatetimeRangeValue,
+	NormalizeDatetimeValueParam,
+} from '../../../scripts';
+import { normalizeDatetimeRange } from '../../../scripts';
 import { getDefaultGetListResponse, getDefaultGetParams } from '../../defaults';
 import {
 	applyTransform,
@@ -60,14 +68,29 @@ const createScreenrecordingExport = async ({
 const listScreenrecordingExports = async (
 	params: ListScreenrecordingExportsParams & {
 		agentId: ApiId;
+		/** the datalist store's uploadedAt date-range filter sends this combined value */
+		uploadedAt?: DatetimeRangeValue | NormalizeDatetimeValueParam;
 	},
 ) => {
+	const { uploadedAt, ...restParams } = params;
+	const normalizedUploadedAt = normalizeDatetimeRange(uploadedAt);
+
 	const fieldsToSend = getShallowFieldsToSendFromZodSchema(
 		ListScreenrecordingExportsQueryParams,
 	);
 
 	const requestParams = applyTransform<ListScreenrecordingExportsWireParams>(
-		params,
+		{
+			...restParams,
+			uploadedAtFrom:
+				normalizedUploadedAt?.from == null
+					? restParams.uploadedAtFrom
+					: String(normalizedUploadedAt.from),
+			uploadedAtTo:
+				normalizedUploadedAt?.to == null
+					? restParams.uploadedAtTo
+					: String(normalizedUploadedAt.to),
+		},
 		[
 			merge(getDefaultGetParams()),
 			sanitizeToWire(fieldsToSend),
@@ -191,6 +214,45 @@ const downloadCallArchive = async ({
 	}
 };
 
+const downloadCallScreenrecordingArchive = async ({
+	callId,
+	fileIds,
+	from,
+	to,
+}: DownloadCallScreenrecordingArchiveParams & {
+	callId: ApiId;
+}) => {
+	const fieldsToSend = getShallowFieldsToSendFromZodSchema(
+		DownloadCallScreenrecordingArchiveQueryParams,
+	);
+
+	const params = applyTransform(
+		{
+			fileIds,
+			from,
+			to,
+		},
+		[
+			sanitizeToWire(fieldsToSend),
+			camelToSnake(),
+		],
+	);
+
+	try {
+		return await getPdfService().downloadCallScreenrecordingArchive(
+			String(callId),
+			params,
+			{
+				responseType: 'blob',
+			},
+		);
+	} catch (err) {
+		throw applyTransform(err, [
+			notify,
+		]);
+	}
+};
+
 const downloadScreenrecordingArchive = async ({
 	agentId,
 	fileIds,
@@ -275,6 +337,44 @@ const downloadScreenshotArchive = async ({
 	}
 };
 
+const downloadPdfArchive = async ({
+	agentId,
+	fileIds,
+	from,
+	to,
+}: {
+	agentId: ApiId;
+	fileIds?: (string | number)[];
+	from?: string | number;
+	to?: string | number;
+}) => {
+	const fieldsToSend = getShallowFieldsToSendFromZodSchema(
+		DownloadPdfArchiveQueryParams,
+	);
+
+	const params = applyTransform(
+		{
+			fileIds,
+			from,
+			to,
+		},
+		[
+			sanitizeToWire(fieldsToSend),
+			camelToSnake(),
+		],
+	);
+
+	try {
+		return await getPdfService().downloadPdfArchive(String(agentId), params, {
+			responseType: 'blob',
+		});
+	} catch (err) {
+		throw applyTransform(err, [
+			notify,
+		]);
+	}
+};
+
 const deleteExport = async (id: ApiId) => {
 	try {
 		const response = await getPdfService().deleteExport(String(id));
@@ -294,7 +394,9 @@ export const PdfServicesAPI = {
 	createCallExport,
 	listCallExports,
 	downloadCallArchive,
+	downloadCallScreenrecordingArchive,
 	downloadScreenrecordingArchive,
 	downloadScreenshotArchive,
+	downloadPdfArchive,
 	delete: deleteExport,
 };

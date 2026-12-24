@@ -1,4 +1,6 @@
+import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
+import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
 import deepmerge from 'deepmerge';
 import {
@@ -7,7 +9,6 @@ import {
 	ChannelState,
 	ChannelType,
 } from 'webitel-sdk';
-
 import {
 	AdminSections,
 	AuditorSections,
@@ -18,11 +19,11 @@ import {
 	QueueType,
 	RelativeDatetimeValue,
 	SupervisorSections,
+	WfmSections,
 	WtApplication,
 } from '../../enums';
-import { AccessMode } from '../../modules/ObjectPermissions/enums/AccessMode.enum';
 import { snakeToCamel } from '../../scripts/caseConverters';
-import { SortSymbols } from '../../scripts/sortQueryAdapters.js';
+import { SortSymbols } from '../../scripts/sortQueryAdapters';
 import notTranslatable from './notTranslatable.en';
 
 export default deepmerge(
@@ -235,6 +236,18 @@ export default deepmerge(
 			joinedAt: 'Joined at',
 			leavingAt: 'Leaving at',
 			offeringAt: 'Offering at',
+			startedAt: 'Start',
+			userStatus: {
+				userStatus: 'User status',
+				[UserStatus.Active]: 'Active',
+				[UserStatus.Deactivated]: 'Deactivated',
+			},
+			triggerJobState: {
+				[EngineTriggerJobState.Idle]: 'Idle',
+				[EngineTriggerJobState.Active]: 'Active',
+				[EngineTriggerJobState.Done]: 'Done',
+				[EngineTriggerJobState.Error]: 'Error',
+			},
 			stopCause: {
 				stopCause: 'End cause',
 				abandoned: 'Abandoned',
@@ -258,6 +271,7 @@ export default deepmerge(
 				timeout: 'Timeout',
 				endless: 'Endless',
 				transferred: 'Transferred',
+				shutdown: 'Shutdown',
 			},
 			flow: {
 				name: 'Flow schema | Flow schemas',
@@ -427,8 +441,6 @@ export default deepmerge(
 					[AdminSections.Buckets]: 'Buckets',
 					[AdminSections.Media]: 'Media files',
 					[AdminSections.ShiftTemplates]: 'Shift templates',
-					[AdminSections.PauseTemplates]: 'Pause templates',
-					[AdminSections.WorkingConditions]: 'Working conditions',
 					[AdminSections.Blacklist]: 'Lists',
 					[AdminSections.Calendars]: 'Calendars',
 					[AdminSections.Regions]: 'Locations',
@@ -453,11 +465,19 @@ export default deepmerge(
 					[AdminSections.Configuration]: 'Configuration',
 					[AdminSections.GlobalVariables]: 'Global variables',
 					[AdminSections.QuickReplies]: 'Quick replies',
-					[AdminSections.ActivityTypes]: 'Activity Types',
+					[AdminSections.ActivityTypes]: 'Activity types',
 				},
 			},
 			[WtApplication.Wfm]: {
-				name: 'WFM',
+				name: 'Workforce Management',
+				sections: {
+					[WfmSections.Agents]: 'Agents',
+					[WfmSections.Schedules]: 'Schedules',
+					[WfmSections.ForecastCalculation]: 'Forecast calculation',
+					[WfmSections.ShiftTemplates]: 'Shift templates',
+					[WfmSections.PauseTemplates]: 'Pause templates',
+					[WfmSections.WorkingConditions]: 'Working conditions',
+				},
 			},
 			[WtApplication.Meet]: {
 				theCameraIsTurnedOff: 'The camera is turned off',
@@ -466,6 +486,7 @@ export default deepmerge(
 		},
 		validation: {
 			hourRange: 'Hours must be from 00 to 23',
+			timerangeEndNotEqualStart: 'End time cannot be equal to start time',
 			timerangeStartLessThanEnd: 'Time From cannot be greater than To',
 			timerangeNotIntersect: 'Time intervals on the same day cannot overlap',
 			required: 'Field is required',
@@ -525,8 +546,36 @@ export default deepmerge(
 			sipPasswordSymbolsValidator:
 				'Password cannot contain special symbols and whitespaces',
 			loginValidator: () => `Enter login in the format name${'@'}domain`,
+			metaApiVersion: 'Should look like vXX.X (e.g., v24.0)',
 		},
 		webitelUI: {
+			debugRecorder: {
+				chipTitle: 'Debug recording is on. Click for options.',
+				title: 'Debug recording',
+				recordingOn: 'Recording is on.',
+				summary: '{count} events since {since}.',
+				download: 'Download archive',
+				stop: 'Stop and delete data…',
+				confirm:
+					'Recording stops in every Webitel app and everything recorded is deleted. This cannot be undone. Download the archive first if support needs it.',
+				confirmDelete: 'Delete and stop',
+				cancel: 'Cancel',
+				preparing: 'Preparing archive…',
+				deleting: 'Deleting…',
+				failed: 'Failed. Try again, or use webitelDebug in the console.',
+				stopped: 'Debug recording stopped, recorded data deleted.',
+				signInToDownload:
+					'Sign in as the user who recorded this to download the archive.',
+				chipTitleArchive:
+					'Debug recording has stopped. Click to download or delete the archive.',
+				ended:
+					'Recording has stopped. The archive is kept until you delete it.',
+				deleteData: 'Delete data…',
+				confirmArchive:
+					'Everything recorded is deleted. This cannot be undone. Download the archive first if support needs it.',
+				delete: 'Delete',
+				deleted: 'Recorded data deleted.',
+			},
 			searchBar: {
 				placeholder: 'Search',
 				settingsHint: 'Search mode',
@@ -556,6 +605,7 @@ export default deepmerge(
 				history: 'History',
 				grafana: 'Grafana',
 				crm: 'CRM',
+				wfm: 'WFM',
 			},
 			headerActions: {
 				account: 'Account',
@@ -638,6 +688,10 @@ export default deepmerge(
 				copy: 'Copy',
 				copied: 'Copied to clipboard!',
 			},
+			password: {
+				hashHint:
+					'Enter value only if you want to edit it (or create a new one). The empty field will leave the value unchanged',
+			},
 			auditForm: {
 				question: 'Criteria',
 				option: 'Option | Options',
@@ -660,9 +714,9 @@ export default deepmerge(
 					'Are you sure you want\n to delete {count} record? | Are you sure you want\n to delete {count} records?',
 				deleteAll: 'ALL',
 			},
-			saveCopyPopup: {
+			saveCopy: {
 				title: 'Save a copy',
-				name: 'Copy name',
+				successNotification: 'Copy saved!',
 			},
 			dummy: {
 				text: 'There are no records yet',
@@ -787,6 +841,13 @@ export default deepmerge(
 				hasUser: ({ linked }) => {
 					return linked('objects.user');
 				},
+				userStatus: ({ linked }) => {
+					return linked('objects.userStatus.userStatus');
+				},
+				action: 'Operation',
+				object: ({ linked }) => {
+					return linked('reusable.object');
+				},
 				joinedAt: ({ linked }) => {
 					return linked('objects.joinedAt');
 				},
@@ -795,6 +856,12 @@ export default deepmerge(
 				},
 				offeringAt: ({ linked }) => {
 					return linked('objects.offeringAt');
+				},
+				startedAt: ({ linked }) => {
+					return linked('objects.startedAt');
+				},
+				triggerJobState: ({ linked }) => {
+					return linked('objects.callReportingResult.result');
 				},
 				stopCause: ({ linked }) => {
 					return linked('objects.stopCause.stopCause');
@@ -819,6 +886,9 @@ export default deepmerge(
 				},
 				tags: ({ linked }) => {
 					return linked('vocabulary.tag');
+				},
+				flowType: ({ linked }) => {
+					return linked('vocabulary.type');
 				},
 				impacted: ({ linked }) => {
 					return linked('cases.impacted');
@@ -885,6 +955,9 @@ export default deepmerge(
 				user: ({ linked }) => {
 					return linked('objects.user');
 				},
+				modifiedBy: ({ linked }) => {
+					return linked('reusable.modifiedBy');
+				},
 				variable: ({ linked }) => {
 					return linked('vocabulary.variables');
 				},
@@ -943,6 +1016,17 @@ export default deepmerge(
 			},
 		},
 		systemNotifications: {
+			download: {
+				inProgress: 'Loading in progress. {loaded}/{total} records loaded.',
+				inProgressCount: 'Loading in progress. Records loaded: {count}',
+				success: 'Loaded successfully',
+				successWithSkipped:
+					'Download complete. {count} file skipped. | Download complete. {count} files skipped.',
+			},
+			import: {
+				inProgress: 'Importing in progress. {loaded}/{total} records loaded.',
+				success: 'Imported successfully',
+			},
 			success: {
 				update: ({ named }) =>
 					`The ${named('entity').toLowerCase()} was updated`,
@@ -958,12 +1042,21 @@ export default deepmerge(
 				licenseExpirationSoonMessage:
 					'Your license {name} will expire in {amount} days',
 				licenseExpirationMessage: 'Your license {name} has expired',
+				tokenExpirationSoonMessage:
+					'Token “{name}” will expire in {amount} day | Token “{name}” will expire in {amount} days',
+				tokenExpirationLessThanDayMessage:
+					'Token “{name}” will expire in less than 1 day',
+				tokenExpirationMessage: 'The token “{name}” has expired',
 			},
 		},
 		errorNotifications: {
+			downloadFailed: 'Failed to load data. Please try again.',
+			importFailed: 'Failed to import data. Please try again.',
 			websocketDisconnect: 'WebSocket connection lost. Please reload the page.',
 			chatHistoryApi: 'There was an error loading the chat history',
 			markChatProcessed: 'Failed to move the chat to “Closed”',
+			chunkLoadError:
+				'Failed to load the page. Reload the page or try again later.',
 		},
 		connectionQuality: {
 			high: 'Excellent network quality.',

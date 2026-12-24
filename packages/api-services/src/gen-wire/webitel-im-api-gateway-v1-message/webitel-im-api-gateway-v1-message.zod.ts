@@ -14,6 +14,10 @@ export const messageSendContactBodyForwardOriginKindDefault = `FORWARD_ORIGIN_KI
 export const MessageSendContactBody = zod
 	.object({
 		email: zod.string().optional().describe('Email must be valid if provided.'),
+		external_id: zod
+			.string()
+			.optional()
+			.describe('Platform message id, when the channel reports one.'),
 		forward_origin: zod
 			.object({
 				kind: zod
@@ -58,7 +62,19 @@ export const MessageSendContactBody = zod
 			.string()
 			.optional()
 			.describe('Phone number in E.164 format recommended.'),
+		reply_to_external_id: zod
+			.string()
+			.optional()
+			.describe(
+				'ID of the message this is a reply to, as reported by the external channel.',
+			),
 		reply_to_message_id: zod.string().optional(),
+		retry_of: zod
+			.string()
+			.optional()
+			.describe(
+				'Id of a message of the caller that failed to reach a recipient, when this\nsend is its retry. The failed message is removed from the history in the\nsame transaction and announced deleted with replaced_by = the new id.',
+			),
 		send_as: zod
 			.object({
 				chat_name: zod
@@ -96,7 +112,9 @@ export const MessageSendContactBody = zod
 				thread_id: zod.string().optional(),
 			})
 			.optional()
-			.describe('Recipient of the message.'),
+			.describe(
+				"Recipient of the message. OPTIONAL: when empty, the Application's default contact (allow_contacts) is used.",
+			),
 	})
 	.describe('SendContactRequest sends contact information.');
 
@@ -172,7 +190,7 @@ export const MessageDeleteMessagesResponse = zod.object({
 						.default(messageDeleteMessagesResponseSkippedItemReasonDefault),
 				})
 				.describe(
-					'SkippedMessage is one requested message DeleteMessages left untouched, with\nthe reason it did.',
+					'SkippedMessage is one requested message DeleteMessages or ForwardMessages\nleft untouched, with the reason it did.',
 				),
 		)
 		.optional(),
@@ -242,6 +260,12 @@ export const MessageSendDocumentBody = zod
 			),
 		reply_to_external_id: zod.string().optional(),
 		reply_to_message_id: zod.string().optional(),
+		retry_of: zod
+			.string()
+			.optional()
+			.describe(
+				'Id of a message of the caller that failed to reach a recipient, when this\nsend is its retry. The failed message is removed from the history in the\nsame transaction and announced deleted with replaced_by = the new id.',
+			),
 		send_as: zod
 			.object({
 				chat_name: zod
@@ -278,6 +302,12 @@ export const MessageSendDocumentBody = zod
 			.optional()
 			.describe(
 				'Represents a peer in the messaging system.\nIt can be a user, chat, or channel.',
+			),
+		variables: zod
+			.record(zod.string(), zod.string())
+			.optional()
+			.describe(
+				"Variables seeded onto the thread when this message is the one that creates\nit; ignored on every later message. Providers fill it from the channel's\nfirst-message payload so a flow schema can route on the caller's own data.",
 			),
 	})
 	.describe('Represents a request to send a message with document.');
@@ -317,12 +347,6 @@ stamping each copy with its original author. The source chat is untouched.
 Best-effort: the response reports which sources were skipped.
  */
 export const MessageForwardMessagesBody = zod.object({
-	internal_note: zod
-		.string()
-		.optional()
-		.describe(
-			'Optional internal note posted alongside the forward — visible only to\nWebitel users, never delivered to the client.',
-		),
 	message_ids: zod
 		.array(zod.string())
 		.optional()
@@ -368,17 +392,35 @@ export const MessageForwardMessagesBody = zod.object({
 		),
 });
 
+export const messageForwardMessagesResponseSkippedItemReasonDefault = `REASON_UNSPECIFIED`;
+
 export const MessageForwardMessagesResponse = zod.object({
 	ids: zod
 		.array(zod.string())
 		.optional()
 		.describe('Ids of the created copies, in forwarded order.'),
-	skipped_ids: zod
-		.array(zod.string())
+	skipped: zod
+		.array(
+			zod
+				.object({
+					id: zod.string().optional(),
+					reason: zod
+						.enum([
+							'REASON_UNSPECIFIED',
+							'REASON_NOT_FOUND',
+							'REASON_NOT_AUTHOR',
+							'REASON_ALREADY_DELETED',
+							'REASON_CHAT_CLOSED',
+							'REASON_NOT_ALLOWED',
+						])
+						.default(messageForwardMessagesResponseSkippedItemReasonDefault),
+				})
+				.describe(
+					'SkippedMessage is one requested message DeleteMessages or ForwardMessages\nleft untouched, with the reason it did.',
+				),
+		)
 		.optional()
-		.describe(
-			'Sources that were not forwarded: unknown id, no read access to the source\nchat, already deleted, or a type that cannot be forwarded.',
-		),
+		.describe('Sources left unforwarded, one entry per skipped id.'),
 	thread_id: zod
 		.string()
 		.optional()
@@ -694,7 +736,9 @@ export const MessageSendInteractiveBody = zod
 				thread_id: zod.string().optional(),
 			})
 			.optional()
-			.describe('Recipient of the message.'),
+			.describe(
+				"Recipient of the message. OPTIONAL: when empty, the Application's default contact (allow_contacts) is used.",
+			),
 	})
 	.describe(
 		'SendInteractiveMessageRequest sends a structured interactive message.',
@@ -873,6 +917,10 @@ export const MessageSendLocationBody = zod
 			.string()
 			.optional()
 			.describe('Optional human-readable address.'),
+		external_id: zod
+			.string()
+			.optional()
+			.describe('Platform message id, when the channel reports one.'),
 		forward_origin: zod
 			.object({
 				kind: zod
@@ -924,7 +972,19 @@ export const MessageSendLocationBody = zod
 			.string()
 			.optional()
 			.describe('Optional location name (e.g., "Central Park").'),
+		reply_to_external_id: zod
+			.string()
+			.optional()
+			.describe(
+				'ID of the message this is a reply to, as reported by the external channel.',
+			),
 		reply_to_message_id: zod.string().optional(),
+		retry_of: zod
+			.string()
+			.optional()
+			.describe(
+				'Id of a message of the caller that failed to reach a recipient, when this\nsend is its retry. The failed message is removed from the history in the\nsame transaction and announced deleted with replaced_by = the new id.',
+			),
 		send_as: zod
 			.object({
 				chat_name: zod
@@ -962,7 +1022,9 @@ export const MessageSendLocationBody = zod
 				thread_id: zod.string().optional(),
 			})
 			.optional()
-			.describe('Recipient of the message.'),
+			.describe(
+				"Recipient of the message. OPTIONAL: when empty, the Application's default contact (allow_contacts) is used.",
+			),
 	})
 	.describe('SendLocationRequest sends a geographic location message.');
 
@@ -1053,6 +1115,12 @@ export const MessageSendTextBody = zod
 			.string()
 			.optional()
 			.describe('ID of the message this is a reply to.'),
+		retry_of: zod
+			.string()
+			.optional()
+			.describe(
+				'Id of a message of the caller that failed to reach a recipient, when this\nsend is its retry. The failed message is removed from the history in the\nsame transaction and announced deleted with replaced_by = the new id.',
+			),
 		send_as: zod
 			.object({
 				chat_name: zod
@@ -1090,6 +1158,7 @@ export const MessageSendTextBody = zod
 			.describe(
 				'Represents a peer in the messaging system.\nIt can be a user, chat, or channel.',
 			),
+		variables: zod.record(zod.string(), zod.string()).optional(),
 	})
 	.describe('Represents a request to send a text message.');
 
@@ -1151,18 +1220,27 @@ export const MessageEditMessageResponse = zod.object({
 });
 
 /**
- * @summary Marks the thread as read up to the given message (inclusive):
-every earlier unread message of the caller in the thread is covered.
+ * @summary Marks the thread as read up to the given message (inclusive): every earlier unread
+message of the caller in the thread is covered. Prefer the thread route with up_to_seq;
+the read horizon only moves forward.
  */
-export const MessageReadParams = zod.object({
-	id: zod.string(),
+export const MessageRead2Params = zod.object({
+	id: zod
+		.string()
+		.describe(
+			'Message to read up to; resolved to its seq. Ignored when up_to_seq is set.',
+		),
 });
 
-export const MessageReadQueryParams = zod.object({
+export const MessageRead2QueryParams = zod.object({
 	thread_id: zod.string().optional(),
+	up_to_seq: zod
+		.string()
+		.optional()
+		.describe('Read up to this per-thread message seq (inclusive).'),
 });
 
-export const MessageReadResponse = zod.looseObject({});
+export const MessageRead2Response = zod.looseObject({});
 
 /**
  * @summary Sets or clears the caller's emoji reaction on a single message.
@@ -1206,6 +1284,30 @@ export const MessageSetReactionResponse = zod.object({
 			'Unix time in milliseconds when the reaction was set; zero when removed.',
 		),
 });
+
+/**
+ * @summary Marks the thread as read up to the given message (inclusive): every earlier unread
+message of the caller in the thread is covered. Prefer the thread route with up_to_seq;
+the read horizon only moves forward.
+ */
+export const MessageReadParams = zod.object({
+	thread_id: zod.string(),
+});
+
+export const MessageReadBody = zod.object({
+	id: zod
+		.string()
+		.optional()
+		.describe(
+			'Message to read up to; resolved to its seq. Ignored when up_to_seq is set.',
+		),
+	up_to_seq: zod
+		.string()
+		.optional()
+		.describe('Read up to this per-thread message seq (inclusive).'),
+});
+
+export const MessageReadResponse = zod.looseObject({});
 
 /**
  * @summary Sends an ephemeral "…is typing" indicator to the other participants of a

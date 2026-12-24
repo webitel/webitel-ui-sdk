@@ -13,7 +13,7 @@ import { computed } from 'vue';
 import { getIconFromRepository } from '../../assets/icons';
 import { ComponentSize, IconColor } from '../../enums';
 
-interface Props {
+export interface Props {
 	/**
 	 * Icon name
 	 * @example '<wt-icon icon="close"></wt-icon>'
@@ -150,6 +150,14 @@ const iconSvg = computed(() => {
 
 .wt-icon--color-job {
   fill: var(--icon-job-color);
+}
+
+.wt-icon--color-mail {
+  fill: var(--icon-mail-color);
+}
+
+.wt-icon--color-comment-external {
+  fill: var(--icon-comment-external-color);
 }
 
 .wt-icon--color-disabled {

@@ -2,6 +2,7 @@ import type {
 	SearchFilesByCallParams,
 	SearchFilesParams,
 	SearchScreenRecordingsByAgentParams,
+	SearchScreenRecordingsByCallParams,
 	SearchScreenRecordingsParams,
 } from '@webitel/api-services/gen/models';
 import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
@@ -10,14 +11,22 @@ import {
 	SearchFilesByCallQueryParams,
 	SearchFilesQueryParams,
 	SearchScreenRecordingsByAgentQueryParams,
+	SearchScreenRecordingsByCallQueryParams,
 	SearchScreenRecordingsQueryParams,
 } from '../../../gen-wire';
 import type {
 	SearchFilesByCallParams as SearchFilesByCallWireParams,
 	SearchFilesParams as SearchFilesWireParams,
 	SearchScreenRecordingsByAgentParams as SearchScreenRecordingsByAgentWireParams,
+	SearchScreenRecordingsByCallParams as SearchScreenRecordingsByCallWireParams,
 	SearchScreenRecordingsParams as SearchScreenRecordingsWireParams,
 } from '../../../gen-wire/_models';
+import type {
+	DatetimeRangeValue,
+	NormalizeDatetimeValueParam,
+} from '../../../scripts';
+import { normalizeDatetimeRange } from '../../../scripts';
+import { getDefaultAxiosInstance } from '../../axios/genClient';
 import { getDefaultGetListResponse, getDefaultGetParams } from '../../defaults';
 import {
 	applyTransform,
@@ -159,14 +168,29 @@ const getScreenRecordingsByAgent = async (
 	params: SearchScreenRecordingsByAgentParams & {
 		agentId: ApiId;
 		search?: string;
+		/** the datalist store's uploadedAt date-range filter sends this combined value */
+		uploadedAt?: DatetimeRangeValue | NormalizeDatetimeValueParam;
 	},
 ) => {
+	const { uploadedAt, ...restParams } = params;
+	const normalizedUploadedAt = normalizeDatetimeRange(uploadedAt);
+
 	const fieldsToSend = getShallowFieldsToSendFromZodSchema(
 		SearchScreenRecordingsByAgentQueryParams,
 	);
 
 	const requestParams = applyTransform<SearchScreenRecordingsByAgentWireParams>(
-		params,
+		{
+			...restParams,
+			uploadedAtFrom:
+				normalizedUploadedAt?.from == null
+					? restParams.uploadedAtFrom
+					: String(normalizedUploadedAt.from),
+			uploadedAtTo:
+				normalizedUploadedAt?.to == null
+					? restParams.uploadedAtTo
+					: String(normalizedUploadedAt.to),
+		},
 		[
 			merge(getDefaultGetParams()),
 			sanitizeToWire(fieldsToSend),
@@ -193,6 +217,55 @@ const getScreenRecordingsByAgent = async (
 		]);
 		return {
 			items,
+			next,
+		};
+	} catch (err) {
+		throw applyTransform(err, [
+			notify,
+		]);
+	}
+};
+
+const getScreenRecordingsByCall = async (
+	params: SearchScreenRecordingsByCallParams & {
+		callId: ApiId;
+		search?: string;
+	},
+) => {
+	const fieldsToSend = getShallowFieldsToSendFromZodSchema(
+		SearchScreenRecordingsByCallQueryParams,
+	);
+
+	const requestParams = applyTransform<SearchScreenRecordingsByCallWireParams>(
+		params,
+		[
+			merge(getDefaultGetParams()),
+			sanitizeToWire(fieldsToSend),
+			camelToSnake(),
+		],
+	);
+
+	try {
+		const response = await getFileService().searchScreenRecordingsByCall(
+			String(params.callId),
+			{
+				...requestParams,
+				q: requestParams.q || params.search,
+				fields: [
+					'id',
+					'view_name',
+					'mime_type',
+					...(requestParams.fields ?? []),
+				],
+			},
+		);
+		const { items, next } = applyTransform(response.data, [
+			merge(getDefaultGetListResponse()),
+		]);
+		return {
+			items: applyTransform(items, [
+				snakeToCamel(),
+			]),
 			next,
 		};
 	} catch (err) {
@@ -269,12 +342,54 @@ const getFilesListByCall = async (
 	}
 };
 
+/**
+ * [Claude] Uploads files to an entity's storage (e.g. a case), one multipart request.
+ * Hand-written: `/storage/file/{id}/upload` is absent from the OpenAPI spec orval reads.
+ * Was `cli.storeFile(id, files, null, channel)` from webitel-sdk, which opened a websocket just for this POST.
+ */
+const uploadFiles = async ({
+	id,
+	files,
+	channel,
+}: {
+	id: ApiId;
+	files: File[];
+	/** [Claude] upload channel as the endpoint expects it, e.g. `case` */
+	channel?: string;
+}) => {
+	const formData = new FormData();
+	for (const file of files) formData.append(file.name, file);
+
+	try {
+		const response = await getDefaultAxiosInstance().post(
+			`/storage/file/${id}/upload`,
+			formData,
+			{
+				params: channel
+					? {
+							channel,
+						}
+					: undefined,
+			},
+		);
+		return applyTransform(response.data, [
+			snakeToCamel(),
+		]);
+	} catch (err) {
+		throw applyTransform(err, [
+			notify,
+		]);
+	}
+};
+
 export const FileServicesAPI = {
 	getList: getFilesList,
+	upload: uploadFiles,
 	delete: deleteFiles,
 	getScreenRecordingsByUser,
 	deleteScreenRecordingsByUser,
 	getScreenRecordingsByAgent,
+	getScreenRecordingsByCall,
 	deleteScreenRecordingsByAgent,
 	getListByCall: getFilesListByCall,
 };

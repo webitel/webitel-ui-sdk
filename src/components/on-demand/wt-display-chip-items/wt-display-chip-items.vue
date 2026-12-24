@@ -6,11 +6,25 @@
       {{ displayText(firstItemName) }}
     </slot>
 
-    <wt-popover>
+    <div
+      v-if="props.trigger === 'hover'"
+      v-tooltip="hiddenNames"
+    >
+      <slot name="activator">
+        <wt-chip
+          v-if="displayList.length"
+          :color="props.chipColor"
+        >
+          +{{ displayList.length }}
+        </wt-chip>
+      </slot>
+    </div>
+
+    <wt-popover v-else>
       <template #activator="{ toggle }">
         <slot name="activator" :toggle="toggle">
           <div v-if="displayList.length" @click="toggle">
-            <wt-chip>
+            <wt-chip :color="props.chipColor">
               +{{ displayList.length }}
             </wt-chip>
           </div>
@@ -32,10 +46,12 @@
 </template>
 
 <script setup lang="ts">
-import { WtChip, WtPopover } from '@webitel/ui-sdk/components';
+import { ChipColor } from '@webitel/ui-sdk/enums';
+import vTooltip from 'primevue/tooltip';
 import { computed } from 'vue';
-
 import { displayText, EMPTY_SYMBOL } from '../../../utils';
+import WtChip from '../../wt-chip/wt-chip.vue';
+import WtPopover from '../../wt-popover/wt-popover.vue';
 
 interface ChipItem {
 	id?: string;
@@ -43,12 +59,28 @@ interface ChipItem {
 }
 
 interface Props {
+	/** [Claude] puts every item behind the "+N" chip, with no first item shown as text */
 	hideFirstItem?: boolean;
 	useEmptySymbol?: boolean;
+	/** [Claude] shown before the items as `Title:` */
 	title?: string;
+	/** [Claude] `{ id, name }` objects; the first one is shown as text, the rest behind the chip */
 	items: ChipItem[];
+	/** [Claude] color of the "+N" chip */
+	chipColor?: ChipColor;
+	/**
+	 * How the "+N" chip shows the list: `click` opens a popover, `hover` shows
+	 * a tooltip and the chip is not clickable. In `hover` mode the `activator`
+	 * slot gets no `toggle`, and the tooltip lists the item names as plain text,
+	 * one per line (the `items` slot is used by `click` mode only)
+	 */
+	trigger?: 'click' | 'hover';
 }
-const props = defineProps<Props>();
+
+const props = withDefaults(defineProps<Props>(), {
+	chipColor: ChipColor.MAIN,
+	trigger: 'click',
+});
 
 const firstItemName = computed(() => {
 	if (!props.items?.length) return props.useEmptySymbol ? EMPTY_SYMBOL : '';
@@ -61,6 +93,10 @@ const displayList = computed(() => {
 
 	return !props.hideFirstItem ? props.items.slice(1) : props.items;
 });
+
+const hiddenNames = computed(() =>
+	displayList.value.map(({ name }) => name).join('\n'),
+);
 </script>
 
 <style scoped>

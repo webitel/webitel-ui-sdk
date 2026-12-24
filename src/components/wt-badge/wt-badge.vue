@@ -22,6 +22,7 @@
 </template>
 
 <script setup lang="ts">
+import PBadge from 'primevue/badge';
 import { BadgeColor, ComponentSize } from '../../enums';
 
 interface Props {

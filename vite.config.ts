@@ -29,6 +29,11 @@ export default (/*{ mode }*/) => {
 					'lodash-es',
 					'zod',
 					'clipboard-copy',
+					// the rich text editor's chunk: resolved by the app, so the
+					// library build does not carry TinyMCE
+					'tinymce',
+					/^tinymce\//,
+					'@tinymce/tinymce-vue',
 				],
 				output: {
 					// Provide global variables to use in the UMD build
@@ -148,6 +153,13 @@ export default (/*{ mode }*/) => {
 				// 	'json-summary',
 				// ],
 				// reportsDirectory: './coverage',
+				// without `include` Vitest only reports files imported by tests,
+				// so untested files would be invisible instead of 0%.
+				// Package tests run through this root config too (see packages/*/package.json).
+				include: [
+					'src/**/*.{js,ts,vue}',
+					'packages/*/src/**/*.{js,ts,vue}',
+				],
 				exclude: [
 					'**/node_modules/**',
 					'**/dist/**',
@@ -155,8 +167,10 @@ export default (/*{ mode }*/) => {
 					'**/docs/**',
 					'**/*.d.ts',
 					'**/*.config.*',
+					'**/*.{test,spec}.*',
 					'**/__tests__/**',
 					'**/tests/**',
+					'**/{gen,gen-wire,locale}/**',
 				],
 			},
 		},

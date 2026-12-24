@@ -1,0 +1,6 @@
+@import "./badge/index.css";
+@import "./hover/index.css";
+:root {
+  --wt-widget-components-launcher-sizes-size: 60px;
+  --wt-widget-components-launcher-sizes-icon-size: 28px;
+}

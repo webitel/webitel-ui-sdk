@@ -291,6 +291,7 @@ export const SearchAuditRateResponse = zod.object({
 						name: zod.string().optional(),
 					})
 					.optional(),
+				rated_user_deactivated: zod.boolean().optional(),
 				score_optional: zod.number().optional(),
 				score_required: zod.number().optional(),
 				select_yes_count: zod.string().optional(),
@@ -740,6 +741,7 @@ export const CreateAuditFormRateResponse = zod.object({
 			name: zod.string().optional(),
 		})
 		.optional(),
+	rated_user_deactivated: zod.boolean().optional(),
 	score_optional: zod.number().optional(),
 	score_required: zod.number().optional(),
 	select_yes_count: zod.string().optional(),
@@ -825,6 +827,7 @@ export const DeleteAuditRateResponse = zod.object({
 			name: zod.string().optional(),
 		})
 		.optional(),
+	rated_user_deactivated: zod.boolean().optional(),
 	score_optional: zod.number().optional(),
 	score_required: zod.number().optional(),
 	select_yes_count: zod.string().optional(),
@@ -910,6 +913,7 @@ export const ReadAuditRateResponse = zod.object({
 			name: zod.string().optional(),
 		})
 		.optional(),
+	rated_user_deactivated: zod.boolean().optional(),
 	score_optional: zod.number().optional(),
 	score_required: zod.number().optional(),
 	select_yes_count: zod.string().optional(),
@@ -1007,6 +1011,7 @@ export const UpdateAuditRateResponse = zod.object({
 			name: zod.string().optional(),
 		})
 		.optional(),
+	rated_user_deactivated: zod.boolean().optional(),
 	score_optional: zod.number().optional(),
 	score_required: zod.number().optional(),
 	select_yes_count: zod.string().optional(),

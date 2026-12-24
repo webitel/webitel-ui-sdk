@@ -1,0 +1,4 @@
+@import "./row/index.css";
+:root {
+  --wt-widget-components-attachment-list-sizes-gap: 8px;
+}

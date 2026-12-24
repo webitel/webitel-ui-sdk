@@ -10,6 +10,8 @@
 import { useIntersectionObserver } from '@vueuse/core';
 import { onMounted, onUnmounted, ref } from 'vue';
 
+import WtLoader from '../wt-loader/wt-loader.vue';
+
 const props = defineProps({
 	canLoadMore: {
 		type: Boolean,

@@ -10,11 +10,13 @@
 </template>
 
 <script setup>
+import vTooltip from 'primevue/tooltip';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-
 import { IconAction } from '../../enums';
-import { SortSymbols } from '../../scripts/sortQueryAdapters.js';
+import { SortSymbols } from '../../scripts/sortQueryAdapters';
+
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 import { WtIconActionIconMappings } from './iconMappings.js';
 
 const props = defineProps({
@@ -24,25 +26,7 @@ const props = defineProps({
 	action: {
 		type: String,
 		required: true,
-		validator: (v) =>
-			Object.values([
-				IconAction.DELETE,
-				IconAction.EDIT,
-				IconAction.ADD,
-				IconAction.HISTORY,
-				IconAction.DOWNLOAD,
-				IconAction.REFRESH,
-				IconAction.SAVE,
-				IconAction.CANCEL,
-				IconAction.SAVE_PRESET,
-				IconAction.APPLY_PRESET,
-				IconAction.ADD_CONTACT,
-				IconAction.DOWNLOAD_PDF,
-				IconAction.CHAT,
-				IconAction.SORT,
-				IconAction.UPLOAD,
-				IconAction.LOGOUT,
-			]).includes(v),
+		validator: (v) => Object.values(IconAction).includes(v),
 	},
 	disabled: {
 		type: Boolean,

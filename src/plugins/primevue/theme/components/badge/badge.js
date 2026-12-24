@@ -1,18 +1,7 @@
 import { BadgeScheme } from '@webitel/styleguide/component-schemes';
+import { BadgeColor } from '../../../../../enums';
 
-const colors = [
-	'secondary',
-	'info',
-	'success',
-	'warn',
-	'error',
-	'online',
-	'dnd',
-	'busy',
-	'pause',
-	'onlineCc',
-	'offline',
-];
+const colors = Object.values(BadgeColor);
 
 const generateCustomColorCss = ({ colorName, dt }) => `
         .wt-badge--color-${colorName} {

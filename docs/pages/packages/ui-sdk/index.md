@@ -1,18 +1,15 @@
 # `@webitel/ui-sdk` index page
 
 ## API
-* [Axios](api/axios/Readme.md)
-* [Clients](api/clients/Readme.md)
-* [Defaults](api/defaults/Readme.md)
-* [Interceptors](api/interceptors/Readme.md)
-* [Transformers](api/transformers/Readme.md)
-* [WebSocket](api/websocket/Readme.md)
+* [Axios (`generateInstance` у api-services)](../api-services/usage/axios-instance/index.md)
+* [Transformers (у api-services)](../api-services/usage/transformers/index.md)
 
 ## Assets
 * [Icons](assets/icons/icons.md)
 
 ## Components/on-demand
 * [wt-navigation-menu](components/on-demand/wt-navigation-menu/Readme.md)
+* [wt-rich-text-editor](components/on-demand/wt-rich-text-editor/Readme.md)
 * [wt-route-transition](components/on-demand/wt-route-transition/Readme.md)
 * [wt-save-failed-popup](components/on-demand/wt-save-failed-popup/Readme.md)
 * [wt-selection-popup](components/on-demand/wt-selection-popup/Readme.md)
@@ -31,6 +28,7 @@
 * wt-cc-agent-status-timers
 * [wt-checkbox](components/wt-checkbox/Readme.md)
 * [wt-chip](components/wt-chip/Readme.md)
+* [wt-collapsible-search-bar](components/wt-collapsible-search-bar/Readme.md)
 * [wt-confirm-dialog](components/wt-confirm-dialog/Readme.md)
 * [wt-context-menu](components/wt-context-menu/Readme.md)
 * [wt-copy-action](components/wt-copy-action/Readme.md)
@@ -85,9 +83,11 @@
 * [wt-time-input](components/wt-time-input/Readme.md)
 * [wt-timepicker](components/wt-timepicker/Readme.md)
 * [wt-toast](components/wt-toast/Readme.md)
-* [wt-tooltip](components/wt-tooltip/Readme.md)
 * [wt-tree](components/wt-tree/Readme.md)
 * [wt-tree-table](components/wt-tree-table/Readme.md)
+
+## Directives
+* [v-tooltip](directives/v-tooltip/Readme.md)
 
 ## Composables
 * [useAccessControl](composables/use-access-control/Readme.md)
@@ -110,6 +110,7 @@
 ## [Enums](enums/index.md)
 * [AbstractUserStatus](enums/AbstractUserStatus/Readme.md)
 * [AgentStatus](enums/AgentStatus/Readme.md)
+* [BadgeColor](enums/BadgeColor/Readme.md)
 * [ChatGatewayProvider](enums/ChatGatewayProvider/Readme.md)
 * [ComponentSize](enums/ComponentSize/Readme.md)
 * [IconAction](enums/IconAction/Readme.md)
@@ -136,13 +137,13 @@
 * ExportFilesModule
 * [Filters](modules/Filters/Readme.md)
 * NotificationsModule
-* [ObjectPermissions](modules/ObjectPermissions/index.md)
 * [TableVariableColumnSelect](modules/TableVariableColumnSelect/Readme.md)
 * [QueryFilters](modules/query-filters/Readme.md)
 * [TableComponentModule](modules/TableComponentModule/index.md)
 
 ## Plugins
 * Plugins Docs
+* [Lean install (`@webitel/ui-sdk/lean`)](plugins/lean-install.md)
 
 ## [Scripts](scripts/index.md)
 

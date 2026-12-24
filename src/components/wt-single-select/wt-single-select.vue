@@ -3,7 +3,7 @@
     <wt-label 
       v-if="hasLabel" 
       :disabled="disabled" 
-      :invalid="invalid" 
+      :invalid="invalid ?? undefined" 
       class="wt-select__label" 
       v-bind="labelProps">
       <!-- @slot Custom input label -->
@@ -16,7 +16,7 @@
       v-model="model"
       fluid
       input-class="typo-body-1"
-      :invalid="invalid"
+      :invalid="invalid ?? undefined"
       :id="selectId"
       :show-clear="showClear"
       :focus-on-hover="false"
@@ -46,8 +46,8 @@
           class="wt-single-select__input"
           :model-value="filterText"
           :size="ComponentSize.SM"
-          @update:model-value="filterOptions($event)"
-          @keydown.enter.stop="onInputKeydown"
+          @update:model-value="onFilterModelUpdate"
+          @keydown.enter.stop.prevent="onFilterEnter"
         >
           <template #suffix>
             <wt-icon v-if="allowCustomValues && filterText" disabled icon="select-custom-value-enter" />
@@ -109,6 +109,8 @@
 <script setup lang="ts">
 import type { SuperCompatibleRegleFieldStatus } from '@regle/core';
 import type { SelectProps } from 'primevue';
+import PSelect from 'primevue/select';
+import vTooltip from 'primevue/tooltip';
 import { computed, ref, toRefs, useSlots, useTemplateRef } from 'vue';
 import { ComponentSize, MessageVariant } from '../../enums';
 import { useValidation } from '../../mixins/validationMixin/useValidation';
@@ -119,8 +121,15 @@ import type {
 import type {
 	SelectComponentRef,
 	SelectSearchMethod,
+	SelectValue,
 } from '../_internals/composables/useSelect/types';
 import { useSelect } from '../_internals/composables/useSelect/useSelect';
+import WtIcon from '../wt-icon/wt-icon.vue';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
+import WtInputText from '../wt-input-text/wt-input-text.vue';
+import WtLabel from '../wt-label/wt-label.vue';
+import WtLoader from '../wt-loader/wt-loader.vue';
+import WtMessage from '../wt-message/wt-message.vue';
 
 interface Props extends Omit<SelectProps, 'size' | 'options'> {
 	label?: string;
@@ -182,7 +191,8 @@ const primevueSizeMap: Record<string, string> = {
 	[ComponentSize.LG]: 'large',
 };
 
-const model = defineModel<string>({
+// [Claude] Holds a primitive or a whole option object (see the getter), not only strings.
+const model = defineModel<SelectValue>({
 	default: '',
 	get: (value) => {
 		if (value == null) return '';
@@ -194,6 +204,12 @@ const model = defineModel<string>({
 const emit = defineEmits<{
 	reset: [];
 	hide: [];
+	'search-change': [
+		value: string,
+	];
+	'search-enter': [
+		value: string,
+	];
 }>();
 
 const selectId = `select-${Math.random().toString(36).slice(2, 11)}`;
@@ -256,6 +272,18 @@ const requiredLabel = computed(() => {
 const handleDropdownHide = () => {
 	onDropdownHide();
 	emit('hide');
+};
+
+const onFilterModelUpdate = (value: string) => {
+	const text = value ?? '';
+	filterOptions(text);
+	emit('search-change', text);
+};
+
+const onFilterEnter = () => {
+	emit('search-enter', filterText.value);
+	onInputKeydown();
+	selectRef.value?.hide?.();
 };
 </script>
 

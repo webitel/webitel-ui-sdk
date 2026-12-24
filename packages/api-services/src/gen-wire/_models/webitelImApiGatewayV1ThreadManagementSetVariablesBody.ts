@@ -5,12 +5,18 @@
  * OpenAPI spec version: 24.04.0
  */
 import type { WebitelImApiGatewayV1VariableEntryRequest } from './webitelImApiGatewayV1VariableEntryRequest';
+import type { WebitelImApiGatewayV1VariableScope } from './webitelImApiGatewayV1VariableScope';
 
 /**
  * SetVariablesRequest defines parameters
  * for setting or updating thread variables.
  */
 export interface WebitelImApiGatewayV1ThreadManagementSetVariablesBody {
+	/**
+	 * Where the variables are written. The conversation is always the thread's
+	 * current open one; it is never passed by the caller.
+	 */
+	scope?: WebitelImApiGatewayV1VariableScope;
 	/**
 	 * List of variables to set or update.
 	 * Existing variables with the same keys will be overwritten.

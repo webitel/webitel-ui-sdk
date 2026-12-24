@@ -7,6 +7,7 @@
 import type { WebitelImApiGatewayV1ForwardOriginInput } from './webitelImApiGatewayV1ForwardOriginInput';
 import type { WebitelImApiGatewayV1Peer } from './webitelImApiGatewayV1Peer';
 import type { WebitelImApiGatewayV1PeerIdentity } from './webitelImApiGatewayV1PeerIdentity';
+import type { WebitelImApiGatewayV1SendTextRequestVariables } from './webitelImApiGatewayV1SendTextRequestVariables';
 
 /**
  * Represents a request to send a text message.
@@ -20,7 +21,14 @@ export interface WebitelImApiGatewayV1SendTextRequest {
 	replyToExternalId?: string;
 	/** ID of the message this is a reply to. */
 	replyToMessageId?: string;
+	/**
+	 * Id of a message of the caller that failed to reach a recipient, when this
+	 * send is its retry. The failed message is removed from the history in the
+	 * same transaction and announced deleted with replaced_by = the new id.
+	 */
+	retryOf?: string;
 	sendAs?: WebitelImApiGatewayV1PeerIdentity;
 	sendId?: string;
 	to?: WebitelImApiGatewayV1Peer;
+	variables?: WebitelImApiGatewayV1SendTextRequestVariables;
 }

@@ -1,16 +1,17 @@
 <script setup>
 const colors = [
-  'primary',
-  'secondary',
-  'success',
-  'error',
-  'transfer',
-  'disabled',
-  'break-out',
-  'info',
-  'final-status',
-  'other-status',
-  'initial-status',
+	'primary',
+	'secondary',
+	'success',
+	'warning',
+	'error',
+	'transfer',
+	'disabled',
+	'break-out',
+	'info',
+	'final-status',
+	'other-status',
+	'initial-status',
 ];
 </script>
 

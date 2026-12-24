@@ -18,7 +18,7 @@ import type {
 	EngineListAttempt,
 	EngineListHistoryAttempt,
 	EngineListMember,
-	EngineListMemberAttempt,
+	EngineListOfMemberCommunication,
 	EngineMemberBulkResponse,
 	EngineMemberInQueue,
 	EngineMemberServiceAssignAttemptBody,
@@ -32,18 +32,20 @@ import type {
 	EngineMemberServicePatchMemberBody,
 	EngineMemberServicePatchMemberOneBody,
 	EngineMemberServiceResetMembersBody,
+	EngineMemberServiceTransferAttemptBody,
 	EngineMemberServiceUpdateMemberBody,
 	EngineResetActiveAttemptsRequest,
 	EngineResetActiveAttemptsResponse,
 	EngineResetMembersCountResponse,
 	EngineResetMembersResponse,
+	EngineTransferAttemptResponse,
 	ExportMembers200,
 	ExportMembersParams,
 	ReadMemberParams,
 	ResetMembersCountParams,
 	SearchAttemptsHistoryParams,
 	SearchAttemptsParams,
-	SearchMemberAttemptsParams,
+	SearchMemberCommunicationParams,
 	SearchMemberInQueueParams,
 	SearchMembersParams,
 } from '../_models';
@@ -152,6 +154,17 @@ export const // --- title start
 				return axiosInstance.patch(
 					`/call_center/queues/attempts/${attemptId}/renewal`,
 					engineMemberServiceAttemptsRenewalResultBody,
+					options,
+				);
+			};
+			const transferAttempt = (
+				attemptId: string,
+				engineMemberServiceTransferAttemptBody: EngineMemberServiceTransferAttemptBody,
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<EngineTransferAttemptResponse>> => {
+				return axiosInstance.patch(
+					`/call_center/queues/attempts/${attemptId}/transfer`,
+					engineMemberServiceTransferAttemptBody,
 					options,
 				);
 			};
@@ -349,26 +362,6 @@ Can be used to preview the impact of a reset request.
 				);
 			};
 			/**
-			 * @summary SearchMemberAttempts
-			 */
-			const searchMemberAttempts = (
-				queueId: string,
-				memberId: string,
-				params?: SearchMemberAttemptsParams,
-				options?: AxiosRequestConfig,
-			): Promise<AxiosResponse<EngineListMemberAttempt>> => {
-				return axiosInstance.get(
-					`/call_center/queues/${queueId}/members/${memberId}/attempts`,
-					{
-						...options,
-						params: {
-							...params,
-							...options?.params,
-						},
-					},
-				);
-			};
-			/**
 			 * @summary Offline queue
 			 */
 			const createAttempt = (
@@ -396,6 +389,26 @@ Can be used to preview the impact of a reset request.
 					options,
 				);
 			};
+			/**
+			 * @summary List of a member's communications
+			 */
+			const searchMemberCommunication = (
+				queueId: string,
+				memberId: string,
+				params?: SearchMemberCommunicationParams,
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<EngineListOfMemberCommunication>> => {
+				return axiosInstance.get(
+					`/call_center/queues/${queueId}/members/${memberId}/communications`,
+					{
+						...options,
+						params: {
+							...params,
+							...options?.params,
+						},
+					},
+				);
+			};
 
 			// --- footer start
 			return {
@@ -407,6 +420,7 @@ Can be used to preview the impact of a reset request.
 				searchAttemptsHistory,
 				assignAttempt,
 				attemptsRenewalResult,
+				transferAttempt,
 				deleteAllMembers,
 				deleteMembers,
 				searchMemberInQueue,
@@ -419,9 +433,9 @@ Can be used to preview the impact of a reset request.
 				readMember,
 				patchMember,
 				updateMember,
-				searchMemberAttempts,
 				createAttempt,
 				attemptResult,
+				searchMemberCommunication,
 			};
 		};
 export type AttemptCallbackResult = AxiosResponse<EngineAttemptResultResponse>;
@@ -435,6 +449,8 @@ export type SearchAttemptsHistoryResult =
 export type AssignAttemptResult = AxiosResponse<EngineAssignAttemptResponse>;
 export type AttemptsRenewalResultResult =
 	AxiosResponse<EngineAttemptRenewalResultResponse>;
+export type TransferAttemptResult =
+	AxiosResponse<EngineTransferAttemptResponse>;
 export type DeleteAllMembersResult = AxiosResponse<EngineListMember>;
 export type DeleteMembersResult = AxiosResponse<EngineListMember>;
 export type SearchMemberInQueueResult = AxiosResponse<EngineListMember>;
@@ -448,8 +464,9 @@ export type DeleteMemberResult = AxiosResponse<EngineMemberInQueue>;
 export type ReadMemberResult = AxiosResponse<EngineMemberInQueue>;
 export type PatchMemberResult = AxiosResponse<EngineMemberInQueue>;
 export type UpdateMemberResult = AxiosResponse<EngineMemberInQueue>;
-export type SearchMemberAttemptsResult = AxiosResponse<EngineListMemberAttempt>;
 export type CreateAttemptResult = AxiosResponse<EngineCreateAttemptResponse>;
 export type AttemptResultResult = AxiosResponse<EngineAttemptResultResponse>;
+export type SearchMemberCommunicationResult =
+	AxiosResponse<EngineListOfMemberCommunication>;
 
 // --- footer end

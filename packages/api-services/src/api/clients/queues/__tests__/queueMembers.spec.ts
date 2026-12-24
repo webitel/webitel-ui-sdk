@@ -3,12 +3,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const searchMemberInQueue = vi.fn();
 const resetMembersCount = vi.fn();
 const resetMembers = vi.fn();
+const searchMemberCommunication = vi.fn();
+const createMember = vi.fn();
+const updateMember = vi.fn();
 
 vi.mock('../../../../gen-wire', () => ({
 	getMemberService: () => ({
 		searchMemberInQueue,
 		resetMembersCount,
 		resetMembers,
+		searchMemberCommunication,
+		createMember,
+		updateMember,
 	}),
 }));
 
@@ -171,5 +177,160 @@ describe('QueueMembersAPI.getQuantity', () => {
 				parentId: '7',
 			}),
 		).resolves.toBe(0);
+	});
+});
+
+describe('QueueMembersAPI.getCommunications', () => {
+	beforeEach(() => {
+		searchMemberCommunication.mockReset().mockResolvedValue({
+			data: {
+				items: [
+					{
+						id: '1',
+						destination: '380',
+					},
+				],
+				next: true,
+			},
+		});
+	});
+
+	it('requests one member of one queue with the sort and page', async () => {
+		await QueueMembersAPI.getCommunications({
+			parentId: 7,
+			memberId: 42,
+			page: 2,
+			size: 20,
+			sort: '-priority',
+		});
+
+		expect(searchMemberCommunication).toHaveBeenCalledWith(
+			'7',
+			'42',
+			{
+				page: 2,
+				size: 20,
+				sort: '-priority',
+				fields: undefined,
+			},
+			{
+				signal: undefined,
+			},
+		);
+	});
+
+	// [Claude] https://webitel.atlassian.net/browse/WTEL-11161
+	it('passes the abort signal to the request', async () => {
+		const { signal } = new AbortController();
+
+		await QueueMembersAPI.getCommunications(
+			{
+				parentId: 7,
+				memberId: 42,
+			},
+			{
+				signal,
+			},
+		);
+
+		expect(searchMemberCommunication).toHaveBeenCalledWith(
+			'7',
+			'42',
+			expect.any(Object),
+			{
+				signal,
+			},
+		);
+	});
+
+	it('returns the items with the next flag', async () => {
+		const { items, next } = await QueueMembersAPI.getCommunications({
+			parentId: 7,
+			memberId: 42,
+		});
+
+		expect(items).toEqual([
+			{
+				id: '1',
+				destination: '380',
+			},
+		]);
+		expect(next).toBe(true);
+	});
+
+	/** an empty list comes back as `{}` */
+	it('defaults to an empty last page', async () => {
+		searchMemberCommunication.mockResolvedValue({
+			data: {},
+		});
+
+		await expect(
+			QueueMembersAPI.getCommunications({
+				parentId: 7,
+				memberId: 42,
+			}),
+		).resolves.toEqual({
+			items: [],
+			next: false,
+		});
+	});
+});
+
+/**
+ * [Claude] The card store keeps the add/update response as the new item, so it
+ * has to come back in the same shape `get` returns — variables as pairs.
+ * [WTEL-10587](https://webitel.atlassian.net/browse/WTEL-10587)
+ */
+describe('QueueMembersAPI add/update response', () => {
+	const wireMember = {
+		id: '5',
+		variables: {
+			someKey: 'value',
+		},
+	};
+
+	beforeEach(() => {
+		createMember.mockReset().mockResolvedValue({
+			data: wireMember,
+		});
+		updateMember.mockReset().mockResolvedValue({
+			data: wireMember,
+		});
+	});
+
+	const itemInstance = {
+		variables: [
+			{
+				key: 'someKey',
+				value: 'value',
+			},
+		],
+	};
+
+	it('add returns variables as key/value pairs', async () => {
+		const item = await QueueMembersAPI.add({
+			parentId: '7',
+			itemInstance,
+		});
+		expect(item.variables).toEqual([
+			{
+				key: 'someKey',
+				value: 'value',
+			},
+		]);
+	});
+
+	it('update returns variables as key/value pairs', async () => {
+		const item = await QueueMembersAPI.update({
+			parentId: '7',
+			itemId: '5',
+			itemInstance,
+		});
+		expect(item.variables).toEqual([
+			{
+				key: 'someKey',
+				value: 'value',
+			},
+		]);
 	});
 });

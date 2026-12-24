@@ -32,13 +32,15 @@
 </template>
 
 <script setup>
+import PAvatar from 'primevue/avatar';
 import { computed } from 'vue';
-
 import defaultAvatar from '../../assets/components/atoms/wt-avatar/default-avatar.svg';
 import AbstractUserStatus from '../../enums/AbstractUserStatus/AbstractUserStatus.enum.js';
 import BadgeDnd from '../wt-badge/assets/badge-dnd.svg';
 import BadgeOnline from '../wt-badge/assets/badge-online.svg';
 import BadgePause from '../wt-badge/assets/badge-pause.svg';
+import WtBadge from '../wt-badge/wt-badge.vue';
+import WtIcon from '../wt-icon/wt-icon.vue';
 
 const props = defineProps({
 	/**
@@ -52,12 +54,13 @@ const props = defineProps({
 	 * Avatar size
 	 * @type {String}
 	 * @default 'md'
-	 * @options ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl']
+	 * @options ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl']
 	 */
 	size: {
 		type: String,
 		default: 'md',
 		options: [
+			'2xs',
 			'xs',
 			'sm',
 			'md',

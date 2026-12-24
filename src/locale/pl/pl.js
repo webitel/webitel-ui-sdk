@@ -1,4 +1,6 @@
+import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
+import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
 import {
 	AgentStatus,
@@ -6,7 +8,6 @@ import {
 	ChannelState,
 	ChannelType,
 } from 'webitel-sdk';
-
 import {
 	AdminSections,
 	AuditorSections,
@@ -17,11 +18,11 @@ import {
 	QueueType,
 	RelativeDatetimeValue,
 	SupervisorSections,
+	WfmSections,
 	WtApplication,
 } from '../../enums';
-import { AccessMode } from '../../modules/ObjectPermissions/enums/AccessMode.enum';
 import { snakeToCamel } from '../../scripts/caseConverters';
-import { SortSymbols } from '../../scripts/sortQueryAdapters.js';
+import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
 export default {
 	// describes reusable buttons, actions, default titles, and other ui elements
@@ -231,6 +232,18 @@ export default {
 		joinedAt: 'Dołączono',
 		leavingAt: 'Opuszczono',
 		offeringAt: 'Zaoferowano',
+		startedAt: 'Początek',
+		userStatus: {
+			userStatus: 'Status użytkownika',
+			[UserStatus.Active]: 'Aktywny',
+			[UserStatus.Deactivated]: 'Dezaktywowany',
+		},
+		triggerJobState: {
+			[EngineTriggerJobState.Idle]: 'Bezczynny',
+			[EngineTriggerJobState.Active]: 'Aktywny',
+			[EngineTriggerJobState.Done]: 'Wykonane',
+			[EngineTriggerJobState.Error]: 'Błąd',
+		},
 		stopCause: {
 			stopCause: 'Przyczyna zakończenia',
 			abandoned: 'Porzucone',
@@ -254,6 +267,7 @@ export default {
 			timeout: 'Przekroczono czas',
 			endless: 'Nieskończony',
 			transferred: 'Przekazane',
+			shutdown: 'Wyłączenie',
 		},
 		flow: {
 			name: 'Schemat przepływu | Schematy przepływu',
@@ -374,7 +388,7 @@ export default {
 		[WtApplication.Audit]: {
 			name: 'Audyt',
 			sections: {
-				[AuditorSections.Scorecards]: 'Karty wyników',
+				[AuditorSections.Scorecards]: 'Arkusze ocen',
 			},
 		},
 		[WtApplication.Crm]: {
@@ -420,8 +434,6 @@ export default {
 				[AdminSections.Buckets]: 'Pojemniki',
 				[AdminSections.Media]: 'Pliki mediów',
 				[AdminSections.ShiftTemplates]: 'Szablony zmian',
-				[AdminSections.PauseTemplates]: 'Szablony przerw',
-				[AdminSections.WorkingConditions]: 'Warunki pracy',
 				[AdminSections.Blacklist]: 'Listy',
 				[AdminSections.Calendars]: 'Kalendarze',
 				[AdminSections.Regions]: 'Lokalizacje',
@@ -450,7 +462,15 @@ export default {
 			},
 		},
 		[WtApplication.Wfm]: {
-			name: 'WFM',
+			name: 'Zarządzanie personelem',
+			sections: {
+				[WfmSections.Agents]: 'Agenci',
+				[WfmSections.Schedules]: 'Harmonogramy',
+				[WfmSections.ForecastCalculation]: 'Obliczanie prognozy',
+				[WfmSections.ShiftTemplates]: 'Szablony zmian',
+				[WfmSections.PauseTemplates]: 'Szablony przerw',
+				[WfmSections.WorkingConditions]: 'Warunki pracy',
+			},
 		},
 		[WtApplication.Meet]: {
 			theCameraIsTurnedOff: 'Kamera jest wyłączona',
@@ -459,6 +479,8 @@ export default {
 	},
 	validation: {
 		hourRange: 'Godziny muszą być od 00 do 23',
+		timerangeEndNotEqualStart:
+			'Czas zakończenia nie może być równy czasowi rozpoczęcia',
 		timerangeStartLessThanEnd: 'Czas "Od" nie może być późniejszy niż "Do"',
 		timerangeNotIntersect:
 			'Interwały czasowe w tym samym dniu nie mogą się nakładać',
@@ -515,8 +537,38 @@ export default {
 		sipPasswordSymbolsValidator:
 			'Hasło nie może zawierać znaków specjalnych ani spacji',
 		loginValidator: () => `Wprowadź login w formacie nazwa${'@'}domena`,
+		metaApiVersion: 'Powinno mieć format vXX.X (np. v24.0)',
 	},
 	webitelUI: {
+		debugRecorder: {
+			chipTitle:
+				'Nagrywanie do debugowania jest włączone. Kliknij, aby zobaczyć opcje.',
+			title: 'Nagrywanie do debugowania',
+			recordingOn: 'Nagrywanie jest włączone.',
+			summary: 'Zdarzenia: {count}, od {since}.',
+			download: 'Pobierz archiwum',
+			stop: 'Zatrzymaj i usuń dane…',
+			confirm:
+				'Nagrywanie zostanie zatrzymane we wszystkich aplikacjach Webitel, a wszystkie nagrane dane zostaną usunięte. Tej operacji nie można cofnąć. Jeśli archiwum jest potrzebne pomocy technicznej, najpierw je pobierz.',
+			confirmDelete: 'Usuń i zatrzymaj',
+			cancel: 'Anuluj',
+			preparing: 'Przygotowywanie archiwum…',
+			deleting: 'Usuwanie…',
+			failed:
+				'Nie udało się. Spróbuj ponownie lub użyj webitelDebug w konsoli.',
+			stopped: 'Nagrywanie do debugowania zatrzymane, nagrane dane usunięte.',
+			signInToDownload:
+				'Aby pobrać archiwum, zaloguj się jako użytkownik, który nagrywał.',
+			chipTitleArchive:
+				'Nagrywanie do debugowania zostało zatrzymane. Kliknij, aby pobrać lub usunąć archiwum.',
+			ended:
+				'Nagrywanie zostało zatrzymane. Archiwum jest przechowywane, dopóki go nie usuniesz.',
+			deleteData: 'Usuń dane…',
+			confirmArchive:
+				'Wszystko, co nagrano, zostanie usunięte. Tego nie można cofnąć. Najpierw pobierz archiwum, jeśli potrzebuje go pomoc techniczna.',
+			delete: 'Usuń',
+			deleted: 'Nagrane dane usunięte.',
+		},
 		searchBar: {
 			placeholder: 'Szukaj',
 			settingsHint: 'Tryb wyszukiwania',
@@ -546,6 +598,7 @@ export default {
 			history: 'Historia',
 			grafana: 'Grafana',
 			crm: 'CRM',
+			wfm: 'WFM',
 		},
 		headerActions: {
 			account: 'Konto',
@@ -628,6 +681,10 @@ export default {
 			copy: 'Kopiuj',
 			copied: 'Skopiowano do schowka!',
 		},
+		password: {
+			hashHint:
+				'Wprowadź wartość tylko wtedy, gdy chcesz ją edytować (lub utworzyć nową). Puste pole pozostawi wartość bez zmian',
+		},
 		auditForm: {
 			question: 'Kryterium',
 			option: 'Opcja | Opcje',
@@ -650,9 +707,9 @@ export default {
 				'Czy na pewno chcesz\n usunąć {count} rekord? | Czy na pewno chcesz\n usunąć {count} rekordy?',
 			deleteAll: 'WSZYSTKO',
 		},
-		saveCopyPopup: {
+		saveCopy: {
 			title: 'Zapisz kopię',
-			name: 'Nazwa kopii',
+			successNotification: 'Kopia zapisana!',
 		},
 		dummy: {
 			text: 'Nie ma jeszcze żadnych rekordów',
@@ -776,6 +833,13 @@ export default {
 			hasUser: ({ linked }) => {
 				return linked('objects.user');
 			},
+			userStatus: ({ linked }) => {
+				return linked('objects.userStatus.userStatus');
+			},
+			action: 'Operacja',
+			object: ({ linked }) => {
+				return linked('reusable.object');
+			},
 			joinedAt: ({ linked }) => {
 				return linked('objects.joinedAt');
 			},
@@ -784,6 +848,12 @@ export default {
 			},
 			offeringAt: ({ linked }) => {
 				return linked('objects.offeringAt');
+			},
+			startedAt: ({ linked }) => {
+				return linked('objects.startedAt');
+			},
+			triggerJobState: ({ linked }) => {
+				return linked('objects.callReportingResult.result');
 			},
 			stopCause: ({ linked }) => {
 				return linked('objects.stopCause.stopCause');
@@ -808,6 +878,9 @@ export default {
 			},
 			tags: ({ linked }) => {
 				return linked('vocabulary.tag');
+			},
+			flowType: ({ linked }) => {
+				return linked('vocabulary.type');
 			},
 			impacted: ({ linked }) => {
 				return linked('cases.impacted');
@@ -874,6 +947,9 @@ export default {
 			user: ({ linked }) => {
 				return linked('objects.user');
 			},
+			modifiedBy: ({ linked }) => {
+				return linked('reusable.modifiedBy');
+			},
 			variable: ({ linked }) => {
 				return linked('vocabulary.variables');
 			},
@@ -931,6 +1007,17 @@ export default {
 		},
 	},
 	systemNotifications: {
+		download: {
+			inProgress: 'Trwa pobieranie. Pobrano rekordów: {loaded}/{total}.',
+			inProgressCount: 'Trwa pobieranie. Pobrano rekordów: {count}',
+			success: 'Pobrano pomyślnie',
+			successWithSkipped: 'Pobieranie zakończone. Pominięte pliki: {count}.',
+		},
+		import: {
+			inProgress:
+				'Trwa importowanie. Zaimportowano rekordów: {loaded}/{total}.',
+			success: 'Zaimportowano pomyślnie',
+		},
 		success: {
 			update: ({ named }) =>
 				`${named('entity').toLowerCase()} został zaktualizowany`,
@@ -944,13 +1031,22 @@ export default {
 			licenseExpirationSoonMessage:
 				'Twoja licencja {name} wygaśnie za {amount} dni',
 			licenseExpirationMessage: 'Twoja licencja {name} wygasła',
+			tokenExpirationSoonMessage:
+				'Token “{name}” wygaśnie za {amount} dzień | Token “{name}” wygaśnie za {amount} dni',
+			tokenExpirationLessThanDayMessage:
+				'Token “{name}” wygaśnie za mniej niż 1 dzień',
+			tokenExpirationMessage: 'Token “{name}” wygasł',
 		},
 	},
 	errorNotifications: {
+		downloadFailed: 'Nie udało się załadować danych. Spróbuj ponownie.',
+		importFailed: 'Nie udało się zaimportować danych. Spróbuj ponownie.',
 		websocketDisconnect:
 			'Połączenie WebSocket zostało utracone. Proszę przeładować stronę.',
 		chatHistoryApi: 'Wystąpił błąd podczas ładowania historii czatu',
 		markChatProcessed: 'Nie udało się przenieść czatu do "Zamkniętych"',
+		chunkLoadError:
+			'Nie udało się załadować strony. Odśwież stronę lub spróbuj ponownie później.',
 	},
 	connectionQuality: {
 		high: 'Doskonała jakość sieci.',

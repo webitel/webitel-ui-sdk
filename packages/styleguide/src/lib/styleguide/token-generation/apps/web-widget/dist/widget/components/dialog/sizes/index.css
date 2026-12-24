@@ -1,0 +1,6 @@
+:root {
+  --wt-widget-components-dialog-sizes-border-radius: 8px;
+  --wt-widget-components-dialog-sizes-gap: 8px;
+  --wt-widget-components-dialog-sizes-padding: 16px;
+  --wt-widget-components-dialog-sizes-width: 500px;
+}

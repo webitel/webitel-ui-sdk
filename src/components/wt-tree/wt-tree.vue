@@ -59,7 +59,7 @@
 >
 import deepEqual from 'deep-equal';
 import { computed } from 'vue';
-
+import WtIcon from '../wt-icon/wt-icon.vue';
 import type { WtTreeNode } from '../wt-tree-line/types/wt-tree-node';
 import WtTreeLine from '../wt-tree-line/wt-tree-line.vue';
 import { WtTreeMode } from './types/WtTreeMode';

@@ -1,0 +1,5 @@
+:root.theme--dark {
+  --wt-widget-components-launcher-colors-badge-background: #E54C4C;
+  --wt-widget-components-launcher-colors-badge-border-color: #FFFFFF;
+  --wt-widget-components-launcher-colors-badge-text-color: #FFFFFF;
+}

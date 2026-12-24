@@ -18,9 +18,13 @@
 <script>
 import pic403 from '../../assets/components/organisms/wt-error-page/403.svg';
 import pic404 from '../../assets/components/organisms/wt-error-page/404.svg';
+import WtButton from '../wt-button/wt-button.vue';
 
 export default {
 	name: 'WtErrorPage',
+	components: {
+		WtButton,
+	},
 	/**
 	 * @emits {void} back - "back" button click event
 	 */

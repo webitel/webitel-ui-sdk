@@ -78,6 +78,27 @@ describe('WtStatusSelect', () => {
 		).toBe(false);
 	});
 
+	it.each([
+		[
+			AgentStatus.PAUSE,
+			'warning',
+		],
+		[
+			AgentStatus.BREAK_OUT,
+			'error',
+		],
+	])('colors the "%s" status as "%s"', (status, color) => {
+		const wrapper = shallowMount(WtStatusSelect, {
+			props: {
+				status,
+			},
+			stubs: {
+				WtSingleSelect,
+			},
+		});
+		expect(wrapper.vm.selectedOption.color).toBe(color);
+	});
+
 	it('correctly represents duration', () => {
 		const wrapper = shallowMount(WtStatusSelect, {
 			stubs: {

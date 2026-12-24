@@ -22,6 +22,7 @@ export interface ApiInputUser {
 	 */
 	chatName?: string;
 	contact?: ApiObjectId;
+	deletedAt?: string;
 	device?: ApiObjectId;
 	devices?: ApiObjectId[];
 	email?: string;

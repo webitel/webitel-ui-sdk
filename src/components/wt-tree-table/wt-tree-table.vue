@@ -103,6 +103,7 @@ import { computed, toRef } from 'vue';
 import { getNextSortOrder } from '../../scripts/sortQueryAdapters';
 import { useWtTable } from '../_internals/composables/useWtTable/useWtTable';
 import WtCheckbox from '../wt-checkbox/wt-checkbox.vue';
+import WtIcon from '../wt-icon/wt-icon.vue';
 import type { WtTableHeader } from '../wt-table/types/WtTable';
 import type { WtTreeNode } from '../wt-tree-line/types/wt-tree-node';
 import WtTreeTableRow from '../wt-tree-table-row/wt-tree-table-row.vue';

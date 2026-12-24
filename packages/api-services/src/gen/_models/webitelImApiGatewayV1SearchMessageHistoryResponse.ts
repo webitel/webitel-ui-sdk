@@ -18,4 +18,6 @@ export interface WebitelImApiGatewayV1SearchMessageHistoryResponse {
 	nextCursor?: WebitelImApiGatewayV1HistoryMessageCursorResponse;
 	/** Cursor that represents position to get newest messages (used with 'before' param). */
 	prevCursor?: WebitelImApiGatewayV1HistoryMessageCursorResponse;
+	/** The caller's GetUpdates cursor as of this read: every later change comes from GetUpdates(updates_cursor). */
+	updatesCursor?: string;
 }

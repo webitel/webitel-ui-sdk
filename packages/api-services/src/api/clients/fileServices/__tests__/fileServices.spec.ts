@@ -129,3 +129,54 @@ describe('FileServicesAPI.getListByCall', () => {
 		});
 	});
 });
+
+describe('FileServicesAPI.getScreenRecordingsByCall', () => {
+	it('sends start_at range filters for call screen recordings', async () => {
+		await FileServicesAPI.getScreenRecordingsByCall({
+			callId: 'call-1',
+			startAtFrom: '1700000000000',
+			startAtTo: '1700000009999',
+			type: 'SCREENSHARING',
+			channel: 'SCREENRECORDING',
+		});
+
+		expect(captured[0].url).toBe('/storage/call/call-1');
+		expect(sentParams()).toMatchObject({
+			'start_at.from': '1700000000000',
+			'start_at.to': '1700000009999',
+			type: 'SCREENSHARING',
+			channel: 'SCREENRECORDING',
+		});
+	});
+});
+
+describe('FileServicesAPI.upload', () => {
+	it('posts the files as multipart to the entity upload url with the channel', async () => {
+		const file = new File(
+			[
+				'content',
+			],
+			'report.pdf',
+			{
+				type: 'application/pdf',
+			},
+		);
+
+		await FileServicesAPI.upload({
+			id: 42,
+			files: [
+				file,
+			],
+			channel: 'case',
+		});
+
+		expect(captured[0].method).toBe('post');
+		expect(captured[0].url).toBe('/storage/file/42/upload');
+		expect(sentParams()).toEqual({
+			channel: 'case',
+		});
+		const body = captured[0].data as FormData;
+		expect(body).toBeInstanceOf(FormData);
+		expect(body.get('report.pdf')).toBeInstanceOf(File);
+	});
+});

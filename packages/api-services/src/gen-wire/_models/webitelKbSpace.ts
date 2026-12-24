@@ -5,6 +5,7 @@
  * OpenAPI spec version: 24.04.0
  */
 import type { GeneralLookup } from './generalLookup';
+import type { WebitelKbSpaceState } from './webitelKbSpaceState';
 
 /**
  * Space is a knowledge-base space read model.
@@ -22,6 +23,8 @@ export interface WebitelKbSpace {
 	domain_id?: string;
 	/** Active embedding model id (type=embedding). */
 	embedding_model_id?: string;
+	/** Number of articles whose indexing failed, only when requested in fields. */
+	failed_index_count?: string;
 	/** Article used as the space home page; 0 if unset. */
 	home_article_id?: string;
 	/** Unique identifier of the space. */
@@ -34,10 +37,12 @@ export interface WebitelKbSpace {
 	rerank_enabled?: boolean;
 	/** Reranker model id (type=reranker). */
 	reranker_model_id?: string;
+	/** Lifecycle state. */
+	state?: WebitelKbSpaceState;
 	/** Target embedding model id for a pending model migration. */
 	target_embedding_model_id?: string;
 	/**
-	 * Teams the space is bound to as default operator visibility;
+	 * Teams the space is bound to as default agent visibility;
 	 * empty when no binding is configured.
 	 */
 	teams?: GeneralLookup[];
@@ -45,6 +50,9 @@ export interface WebitelKbSpace {
 	updated_at?: string;
 	/** User who last updated the space. */
 	updated_by?: GeneralLookup;
-	/** Whether articles in this space are embedded for vector search. */
+	/**
+	 * Whether vector search is on. Without a model the space is searched by
+	 * text alone.
+	 */
 	vector_search_enabled?: boolean;
 }

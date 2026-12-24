@@ -9,11 +9,16 @@
   >
     <slot />
 
-    <wt-hint v-if="hint">{{ hint }} </wt-hint>
+    <wt-hint
+      v-if="hint"
+      :text="hint"
+    />
   </label>
 </template>
 
 <script lang="ts" setup>
+import WtHint from '../wt-hint/wt-hint.vue';
+
 defineProps<{
 	/**
 	 * Disables the label

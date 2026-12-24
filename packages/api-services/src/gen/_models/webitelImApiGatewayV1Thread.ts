@@ -4,9 +4,13 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
+import type { WebitelImApiGatewayV1ChatTag } from './webitelImApiGatewayV1ChatTag';
 import type { WebitelImApiGatewayV1HistoryMessage } from './webitelImApiGatewayV1HistoryMessage';
+import type { WebitelImApiGatewayV1MemberReadState } from './webitelImApiGatewayV1MemberReadState';
+import type { WebitelImApiGatewayV1ThreadChannel } from './webitelImApiGatewayV1ThreadChannel';
 import type { WebitelImApiGatewayV1ThreadKind } from './webitelImApiGatewayV1ThreadKind';
 import type { WebitelImApiGatewayV1ThreadMember } from './webitelImApiGatewayV1ThreadMember';
+import type { WebitelImApiGatewayV1ThreadQueue } from './webitelImApiGatewayV1ThreadQueue';
 import type { WebitelImApiGatewayV1ThreadSettings } from './webitelImApiGatewayV1ThreadSettings';
 import type { WebitelImApiGatewayV1ThreadVariables } from './webitelImApiGatewayV1ThreadVariables';
 
@@ -14,20 +18,63 @@ import type { WebitelImApiGatewayV1ThreadVariables } from './webitelImApiGateway
  * Thread represents a thread (aka chat or conversation) entity.
  */
 export interface WebitelImApiGatewayV1Thread {
+	/** The caller's own tags on this thread. Empty if the caller hasn't tagged it. */
+	tags?: WebitelImApiGatewayV1ChatTag[];
+	/**
+	 * Channel the external participant reaches the thread through: a provider
+	 * gate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget
+	 * application. Unset when it cannot be resolved (e.g. an internal thread).
+	 * Search sorts by channel.name with the sort-only key "channel_name"
+	 * (+channel_name / -channel_name); threads without a gate name sort last.
+	 */
+	channel?: WebitelImApiGatewayV1ThreadChannel;
 	/** Thread creation timestamp (Unix time, milliseconds). */
 	createdAt?: string;
+	/**
+	 * Webitel CRM contact selected by an operator for this thread.
+	 * Empty if no CRM contact has been selected.
+	 */
+	crmContactId?: string;
 	/** Optional thread description. */
 	description?: string;
 	/** Unique thread identifier. */
 	id?: string;
+	/**
+	 * The caller's join time of the thread (Unix time, milliseconds): when the
+	 * caller's current membership started. 0 when the caller is not a member
+	 * (e.g. a search by a caller with the "im_read_all" permission).
+	 * Search sorts by it with "joined_at" / "-joined_at".
+	 */
+	joinedAt?: string;
+	/**
+	 * Last content message of the thread: the last message that is not a system
+	 * one. last_msg semantics are unchanged (it may be a system message).
+	 * Unset when the thread has no content messages.
+	 */
+	lastContentMsg?: WebitelImApiGatewayV1HistoryMessage;
 	/** Last message of the linked thread. */
 	lastMsg?: WebitelImApiGatewayV1HistoryMessage;
 	/** Detailed member information. */
 	members?: WebitelImApiGatewayV1ThreadMember[];
+	/**
+	 * Queue through which the calling participant received the thread. Set by Search; unset when unknown.
+	 * Search sorts by queue.name with the sort-only key "queue_name".
+	 */
+	queue?: WebitelImApiGatewayV1ThreadQueue;
+	/**
+	 * Per-member read horizons (snapshot, matches GetUpdates model).
+	 * Client derives inbox/outbox watermarks: own_last_read = inbox; MIN over others = outbox.
+	 */
+	readStates?: WebitelImApiGatewayV1MemberReadState[];
 	/** User-specific settings for this thread. */
 	settings?: WebitelImApiGatewayV1ThreadSettings;
 	/** Thread subject or title. */
 	subject?: string;
+	/**
+	 * Thread identifier. Set by SearchLeft only, where id is the caller's
+	 * membership-period id and thread_id is the thread itself. Empty elsewhere: use id.
+	 */
+	threadId?: string;
 	/** Type of the thread. */
 	type?: WebitelImApiGatewayV1ThreadKind;
 	/**
@@ -38,6 +85,8 @@ export interface WebitelImApiGatewayV1Thread {
 	unreadCount?: number;
 	/** Last update timestamp (Unix time, milliseconds). */
 	updatedAt?: string;
+	/** The caller's GetUpdates cursor as of this read (set by Get; Search carries it on the response). */
+	updatesCursor?: string;
 	/** Optional variables associated with the thread. */
 	variables?: WebitelImApiGatewayV1ThreadVariables;
 }

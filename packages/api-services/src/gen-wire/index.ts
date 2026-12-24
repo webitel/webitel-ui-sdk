@@ -46,6 +46,8 @@ export {
 } from './agent-absence-service/agent-absence-service.zod';
 export * from './agent-chat-service/agent-chat-service';
 export * from './agent-chat-service/agent-chat-service.zod';
+export * from './agent-chat-tag-service/agent-chat-tag-service';
+export * from './agent-chat-tag-service/agent-chat-tag-service.zod';
 export * from './agent-pause-cause-service/agent-pause-cause-service';
 export * from './agent-pause-cause-service/agent-pause-cause-service.zod';
 export * from './agent-service/agent-service';
@@ -166,11 +168,21 @@ export {
 	AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsBody,
 	AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsParams,
 	AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResponse,
+	AgentWorkingScheduleServiceDeleteAgentWorkingScheduleShiftParams,
+	AgentWorkingScheduleServiceDeleteAgentWorkingScheduleShiftQueryParams,
+	AgentWorkingScheduleServiceDeleteAgentWorkingScheduleShiftResponse,
 	AgentWorkingScheduleServiceSearchAgentsWorkingScheduleParams,
 	AgentWorkingScheduleServiceSearchAgentsWorkingScheduleQueryParams,
 	AgentWorkingScheduleServiceSearchAgentsWorkingScheduleResponse,
+	AgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftBody,
+	AgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftParams,
+	AgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftResponse,
 	agentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResponseItemsItemScheduleItemAbsenceDefault,
+	agentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsResponseItemsItemScheduleItemShiftsItemSourceDefault,
 	agentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseItemsItemScheduleItemAbsenceDefault,
+	agentWorkingScheduleServiceSearchAgentsWorkingScheduleResponseItemsItemScheduleItemShiftsItemSourceDefault,
+	agentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftBodyShiftSourceDefault,
+	agentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftResponseShiftSourceDefault,
 } from './agent-working-schedule-service/agent-working-schedule-service.zod';
 export * from './articles/articles';
 export {
@@ -201,7 +213,9 @@ export {
 	deleteArticleResponseStateDefault,
 	deleteArticleResponseTypeDefault,
 	GetTreeParams,
+	GetTreeQueryParams,
 	GetTreeResponse,
+	getTreeResponseNodesItemStateDefault,
 	getTreeResponseNodesItemTypeDefault,
 	ListAncestorsParams,
 	ListAncestorsResponse,
@@ -219,13 +233,14 @@ export {
 	LocateArticleArticlesQueryParams,
 	LocateArticleArticlesResponse,
 	LocateArticleParams,
+	LocateArticleQueryParams,
 	LocateArticleResponse,
 	LocateArticleVersionParams,
 	LocateArticleVersionResponse,
 	listAncestorsResponseItemsItemIndexStateDefault,
 	listAncestorsResponseItemsItemStateDefault,
 	listAncestorsResponseItemsItemTypeDefault,
-	listArticlesQueryStateDefault,
+	listArticlesQueryTagMatchDefault,
 	listArticlesQueryTypeDefault,
 	listArticlesResponseItemsItemIndexStateDefault,
 	listArticlesResponseItemsItemStateDefault,
@@ -242,8 +257,14 @@ export {
 	moveArticleResponseIndexStateDefault,
 	moveArticleResponseStateDefault,
 	moveArticleResponseTypeDefault,
+	ReindexArticleParams,
+	ReindexArticleResponse,
+	reindexArticleResponseIndexStateDefault,
+	reindexArticleResponseStateDefault,
+	reindexArticleResponseTypeDefault,
 	UpdateArticle2Body,
 	UpdateArticle2Params,
+	UpdateArticle2QueryParams,
 	UpdateArticle2Response,
 	UpdateArticleArticlesBody,
 	UpdateArticleArticlesParams,
@@ -251,6 +272,7 @@ export {
 	UpdateArticleArticlesResponse,
 	UpdateArticleBody,
 	UpdateArticleParams,
+	UpdateArticleQueryParams,
 	UpdateArticleResponse,
 	updateArticle2BodyStateDefault,
 	updateArticle2BodyTypeDefault,
@@ -265,6 +287,9 @@ export {
 } from './articles/articles.zod';
 export * from './attachments/attachments';
 export {
+	AttachFileBody,
+	AttachFileParams,
+	AttachFileResponse,
 	DeleteFileAttachmentsParams,
 	DeleteFileAttachmentsResponse,
 	ListFilesAttachmentsParams,
@@ -397,6 +422,9 @@ export {
 	HoldCallBody,
 	HoldCallParams,
 	HoldCallResponse,
+	PatchHistoryCallAttemptBody,
+	PatchHistoryCallAttemptParams,
+	PatchHistoryCallAttemptResponse,
 	PatchHistoryCallBody,
 	PatchHistoryCallParams,
 	PatchHistoryCallResponse,
@@ -418,6 +446,7 @@ export {
 	SetVariablesCallBody,
 	SetVariablesCallParams,
 	SetVariablesCallResponse,
+	searchHistoryCallPostBodyExcludedQueueTypesItemDefault,
 	searchHistoryCallPostResponseItemsItemFilesItemTypeDefault,
 	searchHistoryCallPostResponseItemsItemFilesJobItemActionDefault,
 	searchHistoryCallPostResponseItemsItemFilesJobItemStateDefault,
@@ -431,6 +460,24 @@ export {
 	UpdateCallAnnotationParams,
 	UpdateCallAnnotationResponse,
 } from './call-service/call-service.zod';
+export * from './case-articles/case-articles';
+export {
+	LinkCaseArticleBody,
+	LinkCaseArticleParams,
+	LinkCaseArticleResponse,
+	ListArticleCasesParams,
+	ListArticleCasesQueryParams,
+	ListArticleCasesResponse,
+	ListCaseArticlesParams,
+	ListCaseArticlesQueryParams,
+	ListCaseArticlesResponse,
+	linkCaseArticleResponseSourceDefault,
+	listArticleCasesResponseItemsItemSourceDefault,
+	listCaseArticlesResponseItemsItemSourceDefault,
+	UnlinkCaseArticleParams,
+	UnlinkCaseArticleResponse,
+	unlinkCaseArticleResponseSourceDefault,
+} from './case-articles/case-articles.zod';
 export * from './case-comments/case-comments';
 export {
 	DeleteCommentParams,
@@ -502,6 +549,8 @@ export * from './case-timeline/case-timeline';
 export {
 	GetTimelineCounterParams,
 	GetTimelineCounterResponse,
+	GetTimelineItemInfoParams,
+	GetTimelineItemInfoResponse,
 	GetTimelineParams,
 	GetTimelineQueryParams,
 	GetTimelineResponse,
@@ -523,9 +572,15 @@ export {
 	deleteCaseResponseSourceTypeDefault,
 	ExportCasesQueryParams,
 	ExportCasesResponse,
+	LocateCaseNeighborParams,
+	LocateCaseNeighborQueryParams,
+	LocateCaseNeighborResponse,
 	LocateCaseParams,
 	LocateCaseQueryParams,
 	LocateCaseResponse,
+	locateCaseNeighborQueryDirectionDefault,
+	locateCaseNeighborResponseRelatedDataItemRelationTypeDefault,
+	locateCaseNeighborResponseSourceTypeDefault,
 	locateCaseResponseRelatedDataItemRelationTypeDefault,
 	locateCaseResponseSourceTypeDefault,
 	SearchCases2Params,
@@ -845,7 +900,6 @@ export {
 	LicenseUsersParams,
 	LicenseUsersQueryParams,
 	LicenseUsersResponse,
-	ServerInfoResponse,
 	UpdateCustomerQueryParams,
 	UpdateCustomerResponse,
 } from './customers/customers.zod';
@@ -860,9 +914,6 @@ export {
 	DeleteDeviceParams,
 	DeleteDeviceQueryParams,
 	DeleteDeviceResponse,
-	ListRegistrationsParams,
-	ListRegistrationsQueryParams,
-	ListRegistrationsResponse,
 	ReadDeviceParams,
 	ReadDeviceQueryParams,
 	ReadDeviceResponse,
@@ -946,28 +997,7 @@ export {
 	updateTypeResponseFieldsItemKindDefault,
 } from './dictionaries/dictionaries.zod';
 export * from './domains/domains';
-export {
-	CreateDomainBody,
-	CreateDomainResponse,
-	DeleteDomain2Params,
-	DeleteDomain2QueryParams,
-	DeleteDomain2Response,
-	DeleteDomainQueryParams,
-	DeleteDomainResponse,
-	ReadDomain2Params,
-	ReadDomain2QueryParams,
-	ReadDomain2Response,
-	ReadDomainQueryParams,
-	ReadDomainResponse,
-	SearchDomainsQueryParams,
-	SearchDomainsResponse,
-	UpdateDomain2Body,
-	UpdateDomain2Params,
-	UpdateDomain2Response,
-	UpdateDomainBody,
-	UpdateDomainParams,
-	UpdateDomainResponse,
-} from './domains/domains.zod';
+export * from './domains/domains.zod';
 export * from './dynamic-conditions/dynamic-conditions';
 export {
 	CreateConditionBody,
@@ -1044,7 +1074,26 @@ export {
 	UpdateEmailResponse,
 } from './emails/emails.zod';
 export * from './embedding-models/embedding-models';
-export * from './embedding-models/embedding-models.zod';
+export {
+	CreateModelBody,
+	CreateModelResponse,
+	DeleteModelParams,
+	DeleteModelResponse,
+	ListModelsQueryParams,
+	ListModelsResponse,
+	LocateModelParams,
+	LocateModelResponse,
+	UpdateModel2Body,
+	UpdateModel2Params,
+	UpdateModel2QueryParams,
+	UpdateModel2Response,
+	UpdateModelBody,
+	UpdateModelParams,
+	UpdateModelQueryParams,
+	UpdateModelResponse,
+	ValidateModelParams,
+	ValidateModelResponse,
+} from './embedding-models/embedding-models.zod';
 export * from './extensions/extensions';
 export {
 	CreateTypeExtensionsBody,
@@ -1139,8 +1188,7 @@ export {
 	ForecastCalculationServiceCreateForecastCalculationResponse,
 	ForecastCalculationServiceDeleteForecastCalculationParams,
 	ForecastCalculationServiceDeleteForecastCalculationResponse,
-	ForecastCalculationServiceExecuteForecastCalculationParams,
-	ForecastCalculationServiceExecuteForecastCalculationQueryParams,
+	ForecastCalculationServiceExecuteForecastCalculationBody,
 	ForecastCalculationServiceExecuteForecastCalculationResponse,
 	ForecastCalculationServiceReadForecastCalculationParams,
 	ForecastCalculationServiceReadForecastCalculationQueryParams,
@@ -1183,18 +1231,20 @@ export {
 	updateGroup2ResponseTypeDefault,
 	updateGroupResponseTypeDefault,
 } from './groups/groups.zod';
-export * from './im-service-provider-v1-telegrambotservice/im-service-provider-v1-telegrambotservice';
-export * from './im-service-provider-v1-telegrambotservice/im-service-provider-v1-telegrambotservice.zod';
 export * from './imclients/imclients';
 export {
 	DeleteIMClientParams,
 	DeleteIMClientResponse,
+	LinkIMContactBody,
+	LinkIMContactParams,
+	LinkIMContactResponse,
 	ListIMClientsParams,
 	ListIMClientsQueryParams,
 	ListIMClientsResponse,
 } from './imclients/imclients.zod';
 export * from './import-template-service/import-template-service';
 export * from './import-template-service/import-template-service.zod';
+export * from './index.zod';
 export * from './knowledgebase-search/knowledgebase-search';
 export * from './knowledgebase-search/knowledgebase-search.zod';
 export * from './labels/labels';
@@ -1314,6 +1364,9 @@ export * from './list-service/list-service';
 export {
 	CreateListBody,
 	CreateListCommunicationBody,
+	CreateListCommunicationBulkBody,
+	CreateListCommunicationBulkParams,
+	CreateListCommunicationBulkResponse,
 	CreateListCommunicationParams,
 	CreateListCommunicationResponse,
 	CreateListResponse,
@@ -1343,6 +1396,8 @@ export {
 } from './list-service/list-service.zod';
 export * from './logger-service/logger-service';
 export {
+	LoggerServiceGetLogParams,
+	LoggerServiceGetLogResponse,
 	LoggerServiceSearchLogByConfigIdParams,
 	LoggerServiceSearchLogByConfigIdQueryParams,
 	LoggerServiceSearchLogByConfigIdResponse,
@@ -1456,14 +1511,17 @@ export {
 	SearchAttemptsHistoryResponse,
 	SearchAttemptsQueryParams,
 	SearchAttemptsResponse,
-	SearchMemberAttemptsParams,
-	SearchMemberAttemptsQueryParams,
-	SearchMemberAttemptsResponse,
+	SearchMemberCommunicationParams,
+	SearchMemberCommunicationQueryParams,
+	SearchMemberCommunicationResponse,
 	SearchMemberInQueueParams,
 	SearchMemberInQueueQueryParams,
 	SearchMemberInQueueResponse,
 	SearchMembersQueryParams,
 	SearchMembersResponse,
+	TransferAttemptBody,
+	TransferAttemptParams,
+	TransferAttemptResponse,
 	UpdateMemberBody,
 	UpdateMemberParams,
 	UpdateMemberResponse,
@@ -1618,6 +1676,9 @@ export {
 	DownloadCallScreenrecordingArchiveParams,
 	DownloadCallScreenrecordingArchiveQueryParams,
 	DownloadCallScreenrecordingArchiveResponse,
+	DownloadPdfArchiveParams,
+	DownloadPdfArchiveQueryParams,
+	DownloadPdfArchiveResponse,
 	DownloadScreenrecordingArchiveParams,
 	DownloadScreenrecordingArchiveQueryParams,
 	DownloadScreenrecordingArchiveResponse,
@@ -1989,12 +2050,8 @@ export {
 } from './routing-variable-service/routing-variable-service.zod';
 export * from './schema-variables-service/schema-variables-service';
 export * from './schema-variables-service/schema-variables-service.zod';
-export * from './schema-version-service/schema-version-service';
-export {
-	SearchSchemaVersionParams,
-	SearchSchemaVersionQueryParams,
-	SearchSchemaVersionResponse,
-} from './schema-version-service/schema-version-service.zod';
+export * from './scorecard-service/scorecard-service';
+export * from './scorecard-service/scorecard-service.zod';
 export * from './services/services';
 export {
 	CreateServiceBody,
@@ -2168,11 +2225,14 @@ export {
 	CreateSpaceSpacesBodyItem,
 	CreateSpaceSpacesQueryParams,
 	CreateSpaceSpacesResponse,
+	createSpaceBodyStateDefault,
+	createSpaceResponseStateDefault,
 	DeleteSpaceParams,
 	DeleteSpaceResponse,
 	DeleteSpaceSpacesParams,
 	DeleteSpaceSpacesQueryParams,
 	DeleteSpaceSpacesResponse,
+	deleteSpaceResponseStateDefault,
 	deleteSpaceSpacesPathEtagRegExp,
 	ListSpacesQueryParams,
 	ListSpacesResponse,
@@ -2183,19 +2243,28 @@ export {
 	LocateSpaceSpacesParams,
 	LocateSpaceSpacesQueryParams,
 	LocateSpaceSpacesResponse,
+	listSpacesQueryStateDefault,
+	listSpacesResponseItemsItemStateDefault,
 	listSpacesSpacesQueryFieldsItemDefault,
 	listSpacesSpacesQuerySortItemDefault,
 	listSpacesSpacesQuerySortItemRegExp,
+	locateSpaceResponseStateDefault,
 	UpdateSpace2Body,
 	UpdateSpace2Params,
+	UpdateSpace2QueryParams,
 	UpdateSpace2Response,
 	UpdateSpaceBody,
 	UpdateSpaceParams,
+	UpdateSpaceQueryParams,
 	UpdateSpaceResponse,
 	UpdateSpaceSpacesBody,
 	UpdateSpaceSpacesParams,
 	UpdateSpaceSpacesQueryParams,
 	UpdateSpaceSpacesResponse,
+	updateSpace2BodyStateDefault,
+	updateSpace2ResponseStateDefault,
+	updateSpaceBodyStateDefault,
+	updateSpaceResponseStateDefault,
 } from './spaces/spaces.zod';
 export * from './status-conditions/status-conditions';
 export {
@@ -2251,6 +2320,20 @@ export {
 	SuggestTagsQueryParams,
 	SuggestTagsResponse,
 } from './tags/tags.zod';
+export * from './team-chat-tag-service/team-chat-tag-service';
+export {
+	CreateChatTagBody,
+	CreateChatTagParams,
+	CreateChatTagResponse,
+	DeleteChatTagParams,
+	DeleteChatTagResponse,
+	SearchChatTagParams,
+	SearchChatTagQueryParams,
+	SearchChatTagResponse,
+	UpdateChatTagBody,
+	UpdateChatTagParams,
+	UpdateChatTagResponse,
+} from './team-chat-tag-service/team-chat-tag-service.zod';
 export * from './team-hook-service/team-hook-service';
 export {
 	CreateTeamHookBody,
@@ -2307,8 +2390,8 @@ export * from './timeline/timeline';
 export {
 	GetTimelineCounterTimelineParams,
 	GetTimelineCounterTimelineResponse,
-	GetTimelineItemInfoParams,
-	GetTimelineItemInfoResponse,
+	GetTimelineItemInfoTimelineParams,
+	GetTimelineItemInfoTimelineResponse,
 	GetTimelineTimelineParams,
 	GetTimelineTimelineQueryParams,
 	GetTimelineTimelineResponse,
@@ -2439,6 +2522,8 @@ export {
 	OpenedWebSocketsQueryParams,
 	OpenedWebSocketsResponse,
 } from './user-helper-service/user-helper-service.zod';
+export * from './user-notification-service/user-notification-service';
+export * from './user-notification-service/user-notification-service.zod';
 export * from './users/users';
 export {
 	CreateUserBody,
@@ -2460,7 +2545,7 @@ export {
 	LogoutUserBody,
 	LogoutUserParams,
 	LogoutUserResponse,
-	ReadPasswordSettingsQueryParams,
+	ReadPasswordSettingsBody,
 	ReadPasswordSettingsResponse,
 	ReadUser2QueryParams,
 	ReadUser2Response,
@@ -2539,6 +2624,13 @@ export * from './webitel-im-api-gateway-v1-contacts/webitel-im-api-gateway-v1-co
 export * from './webitel-im-api-gateway-v1-contacts/webitel-im-api-gateway-v1-contacts.zod';
 export * from './webitel-im-api-gateway-v1-contactsettingsmanagement/webitel-im-api-gateway-v1-contactsettingsmanagement';
 export * from './webitel-im-api-gateway-v1-contactsettingsmanagement/webitel-im-api-gateway-v1-contactsettingsmanagement.zod';
+export * from './webitel-im-api-gateway-v1-conversationservice/webitel-im-api-gateway-v1-conversationservice';
+export {
+	ConversationServiceListConversationsParams,
+	ConversationServiceListConversationsQueryParams,
+	ConversationServiceListConversationsResponse,
+	conversationServiceListConversationsResponseItemsItemCloseReasonDefault,
+} from './webitel-im-api-gateway-v1-conversationservice/webitel-im-api-gateway-v1-conversationservice.zod';
 export * from './webitel-im-api-gateway-v1-message/webitel-im-api-gateway-v1-message';
 export {
 	MessageDeleteMessagesBody,
@@ -2548,8 +2640,11 @@ export {
 	MessageEditMessageResponse,
 	MessageForwardMessagesBody,
 	MessageForwardMessagesResponse,
+	MessageRead2Params,
+	MessageRead2QueryParams,
+	MessageRead2Response,
+	MessageReadBody,
 	MessageReadParams,
-	MessageReadQueryParams,
 	MessageReadResponse,
 	MessageSendContactBody,
 	MessageSendContactResponse,
@@ -2573,6 +2668,7 @@ export {
 	MessageSetReactionParams,
 	MessageSetReactionResponse,
 	messageDeleteMessagesResponseSkippedItemReasonDefault,
+	messageForwardMessagesResponseSkippedItemReasonDefault,
 	messageSendContactBodyForwardOriginKindDefault,
 	messageSendDocumentBodyForwardOriginKindDefault,
 	messageSendInteractiveBodyInteractiveInputFieldStateDefault,
@@ -2595,32 +2691,29 @@ export {
 	messageHistoryGetMessageRevisionsResponseItemsItemActionDefault,
 	messageHistoryGetMessageRevisionsResponseItemsItemChangedByRoleDefault,
 	messageHistorySearchLeftThreadsMessagesHistoryResponseItemsItemDeletedByRoleDefault,
-	messageHistorySearchLeftThreadsMessagesHistoryResponseItemsItemDeliveryStatusDefault,
+	messageHistorySearchLeftThreadsMessagesHistoryResponseItemsItemFailuresItemMemberRoleDefault,
 	messageHistorySearchLeftThreadsMessagesHistoryResponseItemsItemForwardOriginKindDefault,
 	messageHistorySearchLeftThreadsMessagesHistoryResponseItemsItemInteractiveInputFieldStateDefault,
 	messageHistorySearchLeftThreadsMessagesHistoryResponseItemsItemInteractivePlacementDefault,
 	messageHistorySearchLeftThreadsMessagesHistoryResponseItemsItemReactedMetadataReactedByRoleDefault,
 	messageHistorySearchLeftThreadsMessagesHistoryResponseItemsItemReplyToSenderRoleDefault,
 	messageHistorySearchLeftThreadsMessagesHistoryResponseItemsItemSenderRoleDefault,
-	messageHistorySearchLeftThreadsMessagesHistoryResponseItemsItemStatusesItemStatusDefault,
 	messageHistorySearchMessagesResponseItemsItemDeletedByRoleDefault,
-	messageHistorySearchMessagesResponseItemsItemDeliveryStatusDefault,
+	messageHistorySearchMessagesResponseItemsItemFailuresItemMemberRoleDefault,
 	messageHistorySearchMessagesResponseItemsItemForwardOriginKindDefault,
 	messageHistorySearchMessagesResponseItemsItemInteractiveInputFieldStateDefault,
 	messageHistorySearchMessagesResponseItemsItemInteractivePlacementDefault,
 	messageHistorySearchMessagesResponseItemsItemReactedMetadataReactedByRoleDefault,
 	messageHistorySearchMessagesResponseItemsItemReplyToSenderRoleDefault,
 	messageHistorySearchMessagesResponseItemsItemSenderRoleDefault,
-	messageHistorySearchMessagesResponseItemsItemStatusesItemStatusDefault,
 	messageHistorySearchThreadMessagesHistoryResponseItemsItemDeletedByRoleDefault,
-	messageHistorySearchThreadMessagesHistoryResponseItemsItemDeliveryStatusDefault,
+	messageHistorySearchThreadMessagesHistoryResponseItemsItemFailuresItemMemberRoleDefault,
 	messageHistorySearchThreadMessagesHistoryResponseItemsItemForwardOriginKindDefault,
 	messageHistorySearchThreadMessagesHistoryResponseItemsItemInteractiveInputFieldStateDefault,
 	messageHistorySearchThreadMessagesHistoryResponseItemsItemInteractivePlacementDefault,
 	messageHistorySearchThreadMessagesHistoryResponseItemsItemReactedMetadataReactedByRoleDefault,
 	messageHistorySearchThreadMessagesHistoryResponseItemsItemReplyToSenderRoleDefault,
 	messageHistorySearchThreadMessagesHistoryResponseItemsItemSenderRoleDefault,
-	messageHistorySearchThreadMessagesHistoryResponseItemsItemStatusesItemStatusDefault,
 } from './webitel-im-api-gateway-v1-messagehistory/webitel-im-api-gateway-v1-messagehistory.zod';
 export * from './webitel-im-api-gateway-v1-threadmanagement/webitel-im-api-gateway-v1-threadmanagement';
 export {
@@ -2632,13 +2725,22 @@ export {
 	ThreadManagementFlushVariablesBody,
 	ThreadManagementFlushVariablesParams,
 	ThreadManagementFlushVariablesResponse,
+	ThreadManagementGetCountersQueryParams,
+	ThreadManagementGetCountersResponse,
 	ThreadManagementGetParams,
 	ThreadManagementGetQueryParams,
 	ThreadManagementGetResponse,
 	ThreadManagementGetUnreadSummaryResponse,
+	ThreadManagementHandBackToBotBody,
+	ThreadManagementHandBackToBotParams,
+	ThreadManagementHandBackToBotResponse,
+	ThreadManagementListContactCandidatesParams,
+	ThreadManagementListContactCandidatesResponse,
 	ThreadManagementLocateVariablesParams,
+	ThreadManagementLocateVariablesQueryParams,
 	ThreadManagementLocateVariablesResponse,
 	ThreadManagementRemoveMemberParams,
+	ThreadManagementRemoveMemberQueryParams,
 	ThreadManagementRemoveMemberResponse,
 	ThreadManagementSearchLeftQueryParams,
 	ThreadManagementSearchLeftResponse,
@@ -2646,58 +2748,117 @@ export {
 	ThreadManagementSearchResponse,
 	ThreadManagementSearchVariablesQueryParams,
 	ThreadManagementSearchVariablesResponse,
+	ThreadManagementSetCrmContactBody,
+	ThreadManagementSetCrmContactParams,
+	ThreadManagementSetCrmContactResponse,
 	ThreadManagementSetVariablesBody,
 	ThreadManagementSetVariablesParams,
 	ThreadManagementSetVariablesResponse,
+	ThreadManagementTakeOverFromBotBody,
+	ThreadManagementTakeOverFromBotParams,
+	ThreadManagementTakeOverFromBotResponse,
 	ThreadManagementTransferBody,
 	ThreadManagementTransferParams,
 	ThreadManagementTransferResponse,
 	threadManagementAddMemberBodyRoleDefault,
 	threadManagementAddMemberResponseMemberRoleDefault,
+	threadManagementCreateResponseThreadChannelTypeDefault,
+	threadManagementCreateResponseThreadLastContentMsgDeletedByRoleDefault,
+	threadManagementCreateResponseThreadLastContentMsgFailuresItemMemberRoleDefault,
+	threadManagementCreateResponseThreadLastContentMsgForwardOriginKindDefault,
+	threadManagementCreateResponseThreadLastContentMsgInteractiveInputFieldStateDefault,
+	threadManagementCreateResponseThreadLastContentMsgInteractivePlacementDefault,
+	threadManagementCreateResponseThreadLastContentMsgReactedMetadataReactedByRoleDefault,
+	threadManagementCreateResponseThreadLastContentMsgReplyToSenderRoleDefault,
+	threadManagementCreateResponseThreadLastContentMsgSenderRoleDefault,
 	threadManagementCreateResponseThreadLastMsgDeletedByRoleDefault,
-	threadManagementCreateResponseThreadLastMsgDeliveryStatusDefault,
+	threadManagementCreateResponseThreadLastMsgFailuresItemMemberRoleDefault,
 	threadManagementCreateResponseThreadLastMsgForwardOriginKindDefault,
 	threadManagementCreateResponseThreadLastMsgInteractiveInputFieldStateDefault,
 	threadManagementCreateResponseThreadLastMsgInteractivePlacementDefault,
 	threadManagementCreateResponseThreadLastMsgReactedMetadataReactedByRoleDefault,
 	threadManagementCreateResponseThreadLastMsgReplyToSenderRoleDefault,
 	threadManagementCreateResponseThreadLastMsgSenderRoleDefault,
-	threadManagementCreateResponseThreadLastMsgStatusesItemStatusDefault,
 	threadManagementCreateResponseThreadMembersItemRoleDefault,
+	threadManagementCreateResponseThreadReadStatesItemMemberRoleDefault,
 	threadManagementCreateResponseThreadTypeDefault,
+	threadManagementCreateResponseThreadVariablesVariablesScopeDefault,
+	threadManagementFlushVariablesBodyScopeDefault,
+	threadManagementFlushVariablesResponseVariablesScopeDefault,
+	threadManagementGetResponseChannelTypeDefault,
+	threadManagementGetResponseLastContentMsgDeletedByRoleDefault,
+	threadManagementGetResponseLastContentMsgFailuresItemMemberRoleDefault,
+	threadManagementGetResponseLastContentMsgForwardOriginKindDefault,
+	threadManagementGetResponseLastContentMsgInteractiveInputFieldStateDefault,
+	threadManagementGetResponseLastContentMsgInteractivePlacementDefault,
+	threadManagementGetResponseLastContentMsgReactedMetadataReactedByRoleDefault,
+	threadManagementGetResponseLastContentMsgReplyToSenderRoleDefault,
+	threadManagementGetResponseLastContentMsgSenderRoleDefault,
 	threadManagementGetResponseLastMsgDeletedByRoleDefault,
-	threadManagementGetResponseLastMsgDeliveryStatusDefault,
+	threadManagementGetResponseLastMsgFailuresItemMemberRoleDefault,
 	threadManagementGetResponseLastMsgForwardOriginKindDefault,
 	threadManagementGetResponseLastMsgInteractiveInputFieldStateDefault,
 	threadManagementGetResponseLastMsgInteractivePlacementDefault,
 	threadManagementGetResponseLastMsgReactedMetadataReactedByRoleDefault,
 	threadManagementGetResponseLastMsgReplyToSenderRoleDefault,
 	threadManagementGetResponseLastMsgSenderRoleDefault,
-	threadManagementGetResponseLastMsgStatusesItemStatusDefault,
 	threadManagementGetResponseMembersItemRoleDefault,
+	threadManagementGetResponseReadStatesItemMemberRoleDefault,
 	threadManagementGetResponseTypeDefault,
+	threadManagementGetResponseVariablesVariablesScopeDefault,
+	threadManagementListContactCandidatesResponseCandidatesItemReasonsItemOriginDefault,
+	threadManagementListContactCandidatesResponseCandidatesItemReasonsItemTrustDefault,
+	threadManagementListContactCandidatesResponseCandidatesItemReasonsItemTypeDefault,
+	threadManagementListContactCandidatesResponseCandidatesItemTrustDefault,
+	threadManagementListContactCandidatesResponseCrmContactSourceDefault,
+	threadManagementLocateVariablesResponseVariablesScopeDefault,
+	threadManagementSearchLeftResponseItemsItemChannelTypeDefault,
+	threadManagementSearchLeftResponseItemsItemLastContentMsgDeletedByRoleDefault,
+	threadManagementSearchLeftResponseItemsItemLastContentMsgFailuresItemMemberRoleDefault,
+	threadManagementSearchLeftResponseItemsItemLastContentMsgForwardOriginKindDefault,
+	threadManagementSearchLeftResponseItemsItemLastContentMsgInteractiveInputFieldStateDefault,
+	threadManagementSearchLeftResponseItemsItemLastContentMsgInteractivePlacementDefault,
+	threadManagementSearchLeftResponseItemsItemLastContentMsgReactedMetadataReactedByRoleDefault,
+	threadManagementSearchLeftResponseItemsItemLastContentMsgReplyToSenderRoleDefault,
+	threadManagementSearchLeftResponseItemsItemLastContentMsgSenderRoleDefault,
 	threadManagementSearchLeftResponseItemsItemLastMsgDeletedByRoleDefault,
-	threadManagementSearchLeftResponseItemsItemLastMsgDeliveryStatusDefault,
+	threadManagementSearchLeftResponseItemsItemLastMsgFailuresItemMemberRoleDefault,
 	threadManagementSearchLeftResponseItemsItemLastMsgForwardOriginKindDefault,
 	threadManagementSearchLeftResponseItemsItemLastMsgInteractiveInputFieldStateDefault,
 	threadManagementSearchLeftResponseItemsItemLastMsgInteractivePlacementDefault,
 	threadManagementSearchLeftResponseItemsItemLastMsgReactedMetadataReactedByRoleDefault,
 	threadManagementSearchLeftResponseItemsItemLastMsgReplyToSenderRoleDefault,
 	threadManagementSearchLeftResponseItemsItemLastMsgSenderRoleDefault,
-	threadManagementSearchLeftResponseItemsItemLastMsgStatusesItemStatusDefault,
 	threadManagementSearchLeftResponseItemsItemMembersItemRoleDefault,
+	threadManagementSearchLeftResponseItemsItemReadStatesItemMemberRoleDefault,
 	threadManagementSearchLeftResponseItemsItemTypeDefault,
+	threadManagementSearchLeftResponseItemsItemVariablesVariablesScopeDefault,
+	threadManagementSearchQueryQScopeDefault,
+	threadManagementSearchResponseItemsItemChannelTypeDefault,
+	threadManagementSearchResponseItemsItemLastContentMsgDeletedByRoleDefault,
+	threadManagementSearchResponseItemsItemLastContentMsgFailuresItemMemberRoleDefault,
+	threadManagementSearchResponseItemsItemLastContentMsgForwardOriginKindDefault,
+	threadManagementSearchResponseItemsItemLastContentMsgInteractiveInputFieldStateDefault,
+	threadManagementSearchResponseItemsItemLastContentMsgInteractivePlacementDefault,
+	threadManagementSearchResponseItemsItemLastContentMsgReactedMetadataReactedByRoleDefault,
+	threadManagementSearchResponseItemsItemLastContentMsgReplyToSenderRoleDefault,
+	threadManagementSearchResponseItemsItemLastContentMsgSenderRoleDefault,
 	threadManagementSearchResponseItemsItemLastMsgDeletedByRoleDefault,
-	threadManagementSearchResponseItemsItemLastMsgDeliveryStatusDefault,
+	threadManagementSearchResponseItemsItemLastMsgFailuresItemMemberRoleDefault,
 	threadManagementSearchResponseItemsItemLastMsgForwardOriginKindDefault,
 	threadManagementSearchResponseItemsItemLastMsgInteractiveInputFieldStateDefault,
 	threadManagementSearchResponseItemsItemLastMsgInteractivePlacementDefault,
 	threadManagementSearchResponseItemsItemLastMsgReactedMetadataReactedByRoleDefault,
 	threadManagementSearchResponseItemsItemLastMsgReplyToSenderRoleDefault,
 	threadManagementSearchResponseItemsItemLastMsgSenderRoleDefault,
-	threadManagementSearchResponseItemsItemLastMsgStatusesItemStatusDefault,
 	threadManagementSearchResponseItemsItemMembersItemRoleDefault,
+	threadManagementSearchResponseItemsItemReadStatesItemMemberRoleDefault,
 	threadManagementSearchResponseItemsItemTypeDefault,
+	threadManagementSearchResponseItemsItemVariablesVariablesScopeDefault,
+	threadManagementSearchVariablesResponseItemsItemVariablesScopeDefault,
+	threadManagementSetCrmContactBodySourceDefault,
+	threadManagementSetVariablesBodyScopeDefault,
+	threadManagementSetVariablesResponseVariablesScopeDefault,
 	threadManagementTransferBodyRoleDefault,
 	threadManagementTransferResponseMemberRoleDefault,
 } from './webitel-im-api-gateway-v1-threadmanagement/webitel-im-api-gateway-v1-threadmanagement.zod';
@@ -2709,6 +2870,12 @@ export {
 	ThreadPermissionUpdateQueryParams,
 	ThreadPermissionUpdateResponse,
 } from './webitel-im-api-gateway-v1-threadpermission/webitel-im-api-gateway-v1-threadpermission.zod';
+export * from './webitel-im-api-gateway-v1-threadpreviewservice/webitel-im-api-gateway-v1-threadpreviewservice';
+export * from './webitel-im-api-gateway-v1-threadpreviewservice/webitel-im-api-gateway-v1-threadpreviewservice.zod';
+export * from './webitel-im-api-gateway-v1-threadtagmanagement/webitel-im-api-gateway-v1-threadtagmanagement';
+export * from './webitel-im-api-gateway-v1-threadtagmanagement/webitel-im-api-gateway-v1-threadtagmanagement.zod';
+export * from './webitel-im-api-gateway-v1-updates/webitel-im-api-gateway-v1-updates';
+export * from './webitel-im-api-gateway-v1-updates/webitel-im-api-gateway-v1-updates.zod';
 export * from './webitel-im-api-provider-v1-facebookservice/webitel-im-api-provider-v1-facebookservice';
 export * from './webitel-im-api-provider-v1-facebookservice/webitel-im-api-provider-v1-facebookservice.zod';
 export * from './webitel-im-api-provider-v1-instagramservice/webitel-im-api-provider-v1-instagramservice';
@@ -2717,8 +2884,12 @@ export * from './webitel-im-api-provider-v1-metaappservice/webitel-im-api-provid
 export * from './webitel-im-api-provider-v1-metaappservice/webitel-im-api-provider-v1-metaappservice.zod';
 export * from './webitel-im-api-provider-v1-metaoauthservice/webitel-im-api-provider-v1-metaoauthservice';
 export * from './webitel-im-api-provider-v1-metaoauthservice/webitel-im-api-provider-v1-metaoauthservice.zod';
+export * from './webitel-im-api-provider-v1-viberbmservice/webitel-im-api-provider-v1-viberbmservice';
+export * from './webitel-im-api-provider-v1-viberbmservice/webitel-im-api-provider-v1-viberbmservice.zod';
 export * from './webitel-im-api-provider-v1-whatsappservice/webitel-im-api-provider-v1-whatsappservice';
 export * from './webitel-im-api-provider-v1-whatsappservice/webitel-im-api-provider-v1-whatsappservice.zod';
+export * from './webitel-im-provider-v1-customservice/webitel-im-provider-v1-customservice';
+export * from './webitel-im-provider-v1-customservice/webitel-im-provider-v1-customservice.zod';
 export * from './webitel-im-provider-v1-facebookservice/webitel-im-provider-v1-facebookservice';
 export * from './webitel-im-provider-v1-facebookservice/webitel-im-provider-v1-facebookservice.zod';
 export * from './webitel-im-provider-v1-gateservice/webitel-im-provider-v1-gateservice';
@@ -2733,6 +2904,10 @@ export * from './webitel-im-provider-v1-metaoauthservice/webitel-im-provider-v1-
 export * from './webitel-im-provider-v1-metaoauthservice/webitel-im-provider-v1-metaoauthservice.zod';
 export * from './webitel-im-provider-v1-providermessageservice/webitel-im-provider-v1-providermessageservice';
 export * from './webitel-im-provider-v1-providermessageservice/webitel-im-provider-v1-providermessageservice.zod';
+export * from './webitel-im-provider-v1-telegrambotservice/webitel-im-provider-v1-telegrambotservice';
+export * from './webitel-im-provider-v1-telegrambotservice/webitel-im-provider-v1-telegrambotservice.zod';
+export * from './webitel-im-provider-v1-viberbmservice/webitel-im-provider-v1-viberbmservice';
+export * from './webitel-im-provider-v1-viberbmservice/webitel-im-provider-v1-viberbmservice.zod';
 export * from './webitel-im-provider-v1-viberservice/webitel-im-provider-v1-viberservice';
 export * from './webitel-im-provider-v1-viberservice/webitel-im-provider-v1-viberservice.zod';
 export * from './webitel-im-provider-v1-whatsappservice/webitel-im-provider-v1-whatsappservice';
@@ -2754,14 +2929,22 @@ export {
 } from './working-condition-service/working-condition-service.zod';
 export * from './working-schedule-service/working-schedule-service';
 export {
+	WorkingScheduleServiceCancelWorkingSchedulePlanningParams,
+	WorkingScheduleServiceCancelWorkingSchedulePlanningResponse,
 	WorkingScheduleServiceCreateWorkingScheduleBody,
 	WorkingScheduleServiceCreateWorkingScheduleResponse,
 	WorkingScheduleServiceDeleteWorkingScheduleParams,
 	WorkingScheduleServiceDeleteWorkingScheduleResponse,
+	WorkingScheduleServicePlanWorkingScheduleBody,
+	WorkingScheduleServicePlanWorkingScheduleParams,
+	WorkingScheduleServicePlanWorkingScheduleResponse,
 	WorkingScheduleServiceReadWorkingScheduleForecastParams,
 	WorkingScheduleServiceReadWorkingScheduleForecastQueryParams,
 	WorkingScheduleServiceReadWorkingScheduleForecastResponse,
 	WorkingScheduleServiceReadWorkingScheduleParams,
+	WorkingScheduleServiceReadWorkingSchedulePlannedParams,
+	WorkingScheduleServiceReadWorkingSchedulePlannedQueryParams,
+	WorkingScheduleServiceReadWorkingSchedulePlannedResponse,
 	WorkingScheduleServiceReadWorkingScheduleQueryParams,
 	WorkingScheduleServiceReadWorkingScheduleResponse,
 	WorkingScheduleServiceSearchWorkingScheduleQueryParams,
@@ -2769,15 +2952,35 @@ export {
 	WorkingScheduleServiceUpdateWorkingScheduleAddAgentsBody,
 	WorkingScheduleServiceUpdateWorkingScheduleAddAgentsParams,
 	WorkingScheduleServiceUpdateWorkingScheduleAddAgentsResponse,
+	WorkingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityBody,
+	WorkingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityParams,
+	WorkingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityResponse,
 	WorkingScheduleServiceUpdateWorkingScheduleBody,
 	WorkingScheduleServiceUpdateWorkingScheduleParams,
-	WorkingScheduleServiceUpdateWorkingScheduleRemoveAgentParams,
-	WorkingScheduleServiceUpdateWorkingScheduleRemoveAgentResponse,
+	WorkingScheduleServiceUpdateWorkingScheduleRemoveAgentsParams,
+	WorkingScheduleServiceUpdateWorkingScheduleRemoveAgentsQueryParams,
+	WorkingScheduleServiceUpdateWorkingScheduleRemoveAgentsResponse,
 	WorkingScheduleServiceUpdateWorkingScheduleResponse,
+	WorkingScheduleServiceUpdateWorkingScheduleStateBody,
+	WorkingScheduleServiceUpdateWorkingScheduleStateParams,
+	WorkingScheduleServiceUpdateWorkingScheduleStateResponse,
+	workingScheduleServiceCancelWorkingSchedulePlanningResponseJobStateDefault,
+	workingScheduleServiceCreateWorkingScheduleBodyItemLastPlanningStateDefault,
 	workingScheduleServiceCreateWorkingScheduleBodyItemStateDefault,
+	workingScheduleServiceCreateWorkingScheduleResponseItemLastPlanningStateDefault,
 	workingScheduleServiceCreateWorkingScheduleResponseItemStateDefault,
+	workingScheduleServicePlanWorkingScheduleResponseJobStateDefault,
+	workingScheduleServiceReadWorkingScheduleResponseItemLastPlanningStateDefault,
 	workingScheduleServiceReadWorkingScheduleResponseItemStateDefault,
+	workingScheduleServiceSearchWorkingScheduleResponseItemsItemLastPlanningStateDefault,
 	workingScheduleServiceSearchWorkingScheduleResponseItemsItemStateDefault,
+	workingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityResponseItemLastPlanningStateDefault,
+	workingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityResponseItemStateDefault,
+	workingScheduleServiceUpdateWorkingScheduleBodyItemLastPlanningStateDefault,
 	workingScheduleServiceUpdateWorkingScheduleBodyItemStateDefault,
+	workingScheduleServiceUpdateWorkingScheduleResponseItemLastPlanningStateDefault,
 	workingScheduleServiceUpdateWorkingScheduleResponseItemStateDefault,
+	workingScheduleServiceUpdateWorkingScheduleStateBodyStateDefault,
+	workingScheduleServiceUpdateWorkingScheduleStateResponseItemLastPlanningStateDefault,
+	workingScheduleServiceUpdateWorkingScheduleStateResponseItemStateDefault,
 } from './working-schedule-service/working-schedule-service.zod';

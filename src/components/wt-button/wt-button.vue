@@ -24,11 +24,20 @@
       size="sm"
     />
     <div class="wt-button__contents">
-      <slot v-if="!icon"> no content provided</slot>
+      <span
+        v-if="!icon"
+        class="wt-button__label"
+      >
+        <slot> no content provided</slot>
+      </span>
 
       <wt-icon
         v-if="icon"
-        :class="{ 'wt-button__icon--hidden': showLoader }"
+        :class="{
+          'wt-button__icon--hidden': showLoader,
+          'wt-button__icon--custom-color': iconColor,
+        }"
+        :color="iconColor"
         :icon="icon"
         :icon-prefix="iconPrefix"
         :size="iconButtonSizeMap[size]"
@@ -39,10 +48,16 @@
 
 <script lang="ts" setup>
 import type { ButtonProps } from 'primevue';
+import PButton from 'primevue/button';
 import { computed, inject, ref, toRef, useAttrs, watch } from 'vue';
-
-import { ButtonColor, ButtonVariant, ComponentSize } from '../../enums';
+import {
+	ButtonColor,
+	ButtonVariant,
+	ComponentSize,
+	type IconColor,
+} from '../../enums';
 import WtIcon from '../wt-icon/wt-icon.vue';
+import WtLoader from '../wt-loader/wt-loader.vue';
 
 const primevueSizeMap: Record<string, string> = {
 	[ComponentSize.XS]: 'extra-small',
@@ -64,6 +79,10 @@ interface WtButtonProps extends /* @vue-ignore */ ButtonProps {
 	wide?: boolean;
 	widthByContent?: boolean;
 	icon?: string;
+	/**
+	 * Overrides icon color; by default color is derived from button color/variant
+	 */
+	iconColor?: IconColor;
 	iconPrefix?: string;
 	variant?: ButtonVariant;
 }
@@ -129,11 +148,36 @@ watch(
   display: contents;
 }
 
+/* [Claude] Long text wraps to 2 lines max, the rest is cut with ellipsis */
+.wt-button__label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  /* [Claude] Never shrink below the longest word, so words are never split mid-word */
+  min-width: min-content;
+  text-align: center;
+}
+
+.wt-button__label > * {
+  vertical-align: middle;
+}
+
 /*
 	@author HlukhovYe
 	Hides the icon instantly when the loader is shown.
 */
 .wt-button__icon--hidden {
   opacity: 0;
+}
+
+/*
+	Theme sets svg fill by button color; let the explicit iconColor
+	(set on .wt-icon) win. Disabled state keeps theme color.
+*/
+.p-button:not(:disabled) .wt-button__icon--custom-color svg {
+  fill: inherit !important;
 }
 </style>

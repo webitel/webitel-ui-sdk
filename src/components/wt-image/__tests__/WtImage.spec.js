@@ -1,4 +1,4 @@
-import { shallowMount } from '@vue/test-utils';
+import { mount, shallowMount } from '@vue/test-utils';
 
 import WtImage from '../wt-image.vue';
 
@@ -79,5 +79,25 @@ describe('WtImage', () => {
 				})
 				.exists(),
 		).toBe(false);
+	});
+
+	it('emits load when the image loads', async () => {
+		const wrapper = mount(WtImage, {
+			props: {
+				src: 'pic.png',
+			},
+		});
+		await wrapper.find('img').trigger('load');
+		expect(wrapper.emitted('load')).toHaveLength(1);
+	});
+
+	it('emits error when the image fails to load', async () => {
+		const wrapper = mount(WtImage, {
+			props: {
+				src: 'pic.png',
+			},
+		});
+		await wrapper.find('img').trigger('error');
+		expect(wrapper.emitted('error')).toHaveLength(1);
 	});
 });

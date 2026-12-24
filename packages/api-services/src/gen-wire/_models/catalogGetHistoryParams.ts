@@ -40,9 +40,17 @@ export type CatalogGetHistoryParams = {
 	 */
 	'peer.name'?: string;
 	/**
+	 * Contact source identifier.
+	 */
+	'peer.etag'?: string;
+	/**
 	 * Includes the history of ONLY those dialogs
 	 * whose member channel(s) contain
 	 * a specified set of variables.
 	 */
 	'group[string]'?: string;
+	/**
+	 * Sort the result: "date" | "+date" (OLDest..to..NEWest), "-date" (default, NEWest..to..OLDest)
+	 */
+	sort?: string[];
 };

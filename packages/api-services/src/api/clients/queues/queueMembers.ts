@@ -13,10 +13,12 @@ import {
 	camelToSnake,
 	merge,
 	notify,
+	notifyServerError,
 	sanitizeToWire,
 	snakeToCamel,
 	starToSearch,
 } from '../../transformers';
+import type { ApiRequestOptions } from '../../types';
 import type {
 	ApiId,
 	ApiParams,
@@ -85,11 +87,37 @@ const preRequestHandler = (item: ApiParams) => {
 	};
 };
 
+/**
+ * [Claude] Back to the card's shape: `variables` as key/value pairs and
+ * communications filled with defaults. Applied to add/update responses too —
+ * the card store takes those as the new item, so a raw map there renders the
+ * variables tab empty after save.
+ * [WTEL-10587](https://webitel.atlassian.net/browse/WTEL-10587)
+ */
+const itemResponseHandler = (response: ApiParams) => {
+	const copy = deepCopy(response);
+	let variables: ApiParams[] = [];
+	if (copy.variables) {
+		variables = Object.keys(copy.variables).map((key) => ({
+			key,
+			value: copy.variables[key],
+		}));
+	}
+	const communications = mapDefaultCommunications(copy);
+	return {
+		...response,
+		priority: copy.priority ?? 0,
+		variables,
+		communications,
+	};
+};
+
 const getMembersList = async (params: ApiParams) => {
 	const listHandler = (items: ApiParams[]) => {
 		const copy = deepCopy(items);
 		return copy.map((item: ApiParams) => ({
 			...item,
+			priority: item.priority ?? 0,
 			communications: applyTransform(item, [
 				mapDefaultCommunications,
 			]),
@@ -174,6 +202,49 @@ const getMembersList = async (params: ApiParams) => {
 			items: applyTransform(items, [
 				listHandler,
 			]),
+			next,
+		};
+	} catch (err) {
+		throw applyTransform(err, [
+			notify,
+		]);
+	}
+};
+
+const getMemberCommunications = async (
+	{
+		parentId,
+		memberId,
+		page,
+		size,
+		sort,
+		fields,
+	}: ApiParams & {
+		parentId: ApiId;
+		memberId: ApiId;
+	},
+	{ signal }: ApiRequestOptions = {},
+) => {
+	try {
+		const response = await getMemberService().searchMemberCommunication(
+			String(parentId),
+			String(memberId),
+			{
+				page,
+				size,
+				sort,
+				fields,
+			},
+			{
+				signal,
+			},
+		);
+		const { items, next } = applyTransform(response.data, [
+			snakeToCamel(),
+			merge(getDefaultGetListResponse()),
+		]);
+		return {
+			items,
 			next,
 		};
 	} catch (err) {
@@ -268,23 +339,6 @@ const exportMembers = async ({
 };
 
 const getMember = async ({ parentId, itemId: id }: NestedGetItemParams) => {
-	const responseHandler = (response: ApiParams) => {
-		const copy = deepCopy(response);
-		let variables: ApiParams[] = [];
-		if (copy.variables) {
-			variables = Object.keys(copy.variables).map((key) => ({
-				key,
-				value: copy.variables[key],
-			}));
-		}
-		const communications = mapDefaultCommunications(copy);
-		return {
-			...response,
-			variables,
-			communications,
-		};
-	};
-
 	try {
 		const response = await getMemberService().readMember(
 			String(parentId),
@@ -292,7 +346,7 @@ const getMember = async ({ parentId, itemId: id }: NestedGetItemParams) => {
 		);
 		return applyTransform(response.data, [
 			snakeToCamel(doNotConvertKeys),
-			responseHandler,
+			itemResponseHandler,
 		]);
 	} catch (err) {
 		throw applyTransform(err, [
@@ -314,6 +368,7 @@ const addMember = async ({ parentId, itemInstance }: NestedAddItemParams) => {
 		);
 		return applyTransform(response.data, [
 			snakeToCamel(doNotConvertKeys),
+			itemResponseHandler,
 		]);
 	} catch (err) {
 		throw applyTransform(err, [
@@ -340,6 +395,7 @@ const updateMember = async ({
 		);
 		return applyTransform(response.data, [
 			snakeToCamel(doNotConvertKeys),
+			itemResponseHandler,
 		]);
 	} catch (err) {
 		throw applyTransform(err, [
@@ -435,10 +491,16 @@ const addMembersBulk = async ({
 	parentId,
 	fileName,
 	items,
+	// [Claude] imports save in chunks and show one "imported" toast themselves, so they turn it off (WTEL-10817)
+	notifySuccess = true,
+	// [Claude] imports show their own localized error, so they turn off the toast for network errors (WTEL-11052)
+	notifyNetworkError = true,
 }: {
+	notifyNetworkError?: boolean;
 	parentId: ApiId;
 	fileName: string;
 	items: ApiParams[];
+	notifySuccess?: boolean;
 }) => {
 	const body = {
 		parentId,
@@ -450,6 +512,11 @@ const addMembersBulk = async ({
 			String(parentId),
 			body,
 		);
+		if (!notifySuccess) {
+			return applyTransform(response.data, [
+				snakeToCamel(doNotConvertKeys),
+			]);
+		}
 		return applyTransform(response.data, [
 			snakeToCamel(doNotConvertKeys),
 			notify(({ callback }: ApiParams) =>
@@ -461,7 +528,7 @@ const addMembersBulk = async ({
 		]);
 	} catch (err) {
 		throw applyTransform(err, [
-			notify,
+			notifyNetworkError ? notify : notifyServerError,
 		]);
 	}
 };
@@ -518,6 +585,7 @@ const deleteMembersBulk = async ({
 
 export const QueueMembersAPI = {
 	getList: getMembersList,
+	getCommunications: getMemberCommunications,
 	exportMembers,
 	getQuantity: getMembersQuantity,
 	get: getMember,

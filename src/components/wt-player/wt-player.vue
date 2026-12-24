@@ -6,6 +6,8 @@
 		:loop="props.loop"
 		:autoplay="autoplay"
     :playback-rate="playerSettings.playbackRate"
+    @play="emit('play')"
+    @pause="emit('pause')"
     @ended="handleEnded"
 	>
 
@@ -57,9 +59,11 @@
 import 'vidstack/bundle';
 import { ref, toRefs, watch } from 'vue';
 import { ComponentSize } from '../../enums';
+import { isSafeUrlScheme } from '../../scripts/isSafeUrlScheme';
 import SettingsPanel, {
 	type MediaSettings,
 } from '../_shared/settings-panel/settings-panel.vue';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 import TimeGroup from '../wt-vidstack-player/components/panels/playback-controls-panel/components/time-group.vue';
 import { useVidstackSrc } from '../wt-vidstack-player/composables/useVidstackSrc';
 import type { SrcInput } from '../wt-vidstack-player/utils/normalizeVidstackMediaSrc';
@@ -165,6 +169,8 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
 	initialized: []; // is needed?
 	close: [];
+	play: [];
+	pause: [];
 }>();
 
 const playerSettings = ref<MediaSettings>({
@@ -192,10 +198,13 @@ function downloadMedia() {
 
 	const filename = props.fileName || props.id || 'unknown';
 
+	if (!isSafeUrlScheme(url)) return;
+
 	// download with [a] tag el
 	const link = document.createElement('a');
 	link.style.display = 'none';
 	link.href = url;
+	link.rel = 'noopener noreferrer';
 	link.download = `${filename}.${ext}`;
 	document.body.appendChild(link);
 	link.click();

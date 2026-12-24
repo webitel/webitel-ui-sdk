@@ -14,8 +14,8 @@
     </div>
     <template #removeicon>
       <wt-icon-btn
-				class="wt-chip__close-icon" 
-				icon="close--filled" 
+				class="wt-chip__close-icon"
+				icon="close--filled"
 				:size="ComponentSize.SM"
 				:color="ChipColor.ON_PRIMARY"
 				@click="emit('remove', $event)"
@@ -26,8 +26,9 @@
 
 <script setup lang="ts">
 import type { ChipProps } from 'primevue/chip';
-
+import PChip from 'primevue/chip';
 import { ChipColor, ComponentSize } from '../../enums';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 
 interface WtProps extends ChipProps {
 	/**
@@ -67,6 +68,8 @@ const emit = defineEmits<{
 }
 
 .wt-chip__label {
+  display: flex;
+  align-items: center;
   cursor: text;
   user-select: text;
 }

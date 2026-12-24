@@ -10,6 +10,14 @@ interface VidstackSrcObject {
 
 export type VidstackSrcInput = string | VidstackSrcObject | undefined;
 
+/**
+ * Recordings play from `/stream`, which serves byte ranges. A signed link
+ * (a chat file's) is signed for its own path, so `/stream` rejects it, and
+ * it plays from where it points.
+ */
+const toStreamSrc = (src: string) =>
+	/[?&]signature=/.test(src) ? src : src.replace('/download', '/stream'); // fixme https://webitel.atlassian.net/browse/WTEL-8723?focusedCommentId=733348
+
 export const useVidstackSrc = ({
 	src,
 	type,
@@ -41,9 +49,7 @@ export const useVidstackSrc = ({
 
 		if (src instanceof Blob) return src; // https://webitel.atlassian.net/browse/WTEL-9633
 
-		return typeof src === 'string'
-			? src.replace('/download', '/stream') // fixme https://webitel.atlassian.net/browse/WTEL-8723?focusedCommentId=733348
-			: src;
+		return typeof src === 'string' ? toStreamSrc(src) : src;
 	});
 
 	const normalizedSrcObject = computed<PlayerSrc>(() => {

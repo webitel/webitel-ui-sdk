@@ -23,7 +23,7 @@ const StubInput = {
 };
 
 const deletableConfig = createFilterConfig({
-	name: FilterOption.Agent,
+	name: FilterOption.Tag,
 	valueInputComponent: StubInput,
 });
 
@@ -68,7 +68,7 @@ describe('StaticFilterField', () => {
 		expect(wrapper.emitted('add:filter')).toEqual([
 			[
 				{
-					name: FilterOption.Agent,
+					name: FilterOption.Tag,
 					value: [
 						1,
 					],
@@ -79,7 +79,7 @@ describe('StaticFilterField', () => {
 
 	it('updates an already applied filter', () => {
 		filtersManager.addFilter({
-			name: FilterOption.Agent,
+			name: FilterOption.Tag,
 			value: [
 				1,
 			],
@@ -100,7 +100,7 @@ describe('StaticFilterField', () => {
 
 	it('deletes an applied filter when its field is cleared', () => {
 		filtersManager.addFilter({
-			name: FilterOption.Agent,
+			name: FilterOption.Tag,
 			value: [
 				1,
 			],
@@ -111,6 +111,46 @@ describe('StaticFilterField', () => {
 		emitValue(wrapper, []);
 
 		expect(wrapper.emitted('delete:filter')).toHaveLength(1);
+	});
+
+	it('deletes an applied range filter when both bounds are cleared', () => {
+		filtersManager.addFilter({
+			name: FilterOption.Tag,
+			value: {
+				from: 10,
+				to: 20,
+			},
+		});
+
+		const wrapper = mountField(deletableConfig, filtersManager);
+
+		emitValue(wrapper, {
+			from: null,
+			to: null,
+		});
+
+		expect(wrapper.emitted('delete:filter')).toHaveLength(1);
+		expect(wrapper.emitted('update:filter')).toBeUndefined();
+	});
+
+	it('updates an applied range filter when one bound is left', () => {
+		filtersManager.addFilter({
+			name: FilterOption.Tag,
+			value: {
+				from: 10,
+				to: 20,
+			},
+		});
+
+		const wrapper = mountField(deletableConfig, filtersManager);
+
+		emitValue(wrapper, {
+			from: null,
+			to: 20,
+		});
+
+		expect(wrapper.emitted('delete:filter')).toBeUndefined();
+		expect(wrapper.emitted('update:filter')).toHaveLength(1);
 	});
 
 	it('keeps a notDeletable filter when its field is cleared', () => {
@@ -128,10 +168,35 @@ describe('StaticFilterField', () => {
 
 	/* static mode used to force hideLabel on every value field, which left
 	   select-based filters (has-option-filter-value-field) with no visible
-	   label at all — the value field itself now decides whether to show one */
-	it('does not force hideLabel on its value field', () => {
-		const wrapper = mountField(deletableConfig, filtersManager);
+	   label at all — with showFilterName the value field itself decides whether to show one */
+	it('does not force hideLabel on its value field when showFilterName is set', () => {
+		const filterConfig = createFilterConfig({
+			name: FilterOption.Tag,
+			showFilterName: true,
+			valueInputComponent: StubInput,
+		});
+		filterConfig.label = 'Tags';
 
-		expect(wrapper.findComponent(StubInput).props('hideLabel')).toBeUndefined();
+		const wrapper = mountField(filterConfig, filtersManager);
+
+		expect(wrapper.findComponent(StubInput).props('hideLabel')).toBe(false);
+		expect(wrapper.findComponent(StubInput).attributes('placeholder')).not.toBe(
+			'Tags',
+		);
+	});
+
+	it('hides the label and shows the filter name as placeholder without showFilterName', () => {
+		const filterConfig = createFilterConfig({
+			name: FilterOption.Tag,
+			valueInputComponent: StubInput,
+		});
+		filterConfig.label = 'Tags';
+
+		const wrapper = mountField(filterConfig, filtersManager);
+
+		expect(wrapper.findComponent(StubInput).props('hideLabel')).toBe(true);
+		expect(wrapper.findComponent(StubInput).attributes('placeholder')).toBe(
+			'Tags',
+		);
 	});
 });

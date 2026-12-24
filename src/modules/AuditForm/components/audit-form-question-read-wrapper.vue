@@ -25,6 +25,11 @@
           {{ question.question }}
         </p>
       </div>
+      <wt-hint
+        v-if="question.description"
+        :text="question.description"
+        @click.stop
+      />
       <wt-icon
         v-if="showMoveIcon"
         class="audit-form-question-read__drag-icon"
@@ -72,7 +77,7 @@ import { EngineAuditQuestionType } from '@webitel/api-services/gen/models';
 import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { WtDivider, WtIcon } from '../../../components';
+import { WtDivider, WtHint, WtIcon } from '../../../components';
 import { IconColor } from '../../../enums';
 import isEmpty from '../../../scripts/isEmpty.js';
 import AuditFormAnswerEditingInfo from './form-answers/answer-editing-info/audit-form-answer-editing-info.vue';

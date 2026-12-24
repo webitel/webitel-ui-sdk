@@ -16,6 +16,12 @@ export interface WebitelImProviderV1ProviderSendLocationRequest {
 	gateId?: string;
 	latitude?: number;
 	longitude?: number;
+	/**
+	 * Internal message context for per-recipient delivery status tracking.
+	 *
+	 * Internal message UUID
+	 */
+	messageId?: string;
 	name?: string;
 	replyToExternalId?: string;
 	/**
@@ -23,5 +29,6 @@ export interface WebitelImProviderV1ProviderSendLocationRequest {
 	 * show a per-message sender. Empty means "use the gate's own name".
 	 */
 	senderName?: string;
+	threadId?: string;
 	type?: WebitelImProviderV1ProviderType;
 }

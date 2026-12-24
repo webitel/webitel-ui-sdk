@@ -28,7 +28,7 @@ export const // --- title start
 				params?: ContactsSearchParams,
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelImApiGatewayV1ContactList>> => {
-				return axiosInstance.get(`/v1/contacts`, {
+				return axiosInstance.get(`/im/v1/contacts`, {
 					...options,
 					params: {
 						...params,

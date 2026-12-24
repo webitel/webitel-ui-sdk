@@ -1,14 +1,15 @@
 import type { Component } from 'vue';
 
-import type { FilterConfigSearchMethodParams } from '../classes/FilterConfig';
 import { FilterOption } from '../enums/FilterOption';
 import DateTimeOptionsFilterValueField from './_shared/date-time-filter/date-time-options/date-time-options-filter-value-field.vue';
 import DateTimeOptionsFilterValuePreview from './_shared/date-time-filter/date-time-options/date-time-options-filter-value-preview.vue';
 import StringFilterValueField from './_shared/string-filter/string-filter-value-field.vue';
 import StringFilterValuePreview from './_shared/string-filter/string-filter-value-preview.vue';
+import ActionFilter from './action/action-filter-value-field.vue';
+import ActionFilterPreview from './action/action-filter-value-preview.vue';
+import { createAgentFilterConfig } from './agent';
 import AgentFilter from './agent/agent-filter-value-field.vue';
 import AgentFilterPreview from './agent/agent-filter-value-preview.vue';
-import { searchMethod as agentSearchMethod } from './agent/config';
 import AgentStatusFilter from './agent-status/agent-status-filter-value-field.vue';
 import AgentStatusFilterPreview from './agent-status/agent-status-filter-value-preview.vue';
 import AmdResultFilter from './amd-result/amd-result-filter-value-field.vue';
@@ -28,41 +29,41 @@ import CaseActualReactionTimeFilterValuePreview from './case-actual-reaction-tim
 import CaseActualResolutionTimeFilterValueField from './case-actual-resolution-time/case-actual-resolution-time-filter-value-field.vue';
 import CaseActualResolutionTimeFilterValuePreview from './case-actual-resolution-time/case-actual-resolution-time-filter-value-preview.vue';
 import { createCaseAssigneeFilterConfig } from './case-assignee';
+import { createCaseAuthorFilterConfig } from './case-author';
 import CaseAuthorFilterValueField from './case-author/case-author-filter-value-field.vue';
 import CaseAuthorFilterValuePreview from './case-author/case-author-filter-value-preview.vue';
-import { searchMethod as caseAuthorSearchMethod } from './case-author/config';
+import { createCaseCloseReasonGroupsFilterConfig } from './case-close-reason-groups';
 import CaseCloseReasonGroupsFilterValueField from './case-close-reason-groups/case-close-reason-groups-filter-value-field.vue';
 import CaseCloseReasonGroupsFilterValuePreview from './case-close-reason-groups/case-close-reason-groups-filter-value-preview.vue';
-import { caseCloseReasonsSearchMethod } from './case-close-reason-groups/config';
+import { createCaseImpactedFilterConfig } from './case-impacted';
 import CaseImpactedFilterValueField from './case-impacted/case-impacted-filter-value-field.vue';
 import CaseImpactedFilterValuePreview from './case-impacted/case-impacted-filter-value-preview.vue';
-import { searchMethod as caseImpactedSearchMethod } from './case-impacted/config';
+import { createCasePriorityFilterConfig } from './case-priority';
 import CasePriorityFilterValueField from './case-priority/case-priority-filter-value-field.vue';
 import CasePriorityFilterValuePreview from './case-priority/case-priority-filter-value-preview.vue';
-import { searchMethod as casePrioritySearchMethod } from './case-priority/config';
 import CaseReactionTimeFilterValueField from './case-reaction-time/case-reaction-time-filter-value-field.vue';
 import CaseReactionTimeFilterValuePreview from './case-reaction-time/case-reaction-time-filter-value-preview.vue';
+import { createCaseReporterFilterConfig } from './case-reporter';
 import CaseReporterFilterValueField from './case-reporter/case-reporter-filter-value-field.vue';
 import CaseReporterFilterValuePreview from './case-reporter/case-reporter-filter-value-preview.vue';
-import { searchMethod as caseReporterSearchMethod } from './case-reporter/config';
 import CaseResolutionTimeFilterValueField from './case-resolution-time/case-resolution-time-filter-value-field.vue';
 import CaseResolutionTimeFilterValuePreview from './case-resolution-time/case-resolution-time-filter-value-preview.vue';
+import { createCaseServiceFilterConfig } from './case-service';
 import CaseServiceFilterValueField from './case-service/case-service-filter-value-field.vue';
 import CaseServiceFilterValuePreview from './case-service/case-service-filter-value-preview.vue';
-import { servicesSearchMethod } from './case-service/config';
+import { createCaseSlaFilterConfig } from './case-sla';
 import CaseSlaFilterValueField from './case-sla/case-sla-filter-value-field.vue';
 import CaseSlaFilterValuePreview from './case-sla/case-sla-filter-value-preview.vue';
-import { searchMethod as caseSlaSearchMethod } from './case-sla/config';
+import { createCaseSlaConditionFilterConfig } from './case-sla-condition';
 import CaseSlaConditionFilterValueField from './case-sla-condition/case-sla-condition-filter-value-field.vue';
 import CaseSlaConditionFilterValuePreview from './case-sla-condition/case-sla-condition-filter-value-preview.vue';
-import { slasConditionsSearchMethod } from './case-sla-condition/config';
+import { createCaseSourceFilterConfig } from './case-source';
 import CaseSourceFilterValueField from './case-source/case-source-filter-value-field.vue';
 import CaseSourceFilterValuePreview from './case-source/case-source-filter-value-preview.vue';
-import { searchMethod as caseSourceSearchMethod } from './case-source/config';
+import { createCaseStatusFilterConfig } from './case-status';
 import CaseStatusFilterValueField from './case-status/case-status-filter-value-field.vue';
 import CaseStatusFilterValuePreview from './case-status/case-status-filter-value-preview.vue';
-import { caseStatusConditionsSearchMethod } from './case-status/config';
-import { searchMethod as contactSearchMethod } from './contact/config';
+import { createContactFilterConfig } from './contact';
 import ContactFilter from './contact/contact-filter-value-field.vue';
 import ContactFilterPreview from './contact/contact-filter-value-preview.vue';
 import { createContactGroupFilterConfig } from './contact-group';
@@ -74,10 +75,12 @@ import ContactLabelFilterPreview from './contact-label/contact-label-filter-valu
 import { createContactOwnerFilterConfig } from './contact-owner';
 import ContactOwnerFilter from './contact-owner/contact-owner-filter-value-field.vue';
 import ContactOwnerFilterPreview from './contact-owner/contact-owner-filter-value-preview.vue';
-import { searchMethod as gatewaySearchMethod } from './gateway/config';
+import FlowTypeFilter from './flow-type/flow-type-filter-value-field.vue';
+import FlowTypeFilterPreview from './flow-type/flow-type-filter-value-preview.vue';
+import { createGatewayFilterConfig } from './gateway';
 import GatewayFilter from './gateway/gateway-filter-value-field.vue';
 import GatewayFilterPreview from './gateway/gateway-filter-value-preview.vue';
-import { searchMethod as granteeSearchMethod } from './grantee/config';
+import { createGranteeFilterConfig } from './grantee';
 import GranteeFilter from './grantee/grantee-filter-value-field.vue';
 import GranteeFilterPreview from './grantee/grantee-filter-value-preview.vue';
 import HangupCauseFilterValueField from './hangup-cause/hangup-cause-filter-value-field.vue';
@@ -92,6 +95,12 @@ import HasTranscriptionFilter from './has-transcription/has-transcription-filter
 import HasTranscriptionFilterPreview from './has-transcription/has-transcription-filter-value-preview.vue';
 import HasUserFilter from './has-user/has-user-filter-value-field.vue';
 import HasUserFilterPreview from './has-user/has-user-filter-value-preview.vue';
+import { createModifiedByFilterConfig } from './modified-by';
+import ModifiedByFilter from './modified-by/modified-by-filter-value-field.vue';
+import ModifiedByFilterPreview from './modified-by/modified-by-filter-value-preview.vue';
+import { createObjectFilterConfig } from './object';
+import ObjectFilter from './object/object-filter-value-field.vue';
+import ObjectFilterPreview from './object/object-filter-value-preview.vue';
 import { createQueueFilterConfig } from './queue';
 import QueueFilter from './queue/queue-filter-value-field.vue';
 import QueueFilterPreview from './queue/queue-filter-value-preview.vue';
@@ -99,7 +108,7 @@ import QueuePeriodFilter from './queue-period/queue-period-filter-value-field.vu
 import QueuePeriodFilterPreview from './queue-period/queue-period-filter-value-preview.vue';
 import QueueTypeFilter from './queue-type/queue-type-filter-value-field.vue';
 import QueueTypeFilterPreview from './queue-type/queue-type-filter-value-preview.vue';
-import { searchMethod as ratedBySearchMethod } from './rated-by/config';
+import { createRatedByFilterConfig } from './rated-by';
 import RatedByFilter from './rated-by/rated-by-filter-value-field.vue';
 import RatedByFilterPreview from './rated-by/rated-by-filter-value-preview.vue';
 import RatingFromToFilter from './rating/rating-from-to-filter-value-field.vue';
@@ -129,15 +138,21 @@ import TeamFilter from './team/team-filter-value-field.vue';
 import TeamFilterPreview from './team/team-filter-value-preview.vue';
 import TotalDurationFilter from './total-duration/total-duration-filter-value-field.vue';
 import TotalDurationFilterPreview from './total-duration/total-duration-filter-value-preview.vue';
-import { searchMethod as userSearchMethod } from './user/config';
+import TriggerJobStateFilter from './trigger-job-state/trigger-job-state-filter-value-field.vue';
+import TriggerJobStateFilterPreview from './trigger-job-state/trigger-job-state-filter-value-preview.vue';
+import { createUserFilterConfig } from './user';
 import UserFilter from './user/user-filter-value-field.vue';
 import UserFilterPreview from './user/user-filter-value-preview.vue';
+import UserStatusFilter from './user-status/user-status-filter-value-field.vue';
+import UserStatusFilterPreview from './user-status/user-status-filter-value-preview.vue';
 import UtilizationProgressFilter from './utilization-progress/utilization-progress-filter-value-field.vue';
 import UtilizationProgressFilterPreview from './utilization-progress/utilization-progress-filter-value-preview.vue';
 import VariableFilter from './variable/variable-filter-value-field.vue';
 import VariableFilterPreview from './variable/variable-filter-value-preview.vue';
 
 export {
+	ActionFilter,
+	ActionFilterPreview,
 	AgentFilter,
 	AgentFilterPreview,
 	AgentStatusFilter,
@@ -189,6 +204,8 @@ export {
 	ContactOwnerFilter,
 	ContactOwnerFilterPreview,
 	DateTimeOptionsFilterValueField,
+	FlowTypeFilter,
+	FlowTypeFilterPreview,
 	GatewayFilter,
 	GatewayFilterPreview,
 	GranteeFilter,
@@ -205,6 +222,10 @@ export {
 	HasTranscriptionFilterPreview,
 	HasUserFilter,
 	HasUserFilterPreview,
+	ModifiedByFilter,
+	ModifiedByFilterPreview,
+	ObjectFilter,
+	ObjectFilterPreview,
 	QueueFilter,
 	QueueFilterPreview,
 	QueuePeriodFilter,
@@ -235,8 +256,12 @@ export {
 	TeamFilterPreview,
 	TotalDurationFilter,
 	TotalDurationFilterPreview,
+	TriggerJobStateFilter,
+	TriggerJobStateFilterPreview,
 	UserFilter,
 	UserFilterPreview,
+	UserStatusFilter,
+	UserStatusFilterPreview,
 	UtilizationProgressFilter,
 	UtilizationProgressFilterPreview,
 	VariableFilter,
@@ -261,6 +286,7 @@ export const FilterOptionToValueComponentMap: Record<FilterOption, Component> =
 		[FilterOption.HangupCause]: HangupCauseFilterValueField,
 		[FilterOption.Queue]: QueueFilter,
 		[FilterOption.QueueType]: QueueTypeFilter,
+		[FilterOption.FlowType]: FlowTypeFilter,
 		[FilterOption.QueuePeriod]: QueuePeriodFilter,
 		[FilterOption.RatedBy]: RatedByFilter,
 		[FilterOption.HasFile]: HasFileFilter,
@@ -273,11 +299,13 @@ export const FilterOptionToValueComponentMap: Record<FilterOption, Component> =
 		[FilterOption.HasTranscription]: HasTranscriptionFilter,
 		[FilterOption.HasUser]: HasUserFilter,
 		[FilterOption.User]: UserFilter,
+		[FilterOption.ModifiedBy]: ModifiedByFilter,
 		[FilterOption.Variable]: VariableFilter,
 		[FilterOption.CreatedAt]: DateTimeOptionsFilterValueField,
 		[FilterOption.JoinedAt]: DateTimeOptionsFilterValueField,
 		[FilterOption.LeavingAt]: DateTimeOptionsFilterValueField,
 		[FilterOption.OfferingAt]: DateTimeOptionsFilterValueField,
+		[FilterOption.StartedAt]: DateTimeOptionsFilterValueField,
 		[FilterOption.Bucket]: BucketFilter,
 		[FilterOption.StopCause]: StopCauseFilter,
 		[FilterOption.MemberPriority]: RatingFromToFilter,
@@ -286,6 +314,10 @@ export const FilterOptionToValueComponentMap: Record<FilterOption, Component> =
 		[FilterOption.MemberName]: StringFilterValueField,
 		[FilterOption.MemberDestination]: StringFilterValueField,
 		[FilterOption.CallReportingResult]: CallReportingResultFilter,
+		[FilterOption.TriggerJobState]: TriggerJobStateFilter,
+		[FilterOption.UserStatus]: UserStatusFilter,
+		[FilterOption.Action]: ActionFilter,
+		[FilterOption.Object]: ObjectFilter,
 		[FilterOption.CaseStatus]: CaseStatusFilterValueField,
 		[FilterOption.CaseSource]: CaseSourceFilterValueField,
 		[FilterOption.CaseService]: CaseServiceFilterValueField,
@@ -314,6 +346,7 @@ export const FilterOptionToPreviewComponentMap: Record<
 	[FilterOption.JoinedAt]: DateTimeOptionsFilterValuePreview,
 	[FilterOption.LeavingAt]: DateTimeOptionsFilterValuePreview,
 	[FilterOption.OfferingAt]: DateTimeOptionsFilterValuePreview,
+	[FilterOption.StartedAt]: DateTimeOptionsFilterValuePreview,
 	[FilterOption.Bucket]: BucketFilterPreview,
 	[FilterOption.StopCause]: StopCauseFilterPreview,
 	[FilterOption.MemberPriority]: RatingFromToFilterPreview,
@@ -322,6 +355,10 @@ export const FilterOptionToPreviewComponentMap: Record<
 	[FilterOption.MemberName]: StringFilterValuePreview,
 	[FilterOption.MemberDestination]: StringFilterValuePreview,
 	[FilterOption.CallReportingResult]: CallReportingResultFilterPreview,
+	[FilterOption.TriggerJobState]: TriggerJobStateFilterPreview,
+	[FilterOption.UserStatus]: UserStatusFilterPreview,
+	[FilterOption.Action]: ActionFilterPreview,
+	[FilterOption.Object]: ObjectFilterPreview,
 	[FilterOption.Agent]: AgentFilterPreview,
 	[FilterOption.Region]: RegionFilterPreview,
 	[FilterOption.UtilizationProgress]: UtilizationProgressFilterPreview,
@@ -338,6 +375,7 @@ export const FilterOptionToPreviewComponentMap: Record<
 	[FilterOption.HangupCause]: HangupCauseFilterValuePreview,
 	[FilterOption.Queue]: QueueFilterPreview,
 	[FilterOption.QueueType]: QueueTypeFilterPreview,
+	[FilterOption.FlowType]: FlowTypeFilterPreview,
 	[FilterOption.QueuePeriod]: QueuePeriodFilterPreview,
 	[FilterOption.RatedBy]: RatedByFilterPreview,
 	[FilterOption.HasFile]: HasFileFilterPreview,
@@ -350,6 +388,7 @@ export const FilterOptionToPreviewComponentMap: Record<
 	[FilterOption.HasTranscription]: HasTranscriptionFilterPreview,
 	[FilterOption.HasUser]: HasUserFilterPreview,
 	[FilterOption.User]: UserFilterPreview,
+	[FilterOption.ModifiedBy]: ModifiedByFilterPreview,
 	[FilterOption.Variable]: VariableFilterPreview,
 	[FilterOption.CaseStatus]: CaseStatusFilterValuePreview,
 	[FilterOption.CaseSource]: CaseSourceFilterValuePreview,
@@ -371,58 +410,35 @@ export const FilterOptionToPreviewComponentMap: Record<
 	[FilterOption.HasAttachment]: HasAttachmentFilterPreview,
 };
 
-export const FilterOptionToPreviewApiSearchMethodMap: Record<
-	FilterOption,
-	(...params: FilterConfigSearchMethodParams) => Promise<{
-		items: unknown[];
-		next?: boolean;
-	}>
-> = {
-	[FilterOption.Agent]: agentSearchMethod,
-	[FilterOption.Gateway]: gatewaySearchMethod,
-	[FilterOption.Grantee]: granteeSearchMethod,
-	[FilterOption.RatedBy]: ratedBySearchMethod,
-	[FilterOption.CaseReporter]: caseReporterSearchMethod,
-	[FilterOption.CaseSla]: caseSlaSearchMethod,
-	[FilterOption.CaseService]: servicesSearchMethod,
-	[FilterOption.CaseSource]: caseSourceSearchMethod,
-	[FilterOption.CaseStatus]: ({ id: value }) =>
-		caseStatusConditionsSearchMethod({
-			parentId: value?.selection,
-			id: value?.conditions,
-		}),
-	[FilterOption.User]: userSearchMethod,
-	[FilterOption.CaseAuthor]: caseAuthorSearchMethod,
-	[FilterOption.CasePriority]: casePrioritySearchMethod,
-	[FilterOption.CaseImpacted]: caseImpactedSearchMethod,
-	[FilterOption.Contact]: contactSearchMethod,
-	[FilterOption.CaseCloseReasonGroups]: ({ id: value, ...rest }) => {
-		return caseCloseReasonsSearchMethod({
-			parentId: value?.selection,
-			id: value?.conditions,
-			...rest,
-		});
-	},
-	[FilterOption.CaseSlaCondition]: ({ id: value, ...rest }) => {
-		return slasConditionsSearchMethod({
-			parentId: value?.selection,
-			id: value?.conditions,
-			...rest,
-		});
-	},
-};
-
 export const FilterOptionToFilterConfigCreatorMap = {
+	[FilterOption.Agent]: createAgentFilterConfig,
+	[FilterOption.Auditor]: createAuditorFilterConfig,
+	[FilterOption.Bucket]: createBucketFilterConfig,
 	[FilterOption.CaseAssignee]: createCaseAssigneeFilterConfig,
+	[FilterOption.CaseAuthor]: createCaseAuthorFilterConfig,
+	[FilterOption.CaseCloseReasonGroups]: createCaseCloseReasonGroupsFilterConfig,
+	[FilterOption.CaseImpacted]: createCaseImpactedFilterConfig,
+	[FilterOption.CasePriority]: createCasePriorityFilterConfig,
+	[FilterOption.CaseReporter]: createCaseReporterFilterConfig,
+	[FilterOption.CaseService]: createCaseServiceFilterConfig,
+	[FilterOption.CaseSla]: createCaseSlaFilterConfig,
+	[FilterOption.CaseSlaCondition]: createCaseSlaConditionFilterConfig,
+	[FilterOption.CaseSource]: createCaseSourceFilterConfig,
+	[FilterOption.CaseStatus]: createCaseStatusFilterConfig,
+	[FilterOption.Object]: createObjectFilterConfig,
+	[FilterOption.Contact]: createContactFilterConfig,
+	[FilterOption.ContactGroup]: createContactGroupFilterConfig,
 	[FilterOption.ContactLabel]: createContactLabelFilterConfig,
 	[FilterOption.ContactOwner]: createContactOwnerFilterConfig,
-	[FilterOption.ContactGroup]: createContactGroupFilterConfig,
-	[FilterOption.Team]: createTeamFilterConfig,
+	[FilterOption.Gateway]: createGatewayFilterConfig,
+	[FilterOption.Grantee]: createGranteeFilterConfig,
 	[FilterOption.Queue]: createQueueFilterConfig,
+	[FilterOption.QueueTags]: createQueueTagsFilterConfig,
+	[FilterOption.RatedBy]: createRatedByFilterConfig,
+	[FilterOption.Region]: createRegionFilterConfig,
 	[FilterOption.Skill]: createSkillFilterConfig,
 	[FilterOption.Supervisor]: createSupervisorFilterConfig,
-	[FilterOption.Auditor]: createAuditorFilterConfig,
-	[FilterOption.Region]: createRegionFilterConfig,
-	[FilterOption.Bucket]: createBucketFilterConfig,
-	[FilterOption.QueueTags]: createQueueTagsFilterConfig,
+	[FilterOption.Team]: createTeamFilterConfig,
+	[FilterOption.User]: createUserFilterConfig,
+	[FilterOption.ModifiedBy]: createModifiedByFilterConfig,
 };

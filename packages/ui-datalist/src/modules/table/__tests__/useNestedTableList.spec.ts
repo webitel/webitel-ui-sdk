@@ -142,6 +142,7 @@ describe('useNestedTableList', () => {
 			expect.objectContaining({
 				parentId: '42',
 			}),
+			expect.anything(),
 		);
 		expect(useStore().dataList).toEqual([
 			{
@@ -190,6 +191,7 @@ describe('useNestedTableList', () => {
 			expect.objectContaining({
 				parentId: '43',
 			}),
+			expect.anything(),
 		);
 		expect(useStore().dataList).toEqual([
 			{
