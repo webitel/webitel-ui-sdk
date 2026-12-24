@@ -1,8 +1,6 @@
 <script setup>
-import { computed, ref } from 'vue';
 import { ComponentSize } from '@webitel/ui-sdk/enums';
-
-import badgeOnline from '../../../../../../../src/components/wt-badge/assets/badge-online.svg';
+import { ref } from 'vue';
 
 const tabs = [
 	{
@@ -20,16 +18,6 @@ const tabs = [
 ];
 
 const currentSize = ref(tabs[1]);
-
-const iconPixelSizeMap = {
-	[ComponentSize.SM]: '8px',
-	[ComponentSize.MD]: '16px',
-	[ComponentSize.LG]: '24px',
-};
-
-const currentIconPixelSize = computed(
-	() => iconPixelSizeMap[currentSize.value.value],
-);
 </script>
 
 <template>
@@ -44,10 +32,9 @@ const currentIconPixelSize = computed(
       <div style="width: 40px; aspect-ratio: 1; background: lightblue; border-radius: 50%" />
 
       <template #badge-content>
-        <img
-          :src="badgeOnline"
-          alt="online"
-          :style="{ width: currentIconPixelSize, height: currentIconPixelSize }"
+        <wt-icon
+          icon="tick"
+          :style="{ '--icon-color': 'currentColor', width: '100%', height: '100%' }"
         />
       </template>
     </wt-badge>

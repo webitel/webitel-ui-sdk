@@ -22,10 +22,6 @@
         </div>
 
         <img v-if="!isLetterAvatar && !bot" :src="imgSrc" alt="avatar" class="wt-avatar__img" />
-
-        <template #badge-content>
-          <img v-if="statusIconPic" :alt="props.status" :src="statusIconPic" class="wt-avatar__badge-icon" />
-        </template>
       </wt-badge>
     </template>
   </PAvatar>
@@ -37,9 +33,6 @@ import { computed } from 'vue';
 import defaultAvatar from '../../assets/components/atoms/wt-avatar/default-avatar.svg';
 import AbstractUserStatus from '../../enums/AbstractUserStatus/AbstractUserStatus.enum.js';
 import { BadgeColor } from '../../enums/BadgeColor/BadgeColor';
-import BadgeDnd from '../wt-badge/assets/badge-dnd.svg';
-import BadgeOnline from '../wt-badge/assets/badge-online.svg';
-import BadgePause from '../wt-badge/assets/badge-pause.svg';
 import WtBadge from '../wt-badge/wt-badge.vue';
 import WtIcon from '../wt-icon/wt-icon.vue';
 
@@ -223,19 +216,6 @@ const badgeColor = computed(() => {
 		? props.status
 		: BadgeColor.OFFLINE;
 });
-
-const statusIconPic = computed(() => {
-	switch (props.status) {
-		case AbstractUserStatus.DND:
-			return BadgeDnd;
-		case AbstractUserStatus.ONLINE:
-			return BadgeOnline;
-		case AbstractUserStatus.PAUSE:
-			return BadgePause;
-		default:
-			return null;
-	}
-});
 </script>
 
 <style scoped>
@@ -265,11 +245,6 @@ const statusIconPic = computed(() => {
     align-items: center;
     width: 100%;
     height: 100%;
-}
-
-.wt-avatar__badge-icon {
-  width: 100%;
-  height: 100%;
 }
 
 .wt-avatar :deep(.wt-badge-wrapper) {

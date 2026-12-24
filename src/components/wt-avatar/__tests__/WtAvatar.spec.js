@@ -84,24 +84,30 @@ describe('WtAvatar', () => {
 		expect(badge.props('hidden')).toBe(false);
 	});
 
-	it('renders a status icon for eligible statuses when badge is true', () => {
+	it.each([
+		AbstractUserStatus.DND,
+		AbstractUserStatus.PAUSE,
+	])('renders the badge status icon for status %s', (status) => {
 		const wrapper = mount(WtAvatar, {
 			props: {
 				badge: true,
-				status: AbstractUserStatus.ONLINE,
+				status,
 			},
 		});
-		expect(wrapper.find('.wt-avatar__badge-icon').exists()).toBe(true);
+		expect(wrapper.find('.wt-badge__status-icon').exists()).toBe(true);
 	});
 
-	it('renders no status icon for non-eligible statuses when badge is true', () => {
+	it.each([
+		AbstractUserStatus.ONLINE,
+		AbstractUserStatus.OFFLINE,
+	])('renders no badge status icon for status %s', (status) => {
 		const wrapper = mount(WtAvatar, {
 			props: {
 				badge: true,
-				status: AbstractUserStatus.OFFLINE,
+				status,
 			},
 		});
-		expect(wrapper.find('.wt-avatar__badge-icon').exists()).toBe(false);
+		expect(wrapper.find('.wt-badge__status-icon').exists()).toBe(false);
 	});
 
 	it.each([
