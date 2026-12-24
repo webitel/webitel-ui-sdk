@@ -22,7 +22,7 @@ const { AgentAbsenceAPI } = await import('../agentAbsence');
 describe('AgentAbsenceAPI.getList', () => {
 	beforeEach(() => agentAbsenceServiceSearchAgentsAbsences.mockClear());
 
-	it('maps date, teamId, supervisorId and skillId onto the wire params', async () => {
+	it('maps the date, team, supervisor and skill filters onto the wire params', async () => {
 		await AgentAbsenceAPI.getList({
 			page: 1,
 			size: 10,
@@ -30,13 +30,13 @@ describe('AgentAbsenceAPI.getList', () => {
 				from: '1791244800000',
 				to: '1791763200000',
 			},
-			teamId: [
+			team: [
 				'1',
 			],
-			supervisorId: [
+			supervisor: [
 				'2',
 			],
-			skillId: [
+			skill: [
 				'3',
 			],
 		});
