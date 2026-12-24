@@ -46,10 +46,6 @@ const props = withDefaults(defineProps<Props>(), {
   display: inline-flex;
 }
 
-.wt-badge {
-	display: flex;
-}
-
 .wt-badge-trigger {
   display: flex;
   flex: 1;
