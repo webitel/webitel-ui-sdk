@@ -21,18 +21,7 @@ import {
 	sanitizeToWire,
 	snakeToCamel,
 } from '../../transformers';
-import type { ApiId } from '../_shared/types';
-
-/** [Claude] `date` — the period, `{ from, to }`, as the datalist's `date` filter gives it. */
-type GetAgentAbsenceListParams = Omit<
-	AgentAbsenceServiceSearchAgentsAbsencesParams,
-	'dateFrom' | 'dateTo'
-> & {
-	date?: {
-		from?: string;
-		to?: string;
-	};
-};
+import type { ApiId, ApiParams } from '../_shared/types';
 
 /** [Claude] What the search answers beside the agents: the datalist store keeps it as `aggs`. */
 export type AgentAbsenceListAggs = Pick<
@@ -40,13 +29,20 @@ export type AgentAbsenceListAggs = Pick<
 	'total'
 >;
 
-const getAgentAbsenceList = async (params: GetAgentAbsenceListParams) => {
+/**
+ * [Claude] `params` by the datalist's filter names: `date` — the period, `{ from, to }`;
+ * `team`, `supervisor`, `skill` — the chosen ids.
+ */
+const getAgentAbsenceList = async (params: ApiParams) => {
 	const requestParams = applyTransform(params, [
 		merge(getDefaultGetParams()),
-		({ date, ...rest }: GetAgentAbsenceListParams) => ({
+		({ date, team, supervisor, skill, ...rest }: ApiParams) => ({
 			...rest,
 			'date.from': date?.from,
 			'date.to': date?.to,
+			team_id: team,
+			supervisor_id: supervisor,
+			skill_id: skill,
 		}),
 		sanitizeToWire(
 			getShallowFieldsToSendFromZodSchema(
