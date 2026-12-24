@@ -1004,7 +1004,7 @@ export default {
 		select: {
 			selectedItemsLabel: 'elementos seleccionados',
 		},
-		userNotificationsList: {
+		userNotificationsWidget: {
 			markAllAsRead: 'Marcar todo como leído',
 			emptyTitle: 'Aún no hay notificaciones',
 			emptyText: 'Te avisaremos cuando ocurra algo importante.',

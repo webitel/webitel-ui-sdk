@@ -1011,7 +1011,7 @@ export default {
 		select: {
 			selectedItemsLabel: 'ta element tanlandi',
 		},
-		userNotificationsList: {
+		userNotificationsWidget: {
 			markAllAsRead: "Hammasini o'qilgan deb belgilash",
 			emptyTitle: "Hozircha bildirishnomalar yo'q",
 			emptyText: "Muhim narsa sodir bo'lganda sizga xabar beramiz.",
