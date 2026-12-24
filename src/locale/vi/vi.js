@@ -1006,6 +1006,13 @@ export default {
 		select: {
 			selectedItemsLabel: 'mục đã chọn',
 		},
+		userNotificationsWidget: {
+			markAllAsRead: 'Đánh dấu tất cả là đã đọc',
+			emptyTitle: 'Chưa có thông báo nào',
+			emptyText: 'Chúng tôi sẽ thông báo cho bạn khi có điều gì quan trọng.',
+			emptySearchTitle: 'Không tìm thấy thông báo',
+			emptySearchText: 'Bạn đã xem hết — thông báo mới sẽ xuất hiện tại đây.',
+		},
 	},
 	systemNotifications: {
 		download: {
