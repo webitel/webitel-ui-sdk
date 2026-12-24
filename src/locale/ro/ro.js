@@ -2,6 +2,8 @@ import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
+import { WfmAbsenceType } from '@webitel/api-services/gen/models/wfmAbsenceType';
+import { WfmWorkingScheduleState } from '@webitel/api-services/gen/models/wfmWorkingScheduleState';
 import {
 	AgentStatus,
 	CallDirection,
@@ -21,6 +23,7 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
+import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -243,6 +246,18 @@ export default {
 			[EngineTriggerJobState.Active]: 'Activ',
 			[EngineTriggerJobState.Done]: 'Finalizat',
 			[EngineTriggerJobState.Error]: 'Eroare',
+		},
+		resource: 'Resursă | Resurse',
+		workingScheduleState: {
+			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Ciornă',
+			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'În așteptare',
+			[WfmWorkingScheduleState.WorkingScheduleStateActive]: 'Activ',
+			[WfmWorkingScheduleState.WorkingScheduleStateArchived]: 'Arhivat',
+		},
+		absenceType: {
+			[WfmAbsenceType.AbsenceTypeVacation]: 'Concediu',
+			[WfmAbsenceType.AbsenceTypeSickday]: 'Concediu medical',
+			[WfmAbsenceType.AbsenceTypeDayoff]: 'Zi liberă',
 		},
 		stopCause: {
 			stopCause: 'Motiv sfârșit',
@@ -589,6 +604,21 @@ export default {
 			lastHour: 'Ultima oră',
 			lastDay: 'Ultima zi',
 		},
+		scheduler: {
+			view: {
+				[SchedulerView.Day]: 'Zi',
+				[SchedulerView.Week]: 'Săptămână',
+				[SchedulerView.Month]: 'Lună',
+			},
+			shift: 'Tură',
+			emptyPauses: 'Nicio pauză încă',
+			absence: 'Absență',
+			startDate: 'Data de început',
+			endDate: 'Data de sfârșit',
+			selectedOf: 'selectați din',
+			forecast: 'Prognoză',
+			planned: 'Planificat',
+		},
 		pagination: {
 			sizeText: 'Rânduri pe pagină:',
 			prev: 'Anterior',
@@ -860,6 +890,9 @@ export default {
 			},
 			triggerJobState: ({ linked }) => {
 				return linked('objects.callReportingResult.result');
+			},
+			workingScheduleState: ({ linked }) => {
+				return linked('reusable.status');
 			},
 			stopCause: ({ linked }) => {
 				return linked('objects.stopCause.stopCause');

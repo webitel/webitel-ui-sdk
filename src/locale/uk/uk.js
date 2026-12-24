@@ -2,6 +2,8 @@ import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
+import { WfmAbsenceType } from '@webitel/api-services/gen/models/wfmAbsenceType';
+import { WfmWorkingScheduleState } from '@webitel/api-services/gen/models/wfmWorkingScheduleState';
 import {
 	AgentStatus,
 	CallDirection,
@@ -21,6 +23,7 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
+import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -238,6 +241,18 @@ export default {
 			[EngineTriggerJobState.Active]: 'Активний',
 			[EngineTriggerJobState.Done]: 'Завершений',
 			[EngineTriggerJobState.Error]: 'Помилка',
+		},
+		resource: 'Ресурс | Ресурси',
+		workingScheduleState: {
+			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Чернетка',
+			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Очікує',
+			[WfmWorkingScheduleState.WorkingScheduleStateActive]: 'Активний',
+			[WfmWorkingScheduleState.WorkingScheduleStateArchived]: 'Архівний',
+		},
+		absenceType: {
+			[WfmAbsenceType.AbsenceTypeVacation]: 'Відпустка',
+			[WfmAbsenceType.AbsenceTypeSickday]: 'Лікарняний',
+			[WfmAbsenceType.AbsenceTypeDayoff]: 'Вихідний',
 		},
 		stopCause: {
 			stopCause: 'Причина припинення',
@@ -578,6 +593,21 @@ export default {
 			lastHour: 'Остання година',
 			lastDay: 'Останній день',
 		},
+		scheduler: {
+			view: {
+				[SchedulerView.Day]: 'День',
+				[SchedulerView.Week]: 'Тиждень',
+				[SchedulerView.Month]: 'Місяць',
+			},
+			shift: 'Зміна',
+			emptyPauses: 'Пауз ще немає',
+			absence: 'Відсутність',
+			startDate: 'Дата початку',
+			endDate: 'Дата кінця',
+			selectedOf: 'вибрано з',
+			forecast: 'Прогноз',
+			planned: 'Заплановано',
+		},
 		pagination: {
 			sizeText: 'Записів на сторінці:',
 			prev: 'Назад',
@@ -845,6 +875,9 @@ export default {
 			},
 			triggerJobState: ({ linked }) => {
 				return linked('objects.callReportingResult.result');
+			},
+			workingScheduleState: ({ linked }) => {
+				return linked('reusable.status');
 			},
 			stopCause: ({ linked }) => {
 				return linked('objects.stopCause.stopCause');

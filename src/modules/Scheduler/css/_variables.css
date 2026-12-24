@@ -1,0 +1,12 @@
+/* [Claude] QCalendar's variables, scheduler and resource styles come first, then the variables the scheduler changes. */
+@import "@quasar/quasar-ui-qcalendar/QCalendarVariables.css";
+@import "@quasar/quasar-ui-qcalendar/QCalendarScheduler.css";
+@import "@quasar/quasar-ui-qcalendar/QCalendarResource.css";
+@import "./_colors.css";
+@import "./_sizes.css";
+
+:root {
+	/* [Claude] The agents column (Figma). QCalendar also reads it in JS to size the day columns. */
+	--calendar-resources-width: 256px;
+	--calendar-border: 1px solid var(--p-content-border-color);
+}

@@ -2,6 +2,8 @@ import { AccessMode, UserStatus } from '@webitel/api-services/enums';
 import { EngineRoutingSchemaType } from '@webitel/api-services/gen/models/engineRoutingSchemaType';
 import { EngineTriggerJobState } from '@webitel/api-services/gen/models/engineTriggerJobState';
 import { WebitelMediaExporterExportStatus } from '@webitel/api-services/gen/models/webitelMediaExporterExportStatus';
+import { WfmAbsenceType } from '@webitel/api-services/gen/models/wfmAbsenceType';
+import { WfmWorkingScheduleState } from '@webitel/api-services/gen/models/wfmWorkingScheduleState';
 import {
 	AgentStatus,
 	CallDirection,
@@ -21,6 +23,7 @@ import {
 	WfmSections,
 	WtApplication,
 } from '../../enums';
+import { SchedulerView } from '../../modules/Scheduler/enums/SchedulerView';
 import { snakeToCamel } from '../../scripts/caseConverters';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
 
@@ -243,6 +246,18 @@ export default {
 			[EngineTriggerJobState.Active]: 'Hoạt động',
 			[EngineTriggerJobState.Done]: 'Hoàn thành',
 			[EngineTriggerJobState.Error]: 'Lỗi',
+		},
+		resource: 'Tài nguyên | Tài nguyên',
+		workingScheduleState: {
+			[WfmWorkingScheduleState.WorkingScheduleStateDraft]: 'Bản nháp',
+			[WfmWorkingScheduleState.WorkingScheduleStatePending]: 'Đang chờ',
+			[WfmWorkingScheduleState.WorkingScheduleStateActive]: 'Đang hoạt động',
+			[WfmWorkingScheduleState.WorkingScheduleStateArchived]: 'Đã lưu trữ',
+		},
+		absenceType: {
+			[WfmAbsenceType.AbsenceTypeVacation]: 'Nghỉ phép',
+			[WfmAbsenceType.AbsenceTypeSickday]: 'Nghỉ ốm',
+			[WfmAbsenceType.AbsenceTypeDayoff]: 'Ngày nghỉ',
 		},
 		stopCause: {
 			stopCause: 'Nguyên nhân kết thúc',
@@ -585,6 +600,21 @@ export default {
 			lastHour: 'Giờ trước',
 			lastDay: 'Ngày trước',
 		},
+		scheduler: {
+			view: {
+				[SchedulerView.Day]: 'Ngày',
+				[SchedulerView.Week]: 'Tuần',
+				[SchedulerView.Month]: 'Tháng',
+			},
+			shift: 'Ca làm việc',
+			emptyPauses: 'Chưa có giờ nghỉ',
+			absence: 'Vắng mặt',
+			startDate: 'Ngày bắt đầu',
+			endDate: 'Ngày kết thúc',
+			selectedOf: 'đã chọn trên',
+			forecast: 'Dự báo',
+			planned: 'Đã lên kế hoạch',
+		},
 		pagination: {
 			sizeText: 'Số dòng mỗi trang:',
 			prev: 'Trước',
@@ -855,6 +885,9 @@ export default {
 			},
 			triggerJobState: ({ linked }) => {
 				return linked('objects.callReportingResult.result');
+			},
+			workingScheduleState: ({ linked }) => {
+				return linked('reusable.status');
 			},
 			stopCause: ({ linked }) => {
 				return linked('objects.stopCause.stopCause');
