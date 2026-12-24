@@ -17,7 +17,7 @@
       </div>
       <wt-badge
         v-if="isUnread"
-        color-variable="success-color"
+        :color="BadgeColor.SUCCESS"
         class="user-notification-item__badge"
       />
     </div>
@@ -33,6 +33,7 @@
 import type { EngineUserNotification } from '@webitel/api-services/gen/models';
 import { EngineUserNotificationType } from '@webitel/api-services/gen/models';
 import { computed } from 'vue';
+import { BadgeColor } from '../../../../enums';
 import type { NotificationType } from '../../maps/typeToViewMap';
 import { TypeToViewMap } from '../../maps/typeToViewMap';
 
