@@ -9,11 +9,12 @@
         @click="openPopover($event, toggle)"
       >
         <wt-icon-btn icon="bell" />
-        <wt-badge-new
+        <wt-badge
           v-if="unreadCount"
           :value="badge"
-          severity="error"
-          class="user-notifications-widget__badge user-notifications-widget__bell-badge"
+          :color="BadgeColor.ERROR"
+          :size="ComponentSize.MD"
+          class="user-notifications-widget__bell-badge"
         />
       </div>
     </template>
@@ -24,11 +25,11 @@
     >
       <header class="user-notifications-widget__header">
         <h3 class="typo-body-1-bold">{{ $t('vocabulary.notification', 2) }}</h3>
-        <wt-badge-new
+        <wt-badge
           v-if="unreadCount"
           :value="unreadCount"
-          severity="info"
-          class="user-notifications-widget__badge user-notifications-widget__counter"
+          :color="BadgeColor.INFO"
+          :size="ComponentSize.MD"
         />
         <div class="user-notifications-widget__actions">
           <wt-icon-btn
@@ -96,7 +97,7 @@
 import { storeToRefs } from 'pinia';
 import { computed, inject, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ComponentSize, IconColor } from '../../../enums';
+import { BadgeColor, ComponentSize, IconColor } from '../../../enums';
 import EmptyImageDark from '../../TableComponentModule/_internals/assets/empty-filters-dark.svg';
 import EmptyImageLight from '../../TableComponentModule/_internals/assets/empty-filters-light.svg';
 import { useUserNotificationsWidgetStore } from '../stores/userNotificationsWidgetStore';
@@ -173,13 +174,6 @@ onMounted(loadUnreadCount);
   left: 50%;
 }
 
-.user-notifications-widget__badge {
-  width: auto;
-  min-width: 16px;
-  padding: 0 var(--spacing-2xs);
-  border-radius: var(--border-radius--pill);
-}
-
 .user-notifications-widget__content {
   display: flex;
   flex-direction: column;
@@ -197,10 +191,6 @@ onMounted(loadUnreadCount);
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
-}
-
-.user-notifications-widget__counter {
-  font-weight: 700;
 }
 
 .user-notifications-widget__actions {
