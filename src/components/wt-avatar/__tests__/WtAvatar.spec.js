@@ -104,6 +104,32 @@ describe('WtAvatar', () => {
 		expect(wrapper.find('.wt-avatar__badge-icon').exists()).toBe(false);
 	});
 
+	it.each([
+		[
+			AbstractUserStatus.ACTIVE,
+			'online',
+		],
+		[
+			AbstractUserStatus.BUSY,
+			'busy',
+		],
+		[
+			'break_out',
+			'offline',
+		],
+	])('colors the badge for status %s as %s', (status, color) => {
+		const wrapper = mount(WtAvatar, {
+			props: {
+				badge: true,
+				status,
+			},
+		});
+		const badge = wrapper.findComponent({
+			name: 'WtBadge',
+		});
+		expect(badge.props('color')).toBe(color);
+	});
+
 	it('applies the size class', () => {
 		const wrapper = shallowMount(WtAvatar, {
 			props: {

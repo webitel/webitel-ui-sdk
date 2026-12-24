@@ -6,7 +6,7 @@
     class="wt-avatar"
   >
     <template #default>
-      <wt-badge :hidden="!badge" :color="BadgeColor" size="sm">
+      <wt-badge :hidden="!badge" :color="badgeColor" size="sm">
         <span v-if="isLetterAvatar && !bot" class="wt-avatar__letters-text">
           {{ avatarLetters }}
         </span>
@@ -36,6 +36,7 @@ import PAvatar from 'primevue/avatar';
 import { computed } from 'vue';
 import defaultAvatar from '../../assets/components/atoms/wt-avatar/default-avatar.svg';
 import AbstractUserStatus from '../../enums/AbstractUserStatus/AbstractUserStatus.enum.js';
+import { BadgeColor } from '../../enums/BadgeColor/BadgeColor';
 import BadgeDnd from '../wt-badge/assets/badge-dnd.svg';
 import BadgeOnline from '../wt-badge/assets/badge-online.svg';
 import BadgePause from '../wt-badge/assets/badge-pause.svg';
@@ -215,10 +216,12 @@ const avatarLettersBackground = computed(() => {
 
 const imgSrc = computed(() => props.src || defaultAvatar);
 
-const BadgeColor = computed(() => {
-	if (props.status === AbstractUserStatus.ACTIVE)
-		return AbstractUserStatus.ONLINE;
-	return props.status;
+// [Claude] status values match BadgeColor values; active shows as online, unknown statuses fall back to offline
+const badgeColor = computed(() => {
+	if (props.status === AbstractUserStatus.ACTIVE) return BadgeColor.ONLINE;
+	return Object.values(BadgeColor).includes(props.status)
+		? props.status
+		: BadgeColor.OFFLINE;
 });
 
 const statusIconPic = computed(() => {
