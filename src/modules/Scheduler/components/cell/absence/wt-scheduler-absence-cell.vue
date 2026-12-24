@@ -65,6 +65,7 @@ const modifier = computed(() =>
   border-radius: var(--wt-scheduler-cell-absence-label-border-radius);
   background: var(--wt-scheduler-absence-cell-background-color);
   color: var(--wt-scheduler-absence-cell-text-color);
+  overflow-wrap: anywhere;
 }
 
 .wt-scheduler-absence-cell--vacation {
