@@ -51,6 +51,8 @@ Wrap a `wt-button` in the default slot to overlay the badge on its corner.
 
 Use the `badge-content` slot to render custom content (e.g. an icon) instead of `value`.
 
+Status colors `dnd`, `pause` and `onlineCc` always draw their status icon (`status-dnd`, `status-pause`, `status-online-cc`) and ignore `value` and this slot, see [Example Colors](#example-colors).
+
 ::: raw
 <ExampleBadgeContentSlot/>
 :::

@@ -117,4 +117,50 @@ describe('WtBadge', () => {
 		});
 		expect(wrapper.find('.icon').exists()).toBe(true);
 	});
+
+	it.each([
+		[
+			BadgeColor.DND,
+			'status-dnd',
+		],
+		[
+			BadgeColor.PAUSE,
+			'status-pause',
+		],
+		[
+			BadgeColor.ONLINE_CC,
+			'status-online-cc',
+		],
+	])('draws only the status icon for color %s', (color, icon) => {
+		const wrapper = mount(WtBadge, {
+			props: {
+				color,
+				value: '5',
+			},
+			slots: {
+				'badge-content': '<span class="custom">custom</span>',
+			},
+		});
+		const statusIcon = wrapper.findComponent({
+			name: 'WtIcon',
+		});
+		expect(statusIcon.exists()).toBe(true);
+		expect(statusIcon.props('icon')).toBe(icon);
+		expect(wrapper.find('.custom').exists()).toBe(false);
+		expect(wrapper.text()).not.toContain('5');
+	});
+
+	it.each([
+		BadgeColor.ONLINE,
+		BadgeColor.BUSY,
+		BadgeColor.OFFLINE,
+		BadgeColor.ERROR,
+	])('draws no status icon for color %s', (color) => {
+		const wrapper = mount(WtBadge, {
+			props: {
+				color,
+			},
+		});
+		expect(wrapper.find('.wt-badge__status-icon').exists()).toBe(false);
+	});
 });

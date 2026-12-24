@@ -251,6 +251,9 @@ import soundOff from './sound-off.svg?raw';
 import soundOn from './sound-on.svg?raw';
 import star from './star.svg?raw';
 import starFilled from './star--filled.svg?raw';
+import statusDnd from './status-dnd.svg?raw';
+import statusOnlineCc from './status-online-cc.svg?raw';
+import statusPause from './status-pause.svg?raw';
 import stop from './stop.svg?raw';
 import stopSign from './stop-sign.svg?raw';
 import stt from './stt.svg?raw';
@@ -591,4 +594,7 @@ export default objCamelToKebab({
 	protectionError,
 	sortAsc,
 	sortDesc,
+	statusDnd,
+	statusOnlineCc,
+	statusPause,
 }) as Record<string, string>;
