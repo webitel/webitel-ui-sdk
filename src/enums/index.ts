@@ -12,7 +12,7 @@ export {
 } from '@webitel/api-services/enums';
 export { default as AbstractUserStatus } from './AbstractUserStatus/AbstractUserStatus.enum.js';
 export { default as AgentStatus } from './AgentStatus/AgentStatus.enum.js';
-export { BadgeSeverity } from './BadgeSeverity/BadgeSeverity';
+export { BadgeColor } from './BadgeColor/BadgeColor';
 export { BroadcastChannelName } from './BroadcastChannelName/BroadcastChannelName';
 export type {
 	UserSettingsBroadcastMessage,

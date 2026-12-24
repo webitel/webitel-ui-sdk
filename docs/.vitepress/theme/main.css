@@ -1,3 +1,16 @@
 a {
-  color: unset;
+	color: unset;
+}
+
+/*
+	VitePress's own theme (loaded after this file, since it's injected as
+	part of `extends: DefaultTheme`) redeclares --vp-font-family-base on
+	:root, and Tailwind's preflight sets --default-font-family on html.
+	Both win over a plain :root override regardless of import order, so
+	redeclare them on html:root to force higher specificity and make
+	rendered components preview in Montserrat here in the docs.
+*/
+html:root {
+	--vp-font-family-base: "Montserrat", monospace;
+	--default-font-family: "Montserrat", monospace;
 }

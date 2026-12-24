@@ -1,4 +1,4 @@
-export const BadgeSeverity = {
+export const BadgeColor = {
 	SECONDARY: 'secondary',
 	INFO: 'info',
 	SUCCESS: 'success',
@@ -12,4 +12,4 @@ export const BadgeSeverity = {
 	OFFLINE: 'offline',
 } as const;
 
-export type BadgeSeverity = (typeof BadgeSeverity)[keyof typeof BadgeSeverity];
+export type BadgeColor = (typeof BadgeColor)[keyof typeof BadgeColor];

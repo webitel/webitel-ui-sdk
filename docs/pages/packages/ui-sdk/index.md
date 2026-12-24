@@ -110,7 +110,7 @@
 ## [Enums](enums/index.md)
 * [AbstractUserStatus](enums/AbstractUserStatus/Readme.md)
 * [AgentStatus](enums/AgentStatus/Readme.md)
-* [BadgeSeverity](enums/BadgeSeverity/Readme.md)
+* [BadgeColor](enums/BadgeColor/Readme.md)
 * [ChatGatewayProvider](enums/ChatGatewayProvider/Readme.md)
 * [ComponentSize](enums/ComponentSize/Readme.md)
 * [IconAction](enums/IconAction/Readme.md)

@@ -26,8 +26,8 @@ const darkColors = {
 		color: '{success.foreground}',
 	},
 	dnd: {
-		background: '{warn.color}',
-		color: '{warn.foreground}',
+		background: '{error.color}',
+		color: '{error.foreground}',
 	},
 	busy: {
 		background: '{error.color}',

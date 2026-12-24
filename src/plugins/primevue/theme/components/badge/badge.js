@@ -1,19 +1,24 @@
 import { BadgeScheme } from '@webitel/styleguide/component-schemes';
-import { BadgeSeverity } from '../../../../../enums';
+import { BadgeColor } from '../../../../../enums';
 
-const colors = Object.values(BadgeSeverity);
+const colors = Object.values(BadgeColor);
 
 const generateCustomColorCss = ({ colorName, dt }) => `
-        .p-badge--${colorName} {
+        .wt-badge--color-${colorName} {
             background: ${dt(`badge.${colorName}.background`)};
             color: ${dt(`badge.${colorName}.color`)};
         }
 `;
 
 const generateCustomSizeCss = ({ size, dt }) => `
-        .p-badge--${size} {
-            width: ${dt(`badge.${size}.width`)};
+        .wt-badge--size-${size} {
+            box-sizing: border-box;
+            min-width: ${dt(`badge.${size}.minWidth`)};
             height: ${dt(`badge.${size}.height`)};
+            padding: 0 ${dt(`badge.${size}.padding`)};
+            font-size: ${dt(`badge.${size}.fontSize`)};
+            line-height: ${dt(`badge.${size}.height`)};
+            font-variant-numeric: tabular-nums;
         }
 `;
 
@@ -34,7 +39,12 @@ const badge = {
 			size: 'lg',
 			dt,
 		})}
-    
+
+    /* [Claude] single-char badge (PrimeVue adds p-badge-circle) stays a circle: no side padding */
+    .wt-badge.p-badge-circle {
+        padding: 0;
+    }
+
     ${colors
 			.map((color) =>
 				generateCustomColorCss({

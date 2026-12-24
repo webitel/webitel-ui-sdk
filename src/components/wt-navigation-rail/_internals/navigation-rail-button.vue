@@ -1,27 +1,34 @@
 <template>
-  <wt-button
-    v-tooltip.right="{ value: item.label, disabled: !item.label || item.disabled }"
-    :class="{ 'navigation-rail-button--active': active }"
-    :aria-label="item.label"
-    :aria-current="active ? 'page' : undefined"
-    :badge="item.badge ? String(item.badge.value) : undefined"
-    :badge-severity="item.badge?.severity ?? BadgeSeverity.SUCCESS"
-    :disabled="item.disabled"
-    :icon="item.icon"
-    :size="ComponentSize.SM"
-    :variant="ButtonVariant.TEXT"
-    class="navigation-rail-button"
-    @click="emit('select', item)"
-  />
+  <wt-badge
+    :value="item.badge ? String(item.badge.value) : undefined"
+    :hidden="!item.badge"
+    :color="item.badge?.color ?? BadgeColor.SUCCESS"
+    :size="ComponentSize.MD"
+    class="navigation-rail-button__badge"
+  >
+    <wt-button
+      v-tooltip.right="{ value: item.label, disabled: !item.label || item.disabled }"
+      :class="{ 'navigation-rail-button--active': active }"
+      :aria-label="item.label"
+      :aria-current="active ? 'page' : undefined"
+      :disabled="item.disabled"
+      :icon="item.icon"
+      :size="ComponentSize.SM"
+      :variant="ButtonVariant.TEXT"
+      class="navigation-rail-button"
+      @click="emit('select', item)"
+    />
+  </wt-badge>
 </template>
 
 <script setup lang="ts">
 import {
-	BadgeSeverity,
+	BadgeColor,
 	ButtonVariant,
 	ComponentSize,
 } from '@webitel/ui-sdk/enums';
 import vTooltip from 'primevue/tooltip';
+import WtBadge from '../../wt-badge/wt-badge.vue';
 import WtButton from '../../wt-button/wt-button.vue';
 import type { NavigationRailItem } from '../types/WtNavigationRail';
 
@@ -66,14 +73,14 @@ const emit = defineEmits<{
   background: var(--wt-navigation-rail-button-background--active-hover);
 }
 
-.navigation-rail-button :deep(.wt-badge) {
-  position: absolute;
+/* [Claude] badge is a sibling of the button inside the wt-badge wrapper; place it by rail tokens instead of wt-badge's top-right overlay */
+.navigation-rail-button__badge :deep(.wt-badge) {
   top: var(--wt-navigation-rail-badge-offset-y);
+  right: auto;
   left: var(--wt-navigation-rail-badge-offset-x);
-  /* p-badge sets own width/min-width (1.5rem), override to match design */
-  width: auto;
   min-width: var(--wt-navigation-rail-badge-size);
   height: var(--wt-navigation-rail-badge-size);
   padding: 0 var(--wt-navigation-rail-badge-padding-x);
+  line-height: var(--wt-navigation-rail-badge-size);
 }
 </style>

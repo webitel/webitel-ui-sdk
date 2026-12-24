@@ -125,7 +125,7 @@ export const uiSdkRoutes = [
 							{
 								text: 'VideoCall',
 								link: resolveLink(
-									'modules/CallSessionModule/components/**/*.md',
+									'modules/CallSessionModule/components/Readme.md',
 								),
 							},
 						],

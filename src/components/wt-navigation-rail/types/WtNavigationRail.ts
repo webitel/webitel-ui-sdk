@@ -1,9 +1,9 @@
-import type { BadgeSeverity } from '../../wt-badge-new/types/WtBadge';
+import type { BadgeColor } from '../../../enums';
 
 export interface NavigationRailBadge {
 	value: string | number;
 	/** @default 'success' */
-	severity?: BadgeSeverity;
+	color?: BadgeColor;
 }
 
 export interface NavigationRailItem {

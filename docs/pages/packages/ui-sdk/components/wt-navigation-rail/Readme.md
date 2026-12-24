@@ -30,9 +30,9 @@ import ExampleNavigationRail from './examples/example-navigation-rail.vue';
 
 ## Item
 
-`NavigationRailItem`: `{ id, icon, label?, disabled?, badge?: { value, severity? } }`.
+`NavigationRailItem`: `{ id, icon, label?, disabled?, badge?: { value, color? } }`.
 
-- `badge` малює бейдж над кнопкою; `severity` за замовчуванням `success`
+- `badge` малює бейдж над кнопкою; `color` (`BadgeColor`) за замовчуванням `success`
   (напр. `error` для пропущених дзвінків).
 - Стани кнопки: default, hover, active (`activeItemId` = `id` активної кнопки).
 - Градієнт фону залежить від теми (`:root.theme--dark`).
