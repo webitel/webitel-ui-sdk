@@ -35,7 +35,6 @@ import { EngineUserNotificationType } from '@webitel/api-services/gen/models';
 import { computed } from 'vue';
 import type { NotificationType } from '../../maps/typeToViewMap';
 import { TypeToViewMap } from '../../maps/typeToViewMap';
-import './user-notification-item-tokens.css';
 
 const props = defineProps<{
 	notification: EngineUserNotification;
