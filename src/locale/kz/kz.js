@@ -1007,7 +1007,7 @@ export default {
 		select: {
 			selectedItemsLabel: 'элемент таңдалды',
 		},
-		userNotificationsList: {
+		userNotificationsWidget: {
 			markAllAsRead: 'Барлығын оқылды деп белгілеу',
 			emptyTitle: 'Әзірге хабарландырулар жоқ',
 			emptyText: 'Маңызды бір нәрсе болғанда, сізге хабарлаймыз.',

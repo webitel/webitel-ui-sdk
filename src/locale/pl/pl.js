@@ -1005,7 +1005,7 @@ export default {
 		select: {
 			selectedItemsLabel: 'elementów wybranych',
 		},
-		userNotificationsList: {
+		userNotificationsWidget: {
 			markAllAsRead: 'Oznacz wszystkie jako przeczytane',
 			emptyTitle: 'Brak powiadomień',
 			emptyText: 'Powiadomimy Cię, gdy wydarzy się coś ważnego.',

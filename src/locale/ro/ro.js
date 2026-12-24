@@ -1011,7 +1011,7 @@ export default {
 		select: {
 			selectedItemsLabel: 'elemente selectate',
 		},
-		userNotificationsList: {
+		userNotificationsWidget: {
 			markAllAsRead: 'Marchează toate ca citite',
 			emptyTitle: 'Nicio notificare încă',
 			emptyText: 'Te vom anunța când se întâmplă ceva important.',

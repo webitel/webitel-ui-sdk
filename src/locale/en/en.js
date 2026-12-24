@@ -1014,7 +1014,7 @@ export default deepmerge(
 			select: {
 				selectedItemsLabel: 'items selected',
 			},
-			userNotificationsList: {
+			userNotificationsWidget: {
 				markAllAsRead: 'Mark all as read',
 				emptyTitle: 'No notification yet',
 				emptyText: "We'll notify you when something important happens.",

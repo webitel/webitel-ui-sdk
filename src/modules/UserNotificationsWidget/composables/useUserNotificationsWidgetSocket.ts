@@ -1,7 +1,7 @@
 import { onMounted, onUnmounted } from 'vue';
 import { Client } from 'webitel-sdk';
 import { useEventBus } from '../../../composables';
-import { useUserNotificationsListStore } from '../stores/userNotificationsListStore';
+import { useUserNotificationsWidgetStore } from '../stores/userNotificationsWidgetStore';
 
 const { host, protocol } = window.location;
 
@@ -10,9 +10,9 @@ const endpoint =
 		? `${protocol}//${host}/ws`.replace(/^http/, 'ws')
 		: import.meta.env.VITE_WEB_SOCKET_URL;
 
-export const useUserNotificationsSocket = () => {
+export const useUserNotificationsWidgetSocket = () => {
 	const eventBus = useEventBus();
-	const { addIncoming } = useUserNotificationsListStore();
+	const { addIncoming } = useUserNotificationsWidgetStore();
 	const client = new Client({
 		endpoint,
 		token: localStorage.getItem('access-token') ?? '',

@@ -996,7 +996,7 @@ export default {
 		select: {
 			selectedItemsLabel: 'елементів вибрано',
 		},
-		userNotificationsList: {
+		userNotificationsWidget: {
 			markAllAsRead: 'Позначити всі як прочитані',
 			emptyTitle: 'Поки що немає сповіщень',
 			emptyText: 'Ми повідомимо вас, коли станеться щось важливе.',
