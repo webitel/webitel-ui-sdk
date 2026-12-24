@@ -1006,7 +1006,7 @@ export default {
 		select: {
 			selectedItemsLabel: 'mục đã chọn',
 		},
-		userNotificationsList: {
+		userNotificationsWidget: {
 			markAllAsRead: 'Đánh dấu tất cả là đã đọc',
 			emptyTitle: 'Chưa có thông báo nào',
 			emptyText: 'Chúng tôi sẽ thông báo cho bạn khi có điều gì quan trọng.',
