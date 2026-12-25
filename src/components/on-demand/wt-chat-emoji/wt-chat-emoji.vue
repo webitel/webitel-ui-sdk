@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="root"
     v-clickaway="onClickaway"
     class="wt-chat-emoji"
   >
@@ -21,13 +22,19 @@
 				v-if="isOpened"
 				ref="emojiPickerWrapper"
 				class="wt-chat-emoji__wrapper"
+				:class="`wt-chat-emoji__wrapper--${popupAlign}`"
+				:style="{ left: popupLeft }"
 			></div>
 		</teleport>
 	</div>
 </template>
 
 <script setup>
-import { ButtonVariant, ComponentSize } from '@webitel/ui-sdk/enums';
+import {
+	ButtonVariant,
+	ComponentSize,
+	PopupAlign,
+} from '@webitel/ui-sdk/enums';
 import * as EmojiPicker from 'emoji-picker-element/picker'; ///!not delete
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import vClickaway from '../../../directives/clickaway/clickaway.js';
@@ -47,6 +54,16 @@ const props = defineProps({
 	popupTeleportTo: {
 		type: String,
 		default: '',
+	},
+	/**
+	 * Horizontal position of the popup: `center` of the element it is positioned in,
+	 * or its left edge on the `left` edge of the button.
+	 * @type {PopupAlign}
+	 * @options ['center', 'left']
+	 */
+	popupAlign: {
+		type: String,
+		default: PopupAlign.CENTER,
 	},
 	filled: {
 		type: Boolean,
@@ -71,7 +88,9 @@ const emit = defineEmits([
 	'insert-emoji',
 ]);
 
+const root = ref(null);
 const emojiPickerWrapper = ref(null);
+const popupLeft = ref(null);
 const isOpened = ref(false);
 const picker = ref(null);
 
@@ -80,6 +99,15 @@ const teleportValue = computed(() => props.popupTeleportTo || 'body');
 const buttonVariant = computed(() =>
 	props.filled || isOpened.value ? ButtonVariant.ACTIVE : props.variant,
 );
+
+// The popup may be teleported away from the button, so CSS alone can't line them up
+const alignPopup = () => {
+	if (props.popupAlign !== PopupAlign.LEFT) return;
+	const container = emojiPickerWrapper.value?.offsetParent;
+	if (!container) return;
+	const buttonLeft = root.value.getBoundingClientRect().left;
+	popupLeft.value = `${buttonLeft - container.getBoundingClientRect().left}px`;
+};
 
 const initPicker = async () => {
 	if (picker.value) return;
@@ -121,6 +149,7 @@ const togglePicker = async () => {
 	isOpened.value = !isOpened.value;
 	if (isOpened.value) {
 		await nextTick();
+		alignPopup();
 		await initPicker();
 	} else {
 		closePicker();
@@ -150,5 +179,9 @@ onBeforeUnmount(() => {
 	--background: var(--content-wrapper-color);
 	--border-color: var(--secondary-color);
 	transform: translateX(-50%);
+}
+
+.wt-chat-emoji__wrapper--left :deep(emoji-picker) {
+	transform: none;
 }
 </style>

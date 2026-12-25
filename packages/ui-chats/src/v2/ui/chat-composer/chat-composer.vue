@@ -44,9 +44,10 @@
         <wt-chat-emoji
           v-if="hasAction(ChatComposerAction.Emoji)"
           :popup-teleport-to="`#${composerId}`"
+          :popup-align="PopupAlign.LEFT"
           :rounded="false"
-          variant="text"
-          size="sm"
+          :variant="ButtonVariant.TEXT"
+          :size="ComponentSize.SM"
           :title="t('composer.emoji')"
           @insert-emoji="insertText"
         />
@@ -59,8 +60,8 @@
         v-if="hasAction(ChatComposerAction.Send)"
         class="chat-composer__send"
         icon="chat-send"
-        color="secondary"
-        size="sm"
+        :color="ButtonColor.SECONDARY"
+        :size="ComponentSize.SM"
         :loading="isSending"
         :disabled="!canSend"
         :title="t('composer.send')"
@@ -73,6 +74,12 @@
 
 <script setup lang="ts">
 import { WtButton, WtChatEmoji, WtTextarea } from '@webitel/ui-sdk/components';
+import {
+	ButtonColor,
+	ButtonVariant,
+	ComponentSize,
+	PopupAlign,
+} from '@webitel/ui-sdk/enums';
 import insertTextAtCursor from 'insert-text-at-cursor';
 import {
 	computed,
