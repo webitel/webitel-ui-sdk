@@ -97,4 +97,15 @@ describe('toHistoryItems', () => {
 		expect(dividers('UTC')).toBe(1);
 		expect(dividers('Europe/Kyiv')).toBe(2);
 	});
+
+	it('opens no divider for a timestamp out of range', () => {
+		const items = toHistoryItems([
+			message({
+				createdAt: 9e15,
+			}),
+		]);
+		expect(items.map((item) => item.kind)).toEqual([
+			'message',
+		]);
+	});
 });

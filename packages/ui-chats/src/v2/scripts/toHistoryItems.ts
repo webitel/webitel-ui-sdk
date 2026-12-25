@@ -1,7 +1,7 @@
 import { getUserTimeZone } from '@webitel/api-services/utils';
 import type { ChatMessage } from '../types';
 
-import { isSameDayInZone } from './formatDate';
+import { isSameDayInZone, isValidTimestamp } from './formatDate';
 
 export type ChatHistoryItem =
 	| {
@@ -36,7 +36,7 @@ export const toHistoryItems = (
 	for (const message of messages) {
 		const { createdAt: timestamp } = message;
 
-		if (timestamp > 0) {
+		if (timestamp > 0 && isValidTimestamp(timestamp)) {
 			if (
 				currentDayStart === null ||
 				!isSameDayInZone(currentDayStart, timestamp, timeZone)

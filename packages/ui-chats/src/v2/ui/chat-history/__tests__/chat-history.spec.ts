@@ -940,3 +940,76 @@ describe('ChatHistory', () => {
 		expect(last?.classList.contains('chat-history__entry')).toBe(false);
 	});
 });
+
+describe('ChatHistory seen', () => {
+	const atBottom = () => {
+		vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(100);
+		vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(100);
+	};
+
+	const open = async (props = {}) => {
+		atBottom();
+		const wrapper = setup({
+			messages: [
+				message({
+					sender: client,
+				}),
+			],
+			...props,
+		});
+		await flushPromises();
+		return wrapper;
+	};
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it.each([
+		ChatThreadMode.Active,
+		ChatThreadMode.Readonly,
+	])('reports the newest message in %s mode', async (mode) => {
+		expect(
+			(
+				await open({
+					mode,
+				})
+			).emitted('seen'),
+		).toHaveLength(1);
+	});
+
+	it('reports nothing in awaiting mode', async () => {
+		expect(
+			(
+				await open({
+					mode: ChatThreadMode.Awaiting,
+				})
+			).emitted('seen'),
+		).toBeUndefined();
+	});
+
+	it('reports once the chat becomes active', async () => {
+		const wrapper = await open({
+			mode: ChatThreadMode.Awaiting,
+		});
+
+		await wrapper.setProps({
+			mode: ChatThreadMode.Active,
+		});
+
+		expect(wrapper.emitted('seen')).toHaveLength(1);
+	});
+
+	it('reports nothing for a message of another thread', async () => {
+		const wrapper = await open({
+			messages: [
+				message({
+					sender: client,
+					threadId: 'thread-2',
+				}),
+			],
+		});
+
+		expect(wrapper.emitted('seen')).toBeUndefined();
+	});
+});

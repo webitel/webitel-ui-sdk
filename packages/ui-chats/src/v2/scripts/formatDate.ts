@@ -19,6 +19,9 @@ const toIntlLocale = (locale: string) => {
 	}
 };
 
+export const isValidTimestamp = (timestamp: number): boolean =>
+	!Number.isNaN(new Date(timestamp).getTime());
+
 /**
  * Whether two instants fall on the same calendar day in `timeZone` — the
  * operator's setting by default, the one the rest of the app formats with.
@@ -44,6 +47,7 @@ export const formatDividerDate = (
 		timeZone?: string;
 	},
 ): string => {
+	if (!isValidTimestamp(timestamp)) return '';
 	if (isSameDayInZone(timestamp, now, timeZone)) return todayLabel;
 
 	const isThisYear = isSameYear(
@@ -71,4 +75,7 @@ export const formatDividerDate = (
 export const formatMessageTime = (
 	timestamp: number,
 	timeZone: string = getUserTimeZone(),
-): string => formatInTimeZone(timestamp, timeZone, 'HH:mm');
+): string =>
+	isValidTimestamp(timestamp)
+		? formatInTimeZone(timestamp, timeZone, 'HH:mm')
+		: '';

@@ -19,7 +19,7 @@
         class="message-attachments__media"
         :src="toPlayableAttachmentUrl(document.url)"
         :mime="document.mime"
-        :title="document.name"
+        :title="document.name && stripBidiControls(document.name)"
         :size="ComponentSize.SM"
         countdown-time-mode
         static
@@ -60,6 +60,7 @@ import { ComponentSize } from '@webitel/ui-sdk/enums';
 import { computed } from 'vue';
 
 import { toPlayableAttachmentUrl } from '../../../../shared/scripts/isSafeAttachmentUrl';
+import { stripBidiControls } from '../../../../shared/scripts/stripBidiControls';
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import { classifyAttachments } from '../../../scripts/attachments';
 import type { ChatMessage } from '../../../types';

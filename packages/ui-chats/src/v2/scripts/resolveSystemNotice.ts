@@ -103,7 +103,10 @@ export const resolveSystemNotice = (
 	thread: ThreadModel,
 ): ResolvedSystemNotice => {
 	const type = message.system?.type;
-	const definition = type ? SYSTEM_NOTICES[type] : undefined;
+	const definition =
+		type && Object.hasOwn(SYSTEM_NOTICES, type)
+			? SYSTEM_NOTICES[type]
+			: undefined;
 	const actor = findActor(message, thread);
 
 	if (definition) {
