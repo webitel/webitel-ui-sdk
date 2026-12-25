@@ -2,7 +2,7 @@ import type {
 	DataField,
 	ProtoDataStruct,
 } from '@webitel/api-services/gen/models';
-import deepCopy from 'deep-copy';
+import { cloneDeep } from 'lodash-es';
 
 // The generated type omits `position`, but the backend returns it
 // and it drives ordering of dynamic fields.
@@ -15,7 +15,7 @@ export const sortDynamicFields = (item: ProtoDataStruct): ProtoDataStruct => {
 
 	const unSortableFields = allFields.filter((field) => !field.position);
 
-	const sortableFields = (deepCopy(allFields) as SortableDataField[])
+	const sortableFields = (cloneDeep(allFields) as SortableDataField[])
 		.filter((field) => field.position)
 		.sort((a, b) => {
 			return (a.position ?? 0) - (b.position ?? 0);

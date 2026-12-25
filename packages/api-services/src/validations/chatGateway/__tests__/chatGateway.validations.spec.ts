@@ -80,6 +80,54 @@ describe('chatGatewaySchema', () => {
 		]);
 	});
 
+	it.each([
+		[
+			'/bot-1_a',
+			[],
+		],
+		[
+			'bot',
+			[],
+		],
+		[
+			'/../users',
+			[
+				'uri',
+			],
+		],
+		[
+			'/a/b',
+			[
+				'uri',
+			],
+		],
+		[
+			'/bot#a',
+			[
+				'uri',
+			],
+		],
+		[
+			'/%2e%2e/x',
+			[
+				'uri',
+			],
+		],
+	])('checks the uri symbols of %j', (uri, paths) => {
+		expect(
+			issuePaths({
+				name: 'bot',
+				uri,
+				flow,
+				provider: ChatGatewayProvider.CUSTOM,
+				metadata: {
+					webhook: 'hook',
+					secret: 'secret',
+				},
+			}),
+		).toEqual(paths);
+	});
+
 	it('checks the infobip url and telegram app id format', () => {
 		expect(
 			issuePaths({

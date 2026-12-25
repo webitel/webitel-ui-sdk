@@ -4,7 +4,7 @@ import type {
 } from '@webitel/api-services/gen/models';
 import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
 import { queueMemberSchema } from '@webitel/api-services/validations';
-import deepCopy from 'deep-copy';
+import { cloneDeep } from 'lodash-es';
 import { getMemberService } from '../../../gen-wire';
 import { normalizeDatetimeRange } from '../../../scripts';
 import { getDefaultGetListResponse, getDefaultGetParams } from '../../defaults';
@@ -54,7 +54,7 @@ const defaultSingleObjectCommunication = {
 };
 
 const mapDefaultCommunications = (item: ApiParams) => {
-	const copy = deepCopy(item);
+	const copy = cloneDeep(item);
 	return copy.communications
 		? copy.communications.map((comm: ApiParams) => ({
 				...defaultSingleObjectCommunication,
@@ -72,7 +72,7 @@ const mapDefaultCommunications = (item: ApiParams) => {
  * to update rather than recreate them.
  */
 const preRequestHandler = (item: ApiParams) => {
-	const copy = deepCopy(item);
+	const copy = cloneDeep(item);
 	const variables = (copy.variables ?? []).reduce(
 		(acc: ApiParams, variable: ApiParams) => {
 			if (!variable.key) return acc;
@@ -95,7 +95,7 @@ const preRequestHandler = (item: ApiParams) => {
  * [WTEL-10587](https://webitel.atlassian.net/browse/WTEL-10587)
  */
 const itemResponseHandler = (response: ApiParams) => {
-	const copy = deepCopy(response);
+	const copy = cloneDeep(response);
 	let variables: ApiParams[] = [];
 	if (copy.variables) {
 		variables = Object.keys(copy.variables).map((key) => ({
@@ -114,7 +114,7 @@ const itemResponseHandler = (response: ApiParams) => {
 
 const getMembersList = async (params: ApiParams) => {
 	const listHandler = (items: ApiParams[]) => {
-		const copy = deepCopy(items);
+		const copy = cloneDeep(items);
 		return copy.map((item: ApiParams) => ({
 			...item,
 			priority: item.priority ?? 0,

@@ -1,5 +1,5 @@
-import deepCopy from 'deep-copy';
 import deepmerge from 'deepmerge';
+import { cloneDeep } from 'lodash-es';
 
 import {
 	AdminSections,
@@ -352,7 +352,7 @@ export class ApplicationsAccess {
 			});
 			return obj;
 		};
-		return rmEmptyKeys(deepCopy(access));
+		return rmEmptyKeys(cloneDeep(access));
 	}
 
 	// restore minified schema from API response

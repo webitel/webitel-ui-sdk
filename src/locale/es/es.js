@@ -537,6 +537,8 @@ export default {
 		loginValidator: () =>
 			`Introduzca el inicio de sesión en el formato nombre${'@'}dominio`,
 		metaApiVersion: 'Debe tener el formato vXX.X (por ejemplo, v24.0)',
+		chatGatewayUri:
+			'Después de "/" use solo letras (A-Z, a-z), números (0-9), "-" y "_"',
 	},
 	webitelUI: {
 		debugRecorder: {
