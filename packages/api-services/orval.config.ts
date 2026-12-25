@@ -4,6 +4,7 @@ import {
 	generateAxiosHeader,
 	generateAxiosTitle,
 } from '@orval/axios';
+import { makeRouteSafe } from '@orval/core';
 import { defineConfig } from 'orval';
 
 const outputWorkspace = './src/gen';
@@ -127,12 +128,25 @@ export default defineConfig({
 	},
 });
 
+const multiSegmentParams = new Set([
+	'path',
+]);
+
 function axiosClient() {
 	const axiosBuilder = builder({
 		type: 'axios',
 	})();
 	return {
 		...axiosBuilder,
+		client: (verbOptions, options, ...rest) =>
+			axiosBuilder.client(
+				verbOptions,
+				{
+					...options,
+					route: makeRouteSafe(options.route, multiSegmentParams),
+				},
+				...rest,
+			),
 		dependencies: () => {
 			return [
 				/*

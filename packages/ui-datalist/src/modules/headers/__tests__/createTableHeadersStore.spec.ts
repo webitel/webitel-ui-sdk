@@ -181,6 +181,14 @@ describe('tableHeadersStoreBody', () => {
 			});
 		});
 
+		it('keeps the default widths when the saved ones cannot be read', async () => {
+			localStorage.setItem(resizedWidthsKey, '{');
+
+			const store = await setUpStore();
+
+			expect(store.headers.value[0].resized).toBeUndefined();
+		});
+
 		it('restores saved widths as resized', async () => {
 			localStorage.setItem(
 				resizedWidthsKey,

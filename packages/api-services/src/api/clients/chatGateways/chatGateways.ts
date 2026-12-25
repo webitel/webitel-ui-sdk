@@ -1,6 +1,6 @@
 import { ChatGatewayProvider } from '@webitel/api-services/enums';
-import deepCopy from 'deep-copy';
 import deepmerge from 'deepmerge';
+import { cloneDeep } from 'lodash-es';
 import {
 	getDefaultGetListResponse,
 	getDefaultGetParams,
@@ -18,6 +18,7 @@ import {
 	starToSearch,
 	translateError,
 } from '../../transformers';
+import { encodePathParam } from '../../url/requestUrl';
 import type {
 	AddItemParams,
 	ApiParams,
@@ -47,7 +48,7 @@ const parseTimeoutSeconds = (item: ApiParams) =>
 	item.includes('s') ? Number.parseInt(item.replace('/s', '/'), 10) : +item;
 
 const webchatRequestConverter = (data: ApiParams) => {
-	const copy = deepCopy(data);
+	const copy = cloneDeep(data);
 	if (data.metadata.readTimeout) {
 		copy.metadata.readTimeout = convertWebchatSeconds(
 			data.metadata.readTimeout,
@@ -85,7 +86,7 @@ const webchatRequestConverter = (data: ApiParams) => {
 };
 
 const messengerRequestConverter = (data: ApiParams) => {
-	const copy = deepCopy(data);
+	const copy = cloneDeep(data);
 	copy.metadata.instagramComments = data.metadata.instagramComments.toString();
 	copy.metadata.instagramMentions = data.metadata.instagramMentions.toString();
 	// [Claude] an empty version is not sent, so the backend falls back to its default one
@@ -96,7 +97,7 @@ const messengerRequestConverter = (data: ApiParams) => {
 };
 
 const viberRequestConverter = (item: ApiParams) => {
-	const copy = deepCopy(item);
+	const copy = cloneDeep(item);
 	copy.metadata['btn.back.color'] = item.metadata.btnBackColor;
 	copy.metadata.btnBackColor = undefined;
 	copy.metadata['btn.font.color'] = item.metadata.btnFontColor;
@@ -105,7 +106,7 @@ const viberRequestConverter = (item: ApiParams) => {
 };
 
 const webChatResponseConverter = (data: ApiParams) => {
-	const copy = deepCopy(data);
+	const copy = cloneDeep(data);
 	copy.metadata.allowOrigin = data.metadata.allowOrigin
 		? data.metadata.allowOrigin.split(',')
 		: [];
@@ -148,14 +149,14 @@ const webChatResponseConverter = (data: ApiParams) => {
 };
 
 const messengerResponseConverter = (item: ApiParams) => {
-	const copy = deepCopy(item);
+	const copy = cloneDeep(item);
 	copy.metadata.instagramComments = item.metadata.instagramComments === 'true';
 	copy.metadata.instagramMentions = item.metadata.instagramMentions === 'true';
 	return copy;
 };
 
 const viberResponseConverter = (item: ApiParams) => {
-	const copy = deepCopy(item);
+	const copy = cloneDeep(item);
 	if (item.metadata['btn.back.color'])
 		copy.metadata.btnBackColor = item.metadata['btn.back.color'];
 	if (item.metadata['btn.font.color'])
@@ -285,7 +286,7 @@ const getChatGatewayList = async (params: ApiParams) => {
 };
 
 const getChatGateway = async ({ itemId: id }: GetItemParams) => {
-	const url = `${baseUrl}/${id}`;
+	const url = `${baseUrl}/${encodePathParam(id)}`;
 
 	try {
 		const response = await instance.get(url);
@@ -324,7 +325,7 @@ const updateChatGateway = async ({
 		camelToSnake(),
 	]);
 
-	const url = `${baseUrl}/${id}`;
+	const url = `${baseUrl}/${encodePathParam(id)}`;
 	try {
 		const response = await instance.put(url, item);
 		return toChatGatewayItem(response.data);
@@ -341,7 +342,7 @@ const patchChatGateway = async ({ changes, id }: PatchItemParams) => {
 		sanitize(fieldsToSend),
 		camelToSnake(),
 	]);
-	const url = `${baseUrl}/${id}`;
+	const url = `${baseUrl}/${encodePathParam(id)}`;
 	try {
 		const response = await instance.patch(url, body);
 		return applyTransform(response.data, [
@@ -356,7 +357,7 @@ const patchChatGateway = async ({ changes, id }: PatchItemParams) => {
 };
 
 const deleteChatGateway = async ({ id }: DeleteItemParams) => {
-	const url = `${baseUrl}/${id}`;
+	const url = `${baseUrl}/${encodePathParam(id)}`;
 	try {
 		const response = await instance.delete(url);
 		return applyTransform(response.data, []);

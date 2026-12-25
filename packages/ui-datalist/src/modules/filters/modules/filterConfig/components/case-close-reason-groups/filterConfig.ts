@@ -16,6 +16,7 @@ import CaseCloseReasonGroupsFilterValuePreview from './case-close-reason-groups-
 
 class CaseCloseReasonGroupsFilterConfig extends WtSysTypeFilterConfig {
 	readonly name = FilterOption.CaseCloseReasonGroups;
+	readonly accessObject = WtObject.CloseReasonGroup;
 	valueInputComponent = CaseCloseReasonGroupsFilterValueField;
 	valuePreviewComponent = CaseCloseReasonGroupsFilterValuePreview;
 

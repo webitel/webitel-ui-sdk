@@ -35,4 +35,17 @@ describe('translateError', () => {
 			'Поле "list" має зарезервоване ім\'я. Перейменуйте його в розділі Персоналізація, щоб увімкнути фільтрацію',
 		);
 	});
+
+	it('leaves an unknown error id that matches a built-in property', () => {
+		setConfig({
+			i18n: createI18n({
+				legacy: false,
+				locale: 'uk',
+			}),
+		});
+		const error = reservedFieldError();
+		error.response.data.id = 'constructor';
+
+		expect(translateError(error).response.data.translation).toBeUndefined();
+	});
 });

@@ -95,7 +95,22 @@ export interface IFiltersManager {
 	}) => IFilter[];
 }
 
-export type FiltersManagerConfig = FilterInstanceConfig;
+export type FiltersManagerConfig = FilterInstanceConfig & {
+	isRestorableName?: (name: FilterName) => boolean;
+};
+
+const MAX_RESTORED_LABEL_LENGTH = 50;
+
+const parseSnapshot = (snapshotStr: string): Record<string, unknown> => {
+	try {
+		const snapshot: unknown = JSON.parse(snapshotStr);
+		return snapshot && typeof snapshot === 'object' && !Array.isArray(snapshot)
+			? (snapshot as Record<string, unknown>)
+			: {};
+	} catch {
+		return {};
+	}
+};
 
 class FiltersManager implements IFiltersManager {
 	filters = new Map<FilterName, IFilter>();
@@ -200,44 +215,42 @@ class FiltersManager implements IFiltersManager {
 	}
 
 	fromString(snapshotStr: string): void {
-		const snapshot = JSON.parse(snapshotStr);
+		const snapshot = parseSnapshot(snapshotStr);
 
 		/*
     first, make transition object from snapshot,
     because filter should bw always added with value
      */
-		const filtersData: Record<FilterName, Partial<FilterData>> = Object.entries(
-			snapshot as Record<string, unknown>,
-		).reduce(
-			(filtersAcc, [snapshotKey, snapshotValue]) => {
-				const name = filterNameFromSnapshotKey(snapshotKey);
-				const valueProp = filterValuePropFromSnapshotKey(snapshotKey);
+		const filtersData = new Map<FilterName, Partial<FilterData>>();
 
-				// keys that are neither `_lbl` nor `_val`
-				if (name === undefined || valueProp === undefined) {
-					return filtersAcc;
+		for (const [snapshotKey, snapshotValue] of Object.entries(snapshot)) {
+			const name = filterNameFromSnapshotKey(snapshotKey);
+			const valueProp = filterValuePropFromSnapshotKey(snapshotKey);
+
+			// keys that are neither `_lbl` nor `_val`
+			if (name === undefined || valueProp === undefined) continue;
+			if (this.config?.isRestorableName?.(name) === false) continue;
+
+			if (valueProp === 'label') {
+				if (
+					typeof snapshotValue !== 'string' &&
+					typeof snapshotValue !== 'number'
+				) {
+					continue;
 				}
+				filtersData.set(name, {
+					...filtersData.get(name),
+					label: String(snapshotValue).slice(0, MAX_RESTORED_LABEL_LENGTH),
+				});
+			} else {
+				filtersData.set(name, {
+					...filtersData.get(name),
+					value: snapshotValue as FilterValue,
+				});
+			}
+		}
 
-				if (valueProp === 'label') {
-					const label = snapshotValue as FilterLabel;
-					filtersAcc[name] = {
-						...filtersAcc[name],
-						label,
-					};
-				} else {
-					const value = snapshotValue as FilterValue;
-					filtersAcc[name] = {
-						...filtersAcc[name],
-						value,
-					};
-				}
-
-				return filtersAcc;
-			},
-			{} as Record<FilterName, Partial<FilterData>>,
-		);
-
-		Object.entries(filtersData).forEach(([name, filterData]) => {
+		filtersData.forEach((filterData, name) => {
 			if (this.hasFilter(name)) {
 				this.updateFilter({
 					name,

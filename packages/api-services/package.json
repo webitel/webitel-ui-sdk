@@ -36,6 +36,10 @@
 	"type": "module",
 	"files": [
 		"src/*",
+		"!**/__tests__/**",
+		"!**/*.spec.ts",
+		"!**/*.msw.ts",
+		"!**/*.tsbuildinfo",
 		"types/*",
 		"Readme.md",
 		"CHANGELOG.md"

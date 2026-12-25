@@ -1,6 +1,7 @@
 import type { AxiosInstance } from 'axios';
 
 import { getDefaultInstance } from '../defaults/getDefaultInstance/getDefaultInstance';
+import { assertRequestPath } from '../url/requestUrl';
 
 let current: AxiosInstance | undefined;
 
@@ -25,6 +26,21 @@ export const setDefaultAxiosInstance = (instance: AxiosInstance) => {
 export const getDefaultAxiosInstance = (): AxiosInstance =>
 	(current ??= getDefaultInstance());
 
+const urlMethods = [
+	'delete',
+	'get',
+	'patch',
+	'post',
+	'put',
+];
+
+const assertGeneratedPath = (url: string) => {
+	assertRequestPath(url);
+	if (/[?#\\]/.test(url)) {
+		throw new Error('Request path must not contain "?", "#" or "\\"');
+	}
+};
+
 /*
  * Generated services import this as their default axios instance. It is a proxy
  * rather than the instance itself for two reasons:
@@ -36,7 +52,12 @@ const client = new Proxy((() => {}) as unknown as AxiosInstance, {
 	get(_target, prop, receiver) {
 		const instance = getDefaultAxiosInstance();
 		const value = Reflect.get(instance, prop, receiver);
-		return typeof value === 'function' ? value.bind(instance) : value;
+		if (typeof value !== 'function') return value;
+		if (!urlMethods.includes(String(prop))) return value.bind(instance);
+		return async (url: string, ...args: unknown[]) => {
+			assertGeneratedPath(url);
+			return value.call(instance, url, ...args);
+		};
 	},
 	set(_target, prop, value) {
 		return Reflect.set(getDefaultAxiosInstance(), prop, value);

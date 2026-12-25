@@ -164,3 +164,9 @@ export const useObjectsObacStore = createPermissionsStore(
   ww |  ww   | w
   ww |  w    | -
 ```
+
+Якщо обране право вже збігається з наявним, `resolveGrants` повертає `null` і patch
+не надсилається: повторний patch переключив би право назад.
+
+Видалення рядка (`removeRolePermissions`) одним patch забирає всі наявні права ролі.
+Додавання ролі, яка вже є в ACL, нічого не надсилає.

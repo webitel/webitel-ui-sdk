@@ -16,6 +16,7 @@ import CaseStatusFilterValuePreview from './case-status-filter-value-preview.vue
 
 class CaseStatusFilterConfig extends WtSysTypeFilterConfig {
 	readonly name = FilterOption.CaseStatus;
+	readonly accessObject = WtObject.Status;
 	valueInputComponent = CaseStatusFilterValueField;
 	valuePreviewComponent = CaseStatusFilterValuePreview;
 

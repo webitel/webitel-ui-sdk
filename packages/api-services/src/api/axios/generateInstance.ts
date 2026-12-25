@@ -1,5 +1,8 @@
 import axios, { type CreateAxiosDefaults } from 'axios';
 
+import { updateTokenInterceptor } from '../interceptors/request/updateToken.interceptor';
+import { validatePathInterceptor } from '../interceptors/request/validatePath.interceptor';
+
 export interface GenerateInstanceOptions extends CreateAxiosDefaults {
 	interceptors?: {
 		request?: Parameters<
@@ -26,11 +29,14 @@ export const generateInstance = ({
 }: GenerateInstanceOptions = {}) => {
 	const instance = axios.create({
 		baseURL,
-		headers: {
-			'X-Webitel-Access': localStorage.getItem('access-token') || '',
-		},
+		allowAbsoluteUrls: false,
 		...rest,
 	});
+
+	instance.interceptors.request.use(...validatePathInterceptor);
+	if (!rest.headers) {
+		instance.interceptors.request.use(...updateTokenInterceptor);
+	}
 
 	if (interceptors) {
 		const { request, response } = interceptors;

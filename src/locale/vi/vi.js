@@ -541,6 +541,8 @@ export default {
 			'Mật khẩu không được chứa ký tự đặc biệt và khoảng trắng',
 		loginValidator: () => `Nhập tên đăng nhập theo định dạng tên${'@'}miền`,
 		metaApiVersion: 'Phải có định dạng vXX.X (ví dụ: v24.0)',
+		chatGatewayUri:
+			'Sau "/" chỉ dùng chữ cái (A-Z, a-z), chữ số (0-9), "-" và "_"',
 	},
 	webitelUI: {
 		debugRecorder: {

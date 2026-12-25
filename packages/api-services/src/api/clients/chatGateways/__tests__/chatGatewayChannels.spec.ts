@@ -42,6 +42,9 @@ describe('ChatGatewayChannelsAPI', () => {
 
 		expect(instance.get).toHaveBeenCalledWith(
 			'https://example.com/chat/bot?pages=',
+			{
+				allowAbsoluteUrls: true,
+			},
 		);
 		expect(pages).toEqual([
 			{
@@ -80,5 +83,53 @@ describe('ChatGatewayChannelsAPI', () => {
 				setup: ChatGatewayChannelSetup.TelegramApp,
 			}),
 		).toBe('https://example.com/chat/bot?auth');
+	});
+
+	it.each([
+		'/%2e%2e/x',
+		'/../x',
+		'/a#b',
+		'/a?b',
+		'@example.net/x',
+		'',
+	])('does not build a request for uri %j', async (uri) => {
+		for (const chatUrl of [
+			'https://example.com/chat',
+			'https://example.com',
+			'/chat',
+		]) {
+			const channel = {
+				uri,
+				appUrls: {
+					chatUrl,
+				},
+			};
+
+			await expect(
+				ChatGatewayChannelsAPI.getTelegramAppAuth(channel),
+			).rejects.toThrow('uri is not valid');
+			await expect(
+				ChatGatewayChannelsAPI.logoutTelegramApp(channel),
+			).rejects.toThrow('uri is not valid');
+			expect(() =>
+				ChatGatewayChannelsAPI.getSetupUrl({
+					...channel,
+					setup: ChatGatewayChannelSetup.TelegramApp,
+				}),
+			).toThrow('uri is not valid');
+		}
+		expect(instance.get).not.toHaveBeenCalled();
+		expect(instance.post).not.toHaveBeenCalled();
+	});
+
+	it('encodes the account id', async () => {
+		await ChatGatewayChannelsAPI.deleteWhatsappAccount({
+			...params,
+			id: '7&whatsapp=x',
+		});
+
+		expect(instance.get.mock.calls[0][0]).toBe(
+			'https://example.com/chat/bot?whatsapp=remove&id=7%26whatsapp%3Dx&ack=true',
+		);
 	});
 });

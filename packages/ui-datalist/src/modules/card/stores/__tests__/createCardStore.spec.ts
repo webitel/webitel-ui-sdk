@@ -71,3 +71,33 @@ describe('createCardStore nested lists', () => {
 		expect(list.$reset).toHaveBeenCalledOnce();
 	});
 });
+
+describe('createCardStore ids', () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	it.each([
+		'1/../../users/7',
+		'..',
+		'7?a=1',
+		'7#a',
+		'7\\8',
+	])('does not load an item by id %j', async (id) => {
+		const store = cardStoreOf(`ids/${id}`)();
+
+		await expect(
+			store.initialize({
+				itemId: id,
+			}),
+		).rejects.toThrow('Card id is not valid');
+		await expect(
+			store.initialize({
+				parentId: id,
+			}),
+		).rejects.toThrow('Card id is not valid');
+
+		expect(store.itemId).toBeUndefined();
+		expect(store.error).toBeInstanceOf(Error);
+	});
+});

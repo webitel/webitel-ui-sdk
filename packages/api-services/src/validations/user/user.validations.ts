@@ -5,6 +5,14 @@ import { i18nIssue } from '../_shared/i18nIssue';
 import { flexibleLookupSchema } from '../_shared/lookup.validations';
 import { variablePairSchema } from '../_shared/variablePair.validations';
 
+const isPasswordMatched = (pattern: string, password: string) => {
+	try {
+		return new RegExp(pattern).test(password);
+	} catch {
+		return true;
+	}
+};
+
 const digitsRegex = /^[0-9]*$/;
 
 export const userSchemaBase = z.object({
@@ -78,7 +86,7 @@ export const buildUserSchema = ({
 }: UserPasswordRules = {}) =>
 	userSchema.superRefine((user, ctx) => {
 		if (!passwordRegExp || !user.password) return;
-		if (new RegExp(passwordRegExp).test(user.password)) return;
+		if (isPasswordMatched(passwordRegExp, user.password)) return;
 
 		ctx.addIssue({
 			code: 'custom',

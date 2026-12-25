@@ -66,7 +66,7 @@ function notifyTransformer(notificationObject: unknown): unknown {
 
 		apiServicesConfig.eventBus?.$emit('notification', {
 			type: 'error',
-			text: errorText,
+			text: String(errorText),
 		});
 	}
 	return notificationObject;

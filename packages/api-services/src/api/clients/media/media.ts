@@ -14,6 +14,7 @@ import {
 	snakeToCamel,
 	starToSearch,
 } from '../../transformers';
+import { assertRequestPath, encodePathParam } from '../../url/requestUrl';
 import type { ApiId, ApiParams, DeleteItemParams } from '../_shared/types';
 
 const instance = getDefaultInstance();
@@ -28,8 +29,14 @@ export type MediaUrlAuth = {
 const withAccessToken = (
 	path: string,
 	{ baseUrl, accessToken }: MediaUrlAuth,
-	query = '',
-) => `${baseUrl}${path}?access_token=${accessToken}${query}`;
+	query: Record<string, string> = {},
+) => {
+	assertRequestPath(path);
+	return `${baseUrl}${path}?${new URLSearchParams({
+		access_token: accessToken,
+		...query,
+	})}`;
+};
 
 const getMediaList = async (params: ApiParams) => {
 	const requestParams = applyTransform(params, [
@@ -69,9 +76,12 @@ const getMediaList = async (params: ApiParams) => {
 
 export const downloadFile = async (id: ApiId, fileName = '') => {
 	try {
-		const response = await instance.get(`/storage/file/${id}/download`, {
-			responseType: 'blob',
-		});
+		const response = await instance.get(
+			`/storage/file/${encodePathParam(id)}/download`,
+			{
+				responseType: 'blob',
+			},
+		);
 
 		const objectUrl = URL.createObjectURL(response.data);
 
@@ -101,7 +111,7 @@ export const getCallMediaUrl = (
 	},
 ) =>
 	withAccessToken(
-		`/storage/recordings/${id}/${download ? 'download' : 'stream'}`,
+		`/storage/recordings/${encodePathParam(id)}/${download ? 'download' : 'stream'}`,
 		auth,
 	);
 
@@ -112,7 +122,7 @@ export const getMediaStreamUrl = (
 	}: {
 		auth: MediaUrlAuth;
 	},
-) => withAccessToken(`/storage/media/${id}/stream`, auth);
+) => withAccessToken(`/storage/media/${encodePathParam(id)}/stream`, auth);
 
 export const getMediaDownloadUrl = (
 	id: ApiId,
@@ -121,7 +131,7 @@ export const getMediaDownloadUrl = (
 	}: {
 		auth: MediaUrlAuth;
 	},
-) => withAccessToken(`/storage/media/${id}/download`, auth);
+) => withAccessToken(`/storage/media/${encodePathParam(id)}/download`, auth);
 
 export const getMediaUrl = (
 	id: ApiId,
@@ -133,11 +143,9 @@ export const getMediaUrl = (
 		isThumb?: boolean;
 	},
 ) =>
-	withAccessToken(
-		`/storage/file/${id}/stream`,
-		auth,
-		`&fetch_thumbnail=${isThumb}`,
-	);
+	withAccessToken(`/storage/file/${encodePathParam(id)}/stream`, auth, {
+		fetch_thumbnail: String(isThumb),
+	});
 
 /** [Claude] All files in one request, one notification; fields named `file[n]` as the old dropzone upload sent them */
 const uploadMedia = async (

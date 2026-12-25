@@ -15,6 +15,7 @@ import ContactGroupFilterValuePreview from './contact-group-filter-value-preview
 
 class ContactGroupFilterConfig extends WtSysTypeFilterConfig {
 	readonly name = FilterOption.ContactGroup;
+	readonly accessObject = WtObject.ContactGroup;
 	valueInputComponent = ContactGroupFilterValueField;
 	valuePreviewComponent = ContactGroupFilterValuePreview;
 	hideUnassigned?: boolean;
