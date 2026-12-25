@@ -16,14 +16,14 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: ">=22"
+          node-version: 26
 
       - name: Configure Git
         run: |
@@ -32,11 +32,22 @@ jobs:
 
       - name: Set version variables
         id: version
+        env:
+          INPUT: ${{ inputs.version }}
         run: |
-          INPUT="${{ inputs.version }}"
-          VERSION=$(echo $INPUT | cut -d',' -f1 | tr -d ' ') #splits versions from input by separator
-          NEXT_VERSION=$(echo $INPUT | cut -d',' -f2 | tr -d ' ') #splits versions from input by separator
-          
+          # Both trains are required: without the comma `cut -f2` returns the whole
+          # input, and main would stay on the train that is being frozen.
+          if ! [[ "$INPUT" =~ ^[0-9]{2}\.[0-9]{1,2},\ ?[0-9]{2}\.[0-9]{1,2}$ ]]; then
+            echo "::error::Expected \"YY.MM, YY.MM\", got \"$INPUT\""
+            exit 1
+          fi
+          VERSION=$(echo "$INPUT" | cut -d',' -f1 | tr -d ' ') #splits versions from input by separator
+          NEXT_VERSION=$(echo "$INPUT" | cut -d',' -f2 | tr -d ' ') #splits versions from input by separator
+          if [ "$VERSION" = "$NEXT_VERSION" ] || [ "$(printf '%s\n%s\n' "$VERSION" "$NEXT_VERSION" | sort -V | tail -n1)" != "$NEXT_VERSION" ]; then
+            echo "::error::next_version ($NEXT_VERSION) must be greater than version ($VERSION)"
+            exit 1
+          fi
+
           # Add .0 patch version for package.json
           {
             echo "version=$VERSION"
@@ -47,38 +58,50 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Create release branch
-        run: |
-          git checkout -b "${{ steps.version.outputs.version_tag }}"
-          git push -u origin "${{ steps.version.outputs.version_tag }}"
+        env:
+          VERSION_TAG: ${{ steps.version.outputs.version_tag }}
+        run: git checkout -b "$VERSION_TAG"
 
+      # Runs before the branch is pushed, so a cut that fails the check leaves
+      # nothing behind on the remote.
       - name: Verify the cut branch is on its own train
+        env:
+          VERSION_TAG: ${{ steps.version.outputs.version_tag }}
         run: |
-          git checkout "${{ steps.version.outputs.version_tag }}"
           for dir in . packages/*/; do
-            GITHUB_REF_NAME="${{ steps.version.outputs.version_tag }}" \
-              node scripts/check-release-train.mjs "$dir"
+            GITHUB_REF_NAME="$VERSION_TAG" node scripts/check-release-train.mjs "$dir"
           done
 
+      - name: Push release branch
+        env:
+          VERSION_TAG: ${{ steps.version.outputs.version_tag }}
+        run: git push -u origin "$VERSION_TAG"
+
       - name: Bump main to the next release train (lockstep)
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          NEXT_VERSION: ${{ steps.version.outputs.next_version }}
         run: |
-          git checkout "${{ github.event.repository.default_branch }}"
+          git checkout "$DEFAULT_BRANCH"
           # Every package in the repo shares the YY.M train, so bumping the root
           # package.json alone would leave the workspace packages publishing onto
           # the train that was just frozen.
-          node scripts/bump-release-train.mjs "${{ steps.version.outputs.next_version }}"
+          node scripts/bump-release-train.mjs "$NEXT_VERSION"
 
           git add package.json packages/*/package.json
-          git commit -m "chore: bump packages to release train ${{ steps.version.outputs.next_version }}"
-          git push origin "${{ github.event.repository.default_branch }}"
+          git commit -m "chore: bump packages to release train $NEXT_VERSION"
+          git push origin "$DEFAULT_BRANCH"
 
       - name: Create and push tag (after merge)
+        env:
+          VERSION_TAG: ${{ steps.version.outputs.version_tag }}
         run: |
-          git checkout "${{ steps.version.outputs.version_tag }}"
-          git tag ${{ steps.version.outputs.version_tag }}
+          git checkout "$VERSION_TAG"
+          git tag "$VERSION_TAG"
           git push --tags
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: ${{ steps.version.outputs.version_tag }}
           name: Release ${{ steps.version.outputs.version_tag }}
