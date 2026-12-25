@@ -2,6 +2,7 @@
 # generating changelog for release is performed twice because first changelog generates for release notes,
 # so it runs before release step, and second changelog generates for updating CHANGELOG.md file, so it runs after release step.
 # if i'd try to generate changelog once, changes will be marked as "master" branch changes, cause there's no new tag yet.
+# npm publishing is not done here: each package has its own *.publish.yml with trusted publishing.
 
 name: Webitel UI release with docs
 
@@ -9,21 +10,26 @@ on:
   push:
     branches: [v*.*]
 
+permissions:
+  contents: read
+
 jobs:
   install_deps:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         id: cache_node_modules
         with:
           path: node_modules
           key: node_modules-${{ hashFiles('**/package-lock.json') }}
 
       - name: Use Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: lts/*
           check-latest: true
@@ -36,15 +42,17 @@ jobs:
     needs: [install_deps]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      - uses: actions/cache@v3
+      - uses: actions/cache@6f8efc29b200d32929f49075959781ed54ec270c # v3.5.0
         with:
           path: node_modules
           key: node_modules-${{ hashFiles('**/package-lock.json') }}
 
       - name: Use Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: lts/*
           check-latest: true
@@ -57,18 +65,19 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: get prevTag
         id: prevTag
-        uses: 'WyriHaximus/github-action-get-previous-tag@v1'
+        uses: WyriHaximus/github-action-get-previous-tag@04e8485ecb6487243907e330d522ff60f02283ce # v1.4.0
 
       # for release notes // why 2 changelogs? see NOTES
       - name: generate Release Changelog
         id: changelog
-        uses: requarks/changelog-action@v1
+        uses: requarks/changelog-action@7ce6be4c4d2233ae2a943694ca34f23aeafa1054 # v1.11.0
         continue-on-error: true
         with:
           writeToFile: false
@@ -80,57 +89,22 @@ jobs:
 
       - name: get-npm-version
         id: package-version
-        uses: martinbeentjes/npm-get-version-action@v1.3.1
+        uses: martinbeentjes/npm-get-version-action@3cf273023a0dda27efcd3164bdfb51908dd46a5b # v1.3.1
 
       - name: Create release
         id: create_release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v0.1.15
         with:
           tag_name: 'v${{ steps.package-version.outputs.current-version}}'
           name: '@webitel/ui-sdk v${{ steps.package-version.outputs.current-version}}'
           body: ${{ steps.changelog.outputs.changes }}
 
       # update tags list after prev step release, so that we fetch new tag, created by prev step
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: get newTag
         id: newTag
-        uses: 'WyriHaximus/github-action-get-previous-tag@v1'
-
-  publish:
-    needs: [release]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/cache@v3
-        with:
-          path: node_modules
-          key: node_modules-${{ hashFiles('**/package-lock.json') }}
-
-      - name: Use Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: lts/*
-          check-latest: true
-          registry-url: https://registry.npmjs.org
-
-      - name: Check publish status
-        id: check_publish
-        uses: tehpsalmist/npm-publish-status-action@v1
-
-      - name: Publish release
-        id: publish_release
-        if: ${{ steps.check_publish.outputs.exists == '0' }}
-
-        run: |
-          echo "Publishing release, ${{ steps.check_publish.outputs.exists }}"
-          npm run build
-          npm config set //registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}
-          npm publish --access public
-
-      - name: Report publish status
-        if: ${{ steps.check_publish.outputs.exists == '1' }}
-        run: echo "Package already published"
+        uses: WyriHaximus/github-action-get-previous-tag@04e8485ecb6487243907e330d522ff60f02283ce # v1.4.0
