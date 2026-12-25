@@ -52,6 +52,7 @@ import {
 	provide,
 	reactive,
 	ref,
+	toRef,
 	useTemplateRef,
 	watch,
 } from 'vue';
@@ -102,7 +103,7 @@ const isQuestionAdded = reactive({
 
 const isAnswersTouched = ref(false);
 
-provide('readonly', props.readonly);
+provide('readonly', toRef(props, 'readonly'));
 provide('mode', props.mode);
 
 const isInvalidForm = computed(() => !!v$.value.$errors.length);
@@ -144,7 +145,7 @@ function deleteQuestion({ key }) {
 }
 
 function changeQuestionsOrder({ oldIndex, newIndex }) {
-	if (newIndex === 0) return;
+	if (props.readonly || newIndex === 0) return;
 	const questions = [
 		...props.questions,
 	];
@@ -210,18 +211,29 @@ function handleResultCommentUpdate(value) {
 
 const sortableWrapper = useTemplateRef('sortableWrapper');
 
-const { reloadSortable } = useDestroyableSortable(sortableWrapper, {
-	handle: '.audit-form-question-read__drag-icon',
-	disabled: props.mode !== 'create',
-	filter: '.audit-form-question--sort-ignore',
-	onEnd: ({ newIndex, oldIndex }) => {
-		if (newIndex === oldIndex) return;
-		changeQuestionsOrder({
-			oldIndex,
-			newIndex,
-		});
+const isDragDisabled = computed(
+	() => props.mode !== AuditFormMode.Create || props.readonly,
+);
+
+const { reloadSortable, setSortableOption } = useDestroyableSortable(
+	sortableWrapper,
+	{
+		handle: '.audit-form-question-read__drag-icon',
+		get disabled() {
+			return isDragDisabled.value;
+		},
+		filter: '.audit-form-question--sort-ignore',
+		onEnd: ({ newIndex, oldIndex }) => {
+			if (newIndex === oldIndex) return;
+			changeQuestionsOrder({
+				oldIndex,
+				newIndex,
+			});
+		},
 	},
-});
+);
+
+watch(isDragDisabled, (disabled) => setSortableOption('disabled', disabled));
 
 watch(v$, () =>
 	emit('update:validation', {

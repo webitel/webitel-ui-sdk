@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import vTooltip from 'primevue/tooltip';
+import vTooltip from '../../directives/tooltip/tooltip';
 import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 
 withDefaults(

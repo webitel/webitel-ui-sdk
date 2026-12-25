@@ -5,11 +5,13 @@ import { ref } from 'vue';
 import type { WtObject } from '../../../enums';
 import {
 	clearSessionUser,
+	notifyLogout,
 	notifySessionUser,
 	runBeforeLogout,
 } from '../../../scripts/sessionHooks';
 import { createUserNotificationsStore } from '../../UserNotifications/stores/userNotificationsStore';
 import { getSession, getUiVisibilityAccess, logout } from '../api/UserinfoAPI';
+import { clearAccountStorage } from '../scripts/clearAccountStorage';
 import { createUserAccessStore } from './accessStore';
 import { createSettingsStore } from './settingsStore';
 
@@ -92,10 +94,15 @@ export const createUserinfoStore = () => {
 			if (!authUrl) throw new Error('No authUrl for LOGOUT provided');
 			// e.g. DebugRecorder deletes its records: workstations are shared
 			await runBeforeLogout();
-			await logout();
-			clearSessionUser();
-			clearStorageNotifications();
-			window.location.href = authUrl;
+			try {
+				await logout();
+			} finally {
+				clearSessionUser();
+				clearStorageNotifications();
+				clearAccountStorage();
+				notifyLogout();
+				window.location.href = authUrl;
+			}
 		};
 
 		return {

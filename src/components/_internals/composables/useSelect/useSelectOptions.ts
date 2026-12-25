@@ -13,6 +13,13 @@ import {
 	toArray,
 } from './useSelectUtils';
 
+const toLabel = (value: unknown): string =>
+	typeof value === 'string' ||
+	typeof value === 'number' ||
+	typeof value === 'boolean'
+		? String(value)
+		: '';
+
 export const useSelectOptions = ({
 	selected,
 	options,
@@ -64,7 +71,7 @@ export const useSelectOptions = ({
 		if (option === null || option === undefined) return '';
 		// https://webitel.atlassian.net/browse/WTEL-3181
 		// if allowCustomValue select mode, return label as is
-		if (allowCustomValues.value && option.isTag) return option.label;
+		if (allowCustomValues.value && option.isTag) return toLabel(option.label);
 
 		// when optionValue is used PrimeVue passes the extracted primitive instead of the full object
 		const optionValueKey = optionValue?.value;
@@ -79,17 +86,18 @@ export const useSelectOptions = ({
 		}
 
 		if (optionLabel.value && option[optionLabel.value])
-			return option[optionLabel.value];
-		if (option.locale) {
-			if (Array.isArray(option.locale))
+			return toLabel(option[optionLabel.value]);
+		if (Array.isArray(option.locale)) {
+			if (typeof option.locale[0] === 'string')
 				return t(
 					...(option.locale as [
 						string,
 					]),
 				);
+		} else if (option.locale && typeof option.locale === 'string') {
 			return t(option.locale);
 		}
-		return option[defaultOptionLabel] || option;
+		return toLabel(option[defaultOptionLabel] || option);
 	};
 
 	const filterBySearch = (opts: SelectOption[], value: string) =>

@@ -135,9 +135,9 @@
 import type { SuperCompatibleRegleFieldStatus } from '@regle/core';
 import type { SelectProps } from 'primevue';
 import PMultiSelect from 'primevue/multiselect';
-import vTooltip from 'primevue/tooltip';
 import { computed, ref, toRefs, useSlots, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
+import vTooltip from '../../directives/tooltip/tooltip';
 import { ChipColor, ComponentSize, MessageVariant } from '../../enums';
 import { useValidation } from '../../mixins/validationMixin/useValidation';
 import type {

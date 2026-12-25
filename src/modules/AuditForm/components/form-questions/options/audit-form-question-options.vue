@@ -42,6 +42,7 @@
         :label="opt.name"
         :selected="answerModel?.score"
         :value="opt.score"
+        :disabled="readonly"
         @update:selected="updateAnswer"
       />
     </div>
@@ -54,7 +55,7 @@ import type {
 	EngineQuestion,
 	EngineQuestionAnswer,
 } from '@webitel/api-services/gen/models';
-import { inject } from 'vue';
+import { inject, type Ref, ref } from 'vue';
 import {
 	WtButton,
 	WtDivider,
@@ -67,7 +68,7 @@ import OptionsWriteRow from './audit-form-question-options-write-row.vue';
 
 const questionModel = defineModel<EngineQuestion>('question');
 const answerModel = defineModel<EngineQuestionAnswer | null>('answer');
-const readonly = inject<boolean>('readonly', false);
+const readonly = inject<Ref<boolean>>('readonly', ref(false));
 
 defineProps<{
 	/**
@@ -77,7 +78,7 @@ defineProps<{
 }>();
 
 function updateQuestion({ path, value }: { path: string; value: unknown }) {
-	if (readonly) return;
+	if (readonly.value) return;
 	questionModel.value = updateObject({
 		obj: questionModel.value,
 		path,
@@ -86,7 +87,7 @@ function updateQuestion({ path, value }: { path: string; value: unknown }) {
 }
 
 function addQuestionOption() {
-	if (readonly) return;
+	if (readonly.value) return;
 	const options = [
 		...questionModel.value.options,
 		generateOption(),
@@ -98,7 +99,7 @@ function addQuestionOption() {
 }
 
 function deleteQuestionOption({ key }) {
-	if (readonly) return;
+	if (readonly.value) return;
 	const options = [
 		...questionModel.value.options,
 	];
@@ -110,6 +111,7 @@ function deleteQuestionOption({ key }) {
 }
 
 function updateAnswer(score) {
+	if (readonly.value) return;
 	answerModel.value = answerModel.value
 		? {
 				...answerModel.value,

@@ -6,7 +6,7 @@ v-tooltip="copied ? copiedTooltip : copyTooltip" :icon="copied ? 'done' : 'copy'
 
 <script>
 import copy from 'clipboard-copy';
-import Tooltip from 'primevue/tooltip';
+import Tooltip from '../../directives/tooltip/tooltip';
 import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 
 let copiedIdTimeout = null;

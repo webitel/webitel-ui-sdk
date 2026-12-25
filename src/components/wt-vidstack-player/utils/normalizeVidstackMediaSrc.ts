@@ -1,4 +1,6 @@
 import {
+	isDASHSrc,
+	isHLSSrc,
 	isAudioSrc as vidstackNativeIsAudioCheck,
 	isVideoSrc as vidstackNativeIsVideoCheck,
 } from 'vidstack';
@@ -19,6 +21,13 @@ export type SrcInput = {
  * so we need to fallback it to "audio/mp3"
  */
 export function normalizeVidstackMediaSrc({ src, type }: SrcInput) {
+	if (isUnsupportedSrc(src, type)) {
+		return {
+			src: isUnsupportedSrc(src, 'video/mp4') ? '' : src,
+			type: 'video/mp4',
+		};
+	}
+
 	// if vidstack parses src and type correctly, no need to normalize
 	if (
 		vidstackNativeIsAudioCheck({
@@ -100,6 +109,15 @@ export function assumeVidstackSupportedVideoType({ src, type }: SrcInput) {
 	});
 
 	return vidstackNativeIsVideoCheck(normalizedSrc);
+}
+
+function isUnsupportedSrc(src: unknown, type: string) {
+	const source = {
+		src,
+		type,
+	} as Parameters<typeof isHLSSrc>[0];
+
+	return type === '?' || isHLSSrc(source) || isDASHSrc(source);
 }
 
 /**
