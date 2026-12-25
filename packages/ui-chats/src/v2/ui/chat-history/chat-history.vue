@@ -145,7 +145,7 @@ const isLoadingMore = ref(false);
 let lastSeenId: string | null = null;
 
 function handleSeen() {
-	if (props.mode !== ChatThreadMode.Active) return;
+	if (props.mode === ChatThreadMode.Awaiting) return;
 	const newest = props.messages.at(-1);
 	if (!newest || newest.id === lastSeenId) return;
 	if (newest.threadId && newest.threadId !== props.thread.id) return;

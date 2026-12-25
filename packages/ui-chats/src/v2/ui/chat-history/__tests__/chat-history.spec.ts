@@ -965,18 +965,24 @@ describe('ChatHistory seen', () => {
 		vi.restoreAllMocks();
 	});
 
-	it('reports the newest message in an active chat', async () => {
-		expect((await open()).emitted('seen')).toHaveLength(1);
-	});
-
 	it.each([
-		ChatThreadMode.Awaiting,
+		ChatThreadMode.Active,
 		ChatThreadMode.Readonly,
-	])('reports nothing in %s mode', async (mode) => {
+	])('reports the newest message in %s mode', async (mode) => {
 		expect(
 			(
 				await open({
 					mode,
+				})
+			).emitted('seen'),
+		).toHaveLength(1);
+	});
+
+	it('reports nothing in awaiting mode', async () => {
+		expect(
+			(
+				await open({
+					mode: ChatThreadMode.Awaiting,
 				})
 			).emitted('seen'),
 		).toBeUndefined();
