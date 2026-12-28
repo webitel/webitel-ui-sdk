@@ -1007,6 +1007,14 @@ export default {
 		select: {
 			selectedItemsLabel: 'элемент таңдалды',
 		},
+		userNotificationsWidget: {
+			markAllAsRead: 'Барлығын оқылды деп белгілеу',
+			emptyTitle: 'Әзірге хабарландырулар жоқ',
+			emptyText: 'Маңызды бір нәрсе болғанда, сізге хабарлаймыз.',
+			emptySearchTitle: 'Хабарландырулар табылмады',
+			emptySearchText:
+				'Барлығын қарап шықтыңыз — жаңа хабарландырулар осында пайда болады.',
+		},
 	},
 	systemNotifications: {
 		download: {

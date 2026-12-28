@@ -1,0 +1,17 @@
+:root {
+	--user-notification-item-padding: var(--p-toast-content-padding);
+	--user-notification-item-gap: var(--p-toast-content-gap);
+	--user-notification-item-border-radius: var(--p-toast-border-radius);
+	--user-notification-item-badge-offset: var(--spacing-2xs);
+	--user-notification-item-date-color: var(--p-form-field-disabled-color);
+	--user-notification-item-info-background: var(--p-toast-info-background);
+	--user-notification-item-info-color: var(--p-toast-info-color);
+	--user-notification-item-success-background: var(
+		--p-toast-success-background
+	);
+	--user-notification-item-success-color: var(--p-toast-success-color);
+	--user-notification-item-warn-background: var(--p-toast-warn-background);
+	--user-notification-item-warn-color: var(--p-toast-warn-color);
+	--user-notification-item-error-background: var(--p-toast-error-background);
+	--user-notification-item-error-color: var(--p-toast-error-color);
+}

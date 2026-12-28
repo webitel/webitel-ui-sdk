@@ -1004,6 +1004,14 @@ export default {
 		select: {
 			selectedItemsLabel: 'elementos seleccionados',
 		},
+		userNotificationsWidget: {
+			markAllAsRead: 'Marcar todo como leído',
+			emptyTitle: 'Aún no hay notificaciones',
+			emptyText: 'Te avisaremos cuando ocurra algo importante.',
+			emptySearchTitle: 'No se encontraron notificaciones',
+			emptySearchText:
+				'Estás al día — las nuevas notificaciones aparecerán aquí.',
+		},
 	},
 	systemNotifications: {
 		download: {
