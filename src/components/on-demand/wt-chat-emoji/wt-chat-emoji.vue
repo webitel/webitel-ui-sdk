@@ -2,6 +2,7 @@
   <div
     v-clickaway="onClickaway"
     class="wt-chat-emoji"
+    :class="`wt-chat-emoji--popup-${popupAlign}`"
   >
     <wt-button
       :size="size"
@@ -21,13 +22,18 @@
 				v-if="isOpened"
 				ref="emojiPickerWrapper"
 				class="wt-chat-emoji__wrapper"
+				title=""
 			></div>
 		</teleport>
 	</div>
 </template>
 
 <script setup>
-import { ButtonVariant, ComponentSize } from '@webitel/ui-sdk/enums';
+import {
+	ButtonVariant,
+	ComponentSize,
+	PopupAlign,
+} from '@webitel/ui-sdk/enums';
 import * as EmojiPicker from 'emoji-picker-element/picker'; ///!not delete
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import vClickaway from '../../../directives/clickaway/clickaway.js';
@@ -47,6 +53,17 @@ const props = defineProps({
 	popupTeleportTo: {
 		type: String,
 		default: '',
+	},
+	/**
+	 * Where the popup opens: over the `center` of the button (or of `popupTeleportTo`),
+	 * or with its `left` edge on the button's, above the closest positioned parent.
+	 * `left` needs no `popupTeleportTo`.
+	 * @type {PopupAlign}
+	 * @options ['center', 'left']
+	 */
+	popupAlign: {
+		type: String,
+		default: PopupAlign.CENTER,
 	},
 	filled: {
 		type: Boolean,
@@ -139,6 +156,12 @@ onBeforeUnmount(() => {
   width: 100%;
 }
 
+/* not positioned itself, so the popup takes its height from the parent
+   and, with no `left` set, stays at the button */
+.wt-chat-emoji--popup-left {
+  position: static;
+}
+
 .wt-chat-emoji__wrapper {
 	position: absolute;
 	left: 50%;
@@ -150,5 +173,13 @@ onBeforeUnmount(() => {
 	--background: var(--content-wrapper-color);
 	--border-color: var(--secondary-color);
 	transform: translateX(-50%);
+}
+
+.wt-chat-emoji--popup-left .wt-chat-emoji__wrapper {
+	left: auto;
+}
+
+.wt-chat-emoji--popup-left :deep(emoji-picker) {
+	transform: none;
 }
 </style>

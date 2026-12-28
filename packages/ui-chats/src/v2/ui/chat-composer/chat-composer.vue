@@ -1,6 +1,5 @@
 <template>
   <div
-    :id="composerId"
     ref="root"
     class="chat-composer"
   >
@@ -43,10 +42,10 @@
         </template>
         <wt-chat-emoji
           v-if="hasAction(ChatComposerAction.Emoji)"
-          :popup-teleport-to="`#${composerId}`"
+          :popup-align="PopupAlign.LEFT"
           :rounded="false"
-          variant="text"
-          size="sm"
+          :variant="ButtonVariant.TEXT"
+          :size="ComponentSize.SM"
           :title="t('composer.emoji')"
           @insert-emoji="insertText"
         />
@@ -59,8 +58,8 @@
         v-if="hasAction(ChatComposerAction.Send)"
         class="chat-composer__send"
         icon="chat-send"
-        color="secondary"
-        size="sm"
+        :color="ButtonColor.SECONDARY"
+        :size="ComponentSize.SM"
         :loading="isSending"
         :disabled="!canSend"
         :title="t('composer.send')"
@@ -73,15 +72,14 @@
 
 <script setup lang="ts">
 import { WtButton, WtChatEmoji, WtTextarea } from '@webitel/ui-sdk/components';
-import insertTextAtCursor from 'insert-text-at-cursor';
 import {
-	computed,
-	nextTick,
-	onBeforeUnmount,
-	ref,
-	useId,
-	useTemplateRef,
-} from 'vue';
+	ButtonColor,
+	ButtonVariant,
+	ComponentSize,
+	PopupAlign,
+} from '@webitel/ui-sdk/enums';
+import insertTextAtCursor from 'insert-text-at-cursor';
+import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef } from 'vue';
 
 import { useChatsV2I18n } from '../../locale/useChatsV2I18n';
 import {
@@ -112,9 +110,6 @@ defineSlots<{
 }>();
 
 const { t } = useChatsV2I18n();
-
-// unique per instance: the emoji popup teleports into its own composer
-const composerId = `chat-composer-${useId()}`;
 
 const root = useTemplateRef<HTMLElement>('root');
 const field = useTemplateRef<InstanceType<typeof WtTextarea>>('field');
