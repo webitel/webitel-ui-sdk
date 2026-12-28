@@ -5,45 +5,40 @@ const UNDRAWABLE_IMAGE_MIME = /hei[cf]/i;
 export const isUndrawableImage = ({ mime }: { mime?: string }): boolean =>
 	UNDRAWABLE_IMAGE_MIME.test(mime ?? '');
 
-// AC_30.01.04 groups file icons as documents, archives/tables and the rest.
-// TODO(WS-143): the design's per-extension icons are not in ui-sdk yet (TECH_DEBT.md)
-const DOCUMENT_EXTENSIONS = new Set([
-	'pdf',
+/** Extensions with their own icon in the design's `File icon` set (Figma `16340:4103`). */
+const ICON_EXTENSIONS = new Set([
+	'avi',
+	'css',
+	'csv',
+	'dll',
 	'doc',
-	'docx',
-	'odt',
-	'rtf',
-	'txt',
-	'md',
-	'xml',
-	'html',
-	'htm',
-	'json',
+	'eps',
+	'exe',
+	'gif',
+	'jpg',
+	'mdd',
+	'mkv',
+	'mp4',
+	'pdf',
+	'php',
+	'png',
 	'ppt',
-	'pptx',
-	'odp',
-	'pages',
-	'key',
-	'epub',
+	'psd',
+	'raw',
+	'svg',
+	'txt',
+	'wav',
+	'xls',
+	'xml',
 ]);
 
-const ARCHIVE_OR_TABLE_EXTENSIONS = new Set([
-	'zip',
-	'rar',
-	'7z',
-	'tar',
-	'gz',
-	'tgz',
-	'bz2',
-	'xz',
-	'xls',
-	'xlsx',
-	'xlsm',
-	'ods',
-	'csv',
-	'tsv',
-	'numbers',
-]);
+/** spellings of the same format, drawn with its icon */
+const EXTENSION_ALIASES: Record<string, string> = {
+	jpeg: 'jpg',
+	docx: 'doc',
+	xlsx: 'xls',
+	pptx: 'ppt',
+};
 
 /**
  * The file's extension, lower case: from its name, else from the MIME
@@ -63,7 +58,7 @@ export const getFileExtension = ({
 	return /^[a-z0-9]{1,5}$/.test(subtype) ? subtype : '';
 };
 
-/** The ui-sdk icon of a file card. */
+/** The ui-sdk icon of a file card: its extension's, else `file-any`. */
 export const getFileIconName = ({
 	name,
 	mime,
@@ -75,11 +70,8 @@ export const getFileIconName = ({
 		name,
 		mime,
 	});
-	if (DOCUMENT_EXTENSIONS.has(extension)) return 'docs';
-	if (ARCHIVE_OR_TABLE_EXTENSIONS.has(extension)) return 'table';
-	const group = mime?.toLowerCase().split('/')[0];
-	if (group === 'image' || group === 'video' || group === 'audio') {
-		return `preview-tag-${group}`;
-	}
-	return 'preview-tag-application';
+	const iconExtension = EXTENSION_ALIASES[extension] ?? extension;
+	return ICON_EXTENSIONS.has(iconExtension)
+		? `file-${iconExtension}`
+		: 'file-any';
 };

@@ -70,6 +70,8 @@ const props = defineProps<{
 	message: ChatMessage;
 	/** the message was not sent: its not-sent tiles and file cards */
 	failed?: boolean;
+	/** Retry is shown next to it: the not-sent card may say to try again */
+	retryable?: boolean;
 }>();
 
 const { t } = useChatsV2I18n();
@@ -85,11 +87,16 @@ const attachments = computed(() =>
 	}),
 );
 
-const failureReason = computed(() =>
-	t(
-		`history.failure.${props.message.failure?.code ?? ChatMessageFailureCode.SendFailed}`,
-	),
-);
+// the bubble already says "Not sent"; the card says what to do (Figma File `type=Error`)
+const failureReason = computed(() => {
+	const code = props.message.failure?.code ?? ChatMessageFailureCode.SendFailed;
+	if (code !== ChatMessageFailureCode.SendFailed) {
+		return t(`history.failure.${code}`);
+	}
+	return t(
+		props.retryable ? 'history.fileSendErrorRetry' : 'history.fileSendError',
+	);
+});
 
 // typed source: with no MIME Vidstack would turn a youtube url into an embed
 const media = computed(() =>

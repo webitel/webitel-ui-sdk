@@ -26,6 +26,8 @@
 </template>
 
 <script setup>
+import WtIcon from '../../../../wt-icon/wt-icon.vue';
+
 const props = defineProps({
 	categories: {
 		type: Array,

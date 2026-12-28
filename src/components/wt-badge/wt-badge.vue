@@ -1,94 +1,103 @@
 <template>
-  <div
-:class="{
-    'wt-badge--outside': outside,
-    'wt-badge--compat-mode': !hasSlot,
-  }" class="wt-badge">
-    <span v-show="!hidden" :style="{ background: `var(--${colorVariable})` }" class="wt-badge-indicator">
-      <img v-if="iconBadgePic" :alt="iconBadge" :src="iconBadgePic" class="wt-badge-indicator__pic" />
+  <span
+    :class="{ 'wt-badge-wrapper': $slots.default }"
+    class="wt-badge-root"
+  >
+    <span
+      v-if="$slots.default"
+      class="wt-badge-trigger"
+    >
+      <slot />
     </span>
-
-    <slot />
-  </div>
+    <p-badge
+      v-if="!props.hidden"
+      :value="statusIcon ? undefined : props.value"
+      :class="[
+        props.color && `wt-badge--color-${props.color}`,
+        {
+          'wt-badge--overlay': $slots.default,
+          'wt-badge--no-padding': statusIcon || $slots['badge-content'],
+        },
+				`wt-badge--size-${size}`,
+      ]"
+      class="wt-badge"
+    >
+      <wt-icon
+        v-if="statusIcon"
+        :icon="statusIcon"
+        class="wt-badge__status-icon"
+      />
+      <slot
+        v-else
+        name="badge-content"
+      />
+    </p-badge>
+  </span>
 </template>
 
-<script>
-import AbstractUserStatus from '../../enums/AbstractUserStatus/AbstractUserStatus.enum.js';
-import BadgeDnd from './assets/badge-dnd.svg';
-import BadgeOnline from './assets/badge-online.svg';
-import BadgePause from './assets/badge-pause.svg';
+<script setup lang="ts">
+import PBadge from 'primevue/badge';
+import { computed } from 'vue';
+import { BadgeColor, ComponentSize } from '../../enums';
+import WtIcon from '../wt-icon/wt-icon.vue';
 
-export default {
-	name: 'WtBadge',
-	props: {
-		colorVariable: {
-			type: String,
-			default: 'error-color',
-			description: 'see all available colors in webitel-ui docs',
-		},
-		outside: {
-			type: Boolean,
-			default: false,
-		},
-		iconBadge: {
-			type: String,
-		},
-		hidden: {
-			type: Boolean,
-			default: false,
-		},
-	},
-	computed: {
-		iconBadgePic() {
-			switch (this.iconBadge) {
-				case AbstractUserStatus.DND:
-					return BadgeDnd;
-				case AbstractUserStatus.ONLINE:
-					return BadgeOnline;
-				case AbstractUserStatus.PAUSE:
-					return BadgePause;
-				default:
-					return null;
-			}
-		},
-		/*
-     compatibility with old usage, when wt-badge was just placed in a wrapper,
-     being a sibling of the badged content, not wrapping badged content itself
-     */
-		hasSlot() {
-			return !!this.$slots.default;
-		},
-	},
+interface Props {
+	value?: string | number;
+	color?: BadgeColor | null;
+	size?: ComponentSize;
+	hidden?: boolean;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+	value: '',
+	color: BadgeColor.ERROR,
+	size: ComponentSize.SM,
+	hidden: false,
+});
+
+// [Claude] status badges from the DS draw only their status icon, never a value or slot content
+const statusIconMap: Partial<Record<BadgeColor, string>> = {
+	[BadgeColor.DND]: 'status-dnd',
+	[BadgeColor.PAUSE]: 'status-pause',
+	[BadgeColor.ONLINE_CC]: 'status-online-cc',
 };
+
+const statusIcon = computed(() =>
+	props.color ? statusIconMap[props.color] : undefined,
+);
 </script>
 
 <style scoped>
-.wt-badge {
+/* [Claude] inline-flex keeps the badge off the text baseline, so icon and text badges line up the same */
+.wt-badge-root {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.wt-badge-wrapper {
   position: relative;
-  line-height: 0;
 }
 
-.wt-badge:not(.wt-badge--compat-mode) {
-  width: fit-content;
-  height: fit-content;
+.wt-badge-trigger {
+  display: flex;
+  flex: 1;
 }
 
-.wt-badge-indicator {
+.wt-badge--overlay {
   position: absolute;
   top: 0;
   right: 0;
-  border-radius: 50%;
-  width: var(--wt-badge-size);
-  height: var(--wt-badge-size);
 }
 
-.wt-badge-indicator__pic {
-  position: absolute;
-  width: var(--wt-badge-size);
-  height: var(--wt-badge-size);
+.wt-badge--no-padding {
+  padding: 0;
 }
 
-.wt-badge--outside .wt-badge-indicator {
-  transform: translate(100%, -100%);
+/* [Claude] the icon box fills the badge (8 / 16 / 24px) and its glyph takes the badge's text color */
+.wt-badge__status-icon {
+  --icon-color: currentColor;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1;
 }
 </style>
