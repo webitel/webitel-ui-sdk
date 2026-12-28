@@ -17,41 +17,73 @@ const setMode = (value) => {
 };
 
 const SWITCHING_CLASS = 'theme--switching';
+const FADING_CLASS = 'theme--fading';
+// must not be shorter than the .theme--fading transition below
+const FADING_CLASS_TIMEOUT = 250;
 
-const setModeWithoutCssTransitions = async (value) => {
-	const root = document.documentElement;
-	root.classList.add(SWITCHING_CLASS);
+const root = document.documentElement;
+let lastSwitchId = 0;
+// `mode` changes only when the view transition callback runs,
+// so a quick second toggle must start from the requested mode
+let requestedMode = getCachedTheme();
 
-	try {
-		setMode(value);
-		await nextTick();
-		// forces a style recalc: new colors must apply before the class is removed,
-		// otherwise css transitions animate them
-		root.getBoundingClientRect();
-	} finally {
-		root.classList.remove(SWITCHING_CLASS);
-	}
+// a newer switch still needs the class, so only the latest one may remove it
+const removeClassAfterSwitch = (className, switchId) => {
+	if (switchId === lastSwitchId) root.classList.remove(className);
 };
 
-const switchModeSmoothly = (value) => {
-	const reducedMotion = window.matchMedia?.(
-		'(prefers-reduced-motion: reduce)',
-	).matches;
+const setModeWithoutCssTransitions = async (value) => {
+	// each change of this class restyles the whole page: add it together with the theme
+	// and remove it after the animation, so the page freezes for one restyle, not three
+	root.classList.add(SWITCHING_CLASS);
+	setMode(value);
+	await nextTick();
+	// forces a style recalc: a skipped view transition finishes right after this callback,
+	// and new colors must apply before the class is removed, otherwise css transitions animate them
+	root.getBoundingClientRect();
+};
 
-	if (!document.startViewTransition || reducedMotion) {
-		setModeWithoutCssTransitions(value);
+const setModeWithColorFade = (value, switchId) => {
+	root.classList.add(FADING_CLASS);
+	setMode(value);
+	// css transitions start with the first painted frame, which may be slow:
+	// count the timeout from the frame after it
+	requestAnimationFrame(() =>
+		requestAnimationFrame(() =>
+			setTimeout(
+				() => removeClassAfterSwitch(FADING_CLASS, switchId),
+				FADING_CLASS_TIMEOUT,
+			),
+		),
+	);
+};
+
+// runs with prefers-reduced-motion too: only opacity and colors change, nothing moves
+const switchModeSmoothly = (value) => {
+	lastSwitchId += 1;
+	const switchId = lastSwitchId;
+
+	if (!document.startViewTransition) {
+		setModeWithColorFade(value, switchId);
 		return;
 	}
 
-	document.documentElement.classList.add(SWITCHING_CLASS);
-	document.startViewTransition(() => setModeWithoutCssTransitions(value));
+	const transition = document.startViewTransition(() =>
+		setModeWithoutCssTransitions(value),
+	);
+	// rejects when a newer switch skips this transition; the theme still changes
+	transition.ready.catch(() => {});
+	transition.finished.finally(() =>
+		removeClassAfterSwitch(SWITCHING_CLASS, switchId),
+	);
 };
 
 const toggleDarkMode = () => {
-	switchModeSmoothly(mode.value === 'light' ? 'dark' : 'light');
+	requestedMode = requestedMode === 'light' ? 'dark' : 'light';
+	switchModeSmoothly(requestedMode);
 };
 
-setMode(getCachedTheme());
+setMode(requestedMode);
 </script>
 
 <template>
