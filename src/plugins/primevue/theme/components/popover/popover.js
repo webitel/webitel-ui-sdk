@@ -11,6 +11,10 @@ const popover = {
 			max-width: ${dt('popover.maxWidth')};
 		}
 
+		.p-popover.wt-popover--no-animation {
+			animation: none;
+		}
+
 		.p-popover-content {
 			word-break: break-word;
 			${generateWtTypographyCustomCss({

@@ -1,7 +1,7 @@
 <template>
   <wt-popover
     class="user-notifications-widget"
-    :pt="{ root: { class: 'user-notifications-widget__overlay' } }"
+    disable-animation
   >
     <template #activator="{ toggle }">
       <div
@@ -11,7 +11,8 @@
         <wt-icon-btn icon="bell" />
         <wt-badge
           v-if="unreadCount"
-          :value="badge"
+          :value="unreadCount"
+          :max="10"
           :color="BadgeColor.ERROR"
           :size="ComponentSize.MD"
           class="user-notifications-widget__bell-badge"
@@ -41,7 +42,6 @@
           <wt-context-menu
             :key="menuKey"
             :options="menuOptions"
-            :pt="{ root: { class: 'p-popover' } }"
             @click="markAllRead"
           >
             <template #activator="{ toggle }">
@@ -123,10 +123,6 @@ const {
 const searchValue = ref(search.value);
 const menuKey = ref(0);
 
-const badge = computed(() =>
-	unreadCount.value > 10 ? '10+' : unreadCount.value,
-);
-
 const menuOptions = computed(() => [
 	{
 		text: t('webitelUI.userNotificationsWidget.markAllAsRead'),
@@ -152,12 +148,6 @@ const openPopover = (event: Event, toggle: (event: Event) => void) => {
 
 onMounted(loadUnreadCount);
 </script>
-
-<style>
-.p-popover.user-notifications-widget__overlay {
-  animation: none;
-}
-</style>
 
 <style scoped>
 .user-notifications-widget__bell {
