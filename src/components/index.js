@@ -7,7 +7,6 @@ import WtAppNavigator from './wt-app-header/wt-app-navigator.vue';
 import WtHeaderActions from './wt-app-header/wt-header-actions.vue';
 import WtAvatar from './wt-avatar/wt-avatar.vue';
 import WtBadge from './wt-badge/wt-badge.vue';
-import WtBadgeNew from './wt-badge-new/wt-badge.vue';
 import WtBreadcrumb from './wt-breadcrumb/wt-breadcrumb.vue';
 import WtButton from './wt-button/wt-button.vue';
 import WtCallMediaMetric from './wt-call-media-metric/wt-call-media-metric.vue';
@@ -51,7 +50,6 @@ import WtSwitcher from './wt-switcher/wt-switcher.vue';
 import WtTextarea from './wt-textarea/wt-textarea.vue';
 import WtTimeTooltip from './wt-time-tooltip/wt-time-tooltip.vue';
 import WtToast from './wt-toast/wt-toast.vue';
-import WtTooltip from './wt-tooltip/wt-tooltip.vue';
 
 // Async components - heavy or rarely used components
 /** @type {typeof import('./wt-action-bar/wt-action-bar.vue').default} */
@@ -246,7 +244,6 @@ const Components = {
 	WtLogo,
 	WtAvatar,
 	WtBadge,
-	WtBadgeNew,
 	WtMessage,
 	WtIcon,
 	WtIndicator,
@@ -256,7 +253,6 @@ const Components = {
 	WtConfirmDialog,
 	WtContentWrapper,
 	WtDivider,
-	WtTooltip,
 	WtLabel,
 	WtLayout,
 	WtLoader,
@@ -341,7 +337,6 @@ export {
 	WtAppNavigator,
 	WtAvatar,
 	WtBadge,
-	WtBadgeNew,
 	WtBreadcrumb,
 	WtButton,
 	WtButtonSelect,
@@ -425,7 +420,6 @@ export {
 	WtTimepicker,
 	WtTimeTooltip,
 	WtToast,
-	WtTooltip,
 	WtTree,
 	WtTreeTable,
 	WtTypeExtensionValueInput,

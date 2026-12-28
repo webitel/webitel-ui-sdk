@@ -33,7 +33,6 @@ import { maxValue, minValue, required } from '@vuelidate/validators';
 import { computed, inject, onMounted, toRefs } from 'vue';
 
 import WtIconBtn from '../../../../../components/wt-icon-btn/wt-icon-btn.vue';
-import WtTooltip from '../../../../../components/wt-tooltip/wt-tooltip.vue';
 import decimalValidator from '../../../../../validations/vuelidate/validators/decimalValidator.js';
 
 const props = defineProps({

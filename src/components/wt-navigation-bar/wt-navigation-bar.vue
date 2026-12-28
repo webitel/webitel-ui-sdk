@@ -109,8 +109,12 @@
 
 <script lang="ts">
 import type { PropType } from 'vue';
+import Clickaway from '../../directives/clickaway/clickaway.js';
 import { WtApplication } from '../../enums';
 import ExpandTransition from '../transitions/wt-expand-transition.vue';
+import WtDivider from '../wt-divider/wt-divider.vue';
+import WtIcon from '../wt-icon/wt-icon.vue';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 import AdminDark from './assets/dark/app-logo-dark-admin.svg';
 import AuditDark from './assets/dark/app-logo-dark-audit.svg';
 import CrmDark from './assets/dark/app-logo-dark-crm.svg';
@@ -169,7 +173,13 @@ const appLogo: Partial<
 
 export default {
 	name: 'WtNavigationBar',
+	directives: {
+		clickaway: Clickaway,
+	},
 	components: {
+		WtDivider,
+		WtIcon,
+		WtIconBtn,
 		ExpandTransition,
 	},
 	props: {

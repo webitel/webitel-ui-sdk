@@ -17,8 +17,9 @@
 
 <script setup lang="ts">
 import type { MessageProps } from 'primevue';
-
+import PMessage from 'primevue/message';
 import { ComponentSize, MessageColor, MessageVariant } from '../../enums';
+import WtIcon from '../wt-icon/wt-icon.vue';
 
 interface WtMessageProps extends /* @vue-ignore */ MessageProps {
 	color?: MessageColor;

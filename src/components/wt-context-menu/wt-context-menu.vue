@@ -27,6 +27,8 @@
 </template>
 
 <script setup>
+import WtPopover from '../wt-popover/wt-popover.vue';
+
 const props = defineProps({
 	options: {
 		type: Array,
@@ -89,10 +91,6 @@ function handleOptionClick({ option, index, hide }) {
 <style scoped>
 .wt-context-menu {
   line-height: 0;
-}
-
-.wt-context-menu.wt-tooltip :deep(.wt-context-menu__floating-wrapper) {
-  padding: 0;
 }
 
 .wt-context-menu__menu {

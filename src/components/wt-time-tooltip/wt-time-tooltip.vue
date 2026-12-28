@@ -1,20 +1,17 @@
 <template>
-  <wt-tooltip
+  <span
     v-if="text"
+    v-tooltip="{ value: tooltipLabel, disabled: !tooltipLabel }"
     class="wt-time-tooltip"
-    :disabled="!tooltipLabel"
   >
-    <template #activator>
-      <span class="wt-time-tooltip__value">{{ text }}</span>
-    </template>
-    {{ tooltipLabel }}
-  </wt-tooltip>
+    {{ text }}
+  </span>
 </template>
 
 <script setup lang="ts">
 import { getUserTimeZone } from '@webitel/api-services/utils';
+import vTooltip from 'primevue/tooltip';
 import { computed } from 'vue';
-
 import { formatTimeZoneLabel } from '../../utils/timeZoneLabel';
 
 const props = defineProps<{
@@ -30,7 +27,7 @@ const tooltipLabel = computed(() =>
 </script>
 
 <style scoped>
-.wt-time-tooltip__value {
+.wt-time-tooltip {
   line-height: normal;
 }
 </style>

@@ -33,7 +33,9 @@
 
 <script setup lang="ts">
 import type { ToggleSwitchProps } from 'primevue/toggleswitch';
+import PToggleSwitch from 'primevue/toggleswitch';
 import { computed, nextTick, ref, useSlots } from 'vue';
+import WtLabel from '../wt-label/wt-label.vue';
 
 interface LabelProps {
 	[key: string]: unknown;
