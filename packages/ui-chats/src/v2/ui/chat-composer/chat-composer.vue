@@ -1,6 +1,5 @@
 <template>
   <div
-    :id="composerId"
     ref="root"
     class="chat-composer"
   >
@@ -43,7 +42,6 @@
         </template>
         <wt-chat-emoji
           v-if="hasAction(ChatComposerAction.Emoji)"
-          :popup-teleport-to="`#${composerId}`"
           :popup-align="PopupAlign.LEFT"
           :rounded="false"
           :variant="ButtonVariant.TEXT"
@@ -81,14 +79,7 @@ import {
 	PopupAlign,
 } from '@webitel/ui-sdk/enums';
 import insertTextAtCursor from 'insert-text-at-cursor';
-import {
-	computed,
-	nextTick,
-	onBeforeUnmount,
-	ref,
-	useId,
-	useTemplateRef,
-} from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef } from 'vue';
 
 import { useChatsV2I18n } from '../../locale/useChatsV2I18n';
 import {
@@ -119,9 +110,6 @@ defineSlots<{
 }>();
 
 const { t } = useChatsV2I18n();
-
-// unique per instance: the emoji popup teleports into its own composer
-const composerId = `chat-composer-${useId()}`;
 
 const root = useTemplateRef<HTMLElement>('root');
 const field = useTemplateRef<InstanceType<typeof WtTextarea>>('field');

@@ -1,8 +1,8 @@
 <template>
   <div
-    ref="root"
     v-clickaway="onClickaway"
     class="wt-chat-emoji"
+    :class="`wt-chat-emoji--popup-${popupAlign}`"
   >
     <wt-button
       :size="size"
@@ -22,8 +22,7 @@
 				v-if="isOpened"
 				ref="emojiPickerWrapper"
 				class="wt-chat-emoji__wrapper"
-				:class="`wt-chat-emoji__wrapper--${popupAlign}`"
-				:style="{ left: popupLeft }"
+				title=""
 			></div>
 		</teleport>
 	</div>
@@ -56,8 +55,9 @@ const props = defineProps({
 		default: '',
 	},
 	/**
-	 * Horizontal position of the popup: `center` of the element it is positioned in,
-	 * or its left edge on the `left` edge of the button.
+	 * Where the popup opens: over the `center` of the button (or of `popupTeleportTo`),
+	 * or with its `left` edge on the button's, above the closest positioned parent.
+	 * `left` needs no `popupTeleportTo`.
 	 * @type {PopupAlign}
 	 * @options ['center', 'left']
 	 */
@@ -88,9 +88,7 @@ const emit = defineEmits([
 	'insert-emoji',
 ]);
 
-const root = ref(null);
 const emojiPickerWrapper = ref(null);
-const popupLeft = ref(null);
 const isOpened = ref(false);
 const picker = ref(null);
 
@@ -99,15 +97,6 @@ const teleportValue = computed(() => props.popupTeleportTo || 'body');
 const buttonVariant = computed(() =>
 	props.filled || isOpened.value ? ButtonVariant.ACTIVE : props.variant,
 );
-
-// The popup may be teleported away from the button, so CSS alone can't line them up
-const alignPopup = () => {
-	if (props.popupAlign !== PopupAlign.LEFT) return;
-	const container = emojiPickerWrapper.value?.offsetParent;
-	if (!container) return;
-	const buttonLeft = root.value.getBoundingClientRect().left;
-	popupLeft.value = `${buttonLeft - container.getBoundingClientRect().left}px`;
-};
 
 const initPicker = async () => {
 	if (picker.value) return;
@@ -149,7 +138,6 @@ const togglePicker = async () => {
 	isOpened.value = !isOpened.value;
 	if (isOpened.value) {
 		await nextTick();
-		alignPopup();
 		await initPicker();
 	} else {
 		closePicker();
@@ -168,6 +156,12 @@ onBeforeUnmount(() => {
   width: 100%;
 }
 
+/* not positioned itself, so the popup takes its height from the parent
+   and, with no `left` set, stays at the button */
+.wt-chat-emoji--popup-left {
+  position: static;
+}
+
 .wt-chat-emoji__wrapper {
 	position: absolute;
 	left: 50%;
@@ -181,7 +175,11 @@ onBeforeUnmount(() => {
 	transform: translateX(-50%);
 }
 
-.wt-chat-emoji__wrapper--left :deep(emoji-picker) {
+.wt-chat-emoji--popup-left .wt-chat-emoji__wrapper {
+	left: auto;
+}
+
+.wt-chat-emoji--popup-left :deep(emoji-picker) {
 	transform: none;
 }
 </style>
