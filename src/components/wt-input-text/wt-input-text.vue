@@ -5,7 +5,7 @@
       v-bind="labelProps"
       :disabled="disabled"
       :for="inputId"
-      :invalid="invalid"
+      :invalid="invalid ?? undefined"
     >
       <slot
         name="label"
@@ -30,7 +30,7 @@
         :placeholder="placeholder || label"
         class="wt-input-text__input typo-body-1"
         :class="{ 'wt-input-text__input--masked': isInputMasked }"
-        :inputmode="type"
+        :inputmode="inputMode"
         :size="size ? primevueSizeMap[size] : undefined"
         v-bind="$attrs"
         v-on="listeners"
@@ -66,6 +66,9 @@
 <script setup lang="ts">
 import type { SuperCompatibleRegleFieldStatus } from '@regle/core';
 import type { InputTextProps } from 'primevue';
+import PInputGroup from 'primevue/inputgroup';
+import PInputGroupAddon from 'primevue/inputgroupaddon';
+import PInputText from 'primevue/inputtext';
 import type { InputHTMLAttributes } from 'vue';
 import {
 	computed,
@@ -82,6 +85,9 @@ import type {
 	VuelidateFieldLike,
 } from '../../mixins/validationMixin/vuelidate/useVuelidateValidation';
 import { useInputControl } from '../_internals/composables';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
+import WtLabel from '../wt-label/wt-label.vue';
+import WtMessage from '../wt-message/wt-message.vue';
 
 /** native attrs are omitted: keeping them overflows prop inference (TS2590) */
 interface WtInputTextProps
@@ -173,9 +179,13 @@ const requiredLabel = computed(() => {
 	return isRequired ? `${props.label}*` : props.label;
 });
 
-const inputHandler = (value: string) => {
-	model.value = value;
+// [Claude] PrimeVue types the value as optional; InputText always emits the field's string.
+const inputHandler = (value: string | undefined) => {
+	model.value = value ?? '';
 };
+
+// [Claude] `type` has always been forwarded as `inputmode`; PrimeVue types that attribute as the HTML inputmode values.
+const inputMode = computed(() => props.type as InputTextProps['inputmode']);
 
 const handleBlur = (event: FocusEvent) => {
 	if (!props.preventTrim && typeof model.value === 'string') {

@@ -22,6 +22,8 @@ import type {
 	VuelidateFieldLike,
 } from '../../mixins/validationMixin/vuelidate/useVuelidateValidation';
 
+import WtInputNumber from '../wt-input-number/wt-input-number.vue';
+
 interface WtTimeInputProps {
 	/**
 	 * Form input label

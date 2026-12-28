@@ -41,6 +41,10 @@ import { useI18n } from 'vue-i18n';
 
 import { ButtonColor, IconColor } from '../../../enums';
 
+import WtButton from '../../wt-button/wt-button.vue';
+import WtIcon from '../../wt-icon/wt-icon.vue';
+import WtPopup from '../../wt-popup/wt-popup.vue';
+
 const emit = defineEmits<{
 	'close-popup': [];
 	save: [];

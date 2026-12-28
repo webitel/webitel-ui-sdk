@@ -102,6 +102,31 @@ import exportExel from './export-exel.svg?raw';
 import eyeClosed from './eye--closed.svg?raw';
 import eyeOpened from './eye--opened.svg?raw';
 import falseIc from './false-ic.svg?raw';
+import fileAny from './file-any.svg?raw';
+import fileAvi from './file-avi.svg?raw';
+import fileBlocked from './file-blocked.svg?raw';
+import fileCss from './file-css.svg?raw';
+import fileCsv from './file-csv.svg?raw';
+import fileDll from './file-dll.svg?raw';
+import fileDoc from './file-doc.svg?raw';
+import fileEps from './file-eps.svg?raw';
+import fileExe from './file-exe.svg?raw';
+import fileGif from './file-gif.svg?raw';
+import fileJpg from './file-jpg.svg?raw';
+import fileMdd from './file-mdd.svg?raw';
+import fileMkv from './file-mkv.svg?raw';
+import fileMp4 from './file-mp4.svg?raw';
+import filePdf from './file-pdf.svg?raw';
+import filePhp from './file-php.svg?raw';
+import filePng from './file-png.svg?raw';
+import filePpt from './file-ppt.svg?raw';
+import filePsd from './file-psd.svg?raw';
+import fileRaw from './file-raw.svg?raw';
+import fileSvg from './file-svg.svg?raw';
+import fileTxt from './file-txt.svg?raw';
+import fileWav from './file-wav.svg?raw';
+import fileXls from './file-xls.svg?raw';
+import fileXml from './file-xml.svg?raw';
 import filter from './filter.svg?raw';
 import flipCamera from './flip-camera.svg?raw';
 import flows from './flows.svg?raw';
@@ -227,6 +252,9 @@ import soundOff from './sound-off.svg?raw';
 import soundOn from './sound-on.svg?raw';
 import star from './star.svg?raw';
 import starFilled from './star--filled.svg?raw';
+import statusDnd from './status-dnd.svg?raw';
+import statusOnlineCc from './status-online-cc.svg?raw';
+import statusPause from './status-pause.svg?raw';
 import stop from './stop.svg?raw';
 import stopSign from './stop-sign.svg?raw';
 import stt from './stt.svg?raw';
@@ -374,6 +402,31 @@ export default objCamelToKebab({
 	'eye--closed': eyeClosed,
 	'eye--opened': eyeOpened,
 	'table-filter': tableFilter,
+	fileAny,
+	fileAvi,
+	fileBlocked,
+	fileCss,
+	fileCsv,
+	fileDll,
+	fileDoc,
+	fileEps,
+	fileExe,
+	fileGif,
+	fileJpg,
+	fileMdd,
+	fileMkv,
+	fileMp4,
+	filePdf,
+	filePhp,
+	filePng,
+	filePpt,
+	filePsd,
+	fileRaw,
+	fileSvg,
+	fileTxt,
+	fileWav,
+	fileXls,
+	fileXml,
 	filter,
 	flipCamera,
 	flows,
@@ -543,4 +596,7 @@ export default objCamelToKebab({
 	protectionError,
 	sortAsc,
 	sortDesc,
+	statusDnd,
+	statusOnlineCc,
+	statusPause,
 }) as Record<string, string>;

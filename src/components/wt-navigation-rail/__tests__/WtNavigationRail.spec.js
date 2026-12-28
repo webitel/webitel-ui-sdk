@@ -64,6 +64,42 @@ describe('WtNavigationRail', () => {
 		expect(wrapper.findAll('.wt-badge')).toHaveLength(1);
 	});
 
+	describe('label tooltip', () => {
+		afterEach(() => {
+			document.body.innerHTML = '';
+		});
+
+		// [Claude] dispatched by hand: wrapper.trigger() skips disabled elements
+		const hoverTooltip = async (button) => {
+			button.element.dispatchEvent(new MouseEvent('mouseenter'));
+			await new Promise((resolve) => setTimeout(resolve));
+			return (
+				document.body.querySelector('.p-tooltip-text')?.textContent ?? null
+			);
+		};
+
+		it('shows the item label on hover', async () => {
+			const wrapper = mountRail({
+				topItems: top,
+			});
+			const calls = wrapper.findAll('.navigation-rail-button')[1];
+			expect(await hoverTooltip(calls)).toBe('Calls');
+		});
+
+		it('shows no tooltip on a disabled item', async () => {
+			const wrapper = mountRail({
+				topItems: [
+					{
+						...top[1],
+						disabled: true,
+					},
+				],
+			});
+			const calls = wrapper.find('.navigation-rail-button');
+			expect(await hoverTooltip(calls)).toBeNull();
+		});
+	});
+
 	it('renders nothing while both lists are empty', () => {
 		const wrapper = mountRail({});
 		expect(wrapper.find('.wt-navigation-rail').exists()).toBe(false);

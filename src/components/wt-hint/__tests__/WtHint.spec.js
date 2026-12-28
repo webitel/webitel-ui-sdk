@@ -36,18 +36,25 @@ describe('WtHint', () => {
 		).toBe('error');
 	});
 
-	it('renders default slot content once the tooltip is shown', async () => {
-		const content = 'Hint text';
+	const showTooltip = async (wrapper) => {
+		await wrapper.find('.wt-hint').trigger('mouseenter');
+		// [Claude] PrimeVue shows the tooltip in a setTimeout, even with no delay set
+		await new Promise((resolve) => setTimeout(resolve));
+		return document.body.querySelector('.p-tooltip-text')?.textContent;
+	};
+
+	afterEach(() => {
+		document.body.innerHTML = '';
+	});
+
+	it('shows the text prop in a tooltip on hover', async () => {
 		const wrapper = mount(WtHint, {
-			slots: {
-				default: content,
+			props: {
+				text: 'Hint text',
 			},
+			attachTo: document.body,
 		});
-		await flushPromises();
 
-		await wrapper.find('.wt-tooltip__activator').trigger('mouseenter');
-		await flushPromises();
-
-		expect(wrapper.text()).toContain(content);
+		expect(await showTooltip(wrapper)).toBe('Hint text');
 	});
 });

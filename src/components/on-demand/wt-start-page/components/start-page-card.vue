@@ -21,6 +21,9 @@
 <script setup>
 import { useRouter } from 'vue-router';
 
+import WtButton from '../../../wt-button/wt-button.vue';
+import WtIcon from '../../../wt-icon/wt-icon.vue';
+
 const router = useRouter();
 const props = defineProps({
 	card: {

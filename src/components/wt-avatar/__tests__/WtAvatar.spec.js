@@ -57,22 +57,20 @@ describe('WtAvatar', () => {
 		expect(wrapper.find('.wt-avatar__img').exists()).toBe(false);
 	});
 
-	it('does not render a badge by default', () => {
+	it('hides the badge by default', () => {
 		const wrapper = mount(WtAvatar, {
 			props: {
 				username: 'John Doe',
 			},
 		});
-		expect(
-			wrapper
-				.findComponent({
-					name: 'wt-badge',
-				})
-				.exists(),
-		).toBe(false);
+		const badge = wrapper.findComponent({
+			name: 'WtBadge',
+		});
+		expect(badge.exists()).toBe(true);
+		expect(badge.props('hidden')).toBe(true);
 	});
 
-	it('renders a badge for eligible statuses when badge is true', () => {
+	it('shows the badge when badge is true', () => {
 		const wrapper = mount(WtAvatar, {
 			props: {
 				badge: true,
@@ -80,24 +78,62 @@ describe('WtAvatar', () => {
 			},
 		});
 		const badge = wrapper.findComponent({
-			name: 'wt-badge',
+			name: 'WtBadge',
 		});
 		expect(badge.exists()).toBe(true);
-		expect(badge.props('iconBadge')).toBe(AbstractUserStatus.ONLINE);
+		expect(badge.props('hidden')).toBe(false);
 	});
 
-	it('renders a badge without an icon for non-eligible statuses when badge is true', () => {
+	it.each([
+		AbstractUserStatus.DND,
+		AbstractUserStatus.PAUSE,
+	])('renders the badge status icon for status %s', (status) => {
 		const wrapper = mount(WtAvatar, {
 			props: {
 				badge: true,
-				status: AbstractUserStatus.OFFLINE,
+				status,
+			},
+		});
+		expect(wrapper.find('.wt-badge__status-icon').exists()).toBe(true);
+	});
+
+	it.each([
+		AbstractUserStatus.ONLINE,
+		AbstractUserStatus.OFFLINE,
+	])('renders no badge status icon for status %s', (status) => {
+		const wrapper = mount(WtAvatar, {
+			props: {
+				badge: true,
+				status,
+			},
+		});
+		expect(wrapper.find('.wt-badge__status-icon').exists()).toBe(false);
+	});
+
+	it.each([
+		[
+			AbstractUserStatus.ACTIVE,
+			'online',
+		],
+		[
+			AbstractUserStatus.BUSY,
+			'busy',
+		],
+		[
+			'break_out',
+			'offline',
+		],
+	])('colors the badge for status %s as %s', (status, color) => {
+		const wrapper = mount(WtAvatar, {
+			props: {
+				badge: true,
+				status,
 			},
 		});
 		const badge = wrapper.findComponent({
-			name: 'wt-badge',
+			name: 'WtBadge',
 		});
-		expect(badge.exists()).toBe(true);
-		expect(badge.props('iconBadge')).toBe(null);
+		expect(badge.props('color')).toBe(color);
 	});
 
 	it('applies the size class', () => {
