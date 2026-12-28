@@ -40,7 +40,8 @@
       <wt-intersection-observer
         v-if="resourceIndex === agents.length - 1"
         :can-load-more="next"
-        @next="emit('next')"
+        :loading="loading"
+        @next="emit('loadMore')"
       />
     </template>
 

@@ -1,6 +1,5 @@
 import type {
 	AgentWorkingScheduleServiceSearchAgentsWorkingScheduleParams,
-	WfmAgentWorkingSchedule,
 	WfmDateRange,
 	WfmSearchAgentsWorkingScheduleResponse,
 } from '@webitel/api-services/gen/models';
@@ -66,16 +65,17 @@ const getAgentsWorkingScheduleList = async ({
 				String(parentId),
 				requestParams,
 			);
-		const { items, next, total } = applyTransform(response.data, [
-			snakeToCamel(),
-			merge(getDefaultGetListResponse()),
-		]);
+		const { items, next, total } =
+			applyTransform<WfmSearchAgentsWorkingScheduleResponse>(response.data, [
+				snakeToCamel(),
+				merge(getDefaultGetListResponse()),
+			]);
 		return {
-			items: items as WfmAgentWorkingSchedule[],
+			items,
 			next,
 			aggs: {
 				total,
-			} satisfies AgentsWorkingScheduleListAggs,
+			},
 		};
 	} catch (err) {
 		throw applyTransform(err, [
