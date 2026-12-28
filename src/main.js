@@ -1,11 +1,12 @@
 import '@webitel/styleguide/fonts';
 import 'vue-multiselect/dist/vue-multiselect.css';
-import './assets/icons/sprite';
 import './css/main.css';
 import 'vidstack/bundle';
 
 import { createApp } from 'vue';
 
+import { fillIconsRepository } from './assets/icons';
+import { allIcons } from './assets/icons/allIcons';
 import Components from './components/index.js'; // init all components
 import Directives from './directives/index.js'; // init all directives
 import i18n from './locale/i18n';
@@ -25,5 +26,9 @@ Object.keys(Directives).forEach((name) => {
 });
 
 initPrimevue(app);
+
+fillIconsRepository({
+	icons: allIcons,
+});
 
 app.mount('#app');

@@ -79,9 +79,11 @@ app.use(WebitelUiLean, {
   as lean apps start using them; `wt-button` and `wt-badge` already have.
   A dependency map inside the lean entry was rejected: it would make the bundler
   pull in every component again.
-- **`wt-icon` still loads the whole icon sprite** (266 icons, ~113 KB gzip)
-  through `assets/icons`. Letting a lean app register only its icons is a
-  separate change.
+- **Icons come from the install entries.** The icon repository no longer fills
+  itself: the default plugin registers every icon, the lean entry only the
+  ones passed in `icons`, so a lean bundle carries just those SVGs. Both copies
+  of the repository (`dist` and `src`) share one store on `globalThis`, and
+  icons are sanitized when `wt-icon` reads them.
 - **The app brings its own global CSS and fonts.** The widget, for example,
   adopts ui-sdk's CSS into its shadow root and ships its own fonts.
 

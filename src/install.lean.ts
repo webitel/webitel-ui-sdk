@@ -1,5 +1,6 @@
 import PrimeVue, { type PrimeVueConfiguration } from 'primevue/config';
 import type { App, Component, Directive } from 'vue';
+import { fillIconsRepository } from './assets/icons';
 import {
 	EVENT_BUS_INJECTION_KEY,
 	type EventBus,
@@ -16,6 +17,8 @@ export type WebitelUiLeanInstallOptions = {
 	/** PrimeVue components under the names ui-sdk templates use (`PButton`, `PPopover`, …). */
 	primevueComponents?: Record<string, Component>;
 	directives?: Record<string, Directive>;
+	/** ui-sdk icons the app renders, by the name wt-icon takes: `{ close: closeSvg }`, the SVG imported as text (`@webitel/ui-sdk/icons/sprite/close.svg?raw`). Only these reach the bundle; the default install registers all of them instead. */
+	icons?: Record<string, string>;
 	/** PrimeVue's built-in texts for one language, e.g. `en` from `primelocale/js/en.js`. */
 	locale?: PrimeVueConfiguration['locale'];
 	eventBus?: EventBus;
@@ -32,6 +35,7 @@ const plugin: WebitelUiLeanPlugin = {
 			components = {},
 			primevueComponents = {},
 			directives = {},
+			icons = {},
 			locale,
 			eventBus,
 		} = {},
@@ -50,6 +54,12 @@ const plugin: WebitelUiLeanPlugin = {
 		});
 		Object.entries(directives).forEach(([name, directive]) => {
 			app.directive(name, directive);
+		});
+		fillIconsRepository({
+			icons: Object.entries(icons).map(([iconName, svg]) => ({
+				iconName,
+				svg,
+			})),
 		});
 		if (eventBus) {
 			app.provide(EVENT_BUS_INJECTION_KEY, eventBus);
