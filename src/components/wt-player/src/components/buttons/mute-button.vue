@@ -6,6 +6,7 @@
 </template>
 
 <script setup lang="ts">
+import WtIcon from '../../../../wt-icon/wt-icon.vue';
 </script>
 
 <style scoped>

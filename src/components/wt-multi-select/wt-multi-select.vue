@@ -3,7 +3,7 @@
     <wt-label 
       v-if="hasLabel" 
       :disabled="disabled" 
-      :invalid="invalid" 
+      :invalid="invalid ?? undefined" 
       class="wt-select__label" 
       v-bind="labelProps">
       <!-- @slot Custom input label -->
@@ -18,7 +18,7 @@
       input-class="typo-body-1"
       :display="chipsView ? 'chip' : 'comma'"
       :show-toggle-all="false"
-      :invalid="invalid"
+      :invalid="invalid ?? undefined"
       :id="selectId"
       :show-clear="showClear"
       :focus-on-hover="false"
@@ -108,7 +108,7 @@
         <wt-chip
           removable
           :color="ChipColor.MAIN"
-          @remove="removeCallback($event)"
+          @remove="removeCallback($event, value)"
           @mousedown.stop
         >
           {{ getOptionLabel(value) }}
@@ -134,6 +134,8 @@
 <script setup lang="ts">
 import type { SuperCompatibleRegleFieldStatus } from '@regle/core';
 import type { SelectProps } from 'primevue';
+import PMultiSelect from 'primevue/multiselect';
+import vTooltip from 'primevue/tooltip';
 import { computed, ref, toRefs, useSlots, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ChipColor, ComponentSize, MessageVariant } from '../../enums';
@@ -149,6 +151,14 @@ import type {
 } from '../_internals/composables/useSelect/types';
 import { useSelect } from '../_internals/composables/useSelect/useSelect';
 import { toArray } from '../_internals/composables/useSelect/useSelectUtils';
+import WtCheckbox from '../wt-checkbox/wt-checkbox.vue';
+import WtChip from '../wt-chip/wt-chip.vue';
+import WtIcon from '../wt-icon/wt-icon.vue';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
+import WtInputText from '../wt-input-text/wt-input-text.vue';
+import WtLabel from '../wt-label/wt-label.vue';
+import WtLoader from '../wt-loader/wt-loader.vue';
+import WtMessage from '../wt-message/wt-message.vue';
 
 interface Props extends Omit<SelectProps, 'options'> {
 	label?: string;

@@ -5,16 +5,10 @@
       icon="attention"
       size="sm"
     />
-    <wt-tooltip
-      class="message-failure__reason"
-      placement="top"
-      :disabled="!failure.message"
-    >
-      <template #activator>
-        <span class="typo-body-2-bold">{{ t(`history.failure.${failure.code}`) }}</span>
-      </template>
-      {{ failure.message }}
-    </wt-tooltip>
+    <span
+      v-tooltip.top="{ value: failure.message, disabled: !failure.message }"
+      class="message-failure__reason typo-body-2-bold"
+    >{{ reason }}</span>
     <button
       v-if="props.onRetry"
       type="button"
@@ -39,7 +33,7 @@ import {
 	type ChatMessageFailure,
 	ChatMessageFailureCode,
 } from '@webitel/chat-web-sdk';
-import { WtIcon, WtTooltip } from '@webitel/ui-sdk/components';
+import { WtIcon } from '@webitel/ui-sdk/components';
 import { computed, ref } from 'vue';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
@@ -60,6 +54,20 @@ const failure = computed<ChatMessageFailure>(
 		props.message.failure ?? {
 			code: ChatMessageFailureCode.SendFailed,
 		},
+);
+
+const attachmentCount = computed(
+	() =>
+		(props.message.images?.length ?? 0) +
+		(props.message.documents?.length ?? 0),
+);
+
+// Figma `Img` examples: "2 files not sent" in place of "Not sent"
+const reason = computed(() =>
+	t(`history.failure.${failure.value.code}`, {
+		// a text alone reads as one: "Not sent"
+		count: attachmentCount.value || 1,
+	}),
 );
 
 const isRetrying = ref(false);
