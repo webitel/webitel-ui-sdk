@@ -14,7 +14,6 @@
       :on-retry="props.onRetry"
       :resolve-avatar-url="props.resolveAvatarUrl"
       @seen="emit('seen', $event)"
-      @unread-seen="emit('unread-seen')"
       @bottom-change="emit('bottom-change', $event)"
     >
       <template
@@ -81,8 +80,6 @@ const emit = defineEmits<{
 	'update:draft': [
 		draft: string,
 	];
-	/** the "New messages" divider has been fully in view for 1.5 s; once per `unreadFromId` */
-	'unread-seen': [];
 	/** the history reached or left the bottom; first on (re)opening */
 	'bottom-change': [
 		atBottom: boolean,

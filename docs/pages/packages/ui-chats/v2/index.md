@@ -44,7 +44,6 @@ import '@webitel/styleguide/agent-workspace-app';
     @attach="({ files, caption }) => chatSession.sendFiles({ files, caption })"
     @seen="() => timeline.markRead()"
     @bottom-change="timeline.setAtBottom"
-    @unread-seen="timeline.dismissUnread()"
     @compose="timeline.dismissUnread()"
   >
     <template #actions="{ insertText, disabled }">
@@ -87,7 +86,6 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 |---|---|---|
 | `seen` | `ChatMessage` | найновіше повідомлення, яке оператор побачив унизу історії; може бути ще не відправленим (без `seq`), тож читати краще через `timeline.markRead()` |
 | `bottom-change` | `boolean` | історія дійшла до низу (`true`) чи пішла з нього (`false`), для `timeline.setAtBottom`; допуск 2px, як у прилипання до низу. На відкритті — одразу, де відкриття тримає вигляд (низ чи «New messages»), далі — на кожну зміну |
-| `unread-seen` | — | «New messages» було повністю видно 1,5 с; раз на `unreadFromId` |
 | `compose` | — | оператор почав писати (ввід, вставка, емодзі), поки є `unreadFromId`; раз на `unreadFromId`. `update:draft` цього не замінює: він летить і на відправку та `clear()`, і лише з `v-model:draft` |
 
 ### Слоти
@@ -168,8 +166,8 @@ US_30.08, Figma `16181:29533`, `13340:86338`, `16286:101598`. Що непроч�
   календарем, тож DST їх не зсуває. Сірий чип, у всіх режимах.
 - **New messages** — блакитний чип над `unreadFromId`, під датою, якщо обидва
   припадають на одне повідомлення. Ні дата, ні він не є якорем скролу. Ховає
-  його застосунок (`dismissUnread()`) за подіями `unread-seen` і `compose`, а
-  також на перемикання чату чи вихід зі сторінки.
+  його застосунок (`dismissUnread()`) за подією `compose`, а також на
+  перемикання чату чи вихід зі сторінки (AC_30.08.03).
 - **Відкриття (D3).** Якщо роздільник при відкритті внизу був би вище
   в'юпорта, історія відкривається з ним на чверті висоти згори і 2 с тримає
   його там замість низу. `unreadFromId` може прийти з повідомленнями або трохи

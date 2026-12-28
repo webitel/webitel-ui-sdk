@@ -361,7 +361,7 @@ describe('ChatThread', () => {
 		]);
 	});
 
-	it('passes the divider on and re-emits unread-seen', async () => {
+	it('passes the divider on', () => {
 		const first = message();
 		const wrapper = setup({
 			messages: [
@@ -370,11 +370,5 @@ describe('ChatThread', () => {
 			unreadFromId: first.id,
 		});
 		expect(wrapper.find('.chat-unread-divider').exists()).toBe(true);
-		wrapper
-			.findComponent({
-				name: 'ChatHistory',
-			})
-			.vm.$emit('unread-seen');
-		expect(wrapper.emitted('unread-seen')).toHaveLength(1);
 	});
 });

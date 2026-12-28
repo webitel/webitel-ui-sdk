@@ -38,7 +38,6 @@
           <chat-unread-divider
             v-else-if="item.kind === 'unread'"
             class="chat-history__unread"
-            @seen="emit('unread-seen')"
           />
           <chat-system-notice
             v-else-if="item.kind === 'system'"
@@ -147,8 +146,6 @@ const emit = defineEmits<{
 	seen: [
 		message: HistoryMessage,
 	];
-	/** the "New messages" divider has been fully in view for 1.5 s; once per `unreadFromId` */
-	'unread-seen': [];
 	/**
 	 * The view reached or left the bottom: on (re)opening where the opening
 	 * pins it (the bottom, or the New messages divider), then every change.
