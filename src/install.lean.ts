@@ -5,6 +5,7 @@ import {
 	EVENT_BUS_INJECTION_KEY,
 	type EventBus,
 } from './composables/useEventBus/useEventBus';
+import type { IconName } from './enums/IconName/IconName';
 import {
 	createPrimevueOptions,
 	withCompatMode,
@@ -18,7 +19,7 @@ export type WebitelUiLeanInstallOptions = {
 	primevueComponents?: Record<string, Component>;
 	directives?: Record<string, Directive>;
 	/** ui-sdk icons the app renders, by the name wt-icon takes: `{ close: closeSvg }`, the SVG imported as text (`@webitel/ui-sdk/icons/sprite/close.svg?raw`). Only these reach the bundle; the default install registers all of them instead. */
-	icons?: Record<string, string>;
+	icons?: Partial<Record<IconName, string>>;
 	/** PrimeVue's built-in texts for one language, e.g. `en` from `primelocale/js/en.js`. */
 	locale?: PrimeVueConfiguration['locale'];
 	eventBus?: EventBus;

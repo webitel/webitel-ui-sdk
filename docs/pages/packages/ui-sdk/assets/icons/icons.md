@@ -65,6 +65,15 @@ fillIconsRepository({ icons: [{ iconName: 'adm-section', svg: sectionSvg }] });
 Подвійна реєстрація, яка вже є в проєктах, нічого не ламає.
 
 
+## `IconName`
+
+Назви всіх іконок ui-sdk є в єнамі `IconName` (`@webitel/ui-sdk/enums`): `IconName.CLOSE` — це `'close'`,
+`IconName.CHAT_FILLED` — `'chat--filled'`. Проп `icon` у `wt-icon` підказує ці назви, але приймає й будь-який
+рядок (локальні іконки з `icon-prefix`). Ключі опції `icons` lean-плагіна типізовані `IconName`.
+
+Тест `src/assets/icons/__tests__/iconName.spec.ts` звіряє єнам зі спрайтом: нова іконка в `sprite/` без рядка в
+`IconName` (або навпаки) його валить.
+
 ## Project-level (local) icons
 
 У деяких апплікейшенах є свої набори іконок, які підключаються саме в тих апплікейшенах. Бо, вони локальні, 

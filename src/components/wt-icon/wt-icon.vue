@@ -12,13 +12,15 @@
 import { computed } from 'vue';
 import { getIconFromRepository } from '../../assets/icons';
 import { ComponentSize, IconColor } from '../../enums';
+import type { IconName } from '../../enums/IconName/IconName';
 
 export interface Props {
 	/**
 	 * Icon name
 	 * @example '<wt-icon icon="close"></wt-icon>'
 	 */
-	icon: string;
+	// [Claude] Autocompletes ui-sdk's icons; any other string stays allowed for app icons (with `iconPrefix`) and icons registered by name.
+	icon: IconName | (string & {});
 	iconPrefix?: string;
 	size?: ComponentSize;
 	color?: IconColor;

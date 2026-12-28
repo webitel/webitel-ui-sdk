@@ -37,6 +37,7 @@ export { ExportFormat } from './ExportFormat/ExportFormat.enum';
 export { FormatDateMode } from './FormatDateMode/FormatDateMode';
 export { IconAction } from './IconAction/IconAction';
 export { IconColor } from './IconColor/IconColor';
+export { IconName } from './IconName/IconName';
 export { LoginOptions } from './LoginOptions/LoginOptions';
 export { MessageColor } from './MessageColor/MessageColor';
 export { MessageVariant } from './MessageVariant/MessageVariant';

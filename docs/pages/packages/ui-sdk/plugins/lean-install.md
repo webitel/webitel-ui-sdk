@@ -32,7 +32,7 @@ app.use(WebitelUiLean, {
 | `components` | компоненти ui-sdk під глобальними іменами (`WtButton`, …) |
 | `primevueComponents` | компоненти PrimeVue під іменами, які використовують шаблони ui-sdk (`PButton`, `PPopover`, …) |
 | `directives` | директиви (`tooltip`, …) |
-| `icons` | іконки ui-sdk, які рендерить застосунок, під іменами для `wt-icon`: `{ close }`, SVG як текст з `@webitel/ui-sdk/icons/sprite/<name>.svg?raw` |
+| `icons` | іконки ui-sdk, які рендерить застосунок, під іменами для `wt-icon`: `{ close }`, SVG як текст з `@webitel/ui-sdk/icons/sprite/<name>.svg?raw`. Ключі типізовані `IconName`, тож помилка в назві не пройде typecheck |
 | `locale` | вбудовані тексти PrimeVue для однієї мови |
 | `eventBus` | те саме, що `eventBus` у стандартному плагіні |
 
