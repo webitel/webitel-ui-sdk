@@ -41,8 +41,8 @@
             v-if="hasAbsence(cell.day)"
             :key="`${cell.agent.id}-${cell.date}`"
             :day="cell.day"
-            @save="emit('save-absence', cell, $event); hide()"
-            @delete="emit('delete-absence', cell); hide()"
+            @save="saveAbsence"
+            @delete="deleteAbsence"
             @cancel="hide()"
           />
           <template v-else-if="cell.day.shifts?.length">
@@ -51,8 +51,8 @@
               :key="shift.id"
               :date="cell.date"
               :shift="shift"
-              @edit="emit('edit-shift', cell, shift); hide()"
-              @delete="emit('delete-shift', cell, shift); hide()"
+              @edit="editShift(shift)"
+              @delete="deleteShift(shift)"
             />
           </template>
         </template>
@@ -132,6 +132,31 @@ const select = (event: MouseEvent, selection: SchedulerCellSelection) => {
 	if (!selection.day?.shifts?.length && !hasAbsence(selection.day)) return;
 	cell.value = selection;
 	schedulerPopover.value?.show(event);
+};
+
+/** [Claude] Each popover action goes to the page with its cell, then the popover closes. */
+const saveAbsence = (change: SchedulerAbsenceChange) => {
+	if (!cell.value) return;
+	emit('save-absence', cell.value, change);
+	schedulerPopover.value?.hide();
+};
+
+const deleteAbsence = () => {
+	if (!cell.value) return;
+	emit('delete-absence', cell.value);
+	schedulerPopover.value?.hide();
+};
+
+const editShift = (shift: WfmAgentScheduleShift) => {
+	if (!cell.value) return;
+	emit('edit-shift', cell.value, shift);
+	schedulerPopover.value?.hide();
+};
+
+const deleteShift = (shift: WfmAgentScheduleShift) => {
+	if (!cell.value) return;
+	emit('delete-shift', cell.value, shift);
+	schedulerPopover.value?.hide();
 };
 
 const viewComponents = {
