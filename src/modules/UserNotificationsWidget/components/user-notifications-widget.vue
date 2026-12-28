@@ -1,7 +1,7 @@
 <template>
   <wt-popover
     class="user-notifications-widget"
-    :pt="{ root: { class: 'user-notifications-widget__overlay' } }"
+    disable-animation
   >
     <template #activator="{ toggle }">
       <div
@@ -149,12 +149,6 @@ const openPopover = (event: Event, toggle: (event: Event) => void) => {
 
 onMounted(loadUnreadCount);
 </script>
-
-<style>
-.p-popover.user-notifications-widget__overlay {
-  animation: none;
-}
-</style>
 
 <style scoped>
 .user-notifications-widget__bell {

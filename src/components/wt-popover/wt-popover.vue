@@ -5,6 +5,7 @@
     <p-popover
       ref="innerPopover"
       v-bind="attrs"
+      :class="{ 'wt-popover--no-animation': disableAnimation }"
       :append-to="appendTo"
       :base-z-index="baseZIndex"
       :auto-z-index="autoZIndex"
@@ -30,6 +31,7 @@ import { usePopoverOverlayFix } from './_internals/composables/usePopoverOverlay
 /** `breakpoints`/`pt`/`ptOptions` are re-declared so the `null` defaults below stay assignable */
 interface Props extends Omit<PopoverProps, 'breakpoints' | 'pt' | 'ptOptions'> {
 	disabled?: boolean;
+	disableAnimation?: boolean;
 	breakpoints?: PopoverProps['breakpoints'] | null;
 	pt?: PopoverProps['pt'] | null;
 	ptOptions?: PopoverProps['ptOptions'] | null;
@@ -49,6 +51,7 @@ const props = withDefaults(defineProps<Props>(), {
 	closeOnEscape: true,
 	unstyled: false,
 	disabled: false,
+	disableAnimation: false,
 });
 defineEmits<PopoverEmitsOptions>();
 
