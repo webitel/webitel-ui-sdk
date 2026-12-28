@@ -25,6 +25,8 @@
 </template>
 
 <script lang="ts" setup>
+import WtButton from '../wt-button/wt-button.vue';
+
 interface WtInlineAddPanel {
 	disabledAddAction?: boolean;
 	direction?: 'row' | 'column';

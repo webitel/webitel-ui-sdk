@@ -1,7 +1,19 @@
 export type Id = number | string;
 
+/* [Claude] request-level options, kept apart from params so they never reach the query string */
+export interface ApiRequestOptions {
+	signal?: AbortSignal;
+	/** no error notification for this request */
+	silent?: boolean;
+	/** turns the module's own transformers on or off by name, e.g. `useStarToSearch` */
+	transformers?: Record<string, boolean>;
+}
+
 export interface ApiModule<Entity> {
-	getList?: (params?: unknown) => Promise<{
+	getList?: (
+		params?: unknown,
+		options?: ApiRequestOptions,
+	) => Promise<{
 		items?: Entity[];
 		next?: boolean;
 		aggs?: unknown;

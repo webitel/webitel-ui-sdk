@@ -12,6 +12,7 @@ export {
 } from '@webitel/api-services/enums';
 export { default as AbstractUserStatus } from './AbstractUserStatus/AbstractUserStatus.enum.js';
 export { default as AgentStatus } from './AgentStatus/AgentStatus.enum.js';
+export { BadgeColor } from './BadgeColor/BadgeColor';
 export { BroadcastChannelName } from './BroadcastChannelName/BroadcastChannelName';
 export type {
 	UserSettingsBroadcastMessage,
@@ -23,6 +24,7 @@ export { ButtonVariant } from './ButtonVariant/ButtonVariant';
 export { default as ChatGatewayProvider } from './ChatGatewayProvider/ChatGatewayProvider.enum.js';
 export { default as ProviderIconType } from './ChatGatewayProvider/ProviderIconType.enum';
 export { ChipColor } from './ChipColor/ChipColor';
+export { ComponentDensity } from './ComponentDensity/ComponentDensity';
 export { ComponentSize } from './ComponentSize/ComponentSize';
 export {
 	ConnectionQualityLevels,

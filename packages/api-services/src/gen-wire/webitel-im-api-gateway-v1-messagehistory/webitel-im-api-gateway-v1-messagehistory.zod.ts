@@ -800,6 +800,12 @@ export const MessageHistorySearchMessagesResponse = zod
 							.describe(
 								'Arbitrary message metadata.\nCan contain structured data depending on message type.',
 							),
+						origin_thread_id: zod
+							.string()
+							.optional()
+							.describe(
+								'Thread the message was originally posted in, when it differs from\nthread_id: the message comes from an earlier conversation merged into\nthis thread after the guest logged in. Empty otherwise.',
+							),
 						reacted_metadata: zod
 							.object({
 								button_code: zod
@@ -2288,6 +2294,12 @@ export const MessageHistorySearchLeftThreadsMessagesHistoryResponse = zod
 							.describe(
 								'Arbitrary message metadata.\nCan contain structured data depending on message type.',
 							),
+						origin_thread_id: zod
+							.string()
+							.optional()
+							.describe(
+								'Thread the message was originally posted in, when it differs from\nthread_id: the message comes from an earlier conversation merged into\nthis thread after the guest logged in. Empty otherwise.',
+							),
 						reacted_metadata: zod
 							.object({
 								button_code: zod
@@ -3597,6 +3609,12 @@ export const MessageHistorySearchThreadMessagesHistoryResponse = zod
 							.optional()
 							.describe(
 								'Arbitrary message metadata.\nCan contain structured data depending on message type.',
+							),
+						origin_thread_id: zod
+							.string()
+							.optional()
+							.describe(
+								'Thread the message was originally posted in, when it differs from\nthread_id: the message comes from an earlier conversation merged into\nthis thread after the guest logged in. Empty otherwise.',
 							),
 						reacted_metadata: zod
 							.object({

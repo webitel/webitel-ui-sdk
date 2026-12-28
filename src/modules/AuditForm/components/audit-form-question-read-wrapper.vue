@@ -27,10 +27,9 @@
       </div>
       <wt-hint
         v-if="question.description"
+        :text="question.description"
         @click.stop
-      >
-        <span class="audit-form-question-read__description">{{ question.description }}</span>
-      </wt-hint>
+      />
       <wt-icon
         v-if="showMoveIcon"
         class="audit-form-question-read__drag-icon"
@@ -195,13 +194,6 @@ const resetAnswer = () => {
 
 .audit-form-question-read__critical-violation-icon {
   flex-shrink: 0;
-}
-
-.audit-form-question-read__description {
-  display: block;
-  max-width: 200px;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 
 .audit-form-question-read-content {

@@ -1,5 +1,6 @@
 import { shallowMount } from '@vue/test-utils';
 
+import { ComponentDensity } from '../../../enums';
 import WtContentWrapper from '../wt-content-wrapper.vue';
 
 describe('WtContentWrapper', () => {
@@ -21,6 +22,28 @@ describe('WtContentWrapper', () => {
 	it('aligns content to the left by default', () => {
 		const wrapper = shallowMount(WtContentWrapper);
 		expect(wrapper.classes('wt-content-wrapper--align-left')).toBe(true);
+	});
+
+	it('applies default density mode without density prop', () => {
+		const wrapper = shallowMount(WtContentWrapper);
+		expect(
+			wrapper.classes(
+				`wt-content-wrapper--density-${ComponentDensity.DEFAULT}`,
+			),
+		).toBe(true);
+	});
+
+	it.each(
+		Object.values(ComponentDensity),
+	)('applies %s density mode from density prop', (density) => {
+		const wrapper = shallowMount(WtContentWrapper, {
+			props: {
+				density,
+			},
+		});
+		expect(wrapper.classes(`wt-content-wrapper--density-${density}`)).toBe(
+			true,
+		);
 	});
 
 	it('applies align prop', () => {

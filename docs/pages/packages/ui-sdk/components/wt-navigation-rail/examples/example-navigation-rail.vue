@@ -12,7 +12,7 @@ const topList = [
 		label: 'Calls',
 		badge: {
 			value: 1,
-			severity: 'error',
+			color: 'error',
 		},
 	},
 	{

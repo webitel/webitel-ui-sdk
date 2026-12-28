@@ -1,6 +1,6 @@
 {
 	"name": "@webitel/ui-sdk",
-	"version": "26.12.57",
+	"version": "26.12.71",
 	"private": false,
 	"scripts": {
 		"dev": "npm run docs:dev",
@@ -54,11 +54,11 @@
 		"src/store/*",
 		"src/tests/*",
 		"src/install.ts",
+		"src/install.lean.ts",
 		"CHANGELOG.md",
 		"src/types/*"
 	],
 	"dependencies": {
-		"@floating-ui/vue": "^1.1.9",
 		"@morev/vue-transitions": "^3.0.5",
 		"@primeuix/themes": "^1.1.1",
 		"@tailwindcss/vite": "^4.1.7",
@@ -204,6 +204,10 @@
 		".": {
 			"types": "./types/install.d.ts",
 			"import": "./dist/ui-sdk.js"
+		},
+		"./lean": {
+			"types": "./types/install.lean.d.ts",
+			"import": "./src/install.lean.ts"
 		},
 		"./icons": {
 			"types": "./types/components/icons/index.d.ts",

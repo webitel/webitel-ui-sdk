@@ -15,6 +15,7 @@
 import { computed, onMounted, ref } from 'vue';
 
 import convertDuration from '../../../../scripts/convertDuration';
+import WtIndicator from '../../../wt-indicator/wt-indicator.vue';
 
 const secondsElapsed = ref(0);
 const timerId = ref<number | null>(null);

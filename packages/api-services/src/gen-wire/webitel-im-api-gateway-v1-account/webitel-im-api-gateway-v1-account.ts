@@ -12,6 +12,8 @@ import type {
 	AccountRegisterDeviceParams,
 	AccountUnregisterDeviceParams,
 	WebitelImApiGatewayV1Authorization,
+	WebitelImApiGatewayV1LinkIdentityRequest,
+	WebitelImApiGatewayV1LinkIdentityResponse,
 	WebitelImApiGatewayV1LogoutResponse,
 	WebitelImApiGatewayV1PUSHSubscription,
 	WebitelImApiGatewayV1RegisterDeviceRequest,
@@ -29,6 +31,23 @@ export const // --- title start
 		// --- title end
 		(axiosInstance: AxiosInstance = axios) => {
 			// --- header end
+			/**
+			 * Called once the guest of the widget logs in on the customer site.
+			 * [X-Webitel-Access] ; REQUIRED. Customer JWT (target Contact).
+			 * [X-Webitel-Client] ; REQUIRED. Application (Client) ID.
+			 * [X-Webitel-Device] ; REQUIRED. Device ID.
+			 * @summary Link anonymous (guest) identity to the authenticated (JWT) Contact.
+			 */
+			const accountLinkIdentity = (
+				webitelImApiGatewayV1LinkIdentityRequest: WebitelImApiGatewayV1LinkIdentityRequest,
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<WebitelImApiGatewayV1LinkIdentityResponse>> => {
+				return axiosInstance.post(
+					`/im/v1/account/link`,
+					webitelImApiGatewayV1LinkIdentityRequest,
+					options,
+				);
+			};
 			/**
 			 * @summary Deletes a device by its token, stops sending PUSH-notifications to it.
 			 */
@@ -150,6 +169,7 @@ rpc Auth(AuthRequest) returns (AuthResponse);
 
 			// --- footer start
 			return {
+				accountLinkIdentity,
 				accountUnregisterDevice2,
 				accountRegisterDevice2,
 				accountUnregisterDevice3,
@@ -160,6 +180,8 @@ rpc Auth(AuthRequest) returns (AuthResponse);
 				accountToken,
 			};
 		};
+export type AccountLinkIdentityResult =
+	AxiosResponse<WebitelImApiGatewayV1LinkIdentityResponse>;
 export type AccountUnregisterDevice2Result =
 	AxiosResponse<WebitelImApiGatewayV1UnregisterDeviceResponse>;
 export type AccountRegisterDevice2Result =

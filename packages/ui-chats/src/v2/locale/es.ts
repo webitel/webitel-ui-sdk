@@ -1,4 +1,3 @@
-// DRAFT: needs native-speaker review (WS-50)
 import type { ChatsV2Locale } from './en';
 
 export default {
@@ -8,13 +7,31 @@ export default {
 		emoji: 'Emoji',
 		send: 'Enviar',
 	},
+	attach: {
+		photoVideo: 'Foto/vídeo',
+		selected: 'Archivos seleccionados ({count})',
+		captionPlaceholder: 'Añade un pie de foto',
+		mediaCaptionPlaceholder: 'Pie de foto (opcional)',
+	},
 	history: {
 		today: 'Hoy',
 		waitingForOperator: 'Esperando a que el operador acepte…',
 		deletedMessage: 'Mensaje eliminado',
 		unsupportedMessage: 'Tipo de mensaje no compatible',
 		download: 'Descargar',
+		openImage: 'Abrir imagen',
 		edited: 'editado',
+		failure: {
+			file_too_large: 'El archivo supera el límite del canal',
+			file_unavailable: 'El archivo no está disponible',
+			unsupported_media: 'Formato de archivo no compatible',
+			recipient_unavailable: 'El destinatario no está disponible',
+			channel_unavailable: 'Canal no disponible, inténtalo más tarde',
+			send_failed: 'No enviado | {count} archivos no enviados',
+		},
+		fileSendError: 'Error al enviar el archivo',
+		fileSendErrorRetry: 'Error al enviar el archivo. Inténtalo de nuevo',
+		retry: 'Reintentar',
 	},
 	systemNotice: {
 		started: 'Chat iniciado por {actor}',

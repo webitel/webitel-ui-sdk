@@ -72,7 +72,6 @@ import { useI18n } from 'vue-i18n';
 import WtIconBtn from '../../../components/wt-icon-btn/wt-icon-btn.vue';
 import WtSingleSelect from '../../../components/wt-single-select/wt-single-select.vue';
 import WtSwitcher from '../../../components/wt-switcher/wt-switcher.vue';
-import WtTooltip from '../../../components/wt-tooltip/wt-tooltip.vue';
 import { updateObject } from '../../../scripts';
 import { generateQuestionOptionsSchema } from '../schemas/AuditFormQuestionOptionsSchema';
 import { generateQuestionScoreSchema } from '../schemas/AuditFormQuestionScoreSchema';

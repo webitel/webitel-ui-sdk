@@ -1,7 +1,7 @@
 <template>
   <p-galleria
     v-model:visible="visible"
-    v-model:active-index="activeIndex"
+    :active-index="shownIndex"
     :value="value"
     :show-thumbnails="showThumbnails"
     full-screen
@@ -20,6 +20,7 @@
           style: { display: fullScreen ? 'none' : 'block' },
         },
     }"
+    @update:active-index="activeIndex = $event"
   >
     <template #item="{item}: {item: WtGalleriaItem}">
       <div
@@ -103,14 +104,17 @@
 </template>
 
 <script setup lang="ts">
-import { useDeleteConfirmationPopup } from '@webitel/ui-sdk/src/modules/DeleteConfirmationPopup/composables/useDeleteConfirmationPopup';
 import type { GalleriaProps } from 'primevue';
+import PGalleria from 'primevue/galleria';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import DeleteConfirmationPopup from '../../modules/DeleteConfirmationPopup/components/delete-confirmation-popup.vue';
+import { useDeleteConfirmationPopup } from '../../modules/DeleteConfirmationPopup/composables/useDeleteConfirmationPopup';
 import {
 	useGalleriaFullscreen,
 	useGalleriaMaskClick,
 } from '../_internals/composables';
+import WtIcon from '../wt-icon/wt-icon.vue';
+import WtLoader from '../wt-loader/wt-loader.vue';
 import type { WtGalleriaItem } from './types/WtGalleria';
 
 /**
@@ -153,6 +157,22 @@ const activeIndex = defineModel<number>('activeIndex', {
 	required: false,
 });
 const currentImage = computed(() => props.value[activeIndex.value]);
+/**
+ * PrimeVue's thumbnail strip scrolls to the active image only when its
+ * `activeIndex` prop changes, never on mount. So it mounts with 0 and gets the
+ * real index a tick later: that change of `shownIndex` is what scrolls it.
+ */
+const isStripMounting = ref(false);
+const shownIndex = computed(() =>
+	isStripMounting.value ? 0 : activeIndex.value,
+);
+const scrollStripOnMount = () => {
+	isStripMounting.value = true;
+	// p-galleria mounts the strip within this render flush
+	nextTick(() => {
+		isStripMounting.value = false;
+	});
+};
 const isImageOnLoad = ref(true);
 
 const showThumbnails = ref(true);
@@ -173,6 +193,8 @@ const {
 
 const toggleThumbnails = () => {
 	showThumbnails.value = !showThumbnails.value;
+	// shown again, the strip is mounted anew
+	if (showThumbnails.value) scrollStripOnMount();
 };
 
 const onImageLoad = () => {
@@ -205,6 +227,7 @@ watch(
 			activeIndex.value = 0;
 			removeMaskElementClick();
 		} else {
+			scrollStripOnMount();
 			nextTick(() => {
 				listenMaskElementClick();
 			});
@@ -223,6 +246,7 @@ watch(
 
 onMounted(() => {
 	if (visible.value) {
+		scrollStripOnMount();
 		listenMaskElementClick();
 	}
 });

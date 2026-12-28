@@ -10,11 +10,13 @@
 </template>
 
 <script setup>
+import vTooltip from 'primevue/tooltip';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-
 import { IconAction } from '../../enums';
 import { SortSymbols } from '../../scripts/sortQueryAdapters';
+
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 import { WtIconActionIconMappings } from './iconMappings.js';
 
 const props = defineProps({

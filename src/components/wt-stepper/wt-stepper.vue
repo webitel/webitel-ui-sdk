@@ -33,6 +33,8 @@
 <script setup>
 import { computed } from 'vue';
 
+import WtChip from '../wt-chip/wt-chip.vue';
+
 const props = defineProps({
 	/**
 	 * An array of displayed steps. May include "name", "description", "completed"

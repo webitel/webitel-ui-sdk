@@ -1274,6 +1274,15 @@ export const getMessageHistorySearchMessagesResponseMock = (
 				{},
 				undefined,
 			]),
+			origin_thread_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
 			reacted_metadata: faker.helpers.arrayElement([
 				{
 					button_code: faker.helpers.arrayElement([
@@ -3907,6 +3916,15 @@ export const getMessageHistorySearchLeftThreadsMessagesHistoryResponseMock = (
 				{},
 				undefined,
 			]),
+			origin_thread_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
 			reacted_metadata: faker.helpers.arrayElement([
 				{
 					button_code: faker.helpers.arrayElement([
@@ -6228,6 +6246,15 @@ export const getMessageHistorySearchThreadMessagesHistoryResponseMock = (
 			]),
 			metadata: faker.helpers.arrayElement([
 				{},
+				undefined,
+			]),
+			origin_thread_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
 				undefined,
 			]),
 			reacted_metadata: faker.helpers.arrayElement([

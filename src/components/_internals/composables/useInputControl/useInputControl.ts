@@ -2,13 +2,15 @@ import { computed, type Ref } from 'vue';
 
 import type { PrimevueInstance } from '../../types/PrimevueInstance';
 
-export const useInputControl = (input: Ref<PrimevueInstance | undefined>) => {
+// [Claude] Accepts any component template ref: PrimeVue's published instance types don't declare `$el`, so only `PrimevueInstance` below describes it.
+export const useInputControl = (input: Readonly<Ref<unknown>>) => {
 	// inputnumber has span wrapper while inputtext hasnt
 	const inputEl = computed(() => {
-		if (input.value?.$el instanceof HTMLInputElement) {
-			return input.value?.$el;
+		const el = (input.value as PrimevueInstance | null | undefined)?.$el;
+		if (el instanceof HTMLInputElement) {
+			return el;
 		} else {
-			return input.value?.$el?.querySelector('input');
+			return el?.querySelector('input');
 		}
 	});
 

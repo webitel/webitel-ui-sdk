@@ -33,12 +33,22 @@
 </template>
 
 <script>
+import Tooltip from 'primevue/tooltip';
 import debounce from '../../scripts/debounce.js';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
+import WtInputNumber from '../wt-input-number/wt-input-number.vue';
 
 const DEFAULT_SIZE = 10;
 
 export default {
 	name: 'WtPagination',
+	components: {
+		WtIconBtn,
+		WtInputNumber,
+	},
+	directives: {
+		tooltip: Tooltip,
+	},
 	model: {
 		prop: 'size',
 		event: 'change',

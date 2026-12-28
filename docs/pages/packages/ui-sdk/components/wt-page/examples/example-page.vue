@@ -1,12 +1,25 @@
 <script setup>
 import { ref } from 'vue';
 
+import { ComponentDensity } from '@webitel/ui-sdk/enums';
+
 const isSidePanelShown = ref(true);
+const density = ref(ComponentDensity.DEFAULT);
 </script>
 
 <template>
+  <div style="display: flex; gap: 8px; margin-bottom: 8px">
+    <wt-button
+      v-for="mode in Object.values(ComponentDensity)"
+      :key="mode"
+      :color="density === mode ? 'primary' : 'secondary'"
+      @click="density = mode"
+    >
+      {{ mode }}
+    </wt-button>
+  </div>
   <div style="height: 480px">
-    <wt-page>
+    <wt-page :density="density">
       <template #header>
         <div style="height: 40px; background: lightblue" />
       </template>

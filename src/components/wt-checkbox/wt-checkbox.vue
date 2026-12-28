@@ -20,7 +20,11 @@
 
 <script lang="ts" setup>
 import type { CheckboxProps } from 'primevue/checkbox';
+import PCheckbox from 'primevue/checkbox';
 import { computed, useSlots } from 'vue';
+import { IconColor } from '../../enums';
+import WtIcon from '../wt-icon/wt-icon.vue';
+import WtLabel from '../wt-label/wt-label.vue';
 
 /**
  * @emits {boolean | string[]} change - Fires when checkbox value changes. Emits selected value (Boolean or Array)
@@ -84,9 +88,9 @@ const checkboxIcon = computed(() => {
 });
 
 const iconColor = computed(() => {
-	if (props.disabled) return 'disabled';
-	if (isChecked.value) return 'active';
-	return null;
+	if (props.disabled) return IconColor.DISABLED;
+	if (isChecked.value) return IconColor.ACTIVE;
+	return undefined;
 });
 </script>
 

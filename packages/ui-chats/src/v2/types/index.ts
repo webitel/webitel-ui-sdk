@@ -35,7 +35,11 @@ export const ChatComposerAction = {
 export type ChatComposerAction =
 	(typeof ChatComposerAction)[keyof typeof ChatComposerAction];
 
-/** Ticks on the operator's own message; `sending` / `failed` come from this client. */
+/**
+ * Delivery of the operator's own message: `sending` shows a clock, `sent`
+ * nothing, `delivered` one tick, `read` two; `failed` swaps the time and
+ * ticks for the error and Retry.
+ */
 export type ChatMessageStatus = MessageDeliveryStatus;
 
 /** How far each member has received and read the thread, by member id. */
@@ -60,15 +64,46 @@ export type ResolveAvatarUrl = (member: ChatParticipant) => string | undefined;
 
 export type ChatSendHandler = (text: string) => Promise<unknown>;
 
-export type ChatAttachHandler = (files: File[]) => Promise<unknown>;
+/**
+ * Which picker the paperclip menu opened: `media` ("Photo/video") takes
+ * images and videos, `files` ("File") takes anything.
+ */
+export type AttachKind = 'media' | 'files';
+
+/**
+ * Sends what the operator picked and confirmed in the "Attach files" modal,
+ * with the caption as the message text (empty when none). While the promise
+ * is pending the composer keeps the field editable but holds Send,
+ * Enter-to-send and the paperclip, so messages go out in order.
+ */
+export type ChatAttachHandler = (payload: {
+	files: File[];
+	caption: string;
+}) => Promise<void>;
 
 export type ChatLoadMoreHandler = () => Promise<unknown>;
+
+/**
+ * Sends a failed message again; the app calls the thread timeline's `retry`.
+ * Takes an object so later options (an abort signal, say) stay additive.
+ */
+export type ChatRetryHandler = (retry: {
+	message: ChatMessage;
+}) => Promise<unknown>;
 
 export interface ChatComposerSlotProps {
 	/** inserts at the cursor (or appends) and updates the draft */
 	insertText: (text: string) => void;
 	focus: () => void;
+	/** empties the draft, keeping the focus where it is */
+	clear: () => void;
+	/** the field is disabled: the composer is, or a text send is in flight */
 	disabled: boolean;
+	/**
+	 * an `onAttach` is pending: the field stays editable, but anything that
+	 * sends should wait, so text does not overtake the files
+	 */
+	attaching: boolean;
 }
 
 export interface ChatHistoryProps {
@@ -86,6 +121,12 @@ export interface ChatHistoryProps {
 	mode?: ChatThreadMode;
 	hasMore?: boolean;
 	onLoadMore?: ChatLoadMoreHandler;
+	/**
+	 * Shows Retry on the operator's own failed messages, in `active` mode only.
+	 * Retry stays disabled while the promise is pending; a rejection enables it
+	 * again and propagates to the app.
+	 */
+	onRetry?: ChatRetryHandler;
 	resolveAvatarUrl?: ResolveAvatarUrl;
 }
 

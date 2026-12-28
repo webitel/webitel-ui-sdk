@@ -18,6 +18,7 @@ import {
 	snakeToCamel,
 	starToSearch,
 } from '../../transformers';
+import type { ApiRequestOptions } from '../../types';
 import type {
 	ApiId,
 	ApiParams,
@@ -210,17 +211,20 @@ const getMembersList = async (params: ApiParams) => {
 	}
 };
 
-const getMemberCommunications = async ({
-	parentId,
-	memberId,
-	page,
-	size,
-	sort,
-	fields,
-}: ApiParams & {
-	parentId: ApiId;
-	memberId: ApiId;
-}) => {
+const getMemberCommunications = async (
+	{
+		parentId,
+		memberId,
+		page,
+		size,
+		sort,
+		fields,
+	}: ApiParams & {
+		parentId: ApiId;
+		memberId: ApiId;
+	},
+	{ signal }: ApiRequestOptions = {},
+) => {
 	try {
 		const response = await getMemberService().searchMemberCommunication(
 			String(parentId),
@@ -230,6 +234,9 @@ const getMemberCommunications = async ({
 				size,
 				sort,
 				fields,
+			},
+			{
+				signal,
 			},
 		);
 		const { items, next } = applyTransform(response.data, [

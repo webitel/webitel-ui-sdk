@@ -43,6 +43,8 @@
             :thread="props.thread"
             :self-member-id="props.selfMemberId"
             :read-states="readStates"
+            :mode="props.mode"
+            :on-retry="props.onRetry"
             :resolve-avatar-url="props.resolveAvatarUrl"
           />
         </div>
