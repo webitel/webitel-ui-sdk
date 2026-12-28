@@ -18,25 +18,33 @@ const setMode = (value) => {
 
 const SWITCHING_CLASS = 'theme--switching';
 
+const setModeWithoutCssTransitions = async (value) => {
+	const root = document.documentElement;
+	root.classList.add(SWITCHING_CLASS);
+
+	try {
+		setMode(value);
+		await nextTick();
+		// forces a style recalc: new colors must apply before the class is removed,
+		// otherwise css transitions animate them
+		root.getBoundingClientRect();
+	} finally {
+		root.classList.remove(SWITCHING_CLASS);
+	}
+};
+
 const switchModeSmoothly = (value) => {
 	const reducedMotion = window.matchMedia?.(
 		'(prefers-reduced-motion: reduce)',
 	).matches;
 
 	if (!document.startViewTransition || reducedMotion) {
-		setMode(value);
+		setModeWithoutCssTransitions(value);
 		return;
 	}
 
-	const root = document.documentElement;
-	root.classList.add(SWITCHING_CLASS);
-
-	const transition = document.startViewTransition(async () => {
-		setMode(value);
-		await nextTick();
-	});
-
-	transition.finished.finally(() => root.classList.remove(SWITCHING_CLASS));
+	document.documentElement.classList.add(SWITCHING_CLASS);
+	document.startViewTransition(() => setModeWithoutCssTransitions(value));
 };
 
 const toggleDarkMode = () => {
