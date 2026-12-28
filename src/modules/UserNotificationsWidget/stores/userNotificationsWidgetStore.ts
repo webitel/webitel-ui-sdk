@@ -4,6 +4,7 @@ import type { EngineUserNotification } from '@webitel/api-services/gen/models';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { BroadcastChannelName } from '../../../enums';
+import { getMatchingWarningIds } from '../scripts/getMatchingWarningIds';
 
 // same page size as other infinite scroll lists, e.g. useInfiniteScroll in Workspace
 const PAGE_SIZE = 20;
@@ -41,7 +42,10 @@ export const useUserNotificationsWidgetStore = defineStore(
 			UserNotificationsAPI.getList({
 				page: pageToLoad,
 				size: PAGE_SIZE,
-				q: search.value || undefined,
+				...(search.value && {
+					q: search.value,
+					warningId: getMatchingWarningIds(search.value),
+				}),
 				...(isUnreadOnly.value && {
 					read: false,
 				}),

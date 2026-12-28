@@ -22,9 +22,10 @@ import type { ApiParams } from '../_shared/types';
 const getUserNotificationsList = async (params: ApiParams) => {
 	const requestParams = applyTransform(params, [
 		merge(getDefaultGetParams()),
-		sanitizeToWire(
-			getShallowFieldsToSendFromZodSchema(SearchUserNotificationQueryParams),
-		),
+		sanitizeToWire([
+			...getShallowFieldsToSendFromZodSchema(SearchUserNotificationQueryParams),
+			'warning_id',
+		]),
 		starToSearch('q'),
 		camelToSnake(),
 	]);
