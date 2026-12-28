@@ -110,6 +110,7 @@
 ## [Enums](enums/index.md)
 * [AbstractUserStatus](enums/AbstractUserStatus/Readme.md)
 * [AgentStatus](enums/AgentStatus/Readme.md)
+* [BadgeColor](enums/BadgeColor/Readme.md)
 * [ChatGatewayProvider](enums/ChatGatewayProvider/Readme.md)
 * [ComponentSize](enums/ComponentSize/Readme.md)
 * [IconAction](enums/IconAction/Readme.md)
@@ -142,6 +143,7 @@
 
 ## Plugins
 * Plugins Docs
+* [Lean install (`@webitel/ui-sdk/lean`)](plugins/lean-install.md)
 
 ## [Scripts](scripts/index.md)
 

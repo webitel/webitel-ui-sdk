@@ -46,10 +46,12 @@
 </template>
 
 <script setup lang="ts">
-import { WtChip, WtPopover } from '@webitel/ui-sdk/components';
 import { ChipColor } from '@webitel/ui-sdk/enums';
+import vTooltip from 'primevue/tooltip';
 import { computed } from 'vue';
 import { displayText, EMPTY_SYMBOL } from '../../../utils';
+import WtChip from '../../wt-chip/wt-chip.vue';
+import WtPopover from '../../wt-popover/wt-popover.vue';
 
 interface ChipItem {
 	id?: string;

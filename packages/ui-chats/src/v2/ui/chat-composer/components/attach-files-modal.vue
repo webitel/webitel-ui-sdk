@@ -87,7 +87,7 @@
             ref="caption-field"
             v-model="captionText"
             class="attach-files-modal__caption"
-            :placeholder="t('attach.captionPlaceholder')"
+            :placeholder="captionPlaceholder"
             autoresize
             :submit-on-enter="props.submitOnEnter"
             data-test="chat-attach-caption"
@@ -127,7 +127,7 @@ import {
 } from '@webitel/ui-sdk/components';
 import { ButtonColor, ComponentSize, IconColor } from '@webitel/ui-sdk/enums';
 import { convertDuration, prettifyFileSize } from '@webitel/ui-sdk/scripts';
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import { getFileExtension } from '../../../scripts/fileTypes';
@@ -169,6 +169,14 @@ const items = ref<AttachPreviewItem[]>(
 	}),
 );
 const captionText = ref(props.caption);
+
+const captionPlaceholder = computed(() =>
+	t(
+		props.kind === 'media'
+			? 'attach.mediaCaptionPlaceholder'
+			: 'attach.captionPlaceholder',
+	),
+);
 
 const captionField =
 	useTemplateRef<InstanceType<typeof WtTextarea>>('caption-field');

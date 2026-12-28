@@ -8,7 +8,7 @@
     <span
       v-tooltip.top="{ value: failure.message, disabled: !failure.message }"
       class="message-failure__reason typo-body-2-bold"
-    >{{ t(`history.failure.${failure.code}`) }}</span>
+    >{{ reason }}</span>
     <button
       v-if="props.onRetry"
       type="button"
@@ -54,6 +54,20 @@ const failure = computed<ChatMessageFailure>(
 		props.message.failure ?? {
 			code: ChatMessageFailureCode.SendFailed,
 		},
+);
+
+const attachmentCount = computed(
+	() =>
+		(props.message.images?.length ?? 0) +
+		(props.message.documents?.length ?? 0),
+);
+
+// Figma `Img` examples: "2 files not sent" in place of "Not sent"
+const reason = computed(() =>
+	t(`history.failure.${failure.value.code}`, {
+		// a text alone reads as one: "Not sent"
+		count: attachmentCount.value || 1,
+	}),
 );
 
 const isRetrying = ref(false);

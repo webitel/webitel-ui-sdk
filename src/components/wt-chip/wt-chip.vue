@@ -26,8 +26,9 @@
 
 <script setup lang="ts">
 import type { ChipProps } from 'primevue/chip';
-
+import PChip from 'primevue/chip';
 import { ChipColor, ComponentSize } from '../../enums';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 
 interface WtProps extends ChipProps {
 	/**

@@ -34,7 +34,16 @@ export interface UseSelectOptionsParams {
 export interface UseSelectDropdownParams {
 	selectId: Ref<string>;
 	selectRef: Ref<SelectComponentRef | undefined>;
-	filterInput: Ref<HTMLInputElement | undefined>;
+	/** The filter field: a `wt-input-text` instance, used only to focus it. */
+	filterInput: Readonly<
+		Ref<
+			| {
+					focus: () => void;
+			  }
+			| null
+			| undefined
+		>
+	>;
 	searchMethod: Ref<SelectSearchMethod | undefined>;
 	filteredOptions: Ref<SelectOption[]>;
 	filterText: Ref<string>;

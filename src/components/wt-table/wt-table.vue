@@ -21,7 +21,7 @@
     :show-headers="!headless"
     :striped-rows="stripedRows"
     :value="data"
-    :sort-field="sortField"
+    :sort-field="sortField ?? undefined"
     :data-key="props.dataKey"
     :class="{
       'wt-table__wrapper--overlay': isEmptyOverlayActive,
@@ -36,7 +36,7 @@
       tableContainer: 'wt-scrollbar'
     }"
     @sort="sort"
-    @update:expanded-rows="expandedRows = $event"
+    @update:expanded-rows="expandedRows = $event as WtTableRow[]"
     @column-resize-end="columnResize"
     @column-reorder="columnReorder"
     @row-reorder="onRowReorder"
@@ -112,7 +112,7 @@
         <wt-checkbox
           v-if="row"
           :selected="_selected.includes(row)"
-          @update:selected="handleSelection(row, $event)"
+          @update:selected="handleSelection(row, $event as boolean)"
         />
       </template>
     </p-column>
@@ -280,6 +280,9 @@
 <script lang="ts" setup>
 import { SortSymbols } from '@webitel/ui-sdk/scripts/sortQueryAdapters';
 import type { DataTableProps } from 'primevue';
+import PColumn from 'primevue/column';
+import PTable, { type DataTableSortEvent } from 'primevue/datatable';
+import vTooltip from 'primevue/tooltip';
 import {
 	computed,
 	nextTick,
@@ -299,6 +302,9 @@ import {
 	useTableLazyLoad,
 } from '../_internals/composables';
 import type { PrimevueTableInstance } from '../_internals/types/PrimevueInstance';
+import WtCheckbox from '../wt-checkbox/wt-checkbox.vue';
+import WtIcon from '../wt-icon/wt-icon.vue';
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
 import WtTableColumnFilter from './_internals/wt-table-column-filter.vue';
 import type { WtTableHeader, WtTableRow } from './types/WtTable';
 
@@ -567,7 +573,7 @@ const sortField = computed(() => {
 	return sortedCol?.field ?? null;
 });
 
-const sort = ({ sortField }: { sortField: string }) => {
+const sort = ({ sortField }: DataTableSortEvent) => {
 	const col = dataHeaders.value.find((header) => header.field === sortField);
 	if (!col || !isColSortable(col)) return;
 	const nextSort = getNextSortOrder(col.sort);

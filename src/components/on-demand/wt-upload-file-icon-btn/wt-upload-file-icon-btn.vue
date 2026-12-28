@@ -27,10 +27,12 @@
 </template>
 
 <script setup lang="ts">
+import vTooltip from 'primevue/tooltip';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-
 import { ComponentSize } from '../../../enums';
+import WtIconBtn from '../../wt-icon-btn/wt-icon-btn.vue';
+import WtLoader from '../../wt-loader/wt-loader.vue';
 
 defineOptions({
 	name: 'UploadFileIconBtn',

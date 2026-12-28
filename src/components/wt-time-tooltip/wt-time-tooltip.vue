@@ -10,8 +10,8 @@
 
 <script setup lang="ts">
 import { getUserTimeZone } from '@webitel/api-services/utils';
+import vTooltip from 'primevue/tooltip';
 import { computed } from 'vue';
-
 import { formatTimeZoneLabel } from '../../utils/timeZoneLabel';
 
 const props = defineProps<{

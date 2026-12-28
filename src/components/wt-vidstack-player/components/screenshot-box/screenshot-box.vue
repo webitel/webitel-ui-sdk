@@ -20,9 +20,9 @@
 </template>
 
 <script setup lang="ts">
-import { WtIcon, WtImage } from '@webitel/ui-sdk/components';
-
 import type { ComponentSize } from '../../../../enums';
+import WtIcon from '../../../wt-icon/wt-icon.vue';
+import WtImage from '../../../wt-image/wt-image.vue';
 
 const props = defineProps<{
 	src?: string;
