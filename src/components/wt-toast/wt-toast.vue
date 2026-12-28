@@ -20,6 +20,7 @@
 </template>
 
 <script setup lang="ts">
+import PToast from 'primevue/toast';
 import { useAttrs } from 'vue';
 import { ComponentSize, MessageColor } from '../../enums';
 import WtIcon from '../wt-icon/wt-icon.vue';

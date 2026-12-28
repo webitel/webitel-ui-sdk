@@ -18,8 +18,10 @@ v-if="item?.route" :to="item?.route" class="wt-breadcrumb__text typo-body-1"
 
 <script setup lang="ts">
 import type { BreadcrumbProps } from 'primevue';
+import PBreadcrumb from 'primevue/breadcrumb';
 import { computed } from 'vue';
 import { ComponentSize } from '../../enums';
+import WtIcon from '../wt-icon/wt-icon.vue';
 
 interface Props extends BreadcrumbProps {
 	/**

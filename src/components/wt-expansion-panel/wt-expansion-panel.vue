@@ -34,6 +34,7 @@ import { toRef } from 'vue';
 import { ComponentSize } from '../../enums';
 import { useExpansion } from '../_internals/composables/useExpansion/useExpansion';
 import WtExpandTransition from '../transitions/wt-expand-transition.vue';
+import WtIcon from '../wt-icon/wt-icon.vue';
 
 /**
  * @emits {void} opened - Emitted when the expansion panel is opened

@@ -11,22 +11,27 @@ describe('getFileIconName', () => {
 		{
 			name: 'report.pdf',
 			mime: 'application/pdf',
-			icon: 'docs',
+			icon: 'file-pdf',
 		},
 		{
-			name: 'photos.zip',
-			mime: 'application/zip',
-			icon: 'table',
+			name: 'photo.JPEG',
+			mime: 'image/jpeg',
+			icon: 'file-jpg',
 		},
 		{
 			name: 'budget.xlsx',
 			mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-			icon: 'table',
+			icon: 'file-xls',
+		},
+		{
+			name: 'photos.zip',
+			mime: 'application/zip',
+			icon: 'file-any',
 		},
 		{
 			name: 'data.xyz',
 			mime: 'application/octet-stream',
-			icon: 'preview-tag-application',
+			icon: 'file-any',
 		},
 	])('picks the icon of $name', ({ name, mime, icon }) => {
 		expect(
@@ -43,13 +48,29 @@ describe('getFileIconName', () => {
 				name: 'scan',
 				mime: 'application/pdf',
 			}),
-		).toBe('docs');
+		).toBe('file-pdf');
 		expect(
 			getFileIconName({
 				name: 'clip',
 				mime: 'video/mp4',
 			}),
-		).toBe('preview-tag-video');
+		).toBe('file-mp4');
+		expect(
+			getFileIconName({
+				name: 'export',
+				mime: 'text/csv',
+			}),
+		).toBe('file-csv');
+	});
+
+	it('gives a file with neither extension nor a readable MIME the Any icon', () => {
+		expect(
+			getFileIconName({
+				name: 'report',
+				mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+			}),
+		).toBe('file-any');
+		expect(getFileIconName({})).toBe('file-any');
 	});
 });
 
@@ -74,17 +95,6 @@ describe('getFileExtension', () => {
 			}),
 		).toBe('');
 		expect(getFileExtension({})).toBe('');
-	});
-});
-
-describe('getFileIconName — no extension', () => {
-	it('gives a csv with no extension the table icon', () => {
-		expect(
-			getFileIconName({
-				name: 'export',
-				mime: 'text/csv',
-			}),
-		).toBe('table');
 	});
 });
 

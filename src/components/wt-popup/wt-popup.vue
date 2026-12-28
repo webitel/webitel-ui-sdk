@@ -51,6 +51,8 @@ import { computed, ref, watch } from 'vue';
 
 import { ComponentSize } from '../../enums/ComponentSize/ComponentSize';
 
+import WtIconBtn from '../wt-icon-btn/wt-icon-btn.vue';
+
 interface Props {
 	/**
 	 * can be used to force popup visibility state

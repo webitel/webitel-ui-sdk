@@ -1,5 +1,5 @@
 import { flushPromises } from '@vue/test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 
 import { message, operator, thread } from '../../../scripts/__tests__/fixtures';
@@ -94,6 +94,111 @@ describe('ChatThread', () => {
 		pending.resolve();
 		await flushPromises();
 		expect(wrapper.find('textarea').element.value).toBe('second');
+	});
+
+	describe('when the chat is switched mid-attach', () => {
+		const { createObjectURL, revokeObjectURL } = URL;
+
+		afterEach(() => {
+			URL.createObjectURL = createObjectURL;
+			URL.revokeObjectURL = revokeObjectURL;
+		});
+
+		const pickFile = async (wrapper: ReturnType<typeof setup>) => {
+			const input = wrapper.find('[data-test="chat-attach-input"]');
+			Object.defineProperty(input.element, 'files', {
+				value: [
+					new File(
+						[
+							'x',
+						],
+						'a.png',
+						{
+							type: 'image/png',
+						},
+					),
+				],
+				configurable: true,
+			});
+			await input.trigger('change');
+		};
+
+		const setupAttach = (props = {}) =>
+			mountWithChats(ChatThread, {
+				attachTo: document.body,
+				props: {
+					thread: thread(),
+					messages: [
+						message(),
+					],
+					selfMemberId: operator.id,
+					...props,
+				},
+				global: {
+					stubs: {
+						teleport: true,
+					},
+				},
+			});
+
+		// Review Focus #1
+		it('a pending attach in one chat never holds or releases the next chat’s composer', async () => {
+			URL.createObjectURL = vi.fn(() => 'blob:test/1');
+			URL.revokeObjectURL = vi.fn();
+			const pending = deferred();
+			const onSend = vi.fn().mockResolvedValue(undefined);
+			const wrapper = setupAttach({
+				onAttach: vi.fn(() => pending.promise),
+				onSend,
+			});
+			await pickFile(wrapper);
+			await wrapper.find('[data-test="chat-attach-send"]').trigger('click');
+			await flushPromises();
+			expect(
+				wrapper.find('.chat-composer__send').attributes('disabled'),
+			).toBeDefined();
+
+			await wrapper.setProps({
+				thread: thread({
+					id: 'thread-2',
+				}),
+			});
+			await wrapper.find('textarea').setValue('in the next chat');
+			expect(
+				wrapper.find('.chat-composer__send').attributes('disabled'),
+			).toBeUndefined();
+
+			pending.resolve();
+			await flushPromises();
+			await wrapper.find('.chat-composer__send').trigger('click');
+			await flushPromises();
+			expect(onSend).toHaveBeenCalledWith('in the next chat');
+			wrapper.unmount();
+		});
+
+		// Review Focus #1
+		it('drops the open modal and revokes its previews', async () => {
+			URL.createObjectURL = vi.fn(() => 'blob:test/1');
+			URL.revokeObjectURL = vi.fn();
+			const wrapper = setupAttach({
+				onAttach: vi.fn(),
+			});
+			await pickFile(wrapper);
+			expect(wrapper.find('[data-test="chat-attach-modal"]').exists()).toBe(
+				true,
+			);
+
+			await wrapper.setProps({
+				thread: thread({
+					id: 'thread-2',
+				}),
+			});
+			expect(wrapper.find('[data-test="chat-attach-modal"]').exists()).toBe(
+				false,
+			);
+			expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test/1');
+			wrapper.unmount();
+		});
 	});
 
 	// spec §4: per-thread drafts via v-model:draft="drafts[thread.id]", undefined until typed

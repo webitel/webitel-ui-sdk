@@ -30,6 +30,8 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { AgentStatus, ComponentSize } from '../../enums';
 import convertDuration from '../../scripts/convertDuration.js';
+import WtIndicator from '../wt-indicator/wt-indicator.vue';
+import WtSingleSelect from '../wt-single-select/wt-single-select.vue';
 import StatusOptions from './_internals/StatusOptions.lookup.js';
 
 interface StatusOption {
