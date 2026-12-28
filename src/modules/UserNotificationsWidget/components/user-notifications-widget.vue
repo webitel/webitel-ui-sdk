@@ -42,7 +42,6 @@
           <wt-context-menu
             :key="menuKey"
             :options="menuOptions"
-            :pt="{ root: { class: 'p-popover' } }"
             @click="markAllRead"
           >
             <template #activator="{ toggle }">

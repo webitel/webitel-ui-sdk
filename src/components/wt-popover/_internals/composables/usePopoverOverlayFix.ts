@@ -31,7 +31,7 @@ export const usePopoverOverlayFix = (
 
 		if (
 			target?.closest(
-				'.p-select-overlay, .p-multiselect-overlay, .p-datepicker-panel, .p-popover',
+				'.p-select-overlay, .p-multiselect-overlay, .p-datepicker-panel, .p-popover, .wt-context-menu__menu',
 			) ||
 			wrapperElement.value?.contains(target)
 		) {
