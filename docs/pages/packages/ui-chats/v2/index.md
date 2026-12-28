@@ -263,6 +263,5 @@ Retry видно, лише коли передано `onRetry`, `mode === 'activ
 
 | Що | Статус | Де змінювати |
 |---|---|---|
-| Ключі actor'а в metadata (`new_member_id`, `removed_member_id`) | пише im-thread-service, читає `toMemberChange` у chat-web-sdk | chat-web-sdk (`toMemberChange`); запитання до BE — [WS-218](https://webitel.atlassian.net/browse/WS-218) |
-| `system.type` `thread_started` / `thread_accepted` / `thread_closed` | не підтверджено: за [WS-22](https://webitel.atlassian.net/browse/WS-22) бекенд пише лише `member_added`, `member_removed`, `transferred` та кастомні флов-повідомлення (старту й кінця чату немає) | `SYSTEM_NOTICES` у `src/v2/scripts/resolveSystemNotice.ts`; запитання до BE — [WS-218](https://webitel.atlassian.net/browse/WS-218) |
+| Ключі actor'а в metadata (`new_member_id`, `removed_member_id`) | завжди snake_case, підтверджено BE ([WS-218](https://webitel.atlassian.net/browse/WS-218)); читає `toMemberChange` у chat-web-sdk | chat-web-sdk (`toMemberChange`) |
 | `contact.type === 'webitel'` = внутрішній користувач | перенесено з v1, не підтверджено | chat-web-sdk (`CONTACT_CENTRE_CONTACT_TYPE`) |

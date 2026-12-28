@@ -34,12 +34,9 @@ export default {
 		retry: 'Qayta urinish',
 	},
 	systemNotice: {
-		started: 'Chat boshlandi: {actor}',
 		joined: 'Chatga yangi ishtirokchi: {actor}',
-		accepted: 'Chat qabul qilindi: {actor}',
 		transferred: 'Chat oʻtkazildi: {actor}',
 		left: 'Ishtirokchi chatdan chiqdi: {actor}',
-		ended: 'Chat yakunlandi: {actor}',
 		unknown: 'Tizim hodisasi',
 		system: 'tizim',
 	},

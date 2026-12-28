@@ -14,28 +14,12 @@ export interface SystemNoticeDefinition {
 }
 
 /**
- * WS-22 (backend): the only system events are `member_added`, `member_removed`
- * and `transferred`, plus custom flow messages with a free-form `type`, which
- * fall through to the backend's own text below. A chat has no start or end
- * (it lives on), so the backend writes no started / accepted / closed
- * message: `thread_started`, `thread_accepted` and `thread_closed` are
- * unconfirmed guesses that probably never arrive. They stay until the locale
- * keys behind them (`systemNotice.started` / `accepted` / `ended`) can go.
- *
- * TODO(WS-218): BE confirmation pending (question 3): drop the three entries
- * and those locale keys, or keep them.
+ * The backend's system events (WS-218): any other `type`, a flow's own
+ * included, falls through to the backend's text below.
  */
 export const SYSTEM_NOTICES: Record<string, SystemNoticeDefinition> = {
-	thread_started: {
-		textKey: 'systemNotice.started',
-		tone: 'positive',
-	},
 	member_added: {
 		textKey: 'systemNotice.joined',
-		tone: 'neutral',
-	},
-	thread_accepted: {
-		textKey: 'systemNotice.accepted',
 		tone: 'neutral',
 	},
 	transferred: {
@@ -45,10 +29,6 @@ export const SYSTEM_NOTICES: Record<string, SystemNoticeDefinition> = {
 	member_removed: {
 		textKey: 'systemNotice.left',
 		tone: 'neutral',
-	},
-	thread_closed: {
-		textKey: 'systemNotice.ended',
-		tone: 'negative',
 	},
 };
 
@@ -68,8 +48,8 @@ export interface ResolvedSystemNotice {
  * whoever made the change is not credited with it. Any other notice is
  * about its sender.
  *
- * TODO(WS-218): the metadata has member ids only; ask BE for a name / contact
- * id (question 2) to show "Ann left" for a member the thread no longer lists.
+ * TODO(WS-263): a member the thread no longer lists is nameless; its
+ * `…_member_contact_id` metadata names it via `GET /v1/contacts?ids=`.
  */
 const findActor = (
 	message: ChatMessage,

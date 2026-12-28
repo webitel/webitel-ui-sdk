@@ -21,27 +21,26 @@ describe('resolveSystemNotice', () => {
 		expect(notice.actor?.id).toBe(operator.id);
 	});
 
-	it('colours start positive and end negative', () => {
+	it.each([
+		'thread_started',
+		'thread_accepted',
+		'thread_closed',
+	])('treats %s, which the backend never sends, as unknown', (type) => {
 		expect(
 			resolveSystemNotice(
 				message({
+					body: 'Flow event',
 					system: {
-						type: 'thread_started',
+						type,
 					},
 				}),
 				thread(),
-			).tone,
-		).toBe('positive');
-		expect(
-			resolveSystemNotice(
-				message({
-					system: {
-						type: 'thread_closed',
-					},
-				}),
-				thread(),
-			).tone,
-		).toBe('negative');
+			),
+		).toMatchObject({
+			textKey: null,
+			fallbackText: 'Flow event',
+			tone: 'neutral',
+		});
 	});
 
 	it('prefers the actor named in metadata over the sender', () => {

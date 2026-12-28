@@ -34,12 +34,9 @@ export default {
 		retry: 'Повторити',
 	},
 	systemNotice: {
-		started: 'Чат розпочато: {actor}',
 		joined: 'Новий учасник чату: {actor}',
-		accepted: 'Чат прийнято: {actor}',
 		transferred: 'Чат переведено: {actor}',
 		left: 'Учасник вийшов з чату: {actor}',
-		ended: 'Чат завершено: {actor}',
 		unknown: 'Системна подія',
 		system: 'система',
 	},
