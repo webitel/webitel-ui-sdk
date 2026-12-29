@@ -9,15 +9,20 @@
       </div>
     </template>
 
-    <wt-scheduler-forecast-bar
+    <!-- [Claude] The tooltip is on the wrapper, the whole height: a bar of 0 planned has no height to hover. -->
+    <div
       v-for="bar of bars"
       :key="bar.startAt"
       v-tooltip="bar.tooltip"
-      :value="bar.value"
-      :max="max"
-      :state="bar.state"
-      :collapsed="collapsed"
-    />
+      class="wt-scheduler-day-forecast-cell__wrapper"
+    >
+      <wt-scheduler-forecast-bar
+        :value="bar.value"
+        :max="max"
+        :state="bar.state"
+        :collapsed="collapsed"
+      />
+    </div>
   </wt-scheduler-forecast-cell-wrapper>
 </template>
 
@@ -68,5 +73,12 @@ const bars = computed(() =>
 .wt-scheduler-day-forecast-cell__forecast {
   color: var(--text-main-color);
   text-align: center;
+}
+
+.wt-scheduler-day-forecast-cell__wrapper {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  align-items: flex-end;
 }
 </style>
