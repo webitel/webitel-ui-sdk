@@ -77,7 +77,7 @@ const getAgentsWorkingScheduleList = async ({
 				total,
 				calendar,
 				holidays,
-			} satisfies AgentsWorkingScheduleListAggs,
+			},
 		};
 	} catch (err) {
 		throw applyTransform(err, [
