@@ -52,6 +52,7 @@ export * from './pauseTemplate/pauseTemplate.validations';
 export * from './queue/queue.rules';
 export * from './queue/queue.validations';
 export * from './queue/queueAmd.validations';
+export * from './queue/queueCommunicationTimeout.validations';
 export * from './queue/queuePayload.validations';
 export * from './queue/taskProcessing.validations';
 export * from './queueBucket/queueBucket.validations';
