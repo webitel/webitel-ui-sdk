@@ -1,13 +1,20 @@
 import { useLocalStorage } from '@vueuse/core';
 import { UserNotificationsAPI } from '@webitel/api-services/api';
 import type { EngineUserNotification } from '@webitel/api-services/gen/models';
+import { ApiUserWarningId } from '@webitel/api-services/gen/models';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { BroadcastChannelName } from '../../../enums';
-import { getMatchingWarningIds } from '../scripts/getMatchingWarningIds';
+import { isMatchingSearch } from '../scripts/isMatchingSearch';
 
 // same page size as other infinite scroll lists, e.g. useInfiniteScroll in Workspace
 const PAGE_SIZE = 20;
+
+const SYSTEM_WARNING_IDS = [
+	ApiUserWarningId.PasswordExpiresSoon,
+	ApiUserWarningId.LicenseExpiresSoon,
+	ApiUserWarningId.TokenExpiresSoon,
+];
 
 interface UserNotificationsBroadcastMessage {
 	ids?: string[];
@@ -28,6 +35,7 @@ export const useUserNotificationsWidgetStore = defineStore(
 		);
 		const markingIds = new Set<string>();
 		let loadAbortController = new AbortController();
+		let loadedCount = 0;
 		const broadcastChannel = new BroadcastChannel(
 			BroadcastChannelName.UserNotifications,
 		);
@@ -38,18 +46,26 @@ export const useUserNotificationsWidgetStore = defineStore(
 			});
 		};
 
-		const fetchPage = (pageToLoad: number) =>
-			UserNotificationsAPI.getList({
+		const fetchPage = async (pageToLoad: number) => {
+			const response = await UserNotificationsAPI.getList({
 				page: pageToLoad,
 				size: PAGE_SIZE,
 				...(search.value && {
 					q: `*${search.value}`,
-					warningId: getMatchingWarningIds(search.value),
+					warningId: SYSTEM_WARNING_IDS,
 				}),
 				...(isUnreadOnly.value && {
 					read: false,
 				}),
 			});
+			return {
+				items: response.items.filter(
+					(item: EngineUserNotification) =>
+						!search.value || isMatchingSearch(item, search.value),
+				),
+				next: response.next,
+			};
+		};
 
 		const loadList = async () => {
 			loadAbortController.abort();
@@ -61,19 +77,21 @@ export const useUserNotificationsWidgetStore = defineStore(
 				if (signal.aborted) return;
 				items.value = response.items;
 				next.value = response.next;
+				loadedCount = PAGE_SIZE;
 			} finally {
 				if (!signal.aborted) isLoading.value = false;
 			}
+			if (!items.value.length) await loadNextPage();
 		};
 
 		const loadNextPage = async () => {
 			if (!next.value || isLoading.value) return;
 			const { signal } = loadAbortController;
+			const shownCount = items.value.length;
+			const pageToLoad = Math.floor(loadedCount / PAGE_SIZE) + 1;
 			isLoading.value = true;
 			try {
-				const response = await fetchPage(
-					Math.floor(items.value.length / PAGE_SIZE) + 1,
-				);
+				const response = await fetchPage(pageToLoad);
 				if (signal.aborted) return;
 				const loadedIds = items.value.map(({ id }) => id);
 				items.value = [
@@ -83,9 +101,11 @@ export const useUserNotificationsWidgetStore = defineStore(
 					),
 				];
 				next.value = response.next;
+				loadedCount = pageToLoad * PAGE_SIZE;
 			} finally {
 				if (!signal.aborted) isLoading.value = false;
 			}
+			if (items.value.length === shownCount) await loadNextPage();
 		};
 
 		const setSearch = (value: string) => {
@@ -108,7 +128,9 @@ export const useUserNotificationsWidgetStore = defineStore(
 				}
 			});
 			if (isUnreadOnly.value) {
-				items.value = items.value.filter(({ readAt }) => !readAt);
+				const unreadItems = items.value.filter(({ readAt }) => !readAt);
+				loadedCount -= items.value.length - unreadItems.length;
+				items.value = unreadItems;
 			}
 			unreadCount.value = count;
 		};
