@@ -1033,7 +1033,7 @@ export default {
 			passwordExpirationMessageHours:
 				'До истечения пароля осталось менее {amount} часов.',
 			licenseExpirationSoonMessage:
-				'Ваша лицензия {name}  завершится через {amount} дней',
+				'Ваша лицензия {name} завершится через {amount} дней',
 			licenseExpirationMessage: 'Ваша лицензия {name} завершилась',
 			tokenExpirationSoonMessage:
 				'Срок действия токена “{name}” истечет через {amount} дн.',
