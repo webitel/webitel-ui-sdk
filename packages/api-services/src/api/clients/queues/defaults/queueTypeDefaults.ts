@@ -205,6 +205,8 @@ const predictiveDialer = (): QueueDefaults => ({
 		maxMemberLimit: 0,
 		sequentialCommunications: false,
 		communicationTimeouts: [],
+		// no `waitAgentSchemaId` on purpose: "not chosen" is an absent key, and the
+		// admin app deletes it when the select is cleared
 	},
 });
 
