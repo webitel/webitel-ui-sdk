@@ -10,9 +10,9 @@
     >
       <wt-icon :icon="view.icon" />
       <div class="user-notification-item__text">
-        <p class="typo-body-1-bold">{{ $t('vocabulary.notification', 1) }}</p>
+        <p class="typo-body-1-bold">{{ $t(localizedNotification.titleKey, 1) }}</p>
         <p class="typo-body-1">
-          {{ notification.message }}
+          {{ localizedNotification.text }}
         </p>
       </div>
       <wt-badge
@@ -30,20 +30,25 @@
 </template>
 
 <script setup lang="ts">
-import type { EngineUserNotification } from '@webitel/api-services/gen/models';
 import { EngineUserNotificationType } from '@webitel/api-services/gen/models';
 import { computed } from 'vue';
 import { BadgeColor } from '../../../../enums';
 import type { NotificationType } from '../../maps/typeToViewMap';
 import { TypeToViewMap } from '../../maps/typeToViewMap';
+import { getLocalizedNotification } from '../../scripts/getLocalizedNotification';
+import type { UserNotification } from '../../types/UserNotification';
 
 const props = defineProps<{
-	notification: EngineUserNotification;
+	notification: UserNotification;
 }>();
 
 const emit = defineEmits([
 	'click',
 ]);
+
+const localizedNotification = computed(() =>
+	getLocalizedNotification(props.notification),
+);
 
 const isUnread = computed(() => !props.notification.readAt);
 

@@ -7,6 +7,7 @@ interface UserNotificationsConfigsParams {
 interface NotificationsType {
 	type: 'info' | 'warning' | 'error';
 	localeKey: string;
+	titleKey?: string;
 	params?: UserNotificationsConfigsParams;
 }
 
