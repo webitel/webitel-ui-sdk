@@ -31,6 +31,7 @@ import { usePopoverOverlayFix } from './_internals/composables/usePopoverOverlay
 /** `breakpoints`/`pt`/`ptOptions` are re-declared so the `null` defaults below stay assignable */
 interface Props extends Omit<PopoverProps, 'breakpoints' | 'pt' | 'ptOptions'> {
 	disabled?: boolean;
+	/** PrimeVue positions the arrow when the open animation starts, so it can end up misplaced */
 	disableAnimation?: boolean;
 	breakpoints?: PopoverProps['breakpoints'] | null;
 	pt?: PopoverProps['pt'] | null;
