@@ -9,6 +9,7 @@ import {
 	runBeforeLogout,
 } from '../../../scripts/sessionHooks';
 import { createUserNotificationsStore } from '../../UserNotifications/stores/userNotificationsStore';
+import { useUserNotificationsWidgetStore } from '../../UserNotificationsWidget/stores/userNotificationsWidgetStore';
 import { getSession, getUiVisibilityAccess, logout } from '../api/UserinfoAPI';
 import { createUserAccessStore } from './accessStore';
 import { createSettingsStore } from './settingsStore';
@@ -82,7 +83,10 @@ export const createUserinfoStore = () => {
 			await initializeSettingsStore();
 		};
 
-		const showUserNotifications = () => showNotifications(userId.value);
+		const showUserNotifications = async () => {
+			const isShown = await showNotifications(userId.value);
+			if (isShown) await useUserNotificationsWidgetStore().loadUnreadCount();
+		};
 
 		const clearStorageNotifications = (ids?: string | string[]): void =>
 			clearShownUserNotifications(ids ?? userId.value);

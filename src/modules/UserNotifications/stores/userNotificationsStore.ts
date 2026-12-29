@@ -80,18 +80,19 @@ export const createUserNotificationsStore = () => {
 		};
 
 		const showNotifications = async (userId: string) => {
-			if (isShownUserNotifications(userId)) return;
+			if (isShownUserNotifications(userId)) return false;
 
 			const apiNotifications = await fetchNotifications();
 			notifications.value = mapNotifications(apiNotifications);
 
-			if (!notifications.value?.length) return;
+			if (!notifications.value?.length) return false;
 
 			notifications.value.forEach((notification) => {
 				emitNotification(notification);
 			});
 
 			setShownUserNotifications(userId);
+			return true;
 		};
 
 		return {
