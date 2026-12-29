@@ -11,7 +11,7 @@
     </span>
     <p-badge
       v-if="!props.hidden"
-      :value="statusIcon ? undefined : props.value"
+      :value="statusIcon ? undefined : displayedValue"
       :class="[
         props.color && `wt-badge--color-${props.color}`,
         {
@@ -43,6 +43,7 @@ import WtIcon from '../wt-icon/wt-icon.vue';
 
 interface Props {
 	value?: string | number;
+	max?: number;
 	color?: BadgeColor | null;
 	size?: ComponentSize;
 	hidden?: boolean;
@@ -61,6 +62,10 @@ const statusIconMap: Partial<Record<BadgeColor, string>> = {
 	[BadgeColor.PAUSE]: 'status-pause',
 	[BadgeColor.ONLINE_CC]: 'status-online-cc',
 };
+
+const displayedValue = computed(() =>
+	props.max && Number(props.value) > props.max ? `${props.max}+` : props.value,
+);
 
 const statusIcon = computed(() =>
 	props.color ? statusIconMap[props.color] : undefined,
