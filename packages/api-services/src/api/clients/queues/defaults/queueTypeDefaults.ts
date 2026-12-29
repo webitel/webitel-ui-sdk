@@ -203,6 +203,8 @@ const predictiveDialer = (): QueueDefaults => ({
 		minOnlineAgents: 0,
 		resourceStrategy: TypesResourceStrategy.EVEN_DISTRIBUTION,
 		maxMemberLimit: 0,
+		sequentialCommunications: false,
+		communicationTimeouts: [],
 	},
 });
 

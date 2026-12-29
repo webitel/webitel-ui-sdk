@@ -231,4 +231,64 @@ describe('queueSchema', () => {
 			).toHaveProperty(key);
 		}
 	});
+
+	describe('predictive communication settings', () => {
+		const predictiveQueueWith = (payload: AnyRecord) => {
+			const queue = validQueueFor(QueueType.PREDICTIVE_DIALER);
+			Object.assign(queue.payload as AnyRecord, payload);
+			return queue;
+		};
+
+		const settings = {
+			sequentialCommunications: true,
+			waitAgentSchemaId: 12,
+			communicationTimeouts: [
+				{
+					typeId: 1,
+					timeout: 1,
+				},
+				{
+					typeId: 2,
+					timeout: 3600,
+				},
+			],
+		};
+
+		it('keeps valid settings through parse', () => {
+			const queue = predictiveQueueWith(settings);
+
+			expect(issuePaths(queueSchema.safeParse(queue))).toEqual([]);
+			expect(queueSchemaBase.parse(queue).payload).toMatchObject(settings);
+		});
+
+		it.each([
+			0,
+			3601,
+			1.5,
+		])('rejects a communication timeout of %s', (timeout) => {
+			const queue = predictiveQueueWith({
+				communicationTimeouts: [
+					{
+						typeId: 1,
+						timeout,
+					},
+				],
+			});
+
+			expect(issuePaths(queueSchema.safeParse(queue))).toEqual([
+				'payload.communicationTimeouts.0.timeout',
+			]);
+		});
+
+		it.each([
+			undefined,
+			null,
+		])('accepts %s as the wait agent schema', (waitAgentSchemaId) => {
+			const queue = predictiveQueueWith({
+				waitAgentSchemaId,
+			});
+
+			expect(issuePaths(queueSchema.safeParse(queue))).toEqual([]);
+		});
+	});
 });

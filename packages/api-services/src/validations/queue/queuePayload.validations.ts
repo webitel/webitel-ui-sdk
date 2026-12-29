@@ -42,6 +42,16 @@ export const queuePayloadSchema = z.object({
 	loadFactor: clearableNumberSchema,
 	playbackSilence: clearableNumberSchema,
 	statisticTime: clearableNumberSchema,
+	sequentialCommunications: z.boolean().optional(),
+	waitAgentSchemaId: clearableNumberSchema,
+	communicationTimeouts: z
+		.array(
+			z.object({
+				typeId: z.number(),
+				timeout: z.number().int().min(1).max(3600),
+			}),
+		)
+		.optional(),
 
 	// waiting and distribution
 	timeBaseScore: z.string().optional(),

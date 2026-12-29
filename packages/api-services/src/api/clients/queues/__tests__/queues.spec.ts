@@ -5,12 +5,16 @@ import { QueuePeriod, QueueType } from '../../../../enums';
 const readQueue = vi.fn();
 const searchQueue = vi.fn();
 const searchQueueReportGeneral = vi.fn();
+const createQueue = vi.fn();
+const updateQueue = vi.fn();
 
 vi.mock('../../../../gen-wire', () => ({
 	getQueueService: () => ({
 		readQueue,
 		searchQueue,
 		searchQueueReportGeneral,
+		createQueue,
+		updateQueue,
 	}),
 }));
 
@@ -253,5 +257,67 @@ describe('QueuesAPI.getReportGeneral, response shaping', () => {
 			],
 			next: false,
 		});
+	});
+});
+
+describe('QueuesAPI add and update, predictive communication settings', () => {
+	const payload = {
+		sequentialCommunications: true,
+		waitAgentSchemaId: 12,
+		communicationTimeouts: [
+			{
+				typeId: 1,
+				timeout: 30,
+			},
+		],
+	};
+
+	const wirePayload = {
+		sequential_communications: true,
+		wait_agent_schema_id: 12,
+		communication_timeouts: [
+			{
+				type_id: 1,
+				timeout: 30,
+			},
+		],
+	};
+
+	const itemInstance = {
+		name: 'predictive',
+		type: QueueType.PREDICTIVE_DIALER,
+		payload,
+	};
+
+	const response = {
+		data: {
+			id: 7,
+			type: QueueType.PREDICTIVE_DIALER,
+			payload: wirePayload,
+		},
+	};
+
+	beforeEach(() => {
+		createQueue.mockReset().mockResolvedValue(response);
+		updateQueue.mockReset().mockResolvedValue(response);
+	});
+
+	it('converts them both ways on add', async () => {
+		const item = await QueuesAPI.add({
+			itemInstance,
+		});
+
+		expect(createQueue.mock.calls[0][0].payload).toEqual(wirePayload);
+		expect(item.payload).toMatchObject(payload);
+	});
+
+	it('converts them both ways on update', async () => {
+		const item = await QueuesAPI.update({
+			itemId: 7,
+			itemInstance,
+		});
+
+		expect(updateQueue.mock.calls[0][1].payload).toEqual(wirePayload);
+		expect(item.payload).toMatchObject(payload);
 	});
 });
