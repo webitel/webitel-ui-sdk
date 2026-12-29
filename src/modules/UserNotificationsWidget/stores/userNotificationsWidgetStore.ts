@@ -43,7 +43,7 @@ export const useUserNotificationsWidgetStore = defineStore(
 				page: pageToLoad,
 				size: PAGE_SIZE,
 				...(search.value && {
-					q: search.value,
+					q: `*${search.value}`,
 					warningId: getMatchingWarningIds(search.value),
 				}),
 				...(isUnreadOnly.value && {

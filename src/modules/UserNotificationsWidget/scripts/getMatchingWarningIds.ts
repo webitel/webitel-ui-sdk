@@ -26,7 +26,9 @@ export const getMatchingWarningIds = (search: string) => {
 
 	return Object.entries(warningIdToTextsMap)
 		.filter(([, texts]) =>
-			texts.some((text) => text.toLowerCase().startsWith(search.toLowerCase())),
+			texts.some((text) =>
+				text.replace(/{.*?}/g, '').toLowerCase().includes(search.toLowerCase()),
+			),
 		)
 		.map(([warningId]) => warningId);
 };
