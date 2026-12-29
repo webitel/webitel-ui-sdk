@@ -13,7 +13,6 @@ describe('WtDarkModeSwitcher', () => {
 		document.documentElement.classList.remove(
 			'theme--dark',
 			'theme--switching',
-			'theme--fading',
 		);
 
 		wrapper = shallowMount(WtDarkModeSwitcher, {
@@ -161,52 +160,19 @@ describe('WtDarkModeSwitcher', () => {
 			await flushPromises();
 			expect(handleRejection).toHaveBeenCalledTimes(1);
 		});
-	});
 
-	describe('color fade when view transitions are not supported', () => {
-		const root = document.documentElement;
-
-		const toggle = () =>
-			wrapper
-				.findComponent({
-					name: 'wt-switcher',
-				})
-				.vm.$emit('update:model-value');
-
-		beforeEach(() => {
-			vi.useFakeTimers();
-		});
-
-		afterEach(() => {
-			vi.runAllTimers();
-			vi.useRealTimers();
-		});
-
-		it('changes the theme and removes the temporary class afterwards', () => {
+		it('changes the theme at once when view transitions are not supported', async () => {
 			toggle();
+			await flushPromises();
+
+			expect(flushedWith).toEqual([
+				expect.arrayContaining([
+					'theme--dark',
+					'theme--switching',
+				]),
+			]);
 			expect(root.classList.contains('theme--dark')).toBe(true);
-			expect(root.classList.contains('theme--fading')).toBe(true);
 			expect(root.classList.contains('theme--switching')).toBe(false);
-
-			vi.advanceTimersByTime(200);
-			expect(root.classList.contains('theme--fading')).toBe(true);
-
-			vi.runAllTimers();
-			expect(root.classList.contains('theme--fading')).toBe(false);
-			expect(root.classList.contains('theme--dark')).toBe(true);
-		});
-
-		it('keeps the temporary class until the latest switch ends', () => {
-			toggle();
-			vi.advanceTimersByTime(150);
-			toggle();
-			expect(root.classList.contains('theme--dark')).toBe(false);
-
-			vi.advanceTimersByTime(200);
-			expect(root.classList.contains('theme--fading')).toBe(true);
-
-			vi.runAllTimers();
-			expect(root.classList.contains('theme--fading')).toBe(false);
 		});
 	});
 
@@ -236,7 +202,6 @@ describe('WtDarkModeSwitcher', () => {
 			expect(root.classList.contains('theme--dark')).toBe(true);
 			expect(startViewTransition).not.toHaveBeenCalled();
 			expect(root.classList.contains('theme--switching')).toBe(false);
-			expect(root.classList.contains('theme--fading')).toBe(false);
 		});
 	});
 });
