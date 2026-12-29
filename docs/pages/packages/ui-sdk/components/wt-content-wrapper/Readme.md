@@ -1,5 +1,6 @@
 <script setup>
 import ExampleContentWrapper from './examples/example-content-wrapper.vue';
+import ExampleScrollableContentWrapper from './examples/example-scrollable-content-wrapper.vue';
 </script>
 
 # WtContentWrapper
@@ -10,7 +11,9 @@ import ExampleContentWrapper from './examples/example-content-wrapper.vue';
 UI-компоненти або їх групи (секції, форми, таблиці, списки, картки...).
 
 - **Width** — успадковує правила ширини від Layout.
-- **Height** — Hug Content: росте відповідно до висоти вмісту.
+- **Height** — Hug Content: росте відповідно до висоти вмісту. З `scrollable`
+  — Fill: займає решту висоти Layout і скролить свій вміст; сусідні wrapper-и
+  (хедер, action bar) лишаються на місці.
 
 ## Props
 
@@ -18,6 +21,7 @@ UI-компоненти або їх групи (секції, форми, таб
 | ------- | --------------------------------- | -------- | ------------------------------- |
 | `align` | `'left' \| 'center' \| 'stretch'` | `'left'` | Горизонтальне вирівнювання      |
 | `density` | `ComponentDensity`              | від `wt-layout` / `wt-page`, інакше `'default'` | Режим відступів і радіуса кутів |
+| `scrollable` | `boolean`                    | `false`  | Займає решту висоти Layout і скролить вміст (`overflow: auto`) |
 
 Успадкування `density`: компонент бере власний проп, інакше — `density` найближчого
 батька (`wt-page` → `wt-layout` → `wt-content-wrapper`), інакше — `default`.
@@ -55,4 +59,14 @@ UI-компоненти або їх групи (секції, форми, таб
 
 ::: details Code
 <<< ./examples/example-content-wrapper.vue
+:::
+
+## Example Scrollable Content Wrapper
+
+::: raw
+<ExampleScrollableContentWrapper />
+:::
+
+::: details Code
+<<< ./examples/example-scrollable-content-wrapper.vue
 :::

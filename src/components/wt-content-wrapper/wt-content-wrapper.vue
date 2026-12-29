@@ -1,6 +1,10 @@
 <template>
   <div
-    :class="[`wt-content-wrapper--align-${align}`, `wt-content-wrapper--density-${currentDensity}`]"
+    :class="[
+      `wt-content-wrapper--align-${align}`,
+      `wt-content-wrapper--density-${currentDensity}`,
+      { 'wt-content-wrapper--scrollable': scrollable },
+    ]"
     class="wt-content-wrapper"
   >
     <slot />
@@ -23,11 +27,17 @@ interface Props {
 	 * Without it, the density of the parent wt-layout or wt-page is used.
 	 */
 	density?: ComponentDensity;
+	/**
+	 * Fills the remaining height of the parent wt-layout and scrolls its
+	 * content inside, so siblings above (header, action bar) stay in place.
+	 */
+	scrollable?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
 	align: 'left',
 	density: undefined,
+	scrollable: false,
 });
 
 const currentDensity = useDensity(props);
@@ -41,6 +51,12 @@ const currentDensity = useDensity(props);
   box-sizing: border-box;
   background: var(--wt-content-wrapper-background-color);
   min-width: 0;
+}
+
+.wt-content-wrapper--scrollable {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
 }
 
 .wt-content-wrapper--density-compact {
