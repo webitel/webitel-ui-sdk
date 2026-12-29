@@ -11,6 +11,7 @@
       <wt-icon-action
         :action="IconAction.DELETE"
         :size="ComponentSize.SM"
+        :disabled="isDeleteDisabled"
         @click="emit('delete')"
       />
     </template>
@@ -86,6 +87,8 @@ import WtSchedulerAbsenceCell from './wt-scheduler-absence-cell.vue';
 const props = defineProps<{
 	/** [Claude] The clicked cell's day: of a long absence too, the day clicked. */
 	day: SchedulerAbsenceDay;
+	/** [Claude] The bin is inactive: no Delete on agent absences. */
+	isDeleteDisabled?: boolean;
 }>();
 
 /** [Claude] Nothing is sent from here: the page saves or deletes the absence. */
