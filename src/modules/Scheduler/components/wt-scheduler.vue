@@ -19,12 +19,13 @@
       :agents="agents"
       :total="total"
       :next="next"
+      :loading="loading"
       :schedule="schedule"
       :calendar="calendar"
       :holidays="holidays"
       :active-cell="cell"
       @select="select"
-      @next="emit('next')"
+      @load-more="emit('loadMore')"
       @select-all="selectAll"
       @change="changeDays"
     >
@@ -49,8 +50,8 @@
             v-if="hasAbsence(cell.day)"
             :key="`${cell.agent.id}-${cell.date}`"
             :day="cell.day"
-            @save="emit('save-absence', cell, $event); hide()"
-            @delete="emit('delete-absence', cell); hide()"
+            @save="saveAbsence"
+            @delete="deleteAbsence"
             @cancel="hide()"
           />
           <template v-else-if="cell.day.shifts?.length">
@@ -59,8 +60,8 @@
               :key="shift.id"
               :date="cell.date"
               :shift="shift"
-              @edit="emit('edit-shift', cell, shift); hide()"
-              @delete="emit('delete-shift', cell, shift); hide()"
+              @edit="editShift(shift)"
+              @delete="deleteShift(shift)"
             />
           </template>
         </template>
@@ -75,7 +76,7 @@ import type {
 	WfmDateRange,
 } from '@webitel/api-services/gen/models';
 import { dateToUtcDayTimestamp } from '@webitel/api-services/utils';
-import { parseISO } from 'date-fns';
+import { parseISO, subDays } from 'date-fns';
 import { ref, useTemplateRef } from 'vue';
 
 import '../css/_variables.css';
@@ -142,7 +143,7 @@ const emit = defineEmits<{
 		selection: SchedulerCellSelection,
 	];
 	/** [Claude] Scrolled to the last agent while there is another page (`next`): the page appends it. */
-	next: [];
+	loadMore: [];
 	/** [Claude] The shown days, also on the first render: the page loads the agents for them (the `date` of the search). */
 	change: [
 		date: WfmDateRange,
@@ -168,12 +169,41 @@ const selectAll = () => {
 		.filter((id): id is string => !!id);
 };
 
-/** [Claude] The shown days → the period as the backend takes it. */
-const changeDays = ({ start, end }: SchedulerGridEmits['change'][0]) =>
+/** [Claude] The shown days → the period as the backend takes it; Day also takes the day before: its night shift goes on into hours 0–5. */
+const changeDays = ({ start, end }: SchedulerGridEmits['change'][0]) => {
+	const firstDay = parseISO(start);
 	emit('change', {
-		from: dateToUtcDayTimestamp(parseISO(start)),
+		from: dateToUtcDayTimestamp(
+			view.value === SchedulerView.Day ? subDays(firstDay, 1) : firstDay,
+		),
 		to: dateToUtcDayTimestamp(parseISO(end)),
 	});
+};
+
+/** [Claude] Each popover action goes to the page with its cell, then the popover closes. */
+const saveAbsence = (change: SchedulerAbsenceChange) => {
+	if (!cell.value) return;
+	emit('save-absence', cell.value, change);
+	schedulerPopover.value?.hide();
+};
+
+const deleteAbsence = () => {
+	if (!cell.value) return;
+	emit('delete-absence', cell.value);
+	schedulerPopover.value?.hide();
+};
+
+const editShift = (shift: WfmAgentScheduleShift) => {
+	if (!cell.value) return;
+	emit('edit-shift', cell.value, shift);
+	schedulerPopover.value?.hide();
+};
+
+const deleteShift = (shift: WfmAgentScheduleShift) => {
+	if (!cell.value) return;
+	emit('delete-shift', cell.value, shift);
+	schedulerPopover.value?.hide();
+};
 
 const viewComponents = {
 	[SchedulerView.Day]: WtSchedulerDayView,

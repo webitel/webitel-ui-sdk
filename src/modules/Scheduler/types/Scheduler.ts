@@ -19,12 +19,14 @@ export interface SchedulerViewProps extends SchedulerScheduleProps {
 	agents: WfmAgentWorkingSchedule[];
 	/** [Claude] Agents that match the filters, on all pages: the search response's `total`. */
 	total?: string;
-	/** [Claude] There is another page of agents: scrolling to the last one emits `next`. */
+	/** [Claude] There is another page of agents: scrolling to the last one emits `loadMore`. */
 	next?: boolean;
 	/** [Claude] The schedule's calendar: a day of the week without working hours is a weekend; none — Saturday and Sunday (the Agents page). */
 	calendar?: WfmScheduleCalendar;
 	/** [Claude] The holidays of the shown period: colored as a weekend. */
 	holidays?: WfmHoliday[];
+	/** [Claude] The next page of agents is loading: a loader under the last agent. */
+	loading?: boolean;
 }
 
 /** [Claude] `wt-scheduler-{day,week,month}-view`: what `wt-scheduler` gives them besides its own props. */
@@ -40,7 +42,7 @@ export interface SchedulerGridEmits {
 		selection: SchedulerCellSelection,
 	];
 	/** [Claude] The last agent is in view and there is another page (`next`): the page appends it. */
-	next: [];
+	loadMore: [];
 	/** [Claude] The header's checkbox with no agent selected: `wt-scheduler` selects all the loaded ones. */
 	selectAll: [];
 	/** [Claude] The shown days changed, as QCalendar `change` gives them (also on the first render): `wt-scheduler` passes them on to the page. */

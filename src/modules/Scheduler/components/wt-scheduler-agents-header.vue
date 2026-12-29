@@ -2,6 +2,7 @@
   <div class="wt-scheduler-agents-header">
     <wt-checkbox
       :selected="!!selectedIds.length"
+      :disabled="!Number(total)"
       @update:selected="toggleAll"
     />
     <span class="wt-scheduler-agents-header__count typo-body-2">
