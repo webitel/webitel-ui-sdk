@@ -1028,8 +1028,8 @@ export default {
 			passwordExpirationMessageHours:
 				'Залишилось менше доби до завершення дії пароля',
 			licenseExpirationSoonMessage:
-				'Ваша ліцензія {name}  завершиться через {amount} днів',
-			licenseExpirationMessage: 'Ваша ліцензія {name}  завершилася',
+				'Ваша ліцензія {name} завершиться через {amount} днів',
+			licenseExpirationMessage: 'Ваша ліцензія {name} завершилася',
 			tokenExpirationSoonMessage:
 				'Термін дії токена “{name}” закінчиться через {amount} дн.',
 			tokenExpirationLessThanDayMessage:
