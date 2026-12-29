@@ -12,6 +12,7 @@
       :on-load-more="props.onLoadMore"
       :on-retry="props.onRetry"
       :resolve-avatar-url="props.resolveAvatarUrl"
+      :time-zone="props.timeZone"
       @seen="emit('seen', $event)"
     >
       <template

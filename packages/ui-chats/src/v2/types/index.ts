@@ -163,6 +163,11 @@ export type ChatHistoryProps = ChatHistorySource & {
 	 */
 	onRetry?: ChatRetryHandler;
 	resolveAvatarUrl?: ResolveAvatarUrl;
+	/**
+	 * [Claude] IANA zone the day dividers and message times are in, e.g. the
+	 * user's setting. Default: the browser's.
+	 */
+	timeZone?: string;
 };
 
 export interface ChatComposerProps {

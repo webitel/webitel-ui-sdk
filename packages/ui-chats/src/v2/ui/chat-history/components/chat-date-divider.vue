@@ -16,6 +16,7 @@ import { formatDividerDate } from '../../../scripts/formatDate';
 
 const props = defineProps<{
 	date: number;
+	timeZone?: string;
 }>();
 
 const { t, locale } = useChatsV2I18n();
@@ -24,6 +25,7 @@ const label = computed(() =>
 	formatDividerDate(props.date, {
 		locale: locale.value,
 		todayLabel: t('history.today'),
+		timeZone: props.timeZone,
 	}),
 );
 </script>

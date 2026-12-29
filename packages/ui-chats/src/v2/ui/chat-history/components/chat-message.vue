@@ -93,6 +93,7 @@ const props = defineProps<{
 	mode: ChatThreadMode;
 	onRetry?: ChatRetryHandler;
 	resolveAvatarUrl?: ResolveAvatarUrl;
+	timeZone?: string;
 }>();
 
 const { t } = useChatsV2I18n();
@@ -131,7 +132,7 @@ const withAttachments = computed(() => hasAttachments(props.message));
 
 const time = computed(() => {
 	const { createdAt } = props.message;
-	return createdAt > 0 ? formatMessageTime(createdAt) : '';
+	return createdAt > 0 ? formatMessageTime(createdAt, props.timeZone) : '';
 });
 
 // the SDK keeps `editedAt` only for a message that was edited

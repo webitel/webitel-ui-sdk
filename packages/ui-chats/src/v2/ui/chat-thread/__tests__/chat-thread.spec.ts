@@ -315,6 +315,18 @@ describe('ChatThread', () => {
 		});
 	});
 
+	it('forwards timeZone to the history', () => {
+		const wrapper = setup({
+			messages: [
+				message({
+					createdAt: Date.UTC(2026, 8, 15, 21, 30),
+				}),
+			],
+			timeZone: 'Europe/Kyiv',
+		});
+		expect(wrapper.find('.chat-message__meta').text()).toBe('00:30');
+	});
+
 	it('forwards the history-end slot to the history', () => {
 		const wrapper = mountWithChats(ChatThread, {
 			props: {

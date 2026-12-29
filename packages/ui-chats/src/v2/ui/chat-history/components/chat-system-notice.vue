@@ -44,6 +44,7 @@ const props = defineProps<{
 	message: ChatHistoryMessage;
 	thread?: ThreadModel;
 	resolveAvatarUrl?: ResolveAvatarUrl;
+	timeZone?: string;
 }>();
 
 const { t } = useChatsV2I18n();
@@ -70,7 +71,7 @@ const text = computed(() =>
 
 const time = computed(() => {
 	const { createdAt } = props.message;
-	return createdAt > 0 ? formatMessageTime(createdAt) : '';
+	return createdAt > 0 ? formatMessageTime(createdAt, props.timeZone) : '';
 });
 </script>
 

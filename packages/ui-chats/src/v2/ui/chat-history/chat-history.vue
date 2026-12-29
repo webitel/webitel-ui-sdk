@@ -30,12 +30,14 @@
           <chat-date-divider
             v-if="item.kind === 'divider'"
             :date="item.date"
+            :time-zone="props.timeZone"
           />
           <chat-system-notice
             v-else-if="item.kind === 'system'"
             :message="item.message"
             :thread="props.thread"
             :resolve-avatar-url="props.resolveAvatarUrl"
+            :time-zone="props.timeZone"
           />
           <chat-message
             v-else
@@ -46,6 +48,7 @@
             :mode="props.mode"
             :on-retry="props.onRetry"
             :resolve-avatar-url="props.resolveAvatarUrl"
+            :time-zone="props.timeZone"
           />
         </div>
 
@@ -132,7 +135,11 @@ const { t } = useChatsV2I18n();
 const scrollContainer = useTemplateRef<HTMLElement>('scroll-container');
 const scrollContent = useTemplateRef<HTMLElement>('scroll-content');
 
-const items = computed(() => toHistoryItems(props.messages));
+const items = computed(() =>
+	toHistoryItems(props.messages, {
+		timeZone: props.timeZone,
+	}),
+);
 
 // a timeline keeps them live; without one, the thread's as fetched
 // [Claude] and none without a thread: messages then carry their own `delivery`

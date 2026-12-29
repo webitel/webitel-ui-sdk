@@ -20,7 +20,9 @@ v2 малює лише дві речі: історію повідомлень і
 ## Підключення
 
 1. `setConfig({ i18n })` — той самий виклик, що й для v1; рядки v2
-   (`'@webitel/ui-chats'.v2.*`) підмерджуються автоматично.
+   (`'@webitel/ui-chats'.v2.*`) підмерджуються автоматично. Експортується і з
+   `@webitel/ui-chats`, і з `@webitel/ui-chats/v2`; застосунку лише з v2 краще
+   брати з `/v2`: кореневий вхід тягне стилі v1 (`css/main.css`).
 2. Токени Workspace — обов'язково:
 
 ```ts
@@ -38,6 +40,7 @@ import '@webitel/styleguide/agent-workspace-app';
     :messages="snapshot.messages"
     :read-states="snapshot.readStates"
     :self-member-id="selfMemberId"
+    :time-zone="timeZone"
     :mode="mode"
     :has-more="snapshot.hasOlder"
     @load-more="timeline.loadOlder"
@@ -53,7 +56,10 @@ import '@webitel/styleguide/agent-workspace-app';
 </template>
 
 <script setup lang="ts">
+import { getUserTimeZone } from '@webitel/api-services/utils';
 import { ChatThread } from '@webitel/ui-chats/v2';
+
+const timeZone = getUserTimeZone();
 </script>
 ```
 
@@ -77,6 +83,7 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 | `actions` | `ChatComposerAction[]` | усі | `'attach' \| 'emoji' \| 'send'` |
 | `submitOnEnter` | `boolean` | `true` | як у v1 (мобільні, WTEL-10388) |
 | `resolveAvatarUrl` | `(member) => string \| undefined` | — | без нього — ініціали |
+| `timeZone` | `string` (IANA, напр. `'Europe/Kyiv'`) | часовий пояс браузера | у ньому розділювачі днів і час повідомлень. Workspace передає налаштування користувача: `getUserTimeZone()` з `@webitel/api-services/utils` |
 | `draft` (v-model) | `string` | внутрішній | для чернеток на рівні застосунку |
 
 ### Події
