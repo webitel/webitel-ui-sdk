@@ -47,7 +47,7 @@ export const queuePayloadSchema = z.object({
 	communicationTimeouts: z
 		.array(
 			z.object({
-				typeId: z.number(),
+				typeId: z.number().int().positive(),
 				timeout: z.number().int().min(1).max(3600),
 			}),
 		)

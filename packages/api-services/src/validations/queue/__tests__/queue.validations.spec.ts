@@ -281,6 +281,25 @@ describe('queueSchema', () => {
 		});
 
 		it.each([
+			0,
+			-1,
+			1.5,
+		])('rejects a communication type id of %s', (typeId) => {
+			const queue = predictiveQueueWith({
+				communicationTimeouts: [
+					{
+						typeId,
+						timeout: 30,
+					},
+				],
+			});
+
+			expect(issuePaths(queueSchema.safeParse(queue))).toEqual([
+				'payload.communicationTimeouts.0.typeId',
+			]);
+		});
+
+		it.each([
 			undefined,
 			null,
 		])('accepts %s as the wait agent schema', (waitAgentSchemaId) => {
