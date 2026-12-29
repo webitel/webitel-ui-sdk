@@ -42,6 +42,14 @@
       </template>
     </component>
 
+    <!-- [Claude] Over the grid, not instead of it: the grid stays mounted, since its first render emits `change` that loads the agents. -->
+    <div
+      v-if="loading && !agents.length"
+      class="wt-scheduler__loader"
+    >
+      <wt-loader />
+    </div>
+
     <wt-popover
       ref="schedulerPopover"
       @hide="cell = null"
@@ -83,6 +91,7 @@ import { ref, useTemplateRef } from 'vue';
 
 import '../css/_variables.css';
 
+import WtLoader from '../../../components/wt-loader/wt-loader.vue';
 import WtPopover from '../../../components/wt-popover/wt-popover.vue';
 import { SchedulerView } from '../enums/SchedulerView';
 import { hasAbsence } from '../scripts/agentsWithDays';
@@ -190,10 +199,20 @@ const viewComponents = {
 
 <style scoped>
 .wt-scheduler {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 0;
   height: 100%;
+}
+
+.wt-scheduler__loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--content-wrapper-color);
 }
 
 .wt-scheduler__navigation {
