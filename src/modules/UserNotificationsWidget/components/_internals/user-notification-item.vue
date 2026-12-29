@@ -10,7 +10,7 @@
     >
       <wt-icon :icon="view.icon" />
       <div class="user-notification-item__text">
-        <p class="typo-body-1-bold">{{ $t(localizedNotification.titleKey, 1) }}</p>
+        <p class="typo-body-1-bold">{{ localizedNotification.title }}</p>
         <p class="typo-body-1">
           {{ localizedNotification.text }}
         </p>
