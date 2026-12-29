@@ -55,7 +55,6 @@
 
 <script setup lang="ts">
 import { ChatMessageFailureCode } from '@webitel/chat-web-sdk';
-import { WtPlayer, WtVidstackPlayer } from '@webitel/ui-sdk/components';
 import { ComponentSize } from '@webitel/ui-sdk/enums';
 import { computed } from 'vue';
 
@@ -63,6 +62,7 @@ import { toPlayableAttachmentUrl } from '../../../../shared/scripts/isSafeAttach
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import { classifyAttachments } from '../../../scripts/attachments';
 import type { ChatMessage } from '../../../types';
+import { WtPlayer, WtVidstackPlayer } from '../../lazyComponents';
 import MessageFileCard from './message-file-card.vue';
 import MessageImageGrid from './message-image-grid.vue';
 

@@ -61,7 +61,7 @@
 
 <script setup lang="ts">
 import { canRetryMessage } from '@webitel/chat-web-sdk';
-import { WtAvatar } from '@webitel/ui-sdk/components';
+import WtAvatar from '@webitel/ui-sdk/components/wt-avatar/wt-avatar.vue';
 import { computed } from 'vue';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
@@ -174,8 +174,8 @@ const canRetry = computed(
 
   display: flex;
   align-items: flex-start;
-  gap: var(--wt-ws-chat-window-sizes-message-item-gap);
-  padding: var(--wt-ws-chat-window-sizes-message-item-padding-y) var(--wt-ws-chat-window-sizes-message-item-padding-x);
+  gap: var(--wt-ui-chats-message-gap);
+  padding: var(--wt-ui-chats-message-padding-y) var(--wt-ui-chats-message-padding-x);
 }
 
 .chat-message--outgoing {
@@ -189,20 +189,20 @@ const canRetry = computed(
 .chat-message__bubble {
   display: flex;
   flex-direction: column;
-  gap: var(--wt-ws-chat-window-sizes-message-item-chat-message-gap);
+  gap: var(--wt-ui-chats-bubble-gap);
   position: relative;
   max-width: 70%;
   min-width: 0;
-  padding: var(--wt-ws-chat-window-sizes-message-item-chat-message-padding-y) var(--wt-ws-chat-window-sizes-message-item-chat-message-padding-x);
-  border-radius: var(--wt-ws-chat-window-sizes-message-item-chat-message-border-radius);
+  padding: var(--wt-ui-chats-bubble-padding-y) var(--wt-ui-chats-bubble-padding-x);
+  border-radius: var(--wt-ui-chats-bubble-border-radius);
   background: var(--chat-message-bubble-background);
-  color: var(--wt-ws-chat-window-colors-message-item-chat-message-client-color);
-  --chat-message-bubble-background: var(--wt-ws-chat-window-colors-message-item-chat-message-client-background);
+  color: var(--wt-ui-chats-bubble-incoming-color);
+  --chat-message-bubble-background: var(--wt-ui-chats-bubble-incoming-background);
 }
 
 /* images and players set the bubble's width; the text wraps under them */
 .chat-message__bubble:has(.message-attachments--media) {
-  max-width: min(70%, calc(256px + 2 * var(--wt-ws-chat-window-sizes-message-item-chat-message-padding-x)));
+  max-width: min(70%, calc(256px + 2 * var(--wt-ui-chats-bubble-padding-x)));
 }
 
 /* the corner next to the avatar is square and carries an 8px tail, as in DES-730 */
@@ -214,8 +214,8 @@ const canRetry = computed(
 .chat-message--outgoing .chat-message__bubble {
   margin-right: var(--chat-message-tail-size);
   border-top-right-radius: 0;
-  --chat-message-bubble-background: var(--wt-ws-chat-window-colors-message-item-chat-message-agent-background);
-  color: var(--wt-ws-chat-window-colors-message-item-chat-message-agent-color);
+  --chat-message-bubble-background: var(--wt-ui-chats-bubble-outgoing-background);
+  color: var(--wt-ui-chats-bubble-outgoing-color);
 }
 
 /* the tail is the bubble colour left over once a circle is cut out of the

@@ -41,7 +41,9 @@
 </template>
 
 <script setup lang="ts">
-import { WtIcon, WtImage, WtLoader } from '@webitel/ui-sdk/components';
+import WtIcon from '@webitel/ui-sdk/components/wt-icon/wt-icon.vue';
+import WtImage from '@webitel/ui-sdk/components/wt-image/wt-image.vue';
+import WtLoader from '@webitel/ui-sdk/components/wt-loader/wt-loader.vue';
 import type { ComponentSize } from '@webitel/ui-sdk/enums';
 import { computed, ref } from 'vue';
 
