@@ -1,22 +1,13 @@
-import { getMessageAuthor, toMessageOwner } from '@webitel/chat-web-sdk';
-
-import type { ChatMessage, ThreadModel } from '../types';
+import type { ChatHistoryMessage, ThreadModel } from '../types';
+import { resolveMessageAuthor } from './resolveMessageAuthor';
 
 /**
  * Whether the operator using the UI sent this message, or this client is
- * sending it. `toMessageOwner` adds the operator's contact from the thread's
- * members, so a message from a later membership (removed and added again,
- * new member id) is still theirs.
+ * sending it. [Claude] A message's own `author` answers first; without it and
+ * without the thread, it is not.
  */
 export const isSelfMessage = (
-	message: ChatMessage,
-	thread: ThreadModel,
-	selfMemberId: string,
-): boolean =>
-	getMessageAuthor(
-		toMessageOwner({
-			selfMemberId,
-			members: thread.members,
-		}),
-		message,
-	) === 'self';
+	message: ChatHistoryMessage,
+	thread?: ThreadModel,
+	selfMemberId?: string,
+): boolean => resolveMessageAuthor(message, thread, selfMemberId) === 'self';

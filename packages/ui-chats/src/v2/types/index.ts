@@ -1,7 +1,10 @@
 import type {
+	ChatMemberChange,
 	ChatMessage,
 	ChatMessageDocument,
 	ChatMessageImage,
+	MessageAuthor,
+	MessageDelivery,
 	MessageDeliveryStatus,
 	ThreadMemberReadState,
 	ThreadModel,
@@ -14,6 +17,21 @@ import type {
  * them; `toChatMessage` turns a REST or socket message into one.
  */
 export type { ChatMessage, ThreadModel };
+
+/**
+ * [Claude] A `ChatMessage` that may already carry how it reads to the one
+ * viewing the history. A field that is present wins over v2's own answer,
+ * which needs `thread` and `selfMemberId`.
+ */
+export type ChatHistoryMessage = ChatMessage &
+	Partial<{
+		/** [Claude] who sent it, from the viewer's side; `self` is the viewer's own */
+		author: MessageAuthor;
+		/** [Claude] its ticks, shown only when `mine` */
+		delivery: MessageDelivery;
+		/** [Claude] who joined or left, for a membership system message */
+		memberChange: ChatMemberChange;
+	}>;
 
 export const ChatThreadMode = {
 	/** offered to the operator, not accepted yet: no composer, waiting line */
@@ -106,13 +124,30 @@ export interface ChatComposerSlotProps {
 	attaching: boolean;
 }
 
-export interface ChatHistoryProps {
-	/** its members name the authors and tell the client from the contact centre */
-	thread: ThreadModel;
+/**
+ * [Claude] Where the history's chat comes from: the thread with the operator
+ * using the UI, or, when the messages carry their own `author`, `delivery`
+ * and `memberChange`, only its id. One of the two is required: it keys the
+ * scroll state and the composer per chat.
+ */
+export type ChatHistorySource =
+	| {
+			/** its members name the authors and tell the client from the contact centre */
+			thread: ThreadModel;
+			/** thread-member id of the operator using the UI */
+			selfMemberId: string;
+			threadId?: never;
+	  }
+	| {
+			thread?: never;
+			selfMemberId?: never;
+			/** [Claude] the chat's id */
+			threadId: string;
+	  };
+
+export type ChatHistoryProps = ChatHistorySource & {
 	/** oldest → newest; current and earlier sessions */
-	messages: readonly ChatMessage[];
-	/** thread-member id of the operator using the UI */
-	selfMemberId: string;
+	messages: readonly ChatHistoryMessage[];
 	/**
 	 * Members' read horizons, as a thread timeline keeps them live
 	 * (`snapshot.readStates`). Omit to read them from `thread.readStates`.
@@ -128,7 +163,7 @@ export interface ChatHistoryProps {
 	 */
 	onRetry?: ChatRetryHandler;
 	resolveAvatarUrl?: ResolveAvatarUrl;
-}
+};
 
 export interface ChatComposerProps {
 	onSend?: ChatSendHandler;
@@ -138,7 +173,8 @@ export interface ChatComposerProps {
 	disabled?: boolean;
 }
 
-export interface ChatThreadProps extends ChatHistoryProps, ChatComposerProps {
-	/** controlled draft (v-model:draft); omit to let the composer own it */
-	draft?: string;
-}
+export type ChatThreadProps = ChatHistoryProps &
+	ChatComposerProps & {
+		/** controlled draft (v-model:draft); omit to let the composer own it */
+		draft?: string;
+	};

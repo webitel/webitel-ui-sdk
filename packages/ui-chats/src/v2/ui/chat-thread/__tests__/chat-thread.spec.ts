@@ -77,6 +77,29 @@ describe('ChatThread', () => {
 		expect(wrapper.find('textarea').element.value).toBe('');
 	});
 
+	// [Claude] ADR 0004 addendum: a threadId in place of thread and selfMemberId
+	it('renders without a thread and drops the draft when threadId changes', async () => {
+		const wrapper = mountWithChats(ChatThread, {
+			attachTo: document.body,
+			props: {
+				threadId: 'thread-1',
+				messages: [
+					{
+						...message(),
+						author: 'member' as const,
+					},
+				],
+			},
+		});
+		expect(wrapper.find('.chat-message').exists()).toBe(true);
+
+		await wrapper.find('textarea').setValue('half-written');
+		await wrapper.setProps({
+			threadId: 'thread-2',
+		});
+		expect(wrapper.find('textarea').element.value).toBe('');
+	});
+
 	// Review Focus #3
 	it('does not let a late send from the previous thread clear the new draft', async () => {
 		const pending = deferred();

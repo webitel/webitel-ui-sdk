@@ -1,5 +1,5 @@
 import { getUserTimeZone } from '@webitel/api-services/utils';
-import type { ChatMessage } from '../types';
+import type { ChatHistoryMessage } from '../types';
 
 import { isSameDayInZone } from './formatDate';
 
@@ -13,7 +13,7 @@ export type ChatHistoryItem =
 	| {
 			kind: 'message' | 'system';
 			key: string;
-			message: ChatMessage;
+			message: ChatHistoryMessage;
 	  };
 
 /**
@@ -22,7 +22,7 @@ export type ChatHistoryItem =
  * Items without a usable `createdAt` never open a new day.
  */
 export const toHistoryItems = (
-	messages: readonly ChatMessage[],
+	messages: readonly ChatHistoryMessage[],
 	{
 		timeZone = getUserTimeZone(),
 	}: {

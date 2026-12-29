@@ -9,6 +9,10 @@
 див. [ADR 0004](https://github.com/webitel/webitel-ui-sdk/blob/main/docs/adr/0004-ui-chats-v2-renders-chat-web-sdk-models.md).
 v2 імпортує функції SDK, тож споживачу потрібен `@webitel/chat-web-sdk` `~0.0.30`.
 
+Повідомлення може нести готові `author`, `delivery` і `memberChange` — тоді
+`thread` і `selfMemberId` не потрібні (так працює вебвіджет), див.
+«Повідомлення з готовими відповідями».
+
 v2 малює лише дві речі: історію повідомлень і поле введення. Верхня панель,
 вкладки, Info, Post-processing, права панель і Snooze — відповідальність
 застосунку.
@@ -59,10 +63,11 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 
 | Prop | Тип | За замовчуванням | Примітка |
 |---|---|---|---|
-| `thread` | `ThreadModel` | — | з нього читаються `members` (і `readStates`, якщо не передано prop `readStates`) |
-| `messages` | `readonly ChatMessage[]` | — | від старих до нових; поточна й попередні сесії (`snapshot.messages` таймлайну) |
+| `thread` | `ThreadModel` | — | з нього читаються `members` (і `readStates`, якщо не передано prop `readStates`). Разом із `selfMemberId` або замість них `threadId` — див. «Повідомлення з готовими відповідями» |
+| `messages` | `readonly ChatHistoryMessage[]` | — | від старих до нових; поточна й попередні сесії (`snapshot.messages` таймлайну). `ChatHistoryMessage` — це `ChatMessage` з необов'язковими `author`, `delivery`, `memberChange` |
 | `readStates` | `Record<memberId, { readUpToSeq?, deliveredUpToSeq? }>` | з `thread.readStates` | горизонти, як їх веде таймлайн (`snapshot.readStates`); від них залежать галочки |
-| `selfMemberId` | `string` | — | id учасника треду, який зараз працює з UI; від нього залежать галочки й сторона повідомлень у внутрішньому чаті |
+| `selfMemberId` | `string` | — | id учасника треду, який зараз працює з UI; від нього залежать галочки й сторона повідомлень у внутрішньому чаті. Передається разом із `thread` |
+| `threadId` | `string` | — | id чату замість `thread` і `selfMemberId`: зміна скидає стан скролу й поле введення, як зміна `thread.id` |
 | `mode` | `'awaiting' \| 'active' \| 'readonly'` | `'active'` | див. «Режими» |
 | `hasMore` | `boolean` | `false` | чи є старіша історія |
 | `onLoadMore` | `() => Promise<unknown>` | — | біндиться через `@load-more` |
@@ -78,7 +83,7 @@ import { ChatThread } from '@webitel/ui-chats/v2';
 
 | Подія | Payload | Примітка |
 |---|---|---|
-| `seen` | `ChatMessage` | найновіше повідомлення, яке оператор побачив унизу історії; може бути ще не відправленим (без `seq`), тож читати краще через `timeline.markRead()` |
+| `seen` | `ChatHistoryMessage` | найновіше повідомлення, яке оператор побачив унизу історії; може бути ще не відправленим (без `seq`), тож читати краще через `timeline.markRead()` |
 
 ### Слоти
 
@@ -248,6 +253,39 @@ Retry видно, лише коли передано `onRetry`, `mode === 'activ
 | внутрішній (усі учасники — оператори або боти) | лише оператор, що працює з UI (`selfMemberId`) | колега, бот |
 
 Тред без відомих `members` внутрішнім не вважається.
+
+Без `thread` праворуч лише `author === 'self'`.
+
+## Повідомлення з готовими відповідями
+
+Вебвіджет не має ні учасників треду, ні `selfMemberId`: його core сам рахує
+відповіді з боку відвідувача й кладе їх у кожне повідомлення. v2 бере поле
+повідомлення, якщо воно є (не `undefined`), і рахує сам, як вище, лише коли
+його немає. Чому так —
+[ADR 0004, доповнення](https://github.com/webitel/webitel-ui-sdk/blob/main/docs/adr/0004-ui-chats-v2-renders-chat-web-sdk-models.md#addendum-messages-that-carry-their-own-answers).
+
+Замість `thread` і `selfMemberId` тоді передається лише `threadId`. Тип props
+вимагає одного з двох варіантів: без жодного два чати ділили б один стан
+скролу й поле введення.
+
+| Поле | Що вирішує | Без поля й без `thread` |
+|---|---|---|
+| `author` (`'self' \| 'member' \| 'bot' \| 'system'`) | сторона (`self` праворуч), власне повідомлення, бот на аватарці | не своє, не бот, ліворуч |
+| `delivery` (`{ mine, status, readBy, deliveredTo }`) | галочки й `failed` з Retry — лише коли `mine` | галочок немає |
+| `memberChange` | кого називає системне повідомлення: `member` з його `contact`, або лише `name` | відправник повідомлення або текст бекенда |
+
+У власного повідомлення без `sender` немає ні імені, ні аватарки: підставити
+учасника треду нема звідки.
+
+```vue
+<chat-thread
+  :thread-id="threadId"
+  :messages="messages"
+  :mode="mode"
+  @send="send"
+  @retry="retry"
+/>
+```
 
 ## Режими
 

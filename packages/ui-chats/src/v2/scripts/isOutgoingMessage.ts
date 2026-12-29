@@ -1,6 +1,6 @@
 import { isContactCentreMember, isInternalThread } from '@webitel/chat-web-sdk';
 
-import type { ChatMessage, ThreadModel } from '../types';
+import type { ChatHistoryMessage, ThreadModel } from '../types';
 import { isSelfMessage } from './isSelfMessage';
 
 /**
@@ -8,15 +8,22 @@ import { isSelfMessage } from './isSelfMessage';
  * everyone who speaks for the contact centre (operators, bots) shares the
  * operator's side against the client. Between colleagues there is no such
  * opposition, so only the operator using the UI sits on it.
+ *
+ * [Claude] Without the thread (a message carrying its own `author`), only
+ * `self` sits on that side.
  */
 export const isOutgoingMessage = ({
 	message,
 	thread,
 	selfMemberId,
 }: {
-	message: ChatMessage;
-	thread: ThreadModel;
-	selfMemberId: string;
-}): boolean =>
-	isSelfMessage(message, thread, selfMemberId) ||
-	(!isInternalThread(thread.members) && isContactCentreMember(message.sender));
+	message: ChatHistoryMessage;
+	thread?: ThreadModel;
+	selfMemberId?: string;
+}): boolean => {
+	if (!thread || selfMemberId === undefined) return message.author === 'self';
+	return (
+		isSelfMessage(message, thread, selfMemberId) ||
+		(!isInternalThread(thread.members) && isContactCentreMember(message.sender))
+	);
+};

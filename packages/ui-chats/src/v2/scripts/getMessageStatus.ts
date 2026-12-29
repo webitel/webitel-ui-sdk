@@ -1,7 +1,7 @@
 import { getMessageDelivery, toMessageOwner } from '@webitel/chat-web-sdk';
 
 import type {
-	ChatMessage,
+	ChatHistoryMessage,
 	ChatMessageStatus,
 	ChatReadStates,
 	ThreadModel,
@@ -11,21 +11,26 @@ import type {
  * Ticks for the operator's own messages, by chat-web-sdk's `'every-client'`
  * rule: read once every client read it, the contact centre's own positions
  * aside. `null` when no ticks show: someone else's message, a deleted one, a
- * system notice.
+ * system notice. [Claude] A message's own `delivery` answers first; without
+ * it and without the thread, no ticks.
  */
 export const getMessageStatus = (
-	message: ChatMessage,
+	message: ChatHistoryMessage,
 	{
 		thread,
 		readStates,
 		selfMemberId,
 	}: {
-		thread: ThreadModel;
+		thread?: ThreadModel;
 		readStates: ChatReadStates;
-		selfMemberId: string;
+		selfMemberId?: string;
 	},
 ): ChatMessageStatus | null => {
 	if (message.deleted || message.type === 'system') return null;
+	if (message.delivery) {
+		return message.delivery.mine ? message.delivery.status : null;
+	}
+	if (!thread || selfMemberId === undefined) return null;
 
 	const delivery = getMessageDelivery(
 		{

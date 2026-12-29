@@ -88,3 +88,35 @@ behaviour stays out of the presentation layer, as in v1.
   a square box until it loads.
 - Test fixtures are plain `ChatMessage` / `ThreadModel` objects, no factories
   with transport config.
+
+## Addendum: messages that carry their own answers
+
+Date: 2026-12-29
+
+The web widget (`@webitel/web-widget-ui`) draws the same history for a site
+visitor. Its core (`@webitel/web-widget-core`) keeps the thread's members,
+the visitor's member id and the read positions to itself and hands out
+messages that already carry the answers above, worked out from the visitor's
+side: `author` (`getMessageAuthor`), `delivery` (`getMessageDelivery` with the
+default `'any-member'` rule) and `memberChange` (`toMemberChange`, without
+member changes about bots and the visitor). It has no `thread` or
+`selfMemberId` to give, and v2's own answers would be the operator's.
+
+So a message may carry them (`ChatHistoryMessage`: `ChatMessage` plus an
+optional `author`, `delivery`, `memberChange`), and `ChatThread` /
+`ChatHistory` take either `thread` with `selfMemberId`, as before, or a
+`threadId` alone. The input stays chat-web-sdk's `ChatMessage`, and the
+answers are still the SDK's; only who computes them moves.
+
+- Each field present wins: `author` for the own / bot message, `delivery` for
+  the ticks (shown when `mine`), `memberChange` for the member a notice names.
+  "Present" means not `undefined`.
+- Without a field, v2 computes it as above when it has `thread` and
+  `selfMemberId`; without them, a message is not the operator's own, has no
+  ticks, and a notice names its sender.
+- Side: the rule above with a thread, `author === 'self'` without one.
+- `threadId` keys the scroll state and the composer when there is no `thread`.
+  The props type requires one of the two, so two chats never share a key.
+
+Workspace passes `thread` and `selfMemberId` and no precomputed fields, so
+nothing it shows changes.

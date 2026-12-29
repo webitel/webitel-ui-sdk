@@ -1,7 +1,7 @@
 import { toMemberChange } from '@webitel/chat-web-sdk';
 
 import type {
-	ChatMessage,
+	ChatHistoryMessage,
 	ChatNoticeTone,
 	ChatParticipant,
 	ThreadModel,
@@ -72,9 +72,32 @@ export interface ResolvedSystemNotice {
  * id (question 2) to show "Ann left" for a member the thread no longer lists.
  */
 const findActor = (
-	message: ChatMessage,
-	thread: ThreadModel,
+	message: ChatHistoryMessage,
+	thread: ThreadModel | undefined,
 ): ChatParticipant | undefined => {
+	// [Claude] a member change given with the message: the member as it names them
+	if (message.memberChange) {
+		const { id, name, contact } = message.memberChange.member;
+		if (contact) {
+			return {
+				id,
+				contact,
+			};
+		}
+		if (name) {
+			return {
+				id,
+				contact: {
+					name,
+				},
+			};
+		}
+		return undefined;
+	}
+
+	// [Claude] without the thread, there is no one but the sender to name
+	if (!thread) return message.sender;
+
 	const members = thread.members ?? [];
 	const change = toMemberChange(message, {
 		members,
@@ -99,8 +122,8 @@ const findActor = (
 };
 
 export const resolveSystemNotice = (
-	message: ChatMessage,
-	thread: ThreadModel,
+	message: ChatHistoryMessage,
+	thread?: ThreadModel,
 ): ResolvedSystemNotice => {
 	const type = message.system?.type;
 	const definition = type ? SYSTEM_NOTICES[type] : undefined;

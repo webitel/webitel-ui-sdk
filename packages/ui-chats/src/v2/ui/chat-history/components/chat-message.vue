@@ -73,7 +73,7 @@ import { isBotMessage } from '../../../scripts/isBotMessage';
 import { isOutgoingMessage } from '../../../scripts/isOutgoingMessage';
 import { participantName } from '../../../scripts/resolveSystemNotice';
 import {
-	type ChatMessage,
+	type ChatHistoryMessage,
 	type ChatReadStates,
 	type ChatRetryHandler,
 	ChatThreadMode,
@@ -86,9 +86,9 @@ import MessageStatus from './message-status.vue';
 import MessageText from './message-text.vue';
 
 const props = defineProps<{
-	message: ChatMessage;
-	thread: ThreadModel;
-	selfMemberId: string;
+	message: ChatHistoryMessage;
+	thread?: ThreadModel;
+	selfMemberId?: string;
 	readStates: ChatReadStates;
 	mode: ChatThreadMode;
 	onRetry?: ChatRetryHandler;
