@@ -1,6 +1,7 @@
 import type {
 	AgentAbsenceServiceCreateAgentAbsenceBody,
-	AgentAbsenceServiceSearchAgentsAbsencesParams,
+	WfmAgentAbsences,
+	WfmCreateAgentsAbsencesRequest,
 	WfmSearchAgentsAbsencesResponse,
 } from '@webitel/api-services/gen/models';
 import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
@@ -11,7 +12,9 @@ import {
 import type {
 	AgentAbsenceServiceCreateAgentAbsenceBody as AgentAbsenceCreateWireBody,
 	AgentAbsenceServiceUpdateAgentAbsenceBody as AgentAbsenceUpdateWireBody,
+	WfmCreateAgentsAbsencesRequest as AgentsAbsencesCreateWireBody,
 } from '../../../gen-wire/_models';
+import { dateToUtcDayTimestamp } from '../../../utils/utcDayTimestamp';
 import { getDefaultGetParams } from '../../defaults';
 import {
 	applyTransform,
@@ -188,16 +191,52 @@ const deleteAgentAbsence = async ({
 	}
 };
 
-const getAgentAbsenceLookup = (
-	params: AgentAbsenceServiceSearchAgentsAbsencesParams,
+/**
+ * [Claude] Absences of several types over ranges of dates for several agents, each day replacing the absence it had.
+ * `deleteShifts` is not sent yet: a day with shifts refuses with `storage.absence.shifts_to_delete` (US_02.05 Delete shifts, next).
+ */
+const addAgentsAbsences = async (
+	itemInstance: Pick<WfmCreateAgentsAbsencesRequest, 'items' | 'agentIds'>,
 ) => {
-	return getAgentAbsenceList({
+	const body = applyTransform<AgentsAbsencesCreateWireBody>(itemInstance, [
+		camelToSnake(),
+	]);
+
+	try {
+		const response =
+			await getAgentAbsenceService().agentAbsenceServiceCreateAgentsAbsences(
+				body,
+			);
+		return applyTransform(response.data, [
+			snakeToCamel(),
+		]);
+	} catch (err) {
+		throw applyTransform(err, [
+			notify,
+		]);
+	}
+};
+
+/**
+ * [Claude] Every agent the user has access to, as lookup items (`{ id, name }`), e.g. for a select.
+ * The search needs a period, which limits only the absences, so it asks for one day (today) and drops them.
+ */
+const getAgentAbsenceLookup = async (params: ApiParams) => {
+	const today = dateToUtcDayTimestamp(new Date());
+	const { items, ...rest } = await getAgentAbsenceList({
 		...params,
-		fields: params.fields || [
-			'id',
-			'name',
+		date: {
+			from: today,
+			to: today,
+		},
+		fields: [
+			'agent',
 		],
 	});
+	return {
+		...rest,
+		items: (items as WfmAgentAbsences[]).map(({ agent }) => agent),
+	};
 };
 
 export const AgentAbsenceAPI = {
@@ -206,5 +245,6 @@ export const AgentAbsenceAPI = {
 	add: addAgentAbsence,
 	update: updateAgentAbsence,
 	delete: deleteAgentAbsence,
+	addBulk: addAgentsAbsences,
 	getLookup: getAgentAbsenceLookup,
 };
