@@ -4,7 +4,7 @@
     :class="{ 'chat-message--outgoing': isOutgoing }"
   >
     <wt-avatar
-      v-tooltip.top="{ value: authorName, disabled: !authorName }"
+      v-tooltip.top="{ value: authorName, disabled: isBot || !authorName }"
       class="chat-message__avatar"
       size="sm"
       :src="avatarUrl"
