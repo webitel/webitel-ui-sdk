@@ -37,7 +37,7 @@
       <wt-scheduler-day-forecast-cell
         v-if="forecast"
         v-bind="forecastCells[timestamp.hour]"
-        :max="forecastByStart.max"
+        :max="forecastMax"
         :collapsed="forecastCollapsed"
       />
     </template>
@@ -52,7 +52,8 @@
       <wt-intersection-observer
         v-if="resourceIndex === agents.length - 1"
         :can-load-more="next"
-        @next="emit('next')"
+        :loading="loading"
+        @next="emit('loadMore')"
       />
     </template>
 
@@ -171,18 +172,11 @@ const select = (click: SchedulerCellClick<(typeof agents.value)[number]>) =>
 /** [Claude] A planned slot is 15 minutes, as the API gives it. */
 const SLOT_MS = 15 * millisecondsInMinute;
 
-/**
- * [Claude] The forecast hours and the planned slots by their start, once for the day, not in each hour;
- * `max` — the biggest planned slot (100% of a bar's height: the Day row has no forecast bars).
- */
-const forecastByStart = computed(() => {
-	const planned = getAgentsByTime(props.planned?.slots);
-	return {
-		forecast: getAgentsByTime(props.forecast?.hours),
-		planned,
-		max: Math.max(0, ...Object.values(planned)),
-	};
-});
+/** [Claude] The forecast hours and the planned slots by their start, once for the day, not in each hour. */
+const forecastByStart = computed(() => ({
+	forecast: getAgentsByTime(props.forecast?.hours),
+	planned: getAgentsByTime(props.planned?.slots),
+}));
 
 /** [Claude] The hour's forecast and its 4 planned slots, 0 for a slot the API left out. */
 const getForecastCell = (hour: number) => {
@@ -208,6 +202,19 @@ const forecastCells = computed(() =>
 				hour,
 				getForecastCell(hour),
 			],
+		),
+	),
+);
+
+/**
+ * [Claude] 100% of a bar's height: the biggest planned slot of the shown hours, not of the whole day
+ * (the Day row has no forecast bars). Hours 9–21 with the peak at 7:00 → the peak of 9–21.
+ */
+const forecastMax = computed(() =>
+	Math.max(
+		0,
+		...Object.values(forecastCells.value).flatMap((cell) =>
+			cell.plannedSlots.map((slot) => slot.agents),
 		),
 	),
 );

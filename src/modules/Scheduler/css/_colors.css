@@ -54,9 +54,9 @@
 
 	/* [Claude] Forecast Bar Item: the forecast (Target, Figma #e0e3eb) and the planned bar by how much of the forecast it covers. */
 	--wt-scheduler-forecast-bar-target-color: var(--p-content-border-color);
-	--wt-scheduler-forecast-bar-error-color: var(--error-color);
-	--wt-scheduler-forecast-bar-warning-color: var(--warning-color);
-	--wt-scheduler-forecast-bar-success-color: var(--success-color);
+	--wt-scheduler-forecast-bar-error-color: var(--p-error-color);
+	--wt-scheduler-forecast-bar-warning-color: var(--p-warn-color);
+	--wt-scheduler-forecast-bar-success-color: var(--p-success-color);
 
 	/* [Claude] Shift popover and Absence popover: the text under the title. */
 	--wt-scheduler-popover-subtitle-color: var(--p-gray-550);
