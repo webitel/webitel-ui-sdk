@@ -232,7 +232,7 @@ describe('queueSchema', () => {
 		}
 	});
 
-	describe('predictive communication settings', () => {
+	describe('payload keys for predictive communication timeouts', () => {
 		const predictiveQueueWith = (payload: AnyRecord) => {
 			const queue = validQueueFor(QueueType.PREDICTIVE_DIALER);
 			Object.assign(queue.payload as AnyRecord, payload);
