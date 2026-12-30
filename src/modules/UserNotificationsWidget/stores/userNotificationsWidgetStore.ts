@@ -1,19 +1,17 @@
 import { useLocalStorage } from '@vueuse/core';
 import { UserNotificationsAPI } from '@webitel/api-services/api';
 import type { EngineUserNotification } from '@webitel/api-services/gen/models';
-import { ApiUserWarningId } from '@webitel/api-services/gen/models';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { BroadcastChannelName } from '../../../enums';
+import { USER_NOTIFICATION_CONFIGS_MAP } from '../../UserNotifications/maps/userNotificationConfigsMap';
 import { isMatchingSearch } from '../scripts/isMatchingSearch';
 
 // same page size as other infinite scroll lists, e.g. useInfiniteScroll in Workspace
 const PAGE_SIZE = 20;
 
 const SYSTEM_WARNING_IDS = [
-	ApiUserWarningId.PasswordExpiresSoon,
-	ApiUserWarningId.LicenseExpiresSoon,
-	ApiUserWarningId.TokenExpiresSoon,
+	...USER_NOTIFICATION_CONFIGS_MAP.keys(),
 ];
 
 interface UserNotificationsBroadcastMessage {
