@@ -3,6 +3,7 @@ import { defineStore, storeToRefs } from 'pinia';
 import { ref } from 'vue';
 
 import type { WtObject } from '../../../enums';
+import eventBus from '../../../scripts/eventBus';
 import {
 	clearSessionUser,
 	notifySessionUser,
@@ -82,7 +83,10 @@ export const createUserinfoStore = () => {
 			await initializeSettingsStore();
 		};
 
-		const showUserNotifications = () => showNotifications(userId.value);
+		const showUserNotifications = async () => {
+			const isShown = await showNotifications(userId.value);
+			if (isShown) eventBus.$emit('user-warnings-shown');
+		};
 
 		const clearStorageNotifications = (ids?: string | string[]): void =>
 			clearShownUserNotifications(ids ?? userId.value);

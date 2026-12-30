@@ -1038,6 +1038,9 @@ export default {
 			delete: ({ named }) => `${named('entity').toLowerCase()} a fost șters`,
 		},
 		warnings: {
+			passwordExpiringSoonTitle: 'Parola va expira în curând',
+			licenseExpiringSoonTitle: 'Licența va expira în curând',
+			tokenExpiringSoonTitle: 'Tokenul va expira în curând',
 			passwordExpirationMessageDays: 'Parola ta va expira în {amount} zile',
 			passwordExpirationMessageHours:
 				'Parola ta va expira în mai puțin de {amount} ore',

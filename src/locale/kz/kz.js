@@ -1035,6 +1035,9 @@ export default {
 			delete: ({ named }) => `${named('entity').toLowerCase()} жойылды`,
 		},
 		warnings: {
+			passwordExpiringSoonTitle: 'Құпия сөз мерзімі жақында аяқталады',
+			licenseExpiringSoonTitle: 'Лицензия мерзімі жақында аяқталады',
+			tokenExpiringSoonTitle: 'Токен мерзімі жақында аяқталады',
 			passwordExpirationMessageDays:
 				'Сіздің құпия сөзіңіз {amount} күннен кейін мерзімі аяқталады',
 			passwordExpirationMessageHours:

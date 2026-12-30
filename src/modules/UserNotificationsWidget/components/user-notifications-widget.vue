@@ -95,8 +95,9 @@
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import { computed, inject, onMounted, ref } from 'vue';
+import { computed, inject, onMounted, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useEventBus } from '../../../composables';
 import { BadgeColor, ComponentSize, IconColor } from '../../../enums';
 import EmptyImageDark from '../../TableComponentModule/_internals/assets/empty-filters-dark.svg';
 import EmptyImageLight from '../../TableComponentModule/_internals/assets/empty-filters-light.svg';
@@ -106,6 +107,7 @@ import '../css/_variables.css';
 
 const { t } = useI18n();
 const darkMode = inject('darkMode');
+const eventBus = useEventBus();
 
 const userNotificationsWidgetStore = useUserNotificationsWidgetStore();
 const { unreadCount, items, next, isLoading, search, isUnreadOnly } =
@@ -146,7 +148,10 @@ const openPopover = (event: Event, toggle: (event: Event) => void) => {
 	toggle(event);
 };
 
+eventBus?.$on('user-warnings-shown', loadUnreadCount);
+
 onMounted(loadUnreadCount);
+onUnmounted(() => eventBus?.$off('user-warnings-shown', loadUnreadCount));
 </script>
 
 <style scoped>

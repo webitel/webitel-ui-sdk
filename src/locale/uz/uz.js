@@ -1039,6 +1039,9 @@ export default {
 			delete: ({ named }) => `${named('entity').toLowerCase()} o'chirildi`,
 		},
 		warnings: {
+			passwordExpiringSoonTitle: 'Parol muddati tez orada tugaydi',
+			licenseExpiringSoonTitle: 'Litsenziya muddati tez orada tugaydi',
+			tokenExpiringSoonTitle: 'Token muddati tez orada tugaydi',
 			passwordExpirationMessageDays:
 				'Parolingiz {amount} kundan keyin amal qilishdan chiqadi',
 			passwordExpirationMessageHours:

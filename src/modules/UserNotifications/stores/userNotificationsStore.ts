@@ -1,10 +1,10 @@
 import type { ApiUserWarning } from '@webitel/api-services/gen/models';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import i18n from '../../../locale/i18n';
 import eventBus from '../../../scripts/eventBus';
 import { getUserWarnings } from '../api/UserNotifications';
 import { USER_NOTIFICATION_CONFIGS_MAP } from '../maps/userNotificationConfigsMap';
+import { getWarningText } from '../scripts/getWarningText';
 import type { NotificationsType } from '../types/UserNotifications';
 
 const STORAGE_KEY = 'usersWithShownNotifications';
@@ -67,55 +67,32 @@ export const createUserNotificationsStore = () => {
 				.filter(Boolean) as NotificationsType[];
 		};
 
-		const emitNotification = ({
-			type,
-			localeKey,
-			params,
-		}: NotificationsType) => {
-			const locale = localStorage.getItem('lang') || i18n.global.locale.value;
+		const emitNotification = (notification: NotificationsType) => {
 			setTimeout(
 				() =>
 					eventBus.$emit('notification', {
-						type,
-						text: (
-							i18n.global.t as (
-								key: string,
-								named: Record<string, unknown>,
-								options: {
-									locale: string;
-									plural?: number;
-								},
-							) => string
-						)(
-							`systemNotifications.warnings.${localeKey}`,
-							{
-								...params,
-							},
-							{
-								locale,
-								// [Claude] picks "day | days" form in messages that declare plural forms
-								plural: params?.amount ? Number(params.amount) : undefined,
-							},
-						),
+						type: notification.type,
+						text: getWarningText(notification),
 						timeout: NOTIFICATION_DURATION_SEC,
 					}),
 				100,
 			);
 		};
 
-		const showNotifications = async (userId: string) => {
-			if (isShownUserNotifications(userId)) return;
+		const showNotifications = async (userId: string): Promise<boolean> => {
+			if (isShownUserNotifications(userId)) return false;
 
 			const apiNotifications = await fetchNotifications();
 			notifications.value = mapNotifications(apiNotifications);
 
-			if (!notifications.value?.length) return;
+			if (!notifications.value?.length) return false;
 
 			notifications.value.forEach((notification) => {
 				emitNotification(notification);
 			});
 
 			setShownUserNotifications(userId);
+			return true;
 		};
 
 		return {
