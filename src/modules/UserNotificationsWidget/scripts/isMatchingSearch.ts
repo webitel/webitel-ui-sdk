@@ -8,8 +8,9 @@ export const isMatchingSearch = (
 	if (!notification.warningId) return true;
 
 	const { title, text } = getLocalizedNotification(notification);
+	const parts = search.toLowerCase().split('*');
 	return [
 		title,
 		text,
-	].some((value) => value?.toLowerCase().includes(search.toLowerCase()));
+	].some((value) => parts.every((part) => value?.toLowerCase().includes(part)));
 };

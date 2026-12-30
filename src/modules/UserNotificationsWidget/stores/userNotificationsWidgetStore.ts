@@ -109,7 +109,7 @@ export const useUserNotificationsWidgetStore = defineStore(
 		};
 
 		const setSearch = (value: string) => {
-			search.value = value;
+			search.value = value.trim();
 			return loadList();
 		};
 
