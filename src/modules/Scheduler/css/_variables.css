@@ -3,6 +3,7 @@
 @import "@quasar/quasar-ui-qcalendar/QCalendarScheduler.css";
 @import "@quasar/quasar-ui-qcalendar/QCalendarResource.css";
 @import "./_colors.css";
+@import "./_typography.css";
 @import "./_sizes.css";
 
 :root {

@@ -23,13 +23,14 @@
 </template>
 
 <script setup lang="ts">
-import { isToday, parseISO } from 'date-fns';
+import { utcDayTimestampToIsoDay } from '@webitel/api-services/utils';
+import { parseISO } from 'date-fns';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { ButtonColor, ButtonVariant, ComponentSize } from '../../../../enums';
 import { SchedulerView } from '../../enums/SchedulerView';
-import { fromUtcDayTimestamp, periods, toIsoDay } from '../../scripts/period';
+import { getToday, periods, toIsoDay } from '../../scripts/period';
 import type { SchedulerScheduleProps } from '../../types/Scheduler';
 
 const props = defineProps<
@@ -51,7 +52,7 @@ const start = computed(() => period.value.start(day.value));
 const end = computed(() => period.value.end(day.value));
 
 const label = computed(() =>
-	props.view === SchedulerView.Day && isToday(day.value)
+	props.view === SchedulerView.Day && date.value === getToday()
 		? t('reusable.today')
 		: new Intl.DateTimeFormat(locale.value, period.value.label).formatRange(
 				start.value,
@@ -62,12 +63,13 @@ const label = computed(() =>
 const isPrevDisabled = computed(
 	() =>
 		!!props.schedule?.startDateAt &&
-		toIsoDay(start.value) <= fromUtcDayTimestamp(props.schedule.startDateAt),
+		toIsoDay(start.value) <=
+			utcDayTimestampToIsoDay(props.schedule.startDateAt),
 );
 const isNextDisabled = computed(
 	() =>
 		!!props.schedule?.endDateAt &&
-		toIsoDay(end.value) >= fromUtcDayTimestamp(props.schedule.endDateAt),
+		toIsoDay(end.value) >= utcDayTimestampToIsoDay(props.schedule.endDateAt),
 );
 
 const goToPrev = () => {

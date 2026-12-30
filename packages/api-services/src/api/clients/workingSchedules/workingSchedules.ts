@@ -1,4 +1,9 @@
-import type { WfmWorkingSchedule } from '@webitel/api-services/gen/models';
+import type {
+	WfmDateRange,
+	WfmReadWorkingScheduleForecastResponse,
+	WfmReadWorkingSchedulePlannedResponse,
+	WfmWorkingSchedule,
+} from '@webitel/api-services/gen/models';
 import { getWorkingScheduleService } from '../../../gen-wire';
 import { getDefaultGetListResponse, getDefaultGetParams } from '../../defaults';
 import {
@@ -200,7 +205,68 @@ const deleteWorkingSchedule = async ({ id }: DeleteItemParams) => {
 	}
 };
 
+/** [Claude] The schedule and the shown days: the query of `forecast` and `planned`. */
+interface GetWorkingSchedulePeriodParams extends GetItemParams {
+	date: WfmDateRange;
+}
+
+/** [Claude] How many agents each hour of the period needs (the team's forecast procedure); a team without one gets no hours. */
+const getWorkingScheduleForecast = async ({
+	itemId: id,
+	date,
+}: GetWorkingSchedulePeriodParams) => {
+	try {
+		const response =
+			await getWorkingScheduleService().workingScheduleServiceReadWorkingScheduleForecast(
+				String(id),
+				{
+					'date.from': date.from,
+					'date.to': date.to,
+				},
+			);
+		return applyTransform<WfmReadWorkingScheduleForecastResponse>(
+			response.data,
+			[
+				snakeToCamel(),
+			],
+		);
+	} catch (err) {
+		throw applyTransform(err, [
+			notify,
+		]);
+	}
+};
+
+/** [Claude] How many agents are on a shift and not on a pause: per day and per 15 minutes. */
+const getWorkingSchedulePlanned = async ({
+	itemId: id,
+	date,
+}: GetWorkingSchedulePeriodParams) => {
+	try {
+		const response =
+			await getWorkingScheduleService().workingScheduleServiceReadWorkingSchedulePlanned(
+				String(id),
+				{
+					'date.from': date.from,
+					'date.to': date.to,
+				},
+			);
+		return applyTransform<WfmReadWorkingSchedulePlannedResponse>(
+			response.data,
+			[
+				snakeToCamel(),
+			],
+		);
+	} catch (err) {
+		throw applyTransform(err, [
+			notify,
+		]);
+	}
+};
+
 export const WorkingSchedulesAPI = {
+	getForecast: getWorkingScheduleForecast,
+	getPlanned: getWorkingSchedulePlanned,
 	getList: getWorkingSchedulesList,
 	get: getWorkingSchedule,
 	add: addWorkingSchedule,

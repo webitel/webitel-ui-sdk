@@ -155,7 +155,8 @@ import type {
 import type { PrimevueOverlayInstance } from '../_internals/types/PrimevueInstance';
 import { useDatepicker } from './_internals/composables/useDatepicker';
 
-interface Props extends DatePickerProps {
+// [Claude] The model is wt-datepicker's own (`number`, see defineModel), not PrimeVue's `Date`.
+interface Props extends Omit<DatePickerProps, 'modelValue'> {
 	showTime?: boolean;
 	minDate?: Date;
 	maxDate?: Date;

@@ -55,4 +55,12 @@ const month = computed(() =>
   border-top: var(--calendar-border);
   border-right: var(--calendar-border);
 }
+
+.wt-scheduler-weekend :slotted(.wt-scheduler-header__cell) {
+  background: var(--wt-scheduler-weekend-background-color);
+}
+
+.wt-scheduler-today :slotted(.wt-scheduler-header__date) {
+  background: var(--wt-scheduler-header-today-background-color);
+}
 </style>

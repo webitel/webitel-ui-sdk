@@ -8,6 +8,7 @@ export * from './_shared/timeRange.validations';
 export * from './_shared/variablePair.validations';
 export * from './adjunctType/adjunctType.validations';
 export * from './agent/agent.validations';
+export * from './agentAbsence/agentAbsence.validations';
 export * from './agentPauseCause/agentPauseCause.validations';
 export * from './agentSkill/agentSkill.validations';
 export * from './agentSubordinate/agentSubordinate.validations';
