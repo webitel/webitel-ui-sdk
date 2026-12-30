@@ -19,9 +19,11 @@ const acceptOfDayUiSchema = z
 	})
 	.superRefine(refineTimeRangeStartLessThanEnd);
 
-const acceptsOfDayUiArraySchema = z
-	.array(acceptOfDayUiSchema)
-	.superRefine(refineTimeRangesNotIntersect((item) => item.day));
+const acceptsOfDayUiArraySchema = z.array(acceptOfDayUiSchema).superRefine(
+	refineTimeRangesNotIntersect({
+		groupBy: (item) => item.day,
+	}),
+);
 
 /**
  * The same rules as the card schema, reported per row so a form can mark the
