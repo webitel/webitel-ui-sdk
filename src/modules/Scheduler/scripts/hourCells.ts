@@ -17,7 +17,7 @@ import { fromUserTime, toIsoDay } from './period';
  * [Claude] One hour of the day, in the user's time zone.
  * `getHourInterval(1 Oct 14:00)` → `{ start: 1 Oct 14:00, end: 1 Oct 15:00 }`.
  */
-const getHourInterval = (hourStart: Date): Interval<Date> => {
+export const getHourInterval = (hourStart: Date): Interval<Date> => {
 	const start = fromUserTime(hourStart);
 	return {
 		start,

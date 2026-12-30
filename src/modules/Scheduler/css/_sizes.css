@@ -9,6 +9,10 @@
 	--wt-scheduler-header-cell-padding-left: var(--spacing-xs);
 	--wt-scheduler-header-cell-padding-right: 0;
 
+	/* [Claude] Header/AgentArea: the agents column's header (checkbox, the count, clear). */
+	--wt-scheduler-header-agent-area-gap: var(--spacing-xs);
+	--wt-scheduler-header-agent-area-padding: var(--spacing-xs);
+
 	/* [Claude] Agent/Info: the agent row (checkbox, avatar and name, delete). */
 	--wt-scheduler-agent-info-gap: var(--spacing-3xs);
 	--wt-scheduler-agent-info-padding-x: var(--spacing-xs);
@@ -25,6 +29,12 @@
 	--wt-scheduler-cell-pauses-gap: var(--spacing-3xs);
 	--wt-scheduler-cell-pauses-row-gap: var(--spacing-3xs);
 
+	/* [Claude] Cell/hoverBorderWidth: the frame of a cell under the pointer, drawn as a shadow inside so the cell does not grow;
+	   the cell adds its color: `box-shadow: var(--wt-scheduler-cell-hover-shadow) <color>`. */
+	--wt-scheduler-cell-hover-shadow: inset 0 0 0 1px;
+	/* [Claude] Cell/activeBorderWidth: the frame of the cell whose popover is open and of the chosen type in the Absence popover. */
+	--wt-scheduler-cell-active-shadow: inset 0 0 0 2px;
+
 	/* [Claude] Cell/Absence. */
 	--wt-scheduler-cell-absence-padding-x: var(--spacing-2xs);
 	--wt-scheduler-cell-absence-padding-y: var(--spacing-2xs);
@@ -40,4 +50,28 @@
 	--wt-scheduler-pause-chip-border-radius: var(--border-radius);
 	/* [Claude] PauseChip/dotSize: 6px, not on the spacing scale. */
 	--wt-scheduler-pause-chip-dot-size: 6px;
+
+	/* [Claude] Forecast row/row-height: expanded (bars with numbers) and collapsed; not on the spacing scale. */
+	--wt-scheduler-forecast-row-height: 74px;
+	--wt-scheduler-forecast-row-collapsed-height: 41px;
+	/* [Claude] Forecast Bar Label: «Forecast» and the arrow. */
+	--wt-scheduler-forecast-label-gap: var(--spacing-xs);
+	--wt-scheduler-forecast-label-padding: var(--spacing-xs);
+	/* [Claude] Forecast Bar Cell; Bars: between the bars. */
+	--wt-scheduler-forecast-cell-gap: var(--spacing-3xs);
+	--wt-scheduler-forecast-cell-padding: var(--spacing-3xs);
+	--wt-scheduler-forecast-cell-bars-gap: var(--spacing-3xs);
+	/* [Claude] Forecast Bar Item: the number over the bar (one line of body 2, and the gap) and the bar's top corners. */
+	--wt-scheduler-forecast-item-gap: var(--spacing-3xs);
+	--wt-scheduler-forecast-item-value-height: calc(
+		var(--spacing-sm) +
+		var(--wt-scheduler-forecast-item-gap)
+	);
+	--wt-scheduler-forecast-item-bar-border-radius: var(--border-radius)
+		var(--border-radius) 0 0;
+
+	/* [Claude] Shift popover and Absence popover: 320px wide whatever the cell (Figma Popover/maxWidth; the lib token is still 500px). */
+	--wt-scheduler-popover-width: 320px;
+	/* [Claude] Shift popover: the pauses list fits 5 chips (popover up to 172px), more scroll, the header stays (Figma spec «Вміст і висота»). */
+	--wt-scheduler-popover-pauses-max-height: 96px;
 }
