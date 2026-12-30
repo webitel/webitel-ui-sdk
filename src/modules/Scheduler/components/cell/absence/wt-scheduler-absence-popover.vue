@@ -11,6 +11,7 @@
       <wt-icon-action
         :action="IconAction.DELETE"
         :size="ComponentSize.SM"
+        :disabled="isDeleteDisabled"
         @click="emit('delete')"
       />
     </template>
@@ -29,12 +30,13 @@
       <wt-datepicker
         v-model="dateFrom"
         :label="t('webitelUI.scheduler.startDate')"
+        :max-date="clickedDay"
         timezone="UTC"
       />
       <wt-datepicker
         v-model="dateTo"
         :label="t('webitelUI.scheduler.endDate')"
-        :min-date="endMinDate"
+        :min-date="clickedDay"
         timezone="UTC"
       />
     </div>
@@ -85,6 +87,8 @@ import WtSchedulerAbsenceCell from './wt-scheduler-absence-cell.vue';
 const props = defineProps<{
 	/** [Claude] The clicked cell's day: of a long absence too, the day clicked. */
 	day: SchedulerAbsenceDay;
+	/** [Claude] The bin is inactive: no Delete on agent absences. */
+	isDeleteDisabled?: boolean;
 }>();
 
 /** [Claude] Nothing is sent from here: the page saves or deletes the absence. */
@@ -112,10 +116,11 @@ const selectedAbsence = ref(props.day.absence);
 const dateFrom = ref<number | null>(Number(props.day.date));
 const dateTo = ref<number | null>(Number(props.day.date));
 
-/** [Claude] The end can't go before the start: the start's day as `wt-datepicker` in UTC shows it. */
-const endMinDate = computed(() =>
-	dateFrom.value ? toZonedTime(dateFrom.value, 'UTC') : undefined,
-);
+/**
+ * [Claude] US_02.06: the period may grow but must include the clicked day: Start not after it, End not before it (so End is not before Start either).
+ * The bound goes as the day `wt-datepicker` in UTC shows it.
+ */
+const clickedDay = toZonedTime(Number(props.day.date), 'UTC');
 
 /** [Claude] Both dates are chosen, or Save is disabled: none goes to the backend as `'null'`. */
 const hasDates = computed(() => !!dateFrom.value && !!dateTo.value);

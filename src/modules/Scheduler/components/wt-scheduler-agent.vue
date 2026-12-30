@@ -1,7 +1,8 @@
 <template>
   <div class="wt-scheduler-agent">
     <wt-checkbox
-      v-model:selected="selected"
+      v-model:selected="selectedIds"
+      :value="agent.id"
       :disabled="disabled"
     />
     <div class="wt-scheduler-agent__info">
@@ -12,6 +13,7 @@
       <span class="wt-scheduler-agent__name typo-body-2-bold">{{ agent.name }}</span>
     </div>
     <wt-button
+      v-if="isDeletable"
       :disabled="disabled"
       :color="ButtonColor.SECONDARY"
       :variant="ButtonVariant.TEXT"
@@ -30,10 +32,12 @@ import { ButtonColor, ButtonVariant, ComponentSize } from '../../../enums';
 defineProps<{
 	agent: WfmLookupEntity;
 	disabled?: boolean;
+	isDeletable?: boolean;
 }>();
 
-const selected = defineModel<boolean>('selected', {
-	default: false,
+/** [Claude] The selected agents' ids: the checkbox adds or drops this agent's. */
+const selectedIds = defineModel<string[]>('selectedIds', {
+	default: () => [],
 });
 
 const emit = defineEmits<{
