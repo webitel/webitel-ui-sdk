@@ -44,6 +44,7 @@
             :message="item.message"
             :thread="props.thread"
             :self-member-id="props.selfMemberId"
+            :perspective="props.perspective"
             :read-states="readStates"
             :mode="props.mode"
             :on-retry="props.onRetry"
@@ -104,7 +105,8 @@ import { toHistoryItems } from '../../scripts/toHistoryItems';
 import {
 	type ChatHistoryProps,
 	ChatThreadMode,
-	type ChatHistoryMessage as HistoryMessage,
+	// the bubble component below takes the name
+	type ChatMessage as HistoryMessage,
 } from '../../types';
 import { WtGalleria } from '../lazyComponents';
 import ChatDateDivider from './components/chat-date-divider.vue';
@@ -143,14 +145,8 @@ const items = computed(() =>
 );
 
 // a timeline keeps them live; without one, the thread's as fetched
-// [Claude] and none without a thread: messages then carry their own `delivery`
 const readStates = computed(
-	() => props.readStates ?? (props.thread ? toReadStates(props.thread) : {}),
-);
-
-// [Claude] keys the scroll state; `threadId` stands in when there is no thread
-const chatId = computed(() =>
-	props.thread ? props.thread.id : props.threadId,
+	() => props.readStates ?? toReadStates(props.thread),
 );
 
 const isLoadingMore = ref(false);
@@ -177,7 +173,7 @@ const {
 	isSelf: (message) => isSelfMessage(message, props.thread, props.selfMemberId),
 	// a divider must not anchor: a same-day older page keeps its element in place
 	itemClass: 'chat-history__entry',
-	chatId,
+	chatId: computed(() => props.thread.id),
 	isChatClosed: computed(() => false),
 	isLoading: isLoadingMore,
 	onBeforeStart: ({ scrollToBottom }) => {
@@ -241,10 +237,13 @@ function downloadGalleryImage(index: number) {
 	}
 }
 
-watch(chatId, () => {
-	lastSeenId = null;
-	isGalleryOpen.value = false;
-});
+watch(
+	() => props.thread.id,
+	() => {
+		lastSeenId = null;
+		isGalleryOpen.value = false;
+	},
+);
 </script>
 
 <style scoped>

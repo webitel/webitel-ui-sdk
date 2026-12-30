@@ -1,4 +1,4 @@
-import type { ChatHistoryMessage } from '../types';
+import type { ChatMessage } from '../types';
 
 import { getBrowserTimeZone, isSameDayInZone } from './formatDate';
 
@@ -12,7 +12,7 @@ export type ChatHistoryItem =
 	| {
 			kind: 'message' | 'system';
 			key: string;
-			message: ChatHistoryMessage;
+			message: ChatMessage;
 	  };
 
 /**
@@ -21,7 +21,7 @@ export type ChatHistoryItem =
  * Items without a usable `createdAt` never open a new day.
  */
 export const toHistoryItems = (
-	messages: readonly ChatHistoryMessage[],
+	messages: readonly ChatMessage[],
 	{
 		timeZone = getBrowserTimeZone(),
 	}: {
