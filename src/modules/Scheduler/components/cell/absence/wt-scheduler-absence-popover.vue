@@ -103,10 +103,8 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 /** [Claude] The types to choose from: all of `WfmAbsenceType` but `UNSPECIFIED` (no absence). */
-const absenceTypes = computed(() =>
-	Object.values(WfmAbsenceType).filter(
-		(type) => type !== WfmAbsenceType.AbsenceTypeUnspecified,
-	),
+const absenceTypes = Object.values(WfmAbsenceType).filter(
+	(type) => type !== WfmAbsenceType.AbsenceTypeUnspecified,
 );
 
 const selectedAbsence = ref(props.day.absence);
@@ -124,11 +122,10 @@ const dateTo = ref<number | null>(Number(props.day.date));
  */
 const clickedDay = toZonedTime(Number(props.day.date), 'UTC');
 
-/** [Claude] Both dates are chosen: none goes to the backend as `'null'`. */
+/** [Claude] Both dates are chosen, or Save is disabled: none goes to the backend as `'null'`. */
 const hasDates = computed(() => !!dateFrom.value && !!dateTo.value);
 
 const save = () => {
-	if (!dateFrom.value || !dateTo.value) return;
 	emit('save', {
 		absence: selectedAbsence.value,
 		date: {

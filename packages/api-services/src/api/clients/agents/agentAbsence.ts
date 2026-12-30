@@ -63,16 +63,17 @@ const getAgentAbsenceList = async (params: ApiParams) => {
 			await getAgentAbsenceService().agentAbsenceServiceSearchAgentsAbsences(
 				requestParams,
 			);
-		const { items, next, total } = applyTransform(response.data, [
-			snakeToCamel(),
-			merge(getDefaultGetListResponse()),
-		]);
+		const { items, next, total } =
+			applyTransform<WfmSearchAgentsAbsencesResponse>(response.data, [
+				snakeToCamel(),
+				merge(getDefaultGetListResponse()),
+			]);
 		return {
 			items,
 			next,
 			aggs: {
 				total,
-			} satisfies AgentAbsenceListAggs,
+			},
 		};
 	} catch (err) {
 		throw applyTransform(err, [
