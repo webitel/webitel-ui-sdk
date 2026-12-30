@@ -37,7 +37,7 @@ export interface SchedulerViewProps extends SchedulerScheduleProps {
 	total?: string;
 	/** [Claude] There is another page of agents: scrolling to the last one emits `loadMore`. */
 	next?: boolean;
-	/** [Claude] The agents are loading: with none loaded yet, a loader instead of the empty grid. */
+	/** [Claude] The agents are loading: with none loaded yet, a loader instead of the empty grid; else a loader under the last agent. */
 	loading?: boolean;
 	/** [Claude] The schedule's calendar: a day of the week without working hours is a weekend; none — Saturday and Sunday (the Agents page). */
 	calendar?: WfmScheduleCalendar;
@@ -47,8 +47,6 @@ export interface SchedulerViewProps extends SchedulerScheduleProps {
 	forecast?: SchedulerForecast;
 	/** [Claude] The agents on a shift in the shown period, per day and per 15 minutes: the planned bars of the Forecast row. */
 	planned?: WfmReadWorkingSchedulePlannedResponse;
-	/** [Claude] The next page of agents is loading: a loader under the last agent. */
-	loading?: boolean;
 }
 
 /** [Claude] `wt-scheduler-{day,week,month}-view`: what `wt-scheduler` gives them besides its own props. */
