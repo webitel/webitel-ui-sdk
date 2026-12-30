@@ -234,6 +234,9 @@ const badgeColor = computed(() => {
   display: flex;
   justify-content: center;
   align-items: center;
+  /* [Claude] the bot's circle fills the avatar, as the letters and the image do; without it the circle shrank to its 24px icon */
+  width: 100%;
+  height: 100%;
   aspect-ratio: 1;
   border-radius: 50%;
   background-color: var(--p-avatar-bot-background);
