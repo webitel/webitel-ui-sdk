@@ -37,6 +37,8 @@ export interface SchedulerViewProps extends SchedulerScheduleProps {
 	total?: string;
 	/** [Claude] There is another page of agents: scrolling to the last one emits `next`. */
 	next?: boolean;
+	/** [Claude] The agents are loading: with none loaded yet, a loader instead of the empty grid. */
+	loading?: boolean;
 	/** [Claude] The schedule's calendar: a day of the week without working hours is a weekend; none — Saturday and Sunday (the Agents page). */
 	calendar?: WfmScheduleCalendar;
 	/** [Claude] The holidays of the shown period: colored as a weekend. */
