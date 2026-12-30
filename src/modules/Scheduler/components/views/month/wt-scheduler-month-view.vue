@@ -74,6 +74,7 @@ import { QCalendarScheduler } from '@quasar/quasar-ui-qcalendar/QCalendarSchedul
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import { useSchedulerTimeZone } from '../../../composables/useSchedulerTimeZone';
 import { SchedulerView } from '../../../enums/SchedulerView';
 import { toAgentsWithDays } from '../../../scripts/agentsWithDays';
 import { getCellSelection, isActiveCell } from '../../../scripts/cell';
@@ -112,6 +113,8 @@ const emit = defineEmits<SchedulerGridEmits>();
 
 const { locale } = useI18n();
 
+const timeZone = useSchedulerTimeZone();
+
 const agents = computed(() => toAgentsWithDays(props.agents));
 
 const select = (click: SchedulerCellClick) =>
@@ -125,13 +128,14 @@ const forecastDays = computed(() =>
 	}),
 );
 
-const today = getToday();
+/** [Claude] A computed, not per cell: the calendar (its zone) comes with the agents, after the first render. */
+const today = computed(() => getToday(timeZone.value));
 
 /** [Claude] QCalendar's `weekday-class` (the header) and `day-class` (the cells): a weekend is red, today's date is blue. */
 const getScopeDayClass = ({ scope }: SchedulerDayScope) =>
 	getDayClass({
 		date: scope.timestamp.date,
-		today,
+		today: today.value,
 		calendar: props.calendar,
 		holidays: props.holidays,
 	});

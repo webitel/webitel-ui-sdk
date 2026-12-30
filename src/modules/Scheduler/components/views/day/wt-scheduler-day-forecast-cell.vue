@@ -30,6 +30,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import { useSchedulerTimeZone } from '../../../composables/useSchedulerTimeZone';
 import { getForecastState } from '../../../scripts/forecast';
 import { formatTimeRange } from '../../../scripts/period';
 import WtSchedulerForecastCellWrapper from '../../forecast/_internals/wt-scheduler-forecast-cell-wrapper.vue';
@@ -52,6 +53,8 @@ const props = defineProps<{
 
 const { t } = useI18n();
 
+const timeZone = useSchedulerTimeZone();
+
 /**
  * [Claude] A bar per 15 minutes, counted once, not in the template per bar;
  * the tooltip in two lines (it keeps `\n`): the 15 minutes, then the forecast and the planned agents.
@@ -64,7 +67,7 @@ const bars = computed(() =>
 			planned: slot.agents,
 			forecast: props.forecast,
 		}),
-		tooltip: `${formatTimeRange(slot)}\n${t('webitelUI.scheduler.forecast')}: ${props.forecast} / ${t('webitelUI.scheduler.planned')}: ${slot.agents}`,
+		tooltip: `${formatTimeRange(slot, timeZone.value)}\n${t('webitelUI.scheduler.forecast')}: ${props.forecast} / ${t('webitelUI.scheduler.planned')}: ${slot.agents}`,
 	})),
 );
 </script>

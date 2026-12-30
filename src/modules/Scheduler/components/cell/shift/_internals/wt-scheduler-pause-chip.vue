@@ -10,7 +10,7 @@
     <span
       v-if="size !== ComponentSize.SM"
       class="wt-scheduler-pause-chip__time"
-    >{{ formatTimeRange(pause) }}</span>
+    >{{ time }}</span>
     <span
       v-if="size === ComponentSize.LG"
       class="wt-scheduler-pause-chip__name typo-caption-bold"
@@ -23,6 +23,7 @@ import type { WfmAgentScheduleShiftPause } from '@webitel/api-services/gen/model
 import { computed } from 'vue';
 
 import { ComponentSize } from '../../../../../../enums';
+import { useSchedulerTimeZone } from '../../../../composables/useSchedulerTimeZone';
 import { PauseChipColor } from '../../../../enums/PauseChipColor';
 import { formatTimeRange } from '../../../../scripts/period';
 
@@ -36,6 +37,10 @@ const props = withDefaults(
 		size: ComponentSize.MD,
 	},
 );
+
+const timeZone = useSchedulerTimeZone();
+
+const time = computed(() => formatTimeRange(props.pause, timeZone.value));
 
 const colors = Object.values(PauseChipColor);
 

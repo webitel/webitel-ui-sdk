@@ -7,14 +7,14 @@
     ]"
   >
     <div
-      v-for="shift of shownShifts"
+      v-for="(shift, index) of shownShifts"
       :key="shift.id"
       class="wt-scheduler-shift-cell__wrapper"
     >
       <span
         v-if="view !== SchedulerView.Day"
         class="wt-scheduler-shift-cell__time"
-      >{{ formatTimeRange(shift) }}</span>
+      >{{ shiftTimes[index] }}</span>
       <wt-scheduler-pause-rows
         v-if="shownShifts.length === 1 && cellPauses.length"
         :pauses="cellPauses"
@@ -31,6 +31,7 @@ import type {
 } from '@webitel/api-services/gen/models';
 import { computed } from 'vue';
 
+import { useSchedulerTimeZone } from '../../../composables/useSchedulerTimeZone';
 import { SchedulerView } from '../../../enums/SchedulerView';
 import { formatTimeRange } from '../../../scripts/period';
 import WtSchedulerPauseRows from './_internals/wt-scheduler-pause-rows.vue';
@@ -44,9 +45,18 @@ const props = defineProps<{
 	isActive?: boolean;
 }>();
 
+const timeZone = useSchedulerTimeZone();
+
 /** [Claude] Day: an hour is one green cell, even with 2 shifts in it; Week, Month: every shift (2 — Split). */
 const shownShifts = computed(() =>
 	props.view === SchedulerView.Day ? props.shifts.slice(0, 1) : props.shifts,
+);
+
+/** [Claude] The times of `shownShifts`, in their order; Day shows no time, so it formats none. */
+const shiftTimes = computed(() =>
+	props.view === SchedulerView.Day
+		? []
+		: shownShifts.value.map((shift) => formatTimeRange(shift, timeZone.value)),
 );
 
 /** [Claude] The pauses of the cell: of the hour (Day) or of the shift; Split shows none. */

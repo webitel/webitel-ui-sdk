@@ -87,14 +87,18 @@ import type {
 	WfmAgentScheduleShift,
 	WfmDateRange,
 } from '@webitel/api-services/gen/models';
-import { dateToUtcDayTimestamp } from '@webitel/api-services/utils';
+import {
+	dateToUtcDayTimestamp,
+	getUserTimeZone,
+} from '@webitel/api-services/utils';
 import { parseISO, subDays } from 'date-fns';
-import { ref, useTemplateRef } from 'vue';
+import { computed, provide, ref, useTemplateRef } from 'vue';
 
 import '../css/_variables.css';
 
 import WtLoader from '../../../components/wt-loader/wt-loader.vue';
 import WtPopover from '../../../components/wt-popover/wt-popover.vue';
+import { schedulerTimeZoneKey } from '../composables/useSchedulerTimeZone';
 import { SchedulerView } from '../enums/SchedulerView';
 import { hasAbsence } from '../scripts/agentsWithDays';
 import type {
@@ -164,6 +168,12 @@ const emit = defineEmits<{
 		date: WfmDateRange,
 	];
 }>();
+
+/** [Claude] The zone of all the parts (`useSchedulerTimeZone`): the calendar's; no calendar — the user's. */
+provide(
+	schedulerTimeZoneKey,
+	computed(() => props.calendar?.timeZone || getUserTimeZone()),
+);
 
 /** [Claude] The Forecast row is collapsed; kept here so it stays when the view changes. */
 const forecastCollapsed = ref(false);

@@ -5,7 +5,7 @@
       {{ t('webitelUI.scheduler.shift') }}
     </template>
     <template #subtitle>
-      {{ t('webitelUI.scheduler.shift') }} {{ formatTimeRange(shift) }}
+      {{ t('webitelUI.scheduler.shift') }} {{ time }}
     </template>
     <template #actions>
       <wt-icon-action
@@ -37,15 +37,17 @@
 
 <script setup lang="ts">
 import type { WfmAgentScheduleShift } from '@webitel/api-services/gen/models';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import WtIconAction from '../../../../../components/wt-icon-action/wt-icon-action.vue';
 import { ComponentSize, IconAction } from '../../../../../enums';
+import { useSchedulerTimeZone } from '../../../composables/useSchedulerTimeZone';
 import { formatTimeRange } from '../../../scripts/period';
 import WtSchedulerPopoverWrapper from '../_internals/wt-scheduler-popover-wrapper.vue';
 import WtSchedulerPauseChip from './_internals/wt-scheduler-pause-chip.vue';
 
-defineProps<{
+const props = defineProps<{
 	/** [Claude] The clicked cell's day, `YYYY-MM-DD`. */
 	date: string;
 	shift: WfmAgentScheduleShift;
@@ -58,6 +60,10 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+
+const timeZone = useSchedulerTimeZone();
+
+const time = computed(() => formatTimeRange(props.shift, timeZone.value));
 </script>
 
 <style scoped>
