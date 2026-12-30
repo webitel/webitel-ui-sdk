@@ -29,6 +29,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { ButtonColor, ButtonVariant, ComponentSize } from '../../../../enums';
+import { useSchedulerTimeZone } from '../../composables/useSchedulerTimeZone';
 import { SchedulerView } from '../../enums/SchedulerView';
 import { getToday, periods, toIsoDay } from '../../scripts/period';
 import type { SchedulerScheduleProps } from '../../types/Scheduler';
@@ -46,13 +47,15 @@ const date = defineModel<string>({
 
 const { t, locale } = useI18n();
 
+const timeZone = useSchedulerTimeZone();
+
 const period = computed(() => periods[props.view]);
 const day = computed(() => parseISO(date.value));
 const start = computed(() => period.value.start(day.value));
 const end = computed(() => period.value.end(day.value));
 
 const label = computed(() =>
-	props.view === SchedulerView.Day && date.value === getToday()
+	props.view === SchedulerView.Day && date.value === getToday(timeZone.value)
 		? t('reusable.today')
 		: new Intl.DateTimeFormat(locale.value, period.value.label).formatRange(
 				start.value,

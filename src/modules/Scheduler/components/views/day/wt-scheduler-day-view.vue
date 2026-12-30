@@ -78,7 +78,7 @@
 
 <script setup lang="ts">
 import { QCalendarResource } from '@quasar/quasar-ui-qcalendar/QCalendarResource';
-import { parseISO, setHours } from 'date-fns';
+import type { Interval } from 'date-fns';
 import {
 	millisecondsInMinute,
 	minutesInDay,
@@ -88,11 +88,12 @@ import { range } from 'lodash-es';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import { useSchedulerTimeZone } from '../../../composables/useSchedulerTimeZone';
 import { SchedulerView } from '../../../enums/SchedulerView';
 import { toAgentsWithDays } from '../../../scripts/agentsWithDays';
 import { getCellSelection, isActiveCell } from '../../../scripts/cell';
 import { getAgentsByTime } from '../../../scripts/forecast';
-import { getDayHourCells, getHourInterval } from '../../../scripts/hourCells';
+import { getDayHourCells, getDayHours } from '../../../scripts/hourCells';
 import { getDayClass, getToday } from '../../../scripts/period';
 import type {
 	SchedulerCellClick,
@@ -126,11 +127,13 @@ const emit = defineEmits<SchedulerGridEmits>();
 
 const { locale } = useI18n();
 
+const timeZone = useSchedulerTimeZone();
+
 /** [Claude] The shown day: a weekend is red, today is blue. */
 const dayClass = computed(() =>
 	getDayClass({
 		date: date.value,
-		today: getToday(),
+		today: getToday(timeZone.value),
 		calendar: props.calendar,
 		holidays: props.holidays,
 	}),
@@ -151,11 +154,24 @@ const hours = computed(() => {
 	};
 });
 
+/** [Claude] The shown hours as moments in the zone: once for the day, for all the agents and the Forecast row. */
+const dayHours = computed(() =>
+	getDayHours({
+		date: date.value,
+		hours: hours.value,
+		timeZone: timeZone.value,
+	}),
+);
+
 /** [Claude] The agents with their hour cells of the shown day: counted here once, not in the template per cell. */
 const agents = computed(() =>
 	toAgentsWithDays(props.agents).map((agent) => ({
 		...agent,
-		hourCells: getDayHourCells(agent.days, date.value, hours.value),
+		hourCells: getDayHourCells({
+			days: agent.days,
+			date: date.value,
+			dayHours: dayHours.value,
+		}),
 	})),
 );
 
@@ -179,30 +195,23 @@ const forecastByStart = computed(() => ({
 }));
 
 /** [Claude] The hour's forecast and its 4 planned slots, 0 for a slot the API left out. */
-const getForecastCell = (hour: number) => {
-	const { start, end } = getHourInterval(setHours(parseISO(date.value), hour));
-	return {
-		forecast: forecastByStart.value.forecast[Number(start)] ?? 0,
-		// [Claude] 09:00–10:00 → 09:00, 09:15, 09:30, 09:45.
-		plannedSlots: range(Number(start), Number(end), SLOT_MS).map(
-			(slotStart) => ({
-				startAt: String(slotStart),
-				endAt: String(slotStart + SLOT_MS),
-				agents: forecastByStart.value.planned[slotStart] ?? 0,
-			}),
-		),
-	};
-};
+const getForecastCell = ({ start, end }: Interval<Date>) => ({
+	forecast: forecastByStart.value.forecast[Number(start)] ?? 0,
+	// [Claude] 09:00–10:00 → 09:00, 09:15, 09:30, 09:45.
+	plannedSlots: range(Number(start), Number(end), SLOT_MS).map((slotStart) => ({
+		startAt: String(slotStart),
+		endAt: String(slotStart + SLOT_MS),
+		agents: forecastByStart.value.planned[slotStart] ?? 0,
+	})),
+});
 
 /** [Claude] The forecast cells of the shown day by QCalendar's hour (22–29 after midnight): counted once, not in the template per hour. */
 const forecastCells = computed(() =>
 	Object.fromEntries(
-		range(hours.value.start, hours.value.start + hours.value.count).map(
-			(hour) => [
-				hour,
-				getForecastCell(hour),
-			],
-		),
+		dayHours.value.map(({ hour, hourInterval }) => [
+			hour,
+			getForecastCell(hourInterval),
+		]),
 	),
 );
 

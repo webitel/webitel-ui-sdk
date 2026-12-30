@@ -2,10 +2,7 @@ import type {
 	WfmHoliday,
 	WfmScheduleCalendar,
 } from '@webitel/api-services/gen/models';
-import {
-	dateToUtcDayTimestamp,
-	getUserTimeZone,
-} from '@webitel/api-services/utils';
+import { dateToUtcDayTimestamp, formatDate } from '@webitel/api-services/utils';
 import {
 	addDays,
 	addMonths,
@@ -25,10 +22,9 @@ import {
 	startOfISOWeek,
 	startOfMonth,
 } from 'date-fns';
-import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
+import { formatInTimeZone } from 'date-fns-tz';
 
 import { FormatDateMode } from '../../../enums';
-import { formatDate as formatUserDate } from '../../../utils';
 import { SchedulerView } from '../enums/SchedulerView';
 
 /** [Claude] The days of the week in order, from Monday: QCalendar's `weekdays` (`0` is Sunday), as `startOfISOWeek` in `periods`. */
@@ -77,24 +73,25 @@ export const periods = {
 export const toIsoDay = (day: Date) => format(day, 'yyyy-MM-dd');
 
 /**
- * [Claude] A time on the user's clock → the moment it is: `new Date(2026, 9, 1, 14)` (14:00) → 14:00 in the user's time zone,
- * whatever the browser's zone is. `getHourCell`: the hour cells of the Day view.
+ * [Claude] A shift or a pause → its time in the zone (`useSchedulerTimeZone`): `{ startAt: '1791277200000', endAt: '1791309600000' }`,
+ * `'UTC'` → `'9:00–18:00'`. `wt-scheduler-shift-cell`, `wt-scheduler-pause-chip`.
  */
-export const fromUserTime = (time: Date) =>
-	fromZonedTime(time, getUserTimeZone());
-
-/**
- * [Claude] A shift or a pause → its time in the user's time zone: `{ startAt: '1791277200000', endAt: '1791309600000' }`
- * → `'9:00–18:00'` (a user in UTC). `wt-scheduler-shift-cell`, `wt-scheduler-pause-chip`.
- */
-export const formatTimeRange = ({
-	startAt,
-	endAt,
-}: {
-	startAt?: string;
-	endAt?: string;
-}) =>
-	`${formatUserDate(startAt, FormatDateMode.TIME)}–${formatUserDate(endAt, FormatDateMode.TIME)}`;
+export const formatTimeRange = (
+	{
+		startAt,
+		endAt,
+	}: {
+		startAt?: string;
+		endAt?: string;
+	},
+	timeZone: string,
+) => {
+	const formatTime = (time?: string) =>
+		formatDate(time, FormatDateMode.TIME, {
+			timezone: timeZone,
+		});
+	return `${formatTime(startAt)}–${formatTime(endAt)}`;
+};
 
 /** [Claude] `'2026-10-06'`, `{ day: 'numeric', weekday: 'short' }` → `'6 Tue'`. `wt-scheduler-header`*/
 export const formatDayLabel = (
@@ -154,11 +151,11 @@ export const isDayOff = ({
 };
 
 /**
- * [Claude] Today in the user's time zone, `YYYY-MM-DD`: its date is blue, the Day view shows «Today».
- * Week and Month take it once, not in each cell: QCalendar asks a cell's class for every agent and day.
+ * [Claude] Today in the zone (`useSchedulerTimeZone`), `YYYY-MM-DD`: its date is blue, the Day view shows «Today».
+ * Week and Month keep it in a computed, not in each cell: QCalendar asks a cell's class for every agent and day.
  */
-export const getToday = () =>
-	formatInTimeZone(Date.now(), getUserTimeZone(), 'yyyy-MM-dd');
+export const getToday = (timeZone: string) =>
+	formatInTimeZone(Date.now(), timeZone, 'yyyy-MM-dd');
 
 /**
  * [Claude] The classes of a day in `wt-scheduler-{day,week,month}-view`: a weekend is red, today is blue.
@@ -172,7 +169,7 @@ export const getDayClass = ({
 }: {
 	/** [Claude] `YYYY-MM-DD`. */
 	date: string;
-	/** [Claude] `getToday()`, `YYYY-MM-DD`. */
+	/** [Claude] `getToday(timeZone)`, `YYYY-MM-DD`. */
 	today: string;
 	calendar?: WfmScheduleCalendar;
 	holidays?: WfmHoliday[];
