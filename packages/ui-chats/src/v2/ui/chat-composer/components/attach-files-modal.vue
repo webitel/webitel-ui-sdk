@@ -34,16 +34,20 @@
                 :icon-size="ComponentSize.LG"
                 @loaded="markLoaded"
               />
-              <span
+              <wt-chip
                 v-if="item.duration !== undefined"
-                class="attach-files-modal__duration typo-caption"
+                class="attach-files-modal__duration"
+                :color="ChipColor.SECONDARY"
                 data-test="chat-attach-duration"
-              >{{ convertDuration(item.duration, { alwaysShowHours: false }) }}</span>
-              <wt-icon-btn
+              >
+                {{ convertDuration(item.duration, { alwaysShowHours: false }) }}
+              </wt-chip>
+              <wt-button
                 class="attach-files-modal__cell-remove"
-                icon="close"
-                size="sm"
-                :color="IconColor.ON_DARK"
+                icon="bucket"
+                :size="ComponentSize.XS"
+                :color="ButtonColor.SECONDARY"
+                rounded
                 :title="$t('reusable.delete')"
                 :aria-label="$t('reusable.delete')"
                 data-test="chat-attach-remove"
@@ -120,12 +124,13 @@
 import { useEventListener } from '@vueuse/core';
 import {
 	WtButton,
+	WtChip,
 	WtIconBtn,
 	WtLabel,
 	WtPopup,
 	WtTextarea,
 } from '@webitel/ui-sdk/components';
-import { ButtonColor, ComponentSize, IconColor } from '@webitel/ui-sdk/enums';
+import { ButtonColor, ChipColor, ComponentSize } from '@webitel/ui-sdk/enums';
 import { convertDuration, prettifyFileSize } from '@webitel/ui-sdk/scripts';
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 
@@ -310,36 +315,18 @@ onBeforeUnmount(() => {
   height: 100%;
 }
 
-.attach-files-modal__duration {
+.attach-files-modal__duration,
+.attach-files-modal__cell-remove {
   position: absolute;
-  bottom: var(--spacing-xs);
+  top: var(--spacing-xs);
+}
+
+.attach-files-modal__duration {
   left: var(--spacing-xs);
-  border-radius: var(--border-radius--pill);
-  background: var(--p-player-head-line-hover-background);
-  padding: 0 var(--spacing-xs);
-  color: var(--p-player-head-line-color);
 }
 
 .attach-files-modal__cell-remove {
-  position: absolute;
-  top: var(--spacing-2xs);
-  right: var(--spacing-2xs);
-  opacity: 0;
-  transition: var(--transition);
-  border-radius: var(--border-radius--pill);
-  background: var(--p-player-head-line-hover-background);
-  padding: var(--spacing-3xs);
-}
-
-.attach-files-modal__cell:hover .attach-files-modal__cell-remove,
-.attach-files-modal__cell-remove:focus-visible {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .attach-files-modal__cell-remove {
-    opacity: 1;
-  }
+  right: var(--spacing-xs);
 }
 
 .attach-files-modal__row {
