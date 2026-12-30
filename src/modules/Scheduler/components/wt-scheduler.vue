@@ -52,6 +52,7 @@
             v-if="hasAbsence(cell.day)"
             :key="`${cell.agent.id}-${cell.date}`"
             :day="cell.day"
+            :is-delete-disabled="isAbsenceDeleteDisabled"
             @save="emit('save-absence', cell, $event); hide()"
             @delete="emit('delete-absence', cell); hide()"
             @cancel="hide()"
@@ -106,6 +107,8 @@ const props = withDefaults(
 		SchedulerViewProps & {
 			/** [Claude] The views the switcher offers, in order; all of them by default. */
 			views?: SchedulerView[];
+			/** [Claude] The bin of the Absence popover is inactive: the user has no Delete on agent absences. */
+			isAbsenceDeleteDisabled?: boolean;
 		}
 	>(),
 	{
