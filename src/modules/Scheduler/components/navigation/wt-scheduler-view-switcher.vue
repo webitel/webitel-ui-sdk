@@ -16,11 +16,11 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 
+import WtButton from '../../../../components/wt-button/wt-button.vue';
 import { ButtonColor, ButtonVariant, ComponentSize } from '../../../../enums';
 import type { SchedulerView } from '../../enums/SchedulerView';
 
 defineProps<{
-	/** [Claude] The views to choose from, in order: not every page has all of them. */
 	views: SchedulerView[];
 }>();
 

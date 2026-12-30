@@ -22,7 +22,7 @@ import WtSchedulerHeader from '../_internals/wt-scheduler-header.vue';
 
 const props = defineProps<
 	SchedulerHeaderProps & {
-		/** [Claude] The column's hour as QCalendar formats it, e.g. «9 AM». */
+		/** [Claude] As QCalendar formats it, e.g. «9 AM». */
 		hour?: string;
 	}
 >();
@@ -31,9 +31,13 @@ const { locale } = useI18n();
 
 const day = computed(() =>
 	props.monthDays
-		? formatDayLabel(props.date, locale.value, {
-				day: 'numeric',
-				weekday: 'short',
+		? formatDayLabel({
+				date: props.date,
+				locale: locale.value,
+				options: {
+					day: 'numeric',
+					weekday: 'short',
+				},
 			})
 		: '',
 );

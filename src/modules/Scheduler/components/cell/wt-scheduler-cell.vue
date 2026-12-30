@@ -25,22 +25,39 @@ import type {
 } from '@webitel/api-services/gen/models';
 import { computed } from 'vue';
 
+import { useSchedulerGridState } from '../../composables/useSchedulerGridState';
 import type { SchedulerView } from '../../enums/SchedulerView';
 import { hasAbsence } from '../../scripts/agentsWithDays';
+import { isActiveCell } from '../../scripts/cell';
 import WtSchedulerAbsenceCell from './absence/wt-scheduler-absence-cell.vue';
 import WtSchedulerShiftCell from './shift/wt-scheduler-shift-cell.vue';
 
 const props = defineProps<{
 	view: SchedulerView;
-	/** [Claude] The agent's day of the schedule; none — an empty cell. */
+	agentId?: string;
+	/** [Claude] `YYYY-MM-DD`. */
+	date: string;
+	/** [Claude] 0 in Week and Month. */
+	hour: number;
 	day?: WfmAgentSchedule;
-	/** [Claude] Day: the pauses of the hour (`getDayHourCells`); none — the pauses of the shift. */
+	/** [Claude] Day: the pauses of the hour; none — the pauses of the shift. */
 	pauses?: WfmAgentScheduleShiftPause[];
-	/** [Claude] Its popover is open: the Active frame. */
-	isActive?: boolean;
 }>();
 
-/** [Claude] The absence of the day (`hasAbsence`); none — no absence. */
+const { activeCell } = useSchedulerGridState();
+
+/** [Claude] Read here, so opening the popover re-renders this cell, not the grid. */
+const isActive = computed(() =>
+	isActiveCell({
+		activeCell: activeCell.value,
+		agentId: props.agentId,
+		timestamp: {
+			date: props.date,
+			hour: props.hour,
+		},
+	}),
+);
+
 const absence = computed(() =>
 	hasAbsence(props.day) ? props.day.absence : undefined,
 );
@@ -55,9 +72,5 @@ const absence = computed(() =>
 
 .wt-scheduler-cell--day {
   flex: 1;
-}
-
-.wt-scheduler-weekend .wt-scheduler-cell {
-  background: var(--wt-scheduler-weekend-background-color);
 }
 </style>

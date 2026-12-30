@@ -15,40 +15,33 @@
     <component
       :is="viewComponents[view]"
       v-model:date="date"
-      v-model:selected-ids="selectedIds"
-      v-model:forecast-collapsed="forecastCollapsed"
       :agents="agents"
       :total="total"
       :next="next"
-      :loading="loading"
       :schedule="schedule"
       :calendar="calendar"
       :holidays="holidays"
       :forecast="forecast"
       :planned="planned"
-      :active-cell="cell"
       @select="select"
       @load-more="emit('loadMore')"
       @select-all="selectAll"
       @change="changeDays"
-    >
-      <template
-        v-for="(_, name) in $slots"
-        #[name]="scope"
-      >
-        <slot
-          :name="name"
-          v-bind="scope"
-        />
-      </template>
-    </component>
+    />
 
-    <!-- [Claude] Over the grid, not instead of it: the grid stays mounted, since its first render emits `change` that loads the agents. -->
+    <!-- [Claude] Over the grid, not instead of it: the grid's first render emits `change`, which loads the agents. -->
     <div
       v-if="loading && !agents.length"
       class="wt-scheduler__loader"
     >
       <wt-loader />
+    </div>
+    <!-- [Claude] Overlay at the bottom, so no row grows under it. -->
+    <div
+      v-else-if="loading"
+      class="wt-scheduler__overlay-loader"
+    >
+      <wt-loader size="sm" />
     </div>
 
     <wt-popover
@@ -58,12 +51,12 @@
       <template #default="{ hide }">
         <template v-if="cell?.day">
           <wt-scheduler-absence-popover
-            v-if="hasAbsence(cell.day)"
+            v-if="absenceDay"
             :key="`${cell.agent.id}-${cell.date}`"
-            :day="cell.day"
-            :is-delete-disabled="isAbsenceDeleteDisabled"
-            @save="saveAbsence"
-            @delete="deleteAbsence"
+            :day="absenceDay"
+            :can-delete="canDeleteAbsence"
+            @save="saveAbsence(cell, $event)"
+            @delete="deleteAbsence(cell)"
             @cancel="hide()"
           />
           <template v-else-if="cell.day.shifts?.length">
@@ -72,8 +65,8 @@
               :key="shift.id"
               :date="cell.date"
               :shift="shift"
-              @edit="editShift(shift)"
-              @delete="deleteShift(shift)"
+              @edit="editShift(cell, shift)"
+              @delete="deleteShift(cell, shift)"
             />
           </template>
         </template>
@@ -98,9 +91,11 @@ import '../css/_variables.css';
 
 import WtLoader from '../../../components/wt-loader/wt-loader.vue';
 import WtPopover from '../../../components/wt-popover/wt-popover.vue';
+import { schedulerGridStateKey } from '../composables/useSchedulerGridState';
 import { schedulerTimeZoneKey } from '../composables/useSchedulerTimeZone';
 import { SchedulerView } from '../enums/SchedulerView';
 import { hasAbsence } from '../scripts/agentsWithDays';
+import { isActiveCell } from '../scripts/cell';
 import type {
 	SchedulerAbsenceChange,
 	SchedulerCellSelection,
@@ -119,14 +114,14 @@ import WtSchedulerWeekView from './views/week/wt-scheduler-week-view.vue';
 const props = withDefaults(
 	defineProps<
 		SchedulerViewProps & {
-			/** [Claude] The views the switcher offers, in order; all of them by default. */
+			loading?: boolean;
 			views?: SchedulerView[];
-			/** [Claude] The bin of the Absence popover is inactive: the user has no Delete on agent absences. */
-			isAbsenceDeleteDisabled?: boolean;
+			canDeleteAbsence?: boolean;
 		}
 	>(),
 	{
 		views: () => Object.values(SchedulerView),
+		canDeleteAbsence: true,
 	},
 );
 
@@ -139,12 +134,11 @@ const date = defineModel<string>('date', {
 	required: true,
 });
 
-/** [Claude] The ids of the agents checked in the agents column, for the page's bulk actions; the page clears it after one. */
 const selectedIds = defineModel<string[]>('selectedIds', {
 	default: () => [],
 });
 
-/** [Claude] The popover's actions, with its cell; the page does them. Delete by `shift.etag` / `day.absenceId`. */
+/** [Claude] The page does the actions. Delete by `shift.etag` / `day.absenceId`. */
 const emit = defineEmits<{
 	'edit-shift': [
 		selection: SchedulerCellSelection,
@@ -161,46 +155,60 @@ const emit = defineEmits<{
 	'delete-absence': [
 		selection: SchedulerCellSelection,
 	];
-	/** [Claude] Scrolled to the last agent while there is another page (`next`): the page appends it. */
 	loadMore: [];
-	/** [Claude] The shown days, also on the first render: the page loads the agents for them (the `date` of the search). */
+	/** [Claude] Also on the first render: the page loads the agents for this range. */
 	change: [
 		date: WfmDateRange,
 	];
 }>();
 
-/** [Claude] The zone of all the parts (`useSchedulerTimeZone`): the calendar's; no calendar — the user's. */
 provide(
 	schedulerTimeZoneKey,
 	computed(() => props.calendar?.timeZone || getUserTimeZone()),
 );
 
-/** [Claude] The Forecast row is collapsed; kept here so it stays when the view changes. */
+/** [Claude] Kept here so it stays when the view changes. */
 const forecastCollapsed = ref(false);
 
 const schedulerPopover = useTemplateRef('schedulerPopover');
 
-/** [Claude] The cell of the popover while it is open: the popover shows it, the cell has the Active frame. */
 const cell = ref<SchedulerCellSelection | null>(null);
 
-/**
- * [Claude] A click on a cell with shifts or an absence opens the popover; an empty cell opens nothing.
- * A repeat click on the cell of the open popover closes it (`toggle`): a click on another cell finds it already hidden by `wt-popover`.
- */
+const absenceDay = computed(() =>
+	hasAbsence(cell.value?.day) ? cell.value.day : undefined,
+);
+
+/** [Claude] Not passed through the views' slots, see `useSchedulerGridState`. */
+provide(schedulerGridStateKey, {
+	activeCell: cell,
+	selectedIds,
+	forecastCollapsed,
+});
+
+/** [Claude] A repeat click only closes the popover: setting the same cell again costs one more grid render. */
 const select = (event: MouseEvent, selection: SchedulerCellSelection) => {
 	if (!selection.day?.shifts?.length && !hasAbsence(selection.day)) return;
+	if (
+		isActiveCell({
+			activeCell: cell.value,
+			agentId: selection.agent.id,
+			timestamp: selection,
+		})
+	) {
+		schedulerPopover.value?.hide();
+		return;
+	}
 	cell.value = selection;
-	schedulerPopover.value?.toggle(event);
+	schedulerPopover.value?.show(event);
 };
 
-/** [Claude] The header's checkbox with none selected: all the loaded agents. */
 const selectAll = () => {
 	selectedIds.value = props.agents
 		.map(({ agent }) => agent?.id)
 		.filter((id): id is string => !!id);
 };
 
-/** [Claude] The shown days → the period as the backend takes it; Day also takes the day before: its night shift goes on into hours 0–5. */
+/** [Claude] Day also loads the day before: its night shift goes on into hours 0–5. */
 const changeDays = ({ start, end }: SchedulerGridEmits['change'][0]) => {
 	const firstDay = parseISO(start);
 	emit('change', {
@@ -211,28 +219,32 @@ const changeDays = ({ start, end }: SchedulerGridEmits['change'][0]) => {
 	});
 };
 
-/** [Claude] Each popover action goes to the page with its cell, then the popover closes. */
-const saveAbsence = (change: SchedulerAbsenceChange) => {
-	if (!cell.value) return;
-	emit('save-absence', cell.value, change);
+const saveAbsence = (
+	selection: SchedulerCellSelection,
+	change: SchedulerAbsenceChange,
+) => {
+	emit('save-absence', selection, change);
 	schedulerPopover.value?.hide();
 };
 
-const deleteAbsence = () => {
-	if (!cell.value) return;
-	emit('delete-absence', cell.value);
+const deleteAbsence = (selection: SchedulerCellSelection) => {
+	emit('delete-absence', selection);
 	schedulerPopover.value?.hide();
 };
 
-const editShift = (shift: WfmAgentScheduleShift) => {
-	if (!cell.value) return;
-	emit('edit-shift', cell.value, shift);
+const editShift = (
+	selection: SchedulerCellSelection,
+	shift: WfmAgentScheduleShift,
+) => {
+	emit('edit-shift', selection, shift);
 	schedulerPopover.value?.hide();
 };
 
-const deleteShift = (shift: WfmAgentScheduleShift) => {
-	if (!cell.value) return;
-	emit('delete-shift', cell.value, shift);
+const deleteShift = (
+	selection: SchedulerCellSelection,
+	shift: WfmAgentScheduleShift,
+) => {
+	emit('delete-shift', selection, shift);
 	schedulerPopover.value?.hide();
 };
 
@@ -261,6 +273,16 @@ const viewComponents = {
   background: var(--content-wrapper-color);
 }
 
+.wt-scheduler__overlay-loader {
+  position: absolute;
+  right: 0;
+  bottom: var(--spacing-sm);
+  left: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
 .wt-scheduler__navigation {
   display: flex;
   justify-content: space-between;
@@ -285,5 +307,15 @@ const viewComponents = {
 .wt-scheduler :deep(.q-calendar-resource__resource--text) {
   flex: 1;
   margin-left: 0;
+}
+
+.wt-scheduler :deep(.q-calendar-scheduler__day),
+.wt-scheduler :deep(.q-calendar-resource__resource--interval) {
+  min-height: var(--wt-scheduler-cell-height);
+}
+
+.wt-scheduler :deep(.q-calendar-scheduler__day.wt-scheduler-weekend),
+.wt-scheduler :deep(.wt-scheduler-weekend .q-calendar-resource__resource--interval) {
+  background: var(--wt-scheduler-weekend-background-color);
 }
 </style>

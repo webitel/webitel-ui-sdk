@@ -19,13 +19,13 @@ import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
 	absence: WfmAbsenceType;
-	/** [Claude] Its popover is open; in the Absence popover — the chosen type. */
+	/** [Claude] In the Absence popover — the chosen type. */
 	isActive?: boolean;
 }>();
 
 const { t } = useI18n();
 
-/** [Claude] `ABSENCE_TYPE_SICKDAY` → `sickday`: the end of the class `wt-scheduler-absence-cell--sickday`. */
+/** [Claude] `ABSENCE_TYPE_SICKDAY` → `sickday`. */
 const modifier = computed(() =>
 	props.absence.replace('ABSENCE_TYPE_', '').toLowerCase(),
 );

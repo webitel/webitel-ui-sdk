@@ -25,10 +25,7 @@ const props = defineProps<{
 	collapsed?: boolean;
 }>();
 
-/**
- * [Claude] The biggest bar of the period is the full height, the rest in proportion, so bars compare across the row:
- * `max` 40 → `value` 40 = 100%, 30 = 75%, 10 = 25%. `max` 0 (all bars 0) → 0%, no division by 0.
- */
+/** [Claude] Relative to the biggest bar of the row; `max` 0 → 0%, no division by 0. */
 const height = computed(() =>
 	props.max ? `${(props.value / props.max) * 100}%` : '0%',
 );

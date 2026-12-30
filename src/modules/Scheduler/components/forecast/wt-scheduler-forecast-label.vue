@@ -1,15 +1,15 @@
 <template>
   <div
-    :class="{ 'wt-scheduler-forecast-label--collapsed': collapsed }"
+    :class="{ 'wt-scheduler-forecast-label--collapsed': forecastCollapsed }"
     class="wt-scheduler-forecast-label"
   >
     <span class="typo-body-2-bold">
       {{ t('webitelUI.scheduler.forecast') }}
     </span>
     <wt-icon-btn
-      :icon="collapsed ? 'arrow-right' : 'arrow-down'"
+      :icon="forecastCollapsed ? 'arrow-right' : 'arrow-down'"
       :size="ComponentSize.SM"
-      @click="collapsed = !collapsed"
+      @click="forecastCollapsed = !forecastCollapsed"
     />
   </div>
 </template>
@@ -17,14 +17,13 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 
+import WtIconBtn from '../../../../components/wt-icon-btn/wt-icon-btn.vue';
 import { ComponentSize } from '../../../../enums';
-
-/** [Claude] Figma «Forecast Bar Label»: the arrow collapses the forecast row (bars without numbers) and expands it. */
-const collapsed = defineModel<boolean>('collapsed', {
-	default: false,
-});
+import { useSchedulerGridState } from '../../composables/useSchedulerGridState';
 
 const { t } = useI18n();
+
+const { forecastCollapsed } = useSchedulerGridState();
 </script>
 
 <style scoped>

@@ -1,10 +1,6 @@
 <template>
   <div class="wt-scheduler-agent">
-    <wt-checkbox
-      v-model:selected="selectedIds"
-      :value="agent.id"
-      :disabled="disabled"
-    />
+    <wt-checkbox v-model:selected="isSelected" />
     <div class="wt-scheduler-agent__info">
       <wt-avatar
         :username="agent.name"
@@ -13,8 +9,7 @@
       <span class="wt-scheduler-agent__name typo-body-2-bold">{{ agent.name }}</span>
     </div>
     <wt-button
-      v-if="isDeletable"
-      :disabled="disabled"
+      v-if="canDelete"
       :color="ButtonColor.SECONDARY"
       :variant="ButtonVariant.TEXT"
       :size="ComponentSize.SM"
@@ -26,23 +21,39 @@
 
 <script setup lang="ts">
 import type { WfmLookupEntity } from '@webitel/api-services/gen/models';
+import { computed } from 'vue';
 
+import WtAvatar from '../../../components/wt-avatar/wt-avatar.vue';
+import WtButton from '../../../components/wt-button/wt-button.vue';
+import WtCheckbox from '../../../components/wt-checkbox/wt-checkbox.vue';
 import { ButtonColor, ButtonVariant, ComponentSize } from '../../../enums';
+import { useSchedulerGridState } from '../composables/useSchedulerGridState';
 
-defineProps<{
+const props = defineProps<{
 	agent: WfmLookupEntity;
-	disabled?: boolean;
-	isDeletable?: boolean;
+	canDelete?: boolean;
 }>();
-
-/** [Claude] The selected agents' ids: the checkbox adds or drops this agent's. */
-const selectedIds = defineModel<string[]>('selectedIds', {
-	default: () => [],
-});
 
 const emit = defineEmits<{
 	delete: [];
 }>();
+
+const { selectedIds } = useSchedulerGridState();
+
+/** [Claude] A boolean, not the whole `selectedIds`: a click re-renders only the agents that changed. */
+const isSelected = computed({
+	get: () => !!props.agent.id && selectedIds.value.includes(props.agent.id),
+	set: (selected: boolean) => {
+		const others = selectedIds.value.filter((id) => id !== props.agent.id);
+		selectedIds.value =
+			selected && props.agent.id
+				? [
+						...others,
+						props.agent.id,
+					]
+				: others;
+	},
+});
 </script>
 
 <style scoped>

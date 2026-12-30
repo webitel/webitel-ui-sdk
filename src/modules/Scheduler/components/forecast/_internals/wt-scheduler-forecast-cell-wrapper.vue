@@ -1,8 +1,5 @@
 <template>
-  <!--
-    [Claude] Figma «Forecast Bar Cell» without its content: the frame, the row height and the room over the bars for their numbers.
-    Each view fills it: `#top` — what goes over the bars (Day: the hour's forecast), default — the bars with `v-tooltip`.
-  -->
+  <!-- [Claude] `#top` — over the bars (Day: the hour's forecast); default — the bars. -->
   <div
     :class="{ 'wt-scheduler-forecast-cell-wrapper--collapsed': collapsed }"
     class="wt-scheduler-forecast-cell-wrapper"

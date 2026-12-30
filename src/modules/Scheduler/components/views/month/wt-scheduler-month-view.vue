@@ -13,14 +13,10 @@
     @click-day-resource="select"
   >
     <template #head-resources>
-      <wt-scheduler-agents-header
-        v-model:selected-ids="selectedIds"
+      <wt-scheduler-head-resources
         :total="total"
+        :has-forecast="!!forecast"
         @select-all="emit('selectAll')"
-      />
-      <wt-scheduler-forecast-label
-        v-if="forecast"
-        v-model:collapsed="forecastCollapsed"
       />
     </template>
 
@@ -34,111 +30,74 @@
         :forecast="forecastDays.forecast[timestamp.date] ?? 0"
         :planned="forecastDays.planned[timestamp.date] ?? 0"
         :max="forecastDays.max"
-        :collapsed="forecastCollapsed"
       />
     </template>
 
     <template #resource-label="{ scope: { resource: agent, resourceIndex } }">
-      <wt-scheduler-agent
-        v-model:selected-ids="selectedIds"
+      <wt-scheduler-resource-label
         :agent="agent"
-        :is-deletable="!!schedule"
-      />
-      <!-- [Claude] On the last agent: once it is in view, the next page of agents is asked for. -->
-      <wt-intersection-observer
-        v-if="resourceIndex === agents.length - 1"
-        :can-load-more="next"
-        :loading="loading"
-        @next="emit('loadMore')"
+        :can-delete="!!schedule"
+        :can-load-more="resourceIndex === agents.length - 1 && next"
+        @load-more="emit('loadMore')"
       />
     </template>
 
+    <!-- [Claude] An empty day mounts nothing: QCalendar's cell has the color and height itself. -->
     <template #day="{ scope: { timestamp, resource } }">
-      <slot
-        name="day"
-        :agent="resource"
+      <wt-scheduler-cell
+        v-if="resource.days[timestamp.date]"
+        :day="resource.days[timestamp.date]"
+        :view="SchedulerView.Month"
+        :agent-id="resource.id"
         :date="timestamp.date"
-      >
-        <wt-scheduler-cell
-          :day="resource.days[timestamp.date]"
-          :view="SchedulerView.Month"
-          :is-active="isActiveCell({ activeCell, agentId: resource.id, timestamp })"
-        />
-      </slot>
+        :hour="timestamp.hour"
+      />
     </template>
   </q-calendar-scheduler>
 </template>
 
 <script setup lang="ts">
 import { QCalendarScheduler } from '@quasar/quasar-ui-qcalendar/QCalendarScheduler';
-import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { useSchedulerTimeZone } from '../../../composables/useSchedulerTimeZone';
+import { useSchedulerDaysGrid } from '../../../composables/useSchedulerDaysGrid';
 import { SchedulerView } from '../../../enums/SchedulerView';
-import { toAgentsWithDays } from '../../../scripts/agentsWithDays';
-import { getCellSelection, isActiveCell } from '../../../scripts/cell';
-import { getForecastByDays } from '../../../scripts/forecast';
-import { getDayClass, getMonthDays, getToday } from '../../../scripts/period';
+import { getCellSelection } from '../../../scripts/cell';
+import { getMonthDays } from '../../../scripts/period';
 import type {
 	SchedulerCellClick,
-	SchedulerDayScope,
 	SchedulerGridEmits,
-	SchedulerGridProps,
+	SchedulerViewProps,
 } from '../../../types/Scheduler';
 import WtSchedulerCell from '../../cell/wt-scheduler-cell.vue';
 import WtSchedulerForecastCell from '../../forecast/wt-scheduler-forecast-cell.vue';
-import WtSchedulerForecastLabel from '../../forecast/wt-scheduler-forecast-label.vue';
-import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
-import WtSchedulerAgentsHeader from '../../wt-scheduler-agents-header.vue';
+import WtSchedulerHeadResources from '../_internals/wt-scheduler-head-resources.vue';
+import WtSchedulerResourceLabel from '../_internals/wt-scheduler-resource-label.vue';
 import WtSchedulerMonthHeader from './wt-scheduler-month-header.vue';
 
-const props = defineProps<SchedulerGridProps>();
+const props = defineProps<SchedulerViewProps>();
 
-/** [Claude] Any day of the shown month, `YYYY-MM-DD`. */
+/** [Claude] Any day of the month, `YYYY-MM-DD`. */
 const date = defineModel<string>('date', {
 	required: true,
-});
-
-const selectedIds = defineModel<string[]>('selectedIds', {
-	default: () => [],
-});
-
-/** [Claude] The Forecast row is collapsed: bars without numbers. */
-const forecastCollapsed = defineModel<boolean>('forecastCollapsed', {
-	default: false,
 });
 
 const emit = defineEmits<SchedulerGridEmits>();
 
 const { locale } = useI18n();
 
-const timeZone = useSchedulerTimeZone();
-
-const agents = computed(() => toAgentsWithDays(props.agents));
+const { agents, forecastDays, getScopeDayClass } = useSchedulerDaysGrid({
+	props,
+});
 
 const select = (click: SchedulerCellClick) =>
-	emit('select', click.event, getCellSelection(click));
-
-/** [Claude] Once for the month, not in each day's cell. */
-const forecastDays = computed(() =>
-	getForecastByDays({
-		forecast: props.forecast?.days,
-		planned: props.planned?.days,
-	}),
-);
-
-/** [Claude] A computed, not per cell: the calendar (its zone) comes with the agents, after the first render. */
-const today = computed(() => getToday(timeZone.value));
-
-/** [Claude] QCalendar's `weekday-class` (the header) and `day-class` (the cells): a weekend is red, today's date is blue. */
-const getScopeDayClass = ({ scope }: SchedulerDayScope) =>
-	getDayClass({
-		date: scope.timestamp.date,
-		today: today.value,
-		calendar: props.calendar,
-		holidays: props.holidays,
-	});
+	emit(
+		'select',
+		click.event,
+		getCellSelection({
+			click,
+		}),
+	);
 </script>
 
 <style scoped>

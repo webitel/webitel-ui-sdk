@@ -1,5 +1,5 @@
 <template>
-  <!-- [Claude] What Shift popover and Absence popover share (Figma Popover): the width, the header with «day · subtitle» and the actions; the content is theirs. -->
+  <!-- [Claude] Shared by the Shift and Absence popovers (Figma Popover). -->
   <div class="wt-scheduler-popover-wrapper">
     <div class="wt-scheduler-popover-wrapper__header">
       <div class="wt-scheduler-popover-wrapper__title">
@@ -23,18 +23,21 @@ import { useI18n } from 'vue-i18n';
 import { formatDayLabel } from '../../../scripts/period';
 
 const props = defineProps<{
-	/** [Claude] The clicked cell's day, `YYYY-MM-DD`: the subtitle starts with it, `#subtitle` goes after it. */
+	/** [Claude] `YYYY-MM-DD`. */
 	date: string;
 }>();
 
 const { locale } = useI18n();
 
-/** [Claude] `'2026-10-06'` → `'Tue, Oct 6'`. */
 const day = computed(() =>
-	formatDayLabel(props.date, locale.value, {
-		weekday: 'short',
-		month: 'short',
-		day: 'numeric',
+	formatDayLabel({
+		date: props.date,
+		locale: locale.value,
+		options: {
+			weekday: 'short',
+			month: 'short',
+			day: 'numeric',
+		},
 	}),
 );
 </script>

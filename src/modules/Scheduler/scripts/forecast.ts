@@ -4,26 +4,21 @@ import { utcDayTimestampToIsoDay } from '@webitel/api-services/utils';
 import { ForecastBarState } from '../enums/ForecastBarState';
 import type { SchedulerForecast } from '../types/Scheduler';
 
-/** [Claude] A forecast or planned day, hour or slot: hours and slots have `startAt`, days only `date`. */
+/** [Claude] Hours and slots have `startAt`, days only `date`. */
 interface ForecastItem {
 	date?: string;
 	startAt?: string;
 	agents?: number;
 }
 
-/** [Claude] The agents needed and the agents planned. */
 interface ForecastAgents {
 	forecast: number;
 	planned: number;
 }
 
-/** [Claude] Planned below 75% of the forecast is red, from 75% — orange. */
 const WARNING_SHARE = 0.75;
 
-/**
- * [Claude] Agents by start for hours and slots, by `YYYY-MM-DD` for days:
- * `[{ startAt: '1791277200000', agents: 5 }]` → `{ 1791277200000: 5 }`, `[{ date: '1791244800000', agents: 29 }]` → `{ '2026-10-06': 29 }`.
- */
+/** [Claude] Hours by start ms, days by `YYYY-MM-DD`: `[{ date: '1791244800000', agents: 29 }]` → `{ '2026-10-06': 29 }`. */
 export const getAgentsByTime = (items: ForecastItem[] = []) =>
 	Object.fromEntries(
 		items.map((item) => [
@@ -32,7 +27,7 @@ export const getAgentsByTime = (items: ForecastItem[] = []) =>
 		]),
 	);
 
-/** [Claude] Week and Month: forecast and planned by `YYYY-MM-DD`, and `max` — the full bar height. */
+/** [Claude] `max` is the full bar height. */
 export const getForecastByDays = ({
 	forecast,
 	planned,
@@ -53,7 +48,15 @@ export const getForecastByDays = ({
 	};
 };
 
-/** [Claude] The planned bar's color: covered — green, from 75% — orange, less — red. */
+export const getForecastTooltip = ({
+	forecast,
+	planned,
+	t,
+}: ForecastAgents & {
+	t: (key: string) => string;
+}) =>
+	`${t('webitelUI.scheduler.forecast')}: ${forecast} / ${t('webitelUI.scheduler.planned')}: ${planned}`;
+
 export const getForecastState = ({ planned, forecast }: ForecastAgents) => {
 	if (planned >= forecast) return ForecastBarState.Success;
 	return planned / forecast >= WARNING_SHARE

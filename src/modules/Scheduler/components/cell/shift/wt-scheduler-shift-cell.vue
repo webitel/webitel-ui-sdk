@@ -12,7 +12,7 @@
       class="wt-scheduler-shift-cell__wrapper"
     >
       <span
-        v-if="view !== SchedulerView.Day"
+        v-if="!isDayView"
         class="wt-scheduler-shift-cell__time"
       >{{ shiftTimes[index] }}</span>
       <wt-scheduler-pause-rows
@@ -41,25 +41,31 @@ const props = defineProps<{
 	view: SchedulerView;
 	/** [Claude] Day: the pauses of the hour; none — the pauses of the shift. */
 	pauses?: WfmAgentScheduleShiftPause[];
-	/** [Claude] Its popover is open: the Active frame. */
 	isActive?: boolean;
 }>();
 
 const timeZone = useSchedulerTimeZone();
 
-/** [Claude] Day: an hour is one green cell, even with 2 shifts in it; Week, Month: every shift (2 — Split). */
+const isDayView = computed(() => props.view === SchedulerView.Day);
+
+/** [Claude] Day: one green cell even with 2 shifts; Week, Month: every shift (2 — Split). */
 const shownShifts = computed(() =>
-	props.view === SchedulerView.Day ? props.shifts.slice(0, 1) : props.shifts,
+	isDayView.value ? props.shifts.slice(0, 1) : props.shifts,
 );
 
-/** [Claude] The times of `shownShifts`, in their order; Day shows no time, so it formats none. */
+/** [Claude] Day shows no time. */
 const shiftTimes = computed(() =>
-	props.view === SchedulerView.Day
+	isDayView.value
 		? []
-		: shownShifts.value.map((shift) => formatTimeRange(shift, timeZone.value)),
+		: shownShifts.value.map((shift) =>
+				formatTimeRange({
+					...shift,
+					timeZone: timeZone.value,
+				}),
+			),
 );
 
-/** [Claude] The pauses of the cell: of the hour (Day) or of the shift; Split shows none. */
+/** [Claude] Split shows none. */
 const cellPauses = computed(
 	() => props.pauses ?? props.shifts[0]?.pauses ?? [],
 );

@@ -19,6 +19,10 @@ export function getUserTimeZone(): string {
 	);
 }
 
+/** [Claude] Today in the time zone, `YYYY-MM-DD`: `'Europe/Kyiv'` at 23:30 UTC on Oct 5 → `'2026-10-06'`. */
+export const getToday = (timeZone: string): string =>
+	formatInTimeZone(Date.now(), timeZone, 'yyyy-MM-dd');
+
 // https://date-fns.org/v4.1.0/docs/format
 const formatStringMap = {
 	date: 'P', // dd.MM.yyyy (13.11.2025)
