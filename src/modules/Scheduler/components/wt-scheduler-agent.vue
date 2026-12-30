@@ -13,6 +13,7 @@
       <span class="wt-scheduler-agent__name typo-body-2-bold">{{ agent.name }}</span>
     </div>
     <wt-button
+      v-if="isDeletable"
       :disabled="disabled"
       :color="ButtonColor.SECONDARY"
       :variant="ButtonVariant.TEXT"
@@ -31,6 +32,7 @@ import { ButtonColor, ButtonVariant, ComponentSize } from '../../../enums';
 defineProps<{
 	agent: WfmLookupEntity;
 	disabled?: boolean;
+	isDeletable?: boolean;
 }>();
 
 /** [Claude] The selected agents' ids: the checkbox adds or drops this agent's. */

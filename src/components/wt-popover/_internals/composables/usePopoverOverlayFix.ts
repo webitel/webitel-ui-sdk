@@ -22,6 +22,7 @@ export const usePopoverOverlayFix = (
 		outsideClickListener?: EventListener;
 		visible?: boolean;
 		container?: HTMLElement | null;
+		eventTarget?: HTMLElement | null;
 		hide?: () => void;
 	} | null>,
 	wrapperElement: Ref<HTMLElement | null>,
@@ -59,6 +60,9 @@ export const usePopoverOverlayFix = (
 		if (!innerPopover.value?.visible) return;
 		if (!innerPopover.value.container) return;
 		if (innerPopover.value.container.contains(target)) return;
+		// [Claude] A press on the element the popover was shown from is left to its own click handler,
+		// as PrimeVue's outside-click does (`isTargetClicked`): that click may toggle the popover.
+		if (innerPopover.value.eventTarget?.contains(target)) return;
 		if (wrapperElement.value?.contains(target)) return;
 
 		// @author @HlukhovYe

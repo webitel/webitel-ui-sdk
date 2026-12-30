@@ -93,8 +93,19 @@ export const setTimeRangeDuration = (
 const isIntersecting = (a: TimeRange, b: TimeRange) =>
 	a.start <= b.end && b.start <= a.end;
 
+/**
+ * [Claude] Rows whose ranges share a point get the error under `start` and `end`.
+ * `groupBy` — only rows of one group are compared (e.g. of one day); `key` — the message (`validation.<key>`):
+ * the time ranges' one by default, e.g. absence periods have their own.
+ */
 export const refineTimeRangesNotIntersect =
-	<T extends TimeRange>(groupBy?: (item: T) => unknown) =>
+	<T extends TimeRange>({
+		groupBy,
+		key = 'timerangeNotIntersect',
+	}: {
+		groupBy?: (item: T) => unknown;
+		key?: string;
+	} = {}) =>
 	(items: T[], ctx: z.RefinementCtx) => {
 		items.forEach((item, index) => {
 			const hasIntersection = items.some(
@@ -104,7 +115,7 @@ export const refineTimeRangesNotIntersect =
 					isIntersecting(item, other),
 			);
 
-			if (hasIntersection) addRangeIssue(ctx, 'timerangeNotIntersect', index);
+			if (hasIntersection) addRangeIssue(ctx, key, index);
 		});
 	};
 

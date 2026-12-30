@@ -31,7 +31,7 @@ type GetAgentsWorkingScheduleListParams = Omit<
 /** [Claude] What the search answers beside the agents: the datalist store keeps it as `aggs`. */
 export type AgentsWorkingScheduleListAggs = Pick<
 	WfmSearchAgentsWorkingScheduleResponse,
-	'total'
+	'total' | 'calendar' | 'holidays'
 >;
 
 /**
@@ -65,7 +65,7 @@ const getAgentsWorkingScheduleList = async ({
 				String(parentId),
 				requestParams,
 			);
-		const { items, next, total } =
+		const { items, next, total, calendar, holidays } =
 			applyTransform<WfmSearchAgentsWorkingScheduleResponse>(response.data, [
 				snakeToCamel(),
 				merge(getDefaultGetListResponse()),
@@ -75,6 +75,8 @@ const getAgentsWorkingScheduleList = async ({
 			next,
 			aggs: {
 				total,
+				calendar,
+				holidays,
 			},
 		};
 	} catch (err) {
