@@ -73,12 +73,13 @@ import { isBotMessage } from '../../../scripts/isBotMessage';
 import { isOutgoingMessage } from '../../../scripts/isOutgoingMessage';
 import { participantName } from '../../../scripts/resolveSystemNotice';
 import {
-	type ChatHistoryMessage,
+	type ChatHistoryThread,
+	type ChatMessage,
+	ChatPerspective,
 	type ChatReadStates,
 	type ChatRetryHandler,
 	ChatThreadMode,
 	type ResolveAvatarUrl,
-	type ThreadModel,
 } from '../../../types';
 import MessageAttachments from './message-attachments.vue';
 import MessageFailure from './message-failure.vue';
@@ -86,9 +87,10 @@ import MessageStatus from './message-status.vue';
 import MessageText from './message-text.vue';
 
 const props = defineProps<{
-	message: ChatHistoryMessage;
-	thread?: ThreadModel;
-	selfMemberId?: string;
+	message: ChatMessage;
+	thread: ChatHistoryThread;
+	selfMemberId: string;
+	perspective?: ChatPerspective;
 	readStates: ChatReadStates;
 	mode: ChatThreadMode;
 	onRetry?: ChatRetryHandler;
@@ -103,6 +105,7 @@ const isOutgoing = computed(() =>
 		message: props.message,
 		thread: props.thread,
 		selfMemberId: props.selfMemberId,
+		perspective: props.perspective,
 	}),
 );
 
@@ -145,10 +148,11 @@ const status = computed(() =>
 		thread: props.thread,
 		readStates: props.readStates,
 		selfMemberId: props.selfMemberId,
+		perspective: props.perspective,
 	}),
 );
 
-// only the operator's own messages carry a status, so only theirs can fail
+// only the own messages of the one using the UI carry a status, so only theirs can fail
 const isFailed = computed(() => status.value === 'failed');
 
 // `sent` shows no icon; `failed` shows message-failure instead

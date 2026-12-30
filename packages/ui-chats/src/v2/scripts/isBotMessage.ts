@@ -1,18 +1,24 @@
-import type { ChatHistoryMessage, ThreadModel } from '../types';
-import { resolveMessageAuthor } from './resolveMessageAuthor';
+import { getMessageAuthor, toMessageOwner } from '@webitel/chat-web-sdk';
+
+import type { ChatHistoryThread, ChatMessage } from '../types';
 
 /**
  * Whether a bot sent this message, by the SDK's rule for who a message is
- * from: never the operator's own message, never a system one. [Claude] A
- * message's own `author` answers first; without it and without the thread,
- * it is not.
+ * from: never the operator's own message, never a system one.
  */
 export const isBotMessage = ({
 	message,
 	thread,
 	selfMemberId,
 }: {
-	message: ChatHistoryMessage;
-	thread?: ThreadModel;
-	selfMemberId?: string;
-}): boolean => resolveMessageAuthor(message, thread, selfMemberId) === 'bot';
+	message: ChatMessage;
+	thread: ChatHistoryThread;
+	selfMemberId: string;
+}): boolean =>
+	getMessageAuthor(
+		toMessageOwner({
+			selfMemberId,
+			members: thread.members,
+		}),
+		message,
+	) === 'bot';

@@ -9,9 +9,8 @@
 див. [ADR 0004](https://github.com/webitel/webitel-ui-sdk/blob/main/docs/adr/0004-ui-chats-v2-renders-chat-web-sdk-models.md).
 v2 імпортує функції SDK, тож споживачу потрібен `@webitel/chat-web-sdk` `~0.0.30`.
 
-Повідомлення може нести готові `author`, `delivery` і `memberChange` — тоді
-`thread` і `selfMemberId` не потрібні (так працює вебвіджет), див.
-«Повідомлення з готовими відповідями».
+Історію можна показати з боку контакт-центру (оператор, за замовчуванням) або з
+боку клієнта (напр. відвідувач сайту), див. «Точка зору».
 
 v2 малює лише дві речі: історію повідомлень і поле введення. Верхня панель,
 вкладки, Info, Post-processing, права панель і Snooze — відповідальність
@@ -69,11 +68,11 @@ const timeZone = getUserTimeZone();
 
 | Prop | Тип | За замовчуванням | Примітка |
 |---|---|---|---|
-| `thread` | `ThreadModel` | — | з нього читаються `members` (і `readStates`, якщо не передано prop `readStates`). Разом із `selfMemberId` або замість них `threadId` — див. «Повідомлення з готовими відповідями» |
-| `messages` | `readonly ChatHistoryMessage[]` | — | від старих до нових; поточна й попередні сесії (`snapshot.messages` таймлайну). `ChatHistoryMessage` — це `ChatMessage` з необов'язковими `author`, `delivery`, `memberChange` |
+| `thread` | `ChatHistoryThread` (`id`, `members`, `readStates` з `ThreadModel`) | — | з нього читаються `members` (і `readStates`, якщо не передано prop `readStates`). `ThreadModel` підходить; `members` можуть бути read-only, як у таймлайні |
+| `messages` | `readonly ChatMessage[]` | — | від старих до нових; поточна й попередні сесії (`snapshot.messages` таймлайну) |
 | `readStates` | `Record<memberId, { readUpToSeq?, deliveredUpToSeq? }>` | з `thread.readStates` | горизонти, як їх веде таймлайн (`snapshot.readStates`); від них залежать галочки |
-| `selfMemberId` | `string` | — | id учасника треду, який зараз працює з UI; від нього залежать галочки й сторона повідомлень у внутрішньому чаті. Передається разом із `thread` |
-| `threadId` | `string` | — | id чату замість `thread` і `selfMemberId`: зміна скидає стан скролу й поле введення, як зміна `thread.id` |
+| `selfMemberId` | `string` | — | id учасника треду, який зараз працює з UI; від нього залежать галочки й сторона повідомлень |
+| `perspective` | `'contact-centre' \| 'client'` | `'contact-centre'` | з чийого боку показана історія, див. «Точка зору» |
 | `mode` | `'awaiting' \| 'active' \| 'readonly'` | `'active'` | див. «Режими» |
 | `hasMore` | `boolean` | `false` | чи є старіша історія |
 | `onLoadMore` | `() => Promise<unknown>` | — | біндиться через `@load-more` |
@@ -90,7 +89,7 @@ const timeZone = getUserTimeZone();
 
 | Подія | Payload | Примітка |
 |---|---|---|
-| `seen` | `ChatHistoryMessage` | найновіше повідомлення, яке оператор побачив унизу історії; може бути ще не відправленим (без `seq`), тож читати краще через `timeline.markRead()` |
+| `seen` | `ChatMessage` | найновіше повідомлення, яке оператор побачив унизу історії; може бути ще не відправленим (без `seq`), тож читати краще через `timeline.markRead()` |
 
 ### Слоти
 
@@ -165,8 +164,11 @@ US_30.01 (AC_30.01.01–03, 11). Скріпка відкриває меню:
 
 ## Статуси власних повідомлень
 
-Лише на повідомленнях оператора, що працює з UI (`selfMemberId`); статус
-рахує `getMessageDelivery` з chat-web-sdk (AC_30.08.04, DES-782).
+Лише на власних повідомленнях того, хто працює з UI (`selfMemberId`); статус
+рахує `getMessageDelivery` з chat-web-sdk (AC_30.08.04, DES-782): з боку
+контакт-центру — за правилом `'every-client'` (прочитано, коли прочитали всі
+клієнти), з боку клієнта — за `'any-member'` (прочитано, коли прочитав будь-хто
+інший: оператор чи бот).
 
 | Статус | Що видно поруч із часом |
 |---|---|
@@ -261,38 +263,20 @@ Retry видно, лише коли передано `onRetry`, `mode === 'activ
 
 Тред без відомих `members` внутрішнім не вважається.
 
-Без `thread` праворуч лише `author === 'self'`.
+Так з боку контакт-центру. З боку клієнта (`perspective: 'client'`) праворуч
+лише його власні повідомлення, ліворуч — оператори й боти.
 
-## Повідомлення з готовими відповідями
+## Точка зору
 
-Вебвіджет не має ні учасників треду, ні `selfMemberId`: його core сам рахує
-відповіді з боку відвідувача й кладе їх у кожне повідомлення. v2 бере поле
-повідомлення, якщо воно є (не `undefined`), і рахує сам, як вище, лише коли
-його немає. Чому так —
-[ADR 0004, доповнення](https://github.com/webitel/webitel-ui-sdk/blob/main/docs/adr/0004-ui-chats-v2-renders-chat-web-sdk-models.md#addendum-messages-that-carry-their-own-answers).
+`perspective` каже, на чиєму боці той, хто працює з UI:
 
-Замість `thread` і `selfMemberId` тоді передається лише `threadId`. Тип props
-вимагає одного з двох варіантів: без жодного два чати ділили б один стан
-скролу й поле введення.
+| `perspective` | Хто це | Праворуч | Галочки |
+|---|---|---|---|
+| `'contact-centre'` (за замовчуванням) | оператор (Workspace) | див. «Сторона повідомлення» | `'every-client'` |
+| `'client'` | клієнт, напр. відвідувач сайту | лише власні | `'any-member'` |
 
-| Поле | Що вирішує | Без поля й без `thread` |
-|---|---|---|
-| `author` (`'self' \| 'member' \| 'bot' \| 'system'`) | сторона (`self` праворуч), власне повідомлення, бот на аватарці | не своє, не бот, ліворуч |
-| `delivery` (`{ mine, status, readBy, deliveredTo }`) | галочки й `failed` з Retry — лише коли `mine` | галочок немає |
-| `memberChange` | кого називає системне повідомлення: `member` з його `contact`, або лише `name` | відправник повідомлення або текст бекенда |
-
-У власного повідомлення без `sender` немає ні імені, ні аватарки: підставити
-учасника треду нема звідки.
-
-```vue
-<chat-thread
-  :thread-id="threadId"
-  :messages="messages"
-  :mode="mode"
-  @send="send"
-  @retry="retry"
-/>
-```
+Правила лишаються в chat-web-sdk; prop лише обирає, які з них застосувати. Чому
+так — [ADR 0004, доповнення](https://github.com/webitel/webitel-ui-sdk/blob/main/docs/adr/0004-ui-chats-v2-renders-chat-web-sdk-models.md#addendum-the-clients-perspective).
 
 ## Режими
 
