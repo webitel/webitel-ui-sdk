@@ -79,7 +79,7 @@ export const createUserNotificationsStore = () => {
 			);
 		};
 
-		const showNotifications = async (userId: string) => {
+		const showNotifications = async (userId: string): Promise<boolean> => {
 			if (isShownUserNotifications(userId)) return false;
 
 			const apiNotifications = await fetchNotifications();
