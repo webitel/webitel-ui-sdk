@@ -51,6 +51,7 @@ export const useUserNotificationsWidgetStore = defineStore(
 				page: pageToLoad,
 				size: PAGE_SIZE,
 				...(search.value && {
+					// search by substring: the trailing * is added by starToSearch in api-services
 					q: `*${search.value}`,
 					warningId: SYSTEM_WARNING_IDS,
 				}),
