@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="wt-scheduler"
-    @pointerdown="pressedCell = cell"
-  >
+  <div class="wt-scheduler">
     <div class="wt-scheduler__navigation">
       <wt-scheduler-date-navigator
         v-model="date"
@@ -89,7 +86,6 @@ import '../css/_variables.css';
 import WtPopover from '../../../components/wt-popover/wt-popover.vue';
 import { SchedulerView } from '../enums/SchedulerView';
 import { hasAbsence } from '../scripts/agentsWithDays';
-import { isActiveCell } from '../scripts/cell';
 import type {
 	SchedulerAbsenceChange,
 	SchedulerCellSelection,
@@ -165,22 +161,13 @@ const schedulerPopover = useTemplateRef('schedulerPopover');
 const cell = ref<SchedulerCellSelection | null>(null);
 
 /**
- * [Claude] The cell whose popover was open when the press began. `wt-popover` hides on any press outside it,
- * so by the click `cell` is already empty: this tells a repeat click on the same cell, which only closes the popover.
+ * [Claude] A click on a cell with shifts or an absence opens the popover; an empty cell opens nothing.
+ * A repeat click on the cell of the open popover closes it (`toggle`): a click on another cell finds it already hidden by `wt-popover`.
  */
-const pressedCell = ref<SchedulerCellSelection | null>(null);
-
-/** [Claude] A click on a cell with shifts or an absence opens the popover; an empty cell opens nothing, the cell of the open popover closes it. */
 const select = (event: MouseEvent, selection: SchedulerCellSelection) => {
-	const isRepeatClick = isActiveCell({
-		activeCell: pressedCell.value,
-		agentId: selection.agent.id,
-		timestamp: selection,
-	});
-	if (isRepeatClick) return;
 	if (!selection.day?.shifts?.length && !hasAbsence(selection.day)) return;
 	cell.value = selection;
-	schedulerPopover.value?.show(event);
+	schedulerPopover.value?.toggle(event);
 };
 
 /** [Claude] The header's checkbox with none selected: all the loaded agents. */
