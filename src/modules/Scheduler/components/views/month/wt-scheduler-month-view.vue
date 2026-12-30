@@ -42,6 +42,7 @@
       <wt-scheduler-agent
         v-model:selected-ids="selectedIds"
         :agent="agent"
+        :is-deletable="!!schedule"
       />
       <!-- [Claude] On the last agent: once it is in view, the next page of agents is asked for. -->
       <wt-intersection-observer
