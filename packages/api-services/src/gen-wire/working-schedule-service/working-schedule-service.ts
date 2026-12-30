@@ -9,18 +9,21 @@ import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 import axios from '../../api/axios/genClient';
 
 import type {
+	WfmCancelWorkingSchedulePlanningResponse,
 	WfmCreateWorkingScheduleRequest,
 	WfmCreateWorkingScheduleResponse,
 	WfmDeleteWorkingScheduleResponse,
+	WfmPlanWorkingScheduleResponse,
 	WfmReadWorkingScheduleForecastResponse,
 	WfmReadWorkingSchedulePlannedResponse,
 	WfmReadWorkingScheduleResponse,
 	WfmSearchWorkingScheduleResponse,
 	WfmUpdateWorkingScheduleAddAgentsResponse,
 	WfmUpdateWorkingScheduleBlockOutsideActivityResponse,
-	WfmUpdateWorkingScheduleRemoveAgentResponse,
+	WfmUpdateWorkingScheduleRemoveAgentsResponse,
 	WfmUpdateWorkingScheduleResponse,
 	WfmUpdateWorkingScheduleStateResponse,
+	WorkingScheduleServicePlanWorkingScheduleBody,
 	WorkingScheduleServiceReadWorkingScheduleForecastParams,
 	WorkingScheduleServiceReadWorkingScheduleParams,
 	WorkingScheduleServiceReadWorkingSchedulePlannedParams,
@@ -28,6 +31,7 @@ import type {
 	WorkingScheduleServiceUpdateWorkingScheduleAddAgentsBody,
 	WorkingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityBody,
 	WorkingScheduleServiceUpdateWorkingScheduleBody,
+	WorkingScheduleServiceUpdateWorkingScheduleRemoveAgentsParams,
 	WorkingScheduleServiceUpdateWorkingScheduleStateBody,
 } from '../_models';
 
@@ -69,9 +73,10 @@ of the team the user has access to; agents who join the team later are added by 
 				);
 			};
 			/**
- * @summary Deletes the schedule with its shifts, pauses and skills; absences stay. An active schedule
-refuses with storage.working_schedule.active until its state changes.
- */
+			 * Refusals: storage.working_schedule.active - an active or pending schedule, until its state
+			 * changes; storage.working_schedule.archived - an archived schedule is read only.
+			 * @summary Deletes a draft schedule with its shifts, pauses and skills; absences stay.
+			 */
 			const workingScheduleServiceDeleteWorkingSchedule = (
 				id: string,
 				options?: AxiosRequestConfig,
@@ -95,6 +100,27 @@ refuses with storage.working_schedule.active until its state changes.
 				});
 			};
 			/**
+			 * @summary Removes agents with their shifts in this schedule; absences stay.
+			 */
+			const workingScheduleServiceUpdateWorkingScheduleRemoveAgents = (
+				id: string,
+				params?: WorkingScheduleServiceUpdateWorkingScheduleRemoveAgentsParams,
+				options?: AxiosRequestConfig,
+			): Promise<
+				AxiosResponse<WfmUpdateWorkingScheduleRemoveAgentsResponse>
+			> => {
+				return axiosInstance.delete(
+					`/wfm/lookups/working_schedules/${id}/agents`,
+					{
+						...options,
+						params: {
+							...params,
+							...options?.params,
+						},
+					},
+				);
+			};
+			/**
  * @summary Adds agents from any team, each once: an agent already in the schedule is skipped. The
 response lists the added ones, with names.
  */
@@ -106,21 +132,6 @@ response lists the added ones, with names.
 				return axiosInstance.post(
 					`/wfm/lookups/working_schedules/${id}/agents`,
 					workingScheduleServiceUpdateWorkingScheduleAddAgentsBody,
-					options,
-				);
-			};
-			/**
-			 * @summary Removes an agent with their shifts in this schedule; absences stay.
-			 */
-			const workingScheduleServiceUpdateWorkingScheduleRemoveAgent = (
-				id: string,
-				agentId: string,
-				options?: AxiosRequestConfig,
-			): Promise<
-				AxiosResponse<WfmUpdateWorkingScheduleRemoveAgentResponse>
-			> => {
-				return axiosInstance.delete(
-					`/wfm/lookups/working_schedules/${id}/agents/${agentId}`,
 					options,
 				);
 			};
@@ -164,6 +175,34 @@ the result. A team without a forecast calculation gets no hours.
 							...options?.params,
 						},
 					},
+				);
+			};
+			/**
+			 * @summary Cancels the queued or running job. Refusals: storage.job.finished.
+			 */
+			const workingScheduleServiceCancelWorkingSchedulePlanning = (
+				id: string,
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<WfmCancelWorkingSchedulePlanningResponse>> => {
+				return axiosInstance.delete(
+					`/wfm/lookups/working_schedules/${id}/plan`,
+					options,
+				);
+			};
+			/**
+ * @summary Queues planning and returns the job; writes refuse with storage.working_schedule.planning
+until it ends. Refusals: storage.job.active; storage.working_schedule.plan_active, no_agents,
+no_working_conditions; service.working_schedule.empty_forecast_calculation.
+ */
+			const workingScheduleServicePlanWorkingSchedule = (
+				id: string,
+				workingScheduleServicePlanWorkingScheduleBody: WorkingScheduleServicePlanWorkingScheduleBody,
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<WfmPlanWorkingScheduleResponse>> => {
+				return axiosInstance.post(
+					`/wfm/lookups/working_schedules/${id}/plan`,
+					workingScheduleServicePlanWorkingScheduleBody,
+					options,
 				);
 			};
 			/**
@@ -241,10 +280,12 @@ UpdateWorkingScheduleBlockOutsideActivity changes it.
 				workingScheduleServiceCreateWorkingSchedule,
 				workingScheduleServiceDeleteWorkingSchedule,
 				workingScheduleServiceReadWorkingSchedule,
+				workingScheduleServiceUpdateWorkingScheduleRemoveAgents,
 				workingScheduleServiceUpdateWorkingScheduleAddAgents,
-				workingScheduleServiceUpdateWorkingScheduleRemoveAgent,
 				workingScheduleServiceUpdateWorkingScheduleBlockOutsideActivity,
 				workingScheduleServiceReadWorkingScheduleForecast,
+				workingScheduleServiceCancelWorkingSchedulePlanning,
+				workingScheduleServicePlanWorkingSchedule,
 				workingScheduleServiceReadWorkingSchedulePlanned,
 				workingScheduleServiceUpdateWorkingScheduleState,
 				workingScheduleServiceUpdateWorkingSchedule,
@@ -258,14 +299,18 @@ export type WorkingScheduleServiceDeleteWorkingScheduleResult =
 	AxiosResponse<WfmDeleteWorkingScheduleResponse>;
 export type WorkingScheduleServiceReadWorkingScheduleResult =
 	AxiosResponse<WfmReadWorkingScheduleResponse>;
+export type WorkingScheduleServiceUpdateWorkingScheduleRemoveAgentsResult =
+	AxiosResponse<WfmUpdateWorkingScheduleRemoveAgentsResponse>;
 export type WorkingScheduleServiceUpdateWorkingScheduleAddAgentsResult =
 	AxiosResponse<WfmUpdateWorkingScheduleAddAgentsResponse>;
-export type WorkingScheduleServiceUpdateWorkingScheduleRemoveAgentResult =
-	AxiosResponse<WfmUpdateWorkingScheduleRemoveAgentResponse>;
 export type WorkingScheduleServiceUpdateWorkingScheduleBlockOutsideActivityResult =
 	AxiosResponse<WfmUpdateWorkingScheduleBlockOutsideActivityResponse>;
 export type WorkingScheduleServiceReadWorkingScheduleForecastResult =
 	AxiosResponse<WfmReadWorkingScheduleForecastResponse>;
+export type WorkingScheduleServiceCancelWorkingSchedulePlanningResult =
+	AxiosResponse<WfmCancelWorkingSchedulePlanningResponse>;
+export type WorkingScheduleServicePlanWorkingScheduleResult =
+	AxiosResponse<WfmPlanWorkingScheduleResponse>;
 export type WorkingScheduleServiceReadWorkingSchedulePlannedResult =
 	AxiosResponse<WfmReadWorkingSchedulePlannedResponse>;
 export type WorkingScheduleServiceUpdateWorkingScheduleStateResult =

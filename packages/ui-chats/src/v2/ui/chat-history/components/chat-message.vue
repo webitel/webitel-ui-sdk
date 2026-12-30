@@ -3,20 +3,14 @@
     class="chat-message"
     :class="{ 'chat-message--outgoing': isOutgoing }"
   >
-    <wt-tooltip
+    <wt-avatar
+      v-tooltip.top="{ value: authorName, disabled: isBot || !authorName }"
       class="chat-message__avatar"
-      placement="top"
-      :disabled="!authorName"
-    >
-      <template #activator>
-        <wt-avatar
-          size="sm"
-          :src="avatarUrl"
-          :username="authorName"
-        />
-      </template>
-      {{ authorName }}
-    </wt-tooltip>
+      size="sm"
+      :src="avatarUrl"
+      :username="authorName"
+      :bot="isBot"
+    />
     <div class="chat-message__bubble">
       <p
         v-if="props.message.deleted"
@@ -29,6 +23,7 @@
           v-if="withAttachments"
           :message="props.message"
           :failed="isFailed"
+          :retryable="canRetry"
         />
         <message-text
           v-if="props.message.body"
@@ -66,7 +61,7 @@
 
 <script setup lang="ts">
 import { canRetryMessage } from '@webitel/chat-web-sdk';
-import { WtAvatar, WtTooltip } from '@webitel/ui-sdk/components';
+import { WtAvatar } from '@webitel/ui-sdk/components';
 import { computed } from 'vue';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
@@ -74,6 +69,7 @@ import { hasAttachments } from '../../../scripts/attachments';
 import { formatMessageTime } from '../../../scripts/formatDate';
 import { getMessageSender } from '../../../scripts/getMessageSender';
 import { getMessageStatus } from '../../../scripts/getMessageStatus';
+import { isBotMessage } from '../../../scripts/isBotMessage';
 import { isOutgoingMessage } from '../../../scripts/isOutgoingMessage';
 import { participantName } from '../../../scripts/resolveSystemNotice';
 import {
@@ -118,6 +114,14 @@ const sender = computed(() =>
 );
 
 const authorName = computed(() => participantName(sender.value));
+
+const isBot = computed(() =>
+	isBotMessage({
+		message: props.message,
+		thread: props.thread,
+		selfMemberId: props.selfMemberId,
+	}),
+);
 
 const avatarUrl = computed(() =>
 	sender.value ? props.resolveAvatarUrl?.(sender.value) : undefined,
@@ -193,6 +197,11 @@ const canRetry = computed(
   background: var(--chat-message-bubble-background);
   color: var(--wt-ws-chat-window-colors-message-item-chat-message-client-color);
   --chat-message-bubble-background: var(--wt-ws-chat-window-colors-message-item-chat-message-client-background);
+}
+
+/* images and players set the bubble's width; the text wraps under them */
+.chat-message__bubble:has(.message-attachments--media) {
+  max-width: min(70%, calc(256px + 2 * var(--wt-ws-chat-window-sizes-message-item-chat-message-padding-x)));
 }
 
 /* the corner next to the avatar is square and carries an 8px tail, as in DES-730 */

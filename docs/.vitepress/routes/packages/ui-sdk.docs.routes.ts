@@ -50,6 +50,11 @@ export const uiSdkRoutes = [
 				collapsed: true,
 			},
 			{
+				text: 'Directives',
+				items: resolveItems('directives/**/*.md'),
+				collapsed: true,
+			},
+			{
 				text: 'Composables',
 				items: resolveItems('composables/**/*.md'),
 				collapsed: true,
@@ -120,7 +125,7 @@ export const uiSdkRoutes = [
 							{
 								text: 'VideoCall',
 								link: resolveLink(
-									'modules/CallSessionModule/components/**/*.md',
+									'modules/CallSessionModule/components/Readme.md',
 								),
 							},
 						],

@@ -28,7 +28,12 @@ Page
 | Prop              | Description                                                                                                  |
 | ----------------- | ------------------------------------------------------------------------------------------------------------ |
 | `navigationRail`  | `{ topItems?, bottomItems?, activeItemId? }`: конфіг [`wt-navigation-rail`](../wt-navigation-rail/Readme.md) |
-| `density`            | `ComponentDensity` (`compact` / `default` / `comfortable`), за замовчуванням `ComponentDensity.DEFAULT`: режим відступів page та body |
+| `density`            | `ComponentDensity` (`compact` / `default` / `comfortable`), за замовчуванням `ComponentDensity.DEFAULT`: режим відступів page та body; успадковують вкладені `wt-layout` і `wt-content-wrapper` |
+
+Успадкування `density`: компонент бере власний проп, інакше — `density` найближчого
+батька (`wt-page` → `wt-layout` → `wt-content-wrapper`), інакше — `default`.
+Достатньо задати `density` один раз на `wt-page`; `wt-layout` чи `wt-content-wrapper`
+можуть перевизначити його для себе та своїх дочірніх елементів.
 
 Режими `density`:
 

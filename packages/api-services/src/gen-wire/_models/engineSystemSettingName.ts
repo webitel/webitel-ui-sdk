@@ -54,4 +54,5 @@ export const EngineSystemSettingName = {
 	MaxLoginAttempts: 'max_login_attempts',
 	BlockLoginTime: 'block_login_time',
 	NotificationDisplayTimeout: 'notification_display_timeout',
+	OpenNewInteractionCard: 'open_new_interaction_card',
 } as const;

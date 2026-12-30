@@ -31,10 +31,14 @@ export const ShiftTemplateServiceSearchShiftTemplateResponse = zod.object({
 				name: zod.string().optional(),
 				times: zod
 					.array(
-						zod.object({
-							end: zod.int().optional(),
-							start: zod.int().optional(),
-						}),
+						zod
+							.object({
+								end: zod.int().optional(),
+								start: zod.int().optional(),
+							})
+							.describe(
+								'ShiftTemplateTime is one shift of a day, in minutes from midnight. An end before the\nstart crosses midnight: 1320 to 360 is 22:00 to 06:00, a shift of the day it starts on.',
+							),
 					)
 					.optional(),
 				updated_at: zod.string().optional(),
@@ -66,10 +70,14 @@ export const ShiftTemplateServiceCreateShiftTemplateBody = zod.object({
 			name: zod.string().optional(),
 			times: zod
 				.array(
-					zod.object({
-						end: zod.int().optional(),
-						start: zod.int().optional(),
-					}),
+					zod
+						.object({
+							end: zod.int().optional(),
+							start: zod.int().optional(),
+						})
+						.describe(
+							'ShiftTemplateTime is one shift of a day, in minutes from midnight. An end before the\nstart crosses midnight: 1320 to 360 is 22:00 to 06:00, a shift of the day it starts on.',
+						),
 				)
 				.optional(),
 			updated_at: zod.string().optional(),
@@ -99,10 +107,14 @@ export const ShiftTemplateServiceCreateShiftTemplateResponse = zod.object({
 			name: zod.string().optional(),
 			times: zod
 				.array(
-					zod.object({
-						end: zod.int().optional(),
-						start: zod.int().optional(),
-					}),
+					zod
+						.object({
+							end: zod.int().optional(),
+							start: zod.int().optional(),
+						})
+						.describe(
+							'ShiftTemplateTime is one shift of a day, in minutes from midnight. An end before the\nstart crosses midnight: 1320 to 360 is 22:00 to 06:00, a shift of the day it starts on.',
+						),
 				)
 				.optional(),
 			updated_at: zod.string().optional(),
@@ -148,10 +160,14 @@ export const ShiftTemplateServiceReadShiftTemplateResponse = zod.object({
 			name: zod.string().optional(),
 			times: zod
 				.array(
-					zod.object({
-						end: zod.int().optional(),
-						start: zod.int().optional(),
-					}),
+					zod
+						.object({
+							end: zod.int().optional(),
+							start: zod.int().optional(),
+						})
+						.describe(
+							'ShiftTemplateTime is one shift of a day, in minutes from midnight. An end before the\nstart crosses midnight: 1320 to 360 is 22:00 to 06:00, a shift of the day it starts on.',
+						),
 				)
 				.optional(),
 			updated_at: zod.string().optional(),
@@ -188,10 +204,14 @@ export const ShiftTemplateServiceUpdateShiftTemplateBody = zod.object({
 			name: zod.string().optional(),
 			times: zod
 				.array(
-					zod.object({
-						end: zod.int().optional(),
-						start: zod.int().optional(),
-					}),
+					zod
+						.object({
+							end: zod.int().optional(),
+							start: zod.int().optional(),
+						})
+						.describe(
+							'ShiftTemplateTime is one shift of a day, in minutes from midnight. An end before the\nstart crosses midnight: 1320 to 360 is 22:00 to 06:00, a shift of the day it starts on.',
+						),
 				)
 				.optional(),
 			updated_at: zod.string().optional(),
@@ -221,10 +241,14 @@ export const ShiftTemplateServiceUpdateShiftTemplateResponse = zod.object({
 			name: zod.string().optional(),
 			times: zod
 				.array(
-					zod.object({
-						end: zod.int().optional(),
-						start: zod.int().optional(),
-					}),
+					zod
+						.object({
+							end: zod.int().optional(),
+							start: zod.int().optional(),
+						})
+						.describe(
+							'ShiftTemplateTime is one shift of a day, in minutes from midnight. An end before the\nstart crosses midnight: 1320 to 360 is 22:00 to 06:00, a shift of the day it starts on.',
+						),
 				)
 				.optional(),
 			updated_at: zod.string().optional(),

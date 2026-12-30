@@ -5,6 +5,7 @@
  * OpenAPI spec version: 24.04.0
  */
 import type { WebitelImApiGatewayV1ContactMetadata } from './webitelImApiGatewayV1ContactMetadata';
+import type { WebitelImApiGatewayV1MessageCapabilities } from './webitelImApiGatewayV1MessageCapabilities';
 import type { WebitelImApiGatewayV1Via } from './webitelImApiGatewayV1Via';
 
 /**
@@ -13,6 +14,15 @@ import type { WebitelImApiGatewayV1Via } from './webitelImApiGatewayV1Via';
 export interface WebitelImApiGatewayV1Contact {
 	/** Identifier of the specific integration app or bot. */
 	appId?: string;
+	/**
+	 * Message operations supported by the channel the contact reaches the thread
+	 * through: the provider gate, or Webitel itself for contacts without a gate
+	 * (portal, widget and mobile application clients, operators, bots).
+	 * Set for the contacts of thread members only, since one contact may use
+	 * different channels in different threads. Unset when the channel cannot be
+	 * resolved: treat every operation as unsupported.
+	 */
+	capabilities?: WebitelImApiGatewayV1MessageCapabilities;
 	/** Record creation timestamp (Unix Epoch in milliseconds). */
 	createdAt?: string;
 	/** Unique contact identifier. */

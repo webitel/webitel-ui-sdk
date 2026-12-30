@@ -19,7 +19,10 @@ import type { WebitelImApiGatewayV1VoipMedia } from './webitelImApiGatewayV1Voip
  * SIP auth: {auth_id} ; one per device (session), so all devices ring in parallel.
  */
 export interface WebitelImApiGatewayV1VoipAccount {
-	/** SIP authorization username ; device (session) identifier [X-Webitel-Device]. */
+	/**
+	 * SIP authorization username of the device (session) ; random, NOT the [X-Webitel-Device] ;
+	 * rotated together with the [secret] ; always use the one issued.
+	 */
 	auth_id?: string;
 	/** OPTIONAL. Display name for the SIP identity (From) header. */
 	display_name?: string;

@@ -23,35 +23,43 @@
 			@click="emit(VideoCallAction.Recordings)"
 		/>
 
-		<wt-button
+		<wt-badge
 			v-if="shownActionsMap[VideoCallAction.Mic]"
-			:disabled="!props['mic:accessed']"
-			:size="buttonSizeMap[size]"
-			:icon="microphoneIcon"
-			:badge="micBadge ?? undefined"
-			badge-severity="error"
-			variant="outlined"
-			color="secondary"
-			badge-absolute-position
-			rounded
-			contains-icon
-			@click="emit(VideoCallAction.Mic)"
-		/>
+			:value="micBadge ?? undefined"
+			:hidden="!micBadge"
+			:color="BadgeColor.ERROR"
+			:size="ComponentSize.MD"
+		>
+			<wt-button
+				:disabled="!props['mic:accessed']"
+				:size="buttonSizeMap[size]"
+				:icon="microphoneIcon"
+				variant="outlined"
+				color="secondary"
+				rounded
+				contains-icon
+				@click="emit(VideoCallAction.Mic)"
+			/>
+		</wt-badge>
 
-		<wt-button
+		<wt-badge
 			v-if="shownActionsMap[VideoCallAction.Video]"
-			:disabled="!props['video:accessed']"
-			:size="buttonSizeMap[size]"
-			:icon="videoCamIcon"
-			:badge="videoBadge ?? undefined"
-			badge-severity="error"
-			variant="outlined"
-			color="secondary"
-			badge-absolute-position
-			rounded
-			contains-icon
-			@click="emit(VideoCallAction.Video)"
-		/>
+			:value="videoBadge ?? undefined"
+			:hidden="!videoBadge"
+			:color="BadgeColor.ERROR"
+			:size="ComponentSize.MD"
+		>
+			<wt-button
+				:disabled="!props['video:accessed']"
+				:size="buttonSizeMap[size]"
+				:icon="videoCamIcon"
+				variant="outlined"
+				color="secondary"
+				rounded
+				contains-icon
+				@click="emit(VideoCallAction.Video)"
+			/>
+		</wt-badge>
 
 		<wt-button
 			v-if="shownActionsMap[VideoCallAction.Settings]"
@@ -104,9 +112,10 @@
 	lang="ts"
 >
 import { computed, inject, ref } from 'vue';
+import WtBadge from '../../../../../components/wt-badge/wt-badge.vue';
 import WtButton from '../../../../../components/wt-button/wt-button.vue';
 import { ControlsGroup } from '../../../../../components/wt-vidstack-player/components';
-import { ComponentSize } from '../../../../../enums';
+import { BadgeColor, ComponentSize } from '../../../../../enums';
 import { VideoCallAction } from '../../../../../modules/CallSession/modules/VideoCall/enums/VideoCallAction.enum';
 import type { ScreenshotStatus } from '../../../../../modules/CallSession/types';
 import type { ResultCallbacks } from '../../../../../types';

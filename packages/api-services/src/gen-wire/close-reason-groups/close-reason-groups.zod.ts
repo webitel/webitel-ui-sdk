@@ -30,6 +30,10 @@ export const ListCloseReasonGroupsResponse = zod.object({
 					})
 					.optional(),
 				description: zod.string().optional(),
+				empty: zod
+					.boolean()
+					.optional()
+					.describe('Output only. True if the group has no close reasons.'),
 				id: zod.string().optional(),
 				name: zod.string().optional(),
 				updated_at: zod.string().optional(),
@@ -70,6 +74,10 @@ export const CreateCloseReasonGroupResponse = zod.object({
 		})
 		.optional(),
 	description: zod.string().optional(),
+	empty: zod
+		.boolean()
+		.optional()
+		.describe('Output only. True if the group has no close reasons.'),
 	id: zod.string().optional(),
 	name: zod.string().optional(),
 	updated_at: zod.string().optional(),
@@ -97,6 +105,10 @@ export const DeleteCloseReasonGroupResponse = zod.object({
 		})
 		.optional(),
 	description: zod.string().optional(),
+	empty: zod
+		.boolean()
+		.optional()
+		.describe('Output only. True if the group has no close reasons.'),
 	id: zod.string().optional(),
 	name: zod.string().optional(),
 	updated_at: zod.string().optional(),
@@ -130,6 +142,10 @@ export const LocateCloseReasonGroupResponse = zod.object({
 				})
 				.optional(),
 			description: zod.string().optional(),
+			empty: zod
+				.boolean()
+				.optional()
+				.describe('Output only. True if the group has no close reasons.'),
 			id: zod.string().optional(),
 			name: zod.string().optional(),
 			updated_at: zod.string().optional(),
@@ -171,6 +187,10 @@ export const UpdateCloseReasonGroup2Response = zod.object({
 		})
 		.optional(),
 	description: zod.string().optional(),
+	empty: zod
+		.boolean()
+		.optional()
+		.describe('Output only. True if the group has no close reasons.'),
 	id: zod.string().optional(),
 	name: zod.string().optional(),
 	updated_at: zod.string().optional(),
@@ -210,6 +230,10 @@ export const UpdateCloseReasonGroupResponse = zod.object({
 		})
 		.optional(),
 	description: zod.string().optional(),
+	empty: zod
+		.boolean()
+		.optional()
+		.describe('Output only. True if the group has no close reasons.'),
 	id: zod.string().optional(),
 	name: zod.string().optional(),
 	updated_at: zod.string().optional(),

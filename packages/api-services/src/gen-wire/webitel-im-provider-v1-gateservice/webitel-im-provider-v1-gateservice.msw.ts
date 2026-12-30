@@ -39,7 +39,15 @@ export const getGateServiceListGatesResponseMock = (
 			]),
 			capabilities: faker.helpers.arrayElement([
 				{
+					delete: faker.helpers.arrayElement([
+						faker.datatype.boolean(),
+						undefined,
+					]),
 					delivered: faker.helpers.arrayElement([
+						faker.datatype.boolean(),
+						undefined,
+					]),
+					edit: faker.helpers.arrayElement([
 						faker.datatype.boolean(),
 						undefined,
 					]),
@@ -48,6 +56,10 @@ export const getGateServiceListGatesResponseMock = (
 						undefined,
 					]),
 					read: faker.helpers.arrayElement([
+						faker.datatype.boolean(),
+						undefined,
+					]),
+					reply: faker.helpers.arrayElement([
 						faker.datatype.boolean(),
 						undefined,
 					]),

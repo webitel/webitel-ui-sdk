@@ -7,17 +7,24 @@
 
 /**
  * ProviderStatusCapabilities declares which delivery-status receipts the
- * channel emits. A channel without a capability leaves messages in the last
- * reachable state; the UI uses these flags to avoid drawing unreachable
- * status marks.
+ * channel emits and which message operations it carries to the chat partner.
+ * A channel without a receipt leaves messages in the last reachable state; the
+ * UI uses these flags to avoid drawing unreachable status marks and offering
+ * operations the partner would not see.
  */
 export interface WebitelImProviderV1ProviderStatusCapabilities {
+	/** A deletion of a sent message reaches the chat partner. */
+	delete?: boolean;
 	/** The channel emits delivery receipts. */
 	delivered?: boolean;
+	/** An edit of a sent message reaches the chat partner. */
+	edit?: boolean;
 	/** The channel reports failed deliveries. */
 	failed?: boolean;
 	/** The channel emits read/seen receipts. */
 	read?: boolean;
+	/** A reply reaches the chat partner as a native quote of the original message. */
+	reply?: boolean;
 	/** The channel can forward a native "typing…" indicator to the chat partner. */
 	typing?: boolean;
 }

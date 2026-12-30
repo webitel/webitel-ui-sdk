@@ -22,8 +22,8 @@ export type AgentWorkingScheduleServiceUpdateAgentWorkingScheduleShiftBodyShift 
 		/** Version of the shift, returned by every read. Editing and deleting a shift require it. */
 		etag?: string;
 		pauses?: WfmAgentScheduleShiftPause[];
-		/** Set by the server for a planner's shift: the planning run that wrote it. */
-		plannerRunId?: string;
+		/** Set by the server for a planner's shift: the planning job that wrote it. */
+		planningJobId?: string;
 		skills?: WfmAgentScheduleShiftSkill[];
 		/** Set by the server. */
 		source?: WfmShiftSource;

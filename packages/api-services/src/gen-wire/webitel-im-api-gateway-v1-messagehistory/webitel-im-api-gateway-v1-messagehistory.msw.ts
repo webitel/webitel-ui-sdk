@@ -119,6 +119,23 @@ export const getMessageHistorySearchMessagesResponseMock = (
 								}),
 								undefined,
 							]),
+							capabilities: faker.helpers.arrayElement([
+								{
+									delete: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									edit: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reply: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
 							created_at: faker.helpers.arrayElement([
 								faker.string.alpha({
 									length: {
@@ -505,6 +522,23 @@ export const getMessageHistorySearchMessagesResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -1274,6 +1308,15 @@ export const getMessageHistorySearchMessagesResponseMock = (
 				{},
 				undefined,
 			]),
+			origin_thread_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
 			reacted_metadata: faker.helpers.arrayElement([
 				{
 					button_code: faker.helpers.arrayElement([
@@ -1323,6 +1366,23 @@ export const getMessageHistorySearchMessagesResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -1716,6 +1776,23 @@ export const getMessageHistorySearchMessagesResponseMock = (
 										}),
 										undefined,
 									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
 									created_at: faker.helpers.arrayElement([
 										faker.string.alpha({
 											length: {
@@ -2000,6 +2077,23 @@ export const getMessageHistorySearchMessagesResponseMock = (
 										max: 20,
 									},
 								}),
+								undefined,
+							]),
+							capabilities: faker.helpers.arrayElement([
+								{
+									delete: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									edit: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reply: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
 								undefined,
 							]),
 							created_at: faker.helpers.arrayElement([
@@ -2394,6 +2488,23 @@ export const getMessageHistoryGetMessageRevisionsResponseMock = (
 								}),
 								undefined,
 							]),
+							capabilities: faker.helpers.arrayElement([
+								{
+									delete: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									edit: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reply: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
 							created_at: faker.helpers.arrayElement([
 								faker.string.alpha({
 									length: {
@@ -2750,6 +2861,23 @@ export const getMessageHistorySearchLeftThreadsMessagesHistoryResponseMock = (
 										max: 20,
 									},
 								}),
+								undefined,
+							]),
+							capabilities: faker.helpers.arrayElement([
+								{
+									delete: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									edit: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reply: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
 								undefined,
 							]),
 							created_at: faker.helpers.arrayElement([
@@ -3138,6 +3266,23 @@ export const getMessageHistorySearchLeftThreadsMessagesHistoryResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -3907,6 +4052,15 @@ export const getMessageHistorySearchLeftThreadsMessagesHistoryResponseMock = (
 				{},
 				undefined,
 			]),
+			origin_thread_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
 			reacted_metadata: faker.helpers.arrayElement([
 				{
 					button_code: faker.helpers.arrayElement([
@@ -3956,6 +4110,23 @@ export const getMessageHistorySearchLeftThreadsMessagesHistoryResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -4349,6 +4520,23 @@ export const getMessageHistorySearchLeftThreadsMessagesHistoryResponseMock = (
 										}),
 										undefined,
 									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
 									created_at: faker.helpers.arrayElement([
 										faker.string.alpha({
 											length: {
@@ -4633,6 +4821,23 @@ export const getMessageHistorySearchLeftThreadsMessagesHistoryResponseMock = (
 										max: 20,
 									},
 								}),
+								undefined,
+							]),
+							capabilities: faker.helpers.arrayElement([
+								{
+									delete: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									edit: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reply: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
 								undefined,
 							]),
 							created_at: faker.helpers.arrayElement([
@@ -5075,6 +5280,23 @@ export const getMessageHistorySearchThreadMessagesHistoryResponseMock = (
 								}),
 								undefined,
 							]),
+							capabilities: faker.helpers.arrayElement([
+								{
+									delete: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									edit: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reply: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
 							created_at: faker.helpers.arrayElement([
 								faker.string.alpha({
 									length: {
@@ -5461,6 +5683,23 @@ export const getMessageHistorySearchThreadMessagesHistoryResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -6230,6 +6469,15 @@ export const getMessageHistorySearchThreadMessagesHistoryResponseMock = (
 				{},
 				undefined,
 			]),
+			origin_thread_id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
 			reacted_metadata: faker.helpers.arrayElement([
 				{
 					button_code: faker.helpers.arrayElement([
@@ -6279,6 +6527,23 @@ export const getMessageHistorySearchThreadMessagesHistoryResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -6672,6 +6937,23 @@ export const getMessageHistorySearchThreadMessagesHistoryResponseMock = (
 										}),
 										undefined,
 									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
 									created_at: faker.helpers.arrayElement([
 										faker.string.alpha({
 											length: {
@@ -6956,6 +7238,23 @@ export const getMessageHistorySearchThreadMessagesHistoryResponseMock = (
 										max: 20,
 									},
 								}),
+								undefined,
+							]),
+							capabilities: faker.helpers.arrayElement([
+								{
+									delete: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									edit: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reply: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
 								undefined,
 							]),
 							created_at: faker.helpers.arrayElement([

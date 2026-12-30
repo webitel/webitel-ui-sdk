@@ -10,6 +10,8 @@ export interface WebitelCasesCloseReasonGroup {
 	created_at?: string;
 	created_by?: GeneralLookup;
 	description?: string;
+	/** Output only. True if the group has no close reasons. */
+	readonly empty?: boolean;
 	id?: string;
 	name?: string;
 	updated_at?: string;

@@ -43,6 +43,7 @@ export const ListStatusConditionsResponse = zod.object({
 	items: zod
 		.array(
 			zod.object({
+				archived: zod.boolean().optional(),
 				created_at: zod.string().optional(),
 				created_by: zod
 					.object({
@@ -87,6 +88,7 @@ export const CreateStatusConditionBody = zod.object({
 });
 
 export const CreateStatusConditionResponse = zod.object({
+	archived: zod.boolean().optional(),
 	created_at: zod.string().optional(),
 	created_by: zod
 		.object({
@@ -118,6 +120,7 @@ export const DeleteStatusConditionParams = zod.object({
 });
 
 export const DeleteStatusConditionResponse = zod.object({
+	archived: zod.boolean().optional(),
 	created_at: zod.string().optional(),
 	created_by: zod
 		.object({
@@ -158,6 +161,7 @@ export const LocateStatusConditionQueryParams = zod.object({
 export const LocateStatusConditionResponse = zod.object({
 	status: zod
 		.object({
+			archived: zod.boolean().optional(),
 			created_at: zod.string().optional(),
 			created_by: zod
 				.object({
@@ -195,6 +199,7 @@ export const UpdateStatusCondition2QueryParams = zod.object({
 });
 
 export const UpdateStatusCondition2Body = zod.object({
+	archived: zod.boolean().optional(),
 	description: zod.string().optional(),
 	final: zod.boolean().optional(),
 	initial: zod.boolean().optional(),
@@ -202,6 +207,7 @@ export const UpdateStatusCondition2Body = zod.object({
 });
 
 export const UpdateStatusCondition2Response = zod.object({
+	archived: zod.boolean().optional(),
 	created_at: zod.string().optional(),
 	created_by: zod
 		.object({
@@ -237,6 +243,7 @@ export const UpdateStatusConditionQueryParams = zod.object({
 });
 
 export const UpdateStatusConditionBody = zod.object({
+	archived: zod.boolean().optional(),
 	description: zod.string().optional(),
 	final: zod.boolean().optional(),
 	initial: zod.boolean().optional(),
@@ -244,6 +251,7 @@ export const UpdateStatusConditionBody = zod.object({
 });
 
 export const UpdateStatusConditionResponse = zod.object({
+	archived: zod.boolean().optional(),
 	created_at: zod.string().optional(),
 	created_by: zod
 		.object({

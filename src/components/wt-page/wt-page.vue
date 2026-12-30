@@ -1,5 +1,5 @@
 <template>
-  <div :class="`wt-page--density-${density}`" class="wt-page">
+  <div :class="`wt-page--density-${currentDensity}`" class="wt-page">
     <div v-if="$slots.header" class="wt-page__header">
       <slot name="header" />
     </div>
@@ -20,7 +20,8 @@
 </template>
 
 <script setup lang="ts">
-import { ComponentDensity } from '../../enums';
+import { useDensity } from '../../composables/useDensity/useDensity';
+import type { ComponentDensity } from '../../enums';
 import type { NavigationRailItem } from '../wt-navigation-rail/types/WtNavigationRail';
 import WtNavigationRail from '../wt-navigation-rail/wt-navigation-rail.vue';
 
@@ -30,7 +31,7 @@ import WtNavigationRail from '../wt-navigation-rail/wt-navigation-rail.vue';
  * Optional navigation rail is shown at the left of the body and
  * is hidden while both of its lists are empty.
  */
-withDefaults(
+const props = withDefaults(
 	defineProps<{
 		/** Navigation rail config, rail is not rendered when omitted */
 		navigationRail?: {
@@ -38,13 +39,19 @@ withDefaults(
 			bottomItems?: NavigationRailItem[];
 			activeItemId?: string;
 		};
-		/** Spacing mode of the page and its body */
+		/**
+		 * Spacing mode of the page and its body.
+		 * Inherited by nested wt-layout and wt-content-wrapper.
+		 * @default ComponentDensity.DEFAULT
+		 */
 		density?: ComponentDensity;
 	}>(),
 	{
-		density: ComponentDensity.DEFAULT,
+		density: undefined,
 	},
 );
+
+const currentDensity = useDensity(props);
 
 const emit = defineEmits<{
 	/** Fires on click of enabled navigation rail item */

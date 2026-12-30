@@ -118,6 +118,12 @@ export const UpdateUserAccessToken2QueryParams = zod.object({
 		.optional()
 		.describe('[optional] PATCH implementation'),
 	enable: zod.boolean().optional(),
+	expiry_days: zod
+		.int()
+		.optional()
+		.describe(
+			'[optional] new period from now; 0 means no expiry; absent keeps current',
+		),
 });
 
 export const UpdateUserAccessToken2Body = zod.object({
@@ -215,6 +221,12 @@ export const UpdateUserAccessTokenQueryParams = zod.object({
 		.optional()
 		.describe('[optional] PATCH implementation'),
 	enable: zod.boolean().optional(),
+	expiry_days: zod
+		.int()
+		.optional()
+		.describe(
+			'[optional] new period from now; 0 means no expiry; absent keeps current',
+		),
 });
 
 export const UpdateUserAccessTokenBody = zod.object({

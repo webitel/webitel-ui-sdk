@@ -7,7 +7,6 @@
 import { faker } from '@faker-js/faker';
 import type { RequestHandlerOptions } from 'msw';
 import { HttpResponse, http } from 'msw';
-
 import type {
 	EngineEmptyResponse,
 	EngineListOutboundResource,
@@ -16,6 +15,7 @@ import type {
 	EngineOutboundResource,
 	EngineResourceDisplay,
 } from '../_models';
+import { EngineOutboundResourceType } from '../_models';
 
 export const getSearchOutboundResourceResponseMock = (
 	overrideResponse: Partial<Extract<EngineListOutboundResource, object>> = {},
@@ -235,6 +235,10 @@ export const getSearchOutboundResourceResponseMock = (
 			]),
 			successively_errors: faker.helpers.arrayElement([
 				faker.number.int(),
+				undefined,
+			]),
+			type: faker.helpers.arrayElement([
+				faker.helpers.arrayElement(Object.values(EngineOutboundResourceType)),
 				undefined,
 			]),
 			updated_at: faker.helpers.arrayElement([
@@ -500,6 +504,10 @@ export const getCreateOutboundResourceResponseMock = (
 		faker.number.int(),
 		undefined,
 	]),
+	type: faker.helpers.arrayElement([
+		faker.helpers.arrayElement(Object.values(EngineOutboundResourceType)),
+		undefined,
+	]),
 	updated_at: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -754,6 +762,10 @@ export const getDeleteOutboundResourceResponseMock = (
 	]),
 	successively_errors: faker.helpers.arrayElement([
 		faker.number.int(),
+		undefined,
+	]),
+	type: faker.helpers.arrayElement([
+		faker.helpers.arrayElement(Object.values(EngineOutboundResourceType)),
 		undefined,
 	]),
 	updated_at: faker.helpers.arrayElement([
@@ -1012,6 +1024,10 @@ export const getReadOutboundResourceResponseMock = (
 		faker.number.int(),
 		undefined,
 	]),
+	type: faker.helpers.arrayElement([
+		faker.helpers.arrayElement(Object.values(EngineOutboundResourceType)),
+		undefined,
+	]),
 	updated_at: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -1268,6 +1284,10 @@ export const getPatchOutboundResourceResponseMock = (
 		faker.number.int(),
 		undefined,
 	]),
+	type: faker.helpers.arrayElement([
+		faker.helpers.arrayElement(Object.values(EngineOutboundResourceType)),
+		undefined,
+	]),
 	updated_at: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -1522,6 +1542,10 @@ export const getUpdateOutboundResourceResponseMock = (
 	]),
 	successively_errors: faker.helpers.arrayElement([
 		faker.number.int(),
+		undefined,
+	]),
+	type: faker.helpers.arrayElement([
+		faker.helpers.arrayElement(Object.values(EngineOutboundResourceType)),
 		undefined,
 	]),
 	updated_at: faker.helpers.arrayElement([

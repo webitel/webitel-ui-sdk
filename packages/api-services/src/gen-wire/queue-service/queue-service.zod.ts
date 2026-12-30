@@ -20,6 +20,8 @@ export const SearchQueueQueryParams = zod.object({
 	team_id: zod.array(zod.int()).optional(),
 	tags: zod.array(zod.string()).optional(),
 	enabled: zod.boolean().optional(),
+	resource_id: zod.array(zod.string()).optional(),
+	resource_group_id: zod.array(zod.string()).optional(),
 });
 
 export const SearchQueueResponse = zod.object({

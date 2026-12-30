@@ -411,6 +411,23 @@ export const SearchAgentStatusStatisticItemQueryParams = zod.object({
 });
 
 export const SearchAgentStatusStatisticItemResponse = zod.object({
+	activity_types: zod
+		.array(
+			zod
+				.object({
+					duration: zod.string().optional(),
+					status: zod
+						.object({
+							id: zod.string().optional(),
+							name: zod.string().optional(),
+						})
+						.optional(),
+				})
+				.describe(
+					'Seconds spent online with a given online status within the requested time.',
+				),
+		)
+		.optional(),
 	agent_id: zod.int().optional(),
 	auditor: zod
 		.array(
@@ -423,6 +440,14 @@ export const SearchAgentStatusStatisticItemResponse = zod.object({
 	chat_count: zod.int().optional(),
 	desc_track: zod.boolean().optional(),
 	extension: zod.string().optional(),
+	last_month_score: zod
+		.object({
+			count: zod.string().optional(),
+			optional_avg: zod.number().optional(),
+			required_avg: zod.number().optional(),
+		})
+		.optional()
+		.describe('Audit rates of the last 30 days, whatever the requested time.'),
 	name: zod.string().optional(),
 	offline: zod.string().optional(),
 	online: zod.string().optional(),
@@ -456,6 +481,15 @@ export const SearchAgentStatusStatisticItemResponse = zod.object({
 			name: zod.string().optional(),
 		})
 		.optional(),
+	team_admin: zod
+		.array(
+			zod.object({
+				id: zod.string().optional(),
+				name: zod.string().optional(),
+			}),
+		)
+		.optional()
+		.describe('Team admins (agent id).'),
 	user: zod
 		.object({
 			id: zod.string().optional(),
@@ -1203,6 +1237,12 @@ export const SearchAgentInQueueResponse = zod
 							.int()
 							.optional()
 							.describe('Total number of members assigned to the queue.'),
+						description: zod
+							.string()
+							.optional()
+							.describe(
+								'Queue description; returned only when requested in fields.',
+							),
 						enabled: zod
 							.boolean()
 							.optional()

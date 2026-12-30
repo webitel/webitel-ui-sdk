@@ -41,7 +41,7 @@ describe('WtLabel', () => {
 		).toBe(false);
 	});
 
-	it('renders a hint when the hint prop is passed', async () => {
+	it('renders a hint when the hint prop is passed', () => {
 		const wrapper = mount(WtLabel, {
 			props: {
 				hint: 'Extra info',
@@ -51,8 +51,6 @@ describe('WtLabel', () => {
 			name: 'wt-hint',
 		});
 		expect(hint.exists()).toBe(true);
-
-		await hint.find('.wt-tooltip__activator').trigger('mouseenter');
-		expect(wrapper.text()).toContain('Extra info');
+		expect(hint.props('text')).toBe('Extra info');
 	});
 });

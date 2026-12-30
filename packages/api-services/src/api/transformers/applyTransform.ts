@@ -1,3 +1,5 @@
+import { isCancel } from 'axios';
+
 /** TODO(types): each step may reshape the payload, so the chain stays untyped. */
 // biome-ignore lint/suspicious/noExplicitAny: dynamically typed pipeline
 export type Transformer<In = any, Out = any> = (
@@ -25,6 +27,9 @@ export const applyTransform = <T = any>(
 	transformers: Transformer[],
 	{ debug = false, withContext = null }: ApplyTransformOptions = {},
 ): T => {
+	/* [Claude] a cancelled request was dropped on purpose: nothing to notify, log or translate (WTEL-11161) */
+	if (isCancel(target)) return target as T;
+
 	// biome-ignore lint/suspicious/noExplicitAny: see Transformer
 	return transformers.reduce<any>((result, transformer, index) => {
 		if (debug) console.info(`applyTransform debug on step ${index}`, result);

@@ -7,6 +7,7 @@
 import type { EngineLookup } from './engineLookup';
 import type { EngineOutboundResourceParameters } from './engineOutboundResourceParameters';
 import type { EngineOutboundResourceServiceUpdateOutboundResourceBodyVariables } from './engineOutboundResourceServiceUpdateOutboundResourceBodyVariables';
+import type { EngineOutboundResourceType } from './engineOutboundResourceType';
 
 export interface EngineOutboundResourceServiceUpdateOutboundResourceBody {
 	parameters?: EngineOutboundResourceParameters;
@@ -22,5 +23,6 @@ export interface EngineOutboundResourceServiceUpdateOutboundResourceBody {
 	patterns?: string[];
 	reserve?: boolean;
 	rps?: number;
+	type?: EngineOutboundResourceType;
 	variables?: EngineOutboundResourceServiceUpdateOutboundResourceBodyVariables;
 }

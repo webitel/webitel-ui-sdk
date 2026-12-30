@@ -6,15 +6,10 @@ import ExampleHint from './examples/example-hint.vue';
 
 ## Props
 
-| Prop      | Type   | Default | Code                                                | Description                                                                                                       |
-| --------- | ------ | ------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| iconColor | String | 'info'  | `<wt-hint :iconColor="'info'">{{ hint }}</wt-hint>` | Prop for hint icon color. iconColor prop value can be the same as the color props values in the wt-icon component |
-
-## Slots
-
-| Name    | Scope | Description          |
-| ------- | ----- | -------------------- |
-| default |       | Default content slot |
+| Prop      | Type   | Default | Code                                       | Description                                                                                                       |
+| --------- | ------ | ------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| text      | String |         | `<wt-hint :text="hint" />`                 | Tooltip text, shown with the `v-tooltip` directive                                                                |
+| iconColor | String | 'info'  | `<wt-hint :text="hint" icon-color="info" />` | Prop for hint icon color. iconColor prop value can be the same as the color props values in the wt-icon component |
 
 ## Example Hint
 

@@ -23,7 +23,9 @@ export interface WebitelImApiGatewayV1Thread {
 	/**
 	 * Channel the external participant reaches the thread through: a provider
 	 * gate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget
-	 * application. Unset when it cannot be resolved (e.g. an internal thread).
+	 * application. Unset when the thread has no known source (e.g. an internal thread).
+	 * When its details cannot be read, only id is certain: type may be
+	 * UNSPECIFIED and name / address empty.
 	 * Search sorts by channel.name with the sort-only key "channel_name"
 	 * (+channel_name / -channel_name); threads without a gate name sort last.
 	 */
@@ -39,7 +41,24 @@ export interface WebitelImApiGatewayV1Thread {
 	description?: string;
 	/** Unique thread identifier. */
 	id?: string;
-	/** Last message of the linked thread. */
+	/**
+	 * The caller's join time of the thread (Unix time, milliseconds): when the
+	 * caller's current membership started. 0 when the caller is not a member
+	 * (e.g. a search by a caller with the "im_read_all" permission).
+	 * Search sorts by it with "joined_at" / "-joined_at".
+	 */
+	joined_at?: string;
+	/**
+	 * Last content message of the thread: the last message that is not a system
+	 * one. last_msg semantics are unchanged (it may be a system message).
+	 * Unset when the thread has no content messages.
+	 */
+	last_content_msg?: WebitelImApiGatewayV1HistoryMessage;
+	/**
+	 * Last message of the linked thread.
+	 * In SearchLeft: the last message within the caller's membership period, where
+	 * a system message is returned only when the period has no other messages.
+	 */
 	last_msg?: WebitelImApiGatewayV1HistoryMessage;
 	/** Detailed member information. */
 	members?: WebitelImApiGatewayV1ThreadMember[];

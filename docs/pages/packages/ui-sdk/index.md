@@ -83,9 +83,11 @@
 * [wt-time-input](components/wt-time-input/Readme.md)
 * [wt-timepicker](components/wt-timepicker/Readme.md)
 * [wt-toast](components/wt-toast/Readme.md)
-* [wt-tooltip](components/wt-tooltip/Readme.md)
 * [wt-tree](components/wt-tree/Readme.md)
 * [wt-tree-table](components/wt-tree-table/Readme.md)
+
+## Directives
+* [v-tooltip](directives/v-tooltip/Readme.md)
 
 ## Composables
 * [useAccessControl](composables/use-access-control/Readme.md)
@@ -108,6 +110,7 @@
 ## [Enums](enums/index.md)
 * [AbstractUserStatus](enums/AbstractUserStatus/Readme.md)
 * [AgentStatus](enums/AgentStatus/Readme.md)
+* [BadgeColor](enums/BadgeColor/Readme.md)
 * [ChatGatewayProvider](enums/ChatGatewayProvider/Readme.md)
 * [ComponentSize](enums/ComponentSize/Readme.md)
 * [IconAction](enums/IconAction/Readme.md)
@@ -140,6 +143,7 @@
 
 ## Plugins
 * Plugins Docs
+* [Lean install (`@webitel/ui-sdk/lean`)](plugins/lean-install.md)
 
 ## [Scripts](scripts/index.md)
 

@@ -16,6 +16,8 @@ import * as zod from 'zod';
  * ```
  * @summary Search threads with filters
  */
+export const threadManagementSearchQueryQScopeDefault = `THREAD_SEARCH_QUERY_SCOPE_ALL`;
+
 export const ThreadManagementSearchQueryParams = zod.object({
 	fields: zod
 		.array(zod.string())
@@ -56,7 +58,7 @@ export const ThreadManagementSearchQueryParams = zod.object({
 		.string()
 		.optional()
 		.describe(
-			'Sorting field.\nOptional "+" or "-" prefix indicates ascending or descending order.\nExample: "-created_at", "subject"',
+			'Sorting field.\nOptional "+" or "-" prefix indicates ascending or descending order.\nExample: "-created_at", "subject"\nSupported keys include "created_at", "updated_at", "subject", "name"\n(the other participant\'s display name as seen by the caller; bots sort\nlast), "joined_at" (the caller\'s join time; threads without it sort last),\n"channel_name" and "queue_name".',
 		),
 	page: zod
 		.int()
@@ -96,9 +98,32 @@ export const ThreadManagementSearchQueryParams = zod.object({
 		.describe(
 			'Sort value of that thread as returned in next_cursor. Unset when the\nthread had no value for the sort field (e.g. no queue).',
 		),
+	queued: zod
+		.boolean()
+		.optional()
+		.describe(
+			"Return only threads the caller received from a contact center queue and\nstill works on: the caller's membership carries a queue. Internal chats\nand threads whose task has ended (the agent was removed) are excluded.\nIgnored when false.",
+		),
+	q_scope: zod
+		.enum([
+			'THREAD_SEARCH_QUERY_SCOPE_ALL',
+			'THREAD_SEARCH_QUERY_SCOPE_COUNTERPARTS',
+		])
+		.default(threadManagementSearchQueryQScopeDefault)
+		.describe(
+			"Scope of the free-text query q. Default ALL keeps the existing behavior.\nCOUNTERPARTS matches q only against the other participants' display names\nas seen by the caller. Ignored when q is empty.\n\n - THREAD_SEARCH_QUERY_SCOPE_ALL: Default: q is matched against the whole thread (subject, all members, variables).\n - THREAD_SEARCH_QUERY_SCOPE_COUNTERPARTS: q is matched only against the other participants of the thread (not the\ncaller), by the display name the caller sees for them. Subject, variables\nand the caller's own name are not matched. Real name, username or phone of\na participant are never matched when they are hidden from the caller.",
+		),
 });
 
 export const threadManagementSearchResponseItemsItemChannelTypeDefault = `THREAD_CHANNEL_TYPE_UNSPECIFIED`;
+export const threadManagementSearchResponseItemsItemLastContentMsgDeletedByRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementSearchResponseItemsItemLastContentMsgFailuresItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementSearchResponseItemsItemLastContentMsgForwardOriginKindDefault = `FORWARD_ORIGIN_KIND_UNSPECIFIED`;
+export const threadManagementSearchResponseItemsItemLastContentMsgInteractiveInputFieldStateDefault = `INPUT_FIELD_STATE_UNSPECIFIED`;
+export const threadManagementSearchResponseItemsItemLastContentMsgInteractivePlacementDefault = `MENU_PLACEMENT_UNSPECIFIED`;
+export const threadManagementSearchResponseItemsItemLastContentMsgReactedMetadataReactedByRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementSearchResponseItemsItemLastContentMsgReplyToSenderRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementSearchResponseItemsItemLastContentMsgSenderRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementSearchResponseItemsItemLastMsgDeletedByRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementSearchResponseItemsItemLastMsgFailuresItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementSearchResponseItemsItemLastMsgForwardOriginKindDefault = `FORWARD_ORIGIN_KIND_UNSPECIFIED`;
@@ -174,7 +199,7 @@ export const ThreadManagementSearchResponse = zod
 							})
 							.optional()
 							.describe(
-								'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when it cannot be resolved (e.g. an internal thread).\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
+								'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when the thread has no known source (e.g. an internal thread).\nWhen its details cannot be read, only id is certain: type may be\nUNSPECIFIED and name / address empty.\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
 							),
 						created_at: zod
 							.string()
@@ -191,6 +216,1364 @@ export const ThreadManagementSearchResponse = zod
 							.optional()
 							.describe('Optional thread description.'),
 						id: zod.string().optional().describe('Unique thread identifier.'),
+						joined_at: zod
+							.string()
+							.optional()
+							.describe(
+								'The caller\'s join time of the thread (Unix time, milliseconds): when the\ncaller\'s current membership started. 0 when the caller is not a member\n(e.g. a search by a caller with the "im_read_all" permission).\nSearch sorts by it with "joined_at" / "-joined_at".',
+							),
+						last_content_msg: zod
+							.object({
+								body: zod.string().optional().describe('Message body content.'),
+								contact: zod
+									.object({
+										email: zod.string().optional(),
+										name: zod.string().optional(),
+										phone: zod.string().optional(),
+									})
+									.optional(),
+								conversation_id: zod
+									.string()
+									.optional()
+									.describe(
+										"Conversation the message belongs to. Empty for messages outside any\nconversation: internal threads, a welcome before the client's first\nmessage, messages sent before conversations were introduced.",
+									),
+								created_at: zod
+									.string()
+									.optional()
+									.describe(
+										'Message creation timestamp (Unix time, milliseconds).',
+									),
+								deleted: zod
+									.boolean()
+									.optional()
+									.describe(
+										'True when the message was deleted by its author. Every content field\n(body, attachments, contact, location, interactive, metadata) is cleared,\nso clients should render a tombstone.',
+									),
+								deleted_at: zod
+									.string()
+									.optional()
+									.describe(
+										'Unix time in milliseconds when the message was deleted.',
+									),
+								deleted_by: zod
+									.object({
+										contact: zod
+											.object({
+												app_id: zod
+													.string()
+													.optional()
+													.describe(
+														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+													),
+												created_at: zod
+													.string()
+													.optional()
+													.describe(
+														'Record creation timestamp (Unix Epoch in milliseconds).',
+													),
+												id: zod
+													.string()
+													.optional()
+													.describe('Unique contact identifier.'),
+												is_bot: zod
+													.boolean()
+													.optional()
+													.describe(
+														'Represents if usere is real person or automatic script.',
+													),
+												iss: zod
+													.string()
+													.optional()
+													.describe(
+														'Provider-specific unique identifier (Issuer ID).',
+													),
+												metadata: zod
+													.record(zod.string(), zod.string())
+													.optional()
+													.describe(
+														'Additional dynamic attributes provided by the messenger.',
+													),
+												name: zod
+													.string()
+													.optional()
+													.describe('Display name of the contact.'),
+												phone: zod
+													.string()
+													.optional()
+													.describe(
+														'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+													),
+												sub: zod
+													.string()
+													.optional()
+													.describe(
+														'Associated internal system subject/identifier.',
+													),
+												type: zod
+													.string()
+													.optional()
+													.describe(
+														"Channel type (e.g., 'webchat', 'telegram').",
+													),
+												updated_at: zod
+													.string()
+													.optional()
+													.describe(
+														'Last record update timestamp (Unix Epoch in milliseconds).',
+													),
+												username: zod
+													.string()
+													.optional()
+													.describe('Technical username or handle.'),
+												vias: zod
+													.array(
+														zod.object({
+															contact_id: zod.string().optional(),
+															created_at: zod.string().optional(),
+															disable: zod.boolean().optional(),
+															disable_reason: zod.string().optional(),
+															metadata: zod.looseObject({}).optional(),
+															updated_at: zod.string().optional(),
+															via: zod.string().optional(),
+														}),
+													)
+													.optional(),
+											})
+											.optional()
+											.describe(
+												'Contact represents an external messaging identity.',
+											),
+										id: zod.string().optional(),
+										permissions: zod
+											.object({
+												can_add_members: zod.boolean().optional(),
+												can_change_members_permissions: zod
+													.boolean()
+													.optional(),
+												can_change_thread_info: zod.boolean().optional(),
+												can_delete_messages: zod.boolean().optional(),
+												can_remove_members: zod.boolean().optional(),
+												can_send_messages: zod.boolean().optional(),
+												created_at: zod.string().optional(),
+												id: zod.string().optional(),
+												member_id: zod.string().optional(),
+												updated_at: zod.string().optional(),
+											})
+											.optional(),
+										role: zod
+											.enum([
+												'ROLE_UNSPECIFIED',
+												'ROLE_MEMBER',
+												'ROLE_ADMIN',
+												'ROLE_OWNER',
+												'ROLE_SUPERVISOR',
+											])
+											.default(
+												threadManagementSearchResponseItemsItemLastContentMsgDeletedByRoleDefault,
+											),
+									})
+									.optional()
+									.describe(
+										'Member who deleted the message, enriched exactly like sender; unset while\nthe message is live.',
+									),
+								documents: zod
+									.array(
+										zod
+											.object({
+												created_at: zod
+													.string()
+													.optional()
+													.describe(
+														'Creation timestamp (Unix time, milliseconds).',
+													),
+												file_id: zod
+													.string()
+													.optional()
+													.describe('File storage identifier.'),
+												id: zod
+													.string()
+													.optional()
+													.describe('Document identifier.'),
+												message_id: zod
+													.string()
+													.optional()
+													.describe(
+														'Identifier of the message this document belongs to.',
+													),
+												mime: zod
+													.string()
+													.optional()
+													.describe('MIME type of the document.'),
+												name: zod
+													.string()
+													.optional()
+													.describe('Original file name.'),
+												size: zod
+													.string()
+													.optional()
+													.describe('File size in bytes.'),
+												url: zod
+													.string()
+													.optional()
+													.describe(
+														'Public signed URL for downloading the document.',
+													),
+											})
+											.describe(
+												'Document represents a file attachment\nassociated with a message.',
+											),
+									)
+									.optional()
+									.describe('List of document attachments.'),
+								edited_at: zod
+									.string()
+									.optional()
+									.describe(
+										'Message last update timestamp (Unix time, milliseconds).',
+									),
+								failures: zod
+									.array(
+										zod
+											.object({
+												error: zod
+													.object({
+														code: zod.string().optional(),
+														message: zod.string().optional(),
+													})
+													.optional()
+													.describe(
+														'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
+													),
+												member: zod
+													.object({
+														contact: zod
+															.object({
+																app_id: zod
+																	.string()
+																	.optional()
+																	.describe(
+																		'Identifier of the specific integration app or bot.',
+																	),
+																capabilities: zod
+																	.object({
+																		delete: zod
+																			.boolean()
+																			.optional()
+																			.describe(
+																				"A deletion of a sent message is applied on the contact's side.",
+																			),
+																		edit: zod
+																			.boolean()
+																			.optional()
+																			.describe(
+																				'An edit of a sent message is shown to the contact.',
+																			),
+																		reply: zod
+																			.boolean()
+																			.optional()
+																			.describe(
+																				'A reply is shown to the contact as a quote of the original message.',
+																			),
+																	})
+																	.optional()
+																	.describe(
+																		'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+																	),
+																created_at: zod
+																	.string()
+																	.optional()
+																	.describe(
+																		'Record creation timestamp (Unix Epoch in milliseconds).',
+																	),
+																id: zod
+																	.string()
+																	.optional()
+																	.describe('Unique contact identifier.'),
+																is_bot: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'Represents if usere is real person or automatic script.',
+																	),
+																iss: zod
+																	.string()
+																	.optional()
+																	.describe(
+																		'Provider-specific unique identifier (Issuer ID).',
+																	),
+																metadata: zod
+																	.record(zod.string(), zod.string())
+																	.optional()
+																	.describe(
+																		'Additional dynamic attributes provided by the messenger.',
+																	),
+																name: zod
+																	.string()
+																	.optional()
+																	.describe('Display name of the contact.'),
+																phone: zod
+																	.string()
+																	.optional()
+																	.describe(
+																		'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+																	),
+																sub: zod
+																	.string()
+																	.optional()
+																	.describe(
+																		'Associated internal system subject/identifier.',
+																	),
+																type: zod
+																	.string()
+																	.optional()
+																	.describe(
+																		"Channel type (e.g., 'webchat', 'telegram').",
+																	),
+																updated_at: zod
+																	.string()
+																	.optional()
+																	.describe(
+																		'Last record update timestamp (Unix Epoch in milliseconds).',
+																	),
+																username: zod
+																	.string()
+																	.optional()
+																	.describe('Technical username or handle.'),
+																vias: zod
+																	.array(
+																		zod.object({
+																			contact_id: zod.string().optional(),
+																			created_at: zod.string().optional(),
+																			disable: zod.boolean().optional(),
+																			disable_reason: zod.string().optional(),
+																			metadata: zod.looseObject({}).optional(),
+																			updated_at: zod.string().optional(),
+																			via: zod.string().optional(),
+																		}),
+																	)
+																	.optional(),
+															})
+															.optional()
+															.describe(
+																'Contact represents an external messaging identity.',
+															),
+														id: zod.string().optional(),
+														permissions: zod
+															.object({
+																can_add_members: zod.boolean().optional(),
+																can_change_members_permissions: zod
+																	.boolean()
+																	.optional(),
+																can_change_thread_info: zod
+																	.boolean()
+																	.optional(),
+																can_delete_messages: zod.boolean().optional(),
+																can_remove_members: zod.boolean().optional(),
+																can_send_messages: zod.boolean().optional(),
+																created_at: zod.string().optional(),
+																id: zod.string().optional(),
+																member_id: zod.string().optional(),
+																updated_at: zod.string().optional(),
+															})
+															.optional(),
+														role: zod
+															.enum([
+																'ROLE_UNSPECIFIED',
+																'ROLE_MEMBER',
+																'ROLE_ADMIN',
+																'ROLE_OWNER',
+																'ROLE_SUPERVISOR',
+															])
+															.default(
+																threadManagementSearchResponseItemsItemLastContentMsgFailuresItemMemberRoleDefault,
+															),
+													})
+													.optional()
+													.describe(
+														'ThreadMember represents a thread participant\nwith optional type-specific settings.',
+													),
+											})
+											.describe(
+												'DeliveryFailure is one member a message could not be delivered to.',
+											),
+									)
+									.optional()
+									.describe(
+										"Members the message could not be delivered to, with the provider's reason.\nEmpty when it reached everyone; an entry is dropped once a later delivery succeeds.",
+									),
+								forward_origin: zod
+									.object({
+										kind: zod
+											.enum([
+												'FORWARD_ORIGIN_KIND_UNSPECIFIED',
+												'FORWARD_ORIGIN_KIND_INTERNAL',
+												'FORWARD_ORIGIN_KIND_EXTERNAL_USER',
+												'FORWARD_ORIGIN_KIND_EXTERNAL_HIDDEN_USER',
+												'FORWARD_ORIGIN_KIND_EXTERNAL_CHAT',
+											])
+											.default(
+												threadManagementSearchResponseItemsItemLastContentMsgForwardOriginKindDefault,
+											)
+											.describe(
+												'ForwardOriginKind tells the client how to label a forwarded message and\nwhether the origin points at anything addressable inside Webitel.\n\n - FORWARD_ORIGIN_KIND_INTERNAL: Forwarded inside Webitel: sender_id and source_message_id are set.\n - FORWARD_ORIGIN_KIND_EXTERNAL_USER: Forwarded into the chat from an external messenger, author named.\n - FORWARD_ORIGIN_KIND_EXTERNAL_HIDDEN_USER: Same, but the author chose to hide their account, so there is no name.\n - FORWARD_ORIGIN_KIND_EXTERNAL_CHAT: Origin is an external group or channel rather than a person.',
+											),
+										original_sent_at: zod
+											.string()
+											.optional()
+											.describe(
+												'When the original message was sent, Unix time in milliseconds.',
+											),
+										sender_id: zod
+											.string()
+											.optional()
+											.describe(
+												'Contact id of the original author. Empty unless kind is INTERNAL.',
+											),
+										sender_name: zod
+											.string()
+											.optional()
+											.describe(
+												'Display name of the original author — the "from whom" label.',
+											),
+										source_message_id: zod
+											.string()
+											.optional()
+											.describe(
+												'Source message this copy was made from. Empty unless kind is INTERNAL,\nand cleared if the source is later purged.',
+											),
+									})
+									.optional()
+									.describe(
+										'Set when this message is a forward. Never populated for a deleted\nmessage: the tombstone must not leak the origin name.',
+									),
+								id: zod
+									.string()
+									.optional()
+									.describe('Unique message identifier.'),
+								images: zod
+									.array(
+										zod
+											.object({
+												created_at: zod
+													.string()
+													.optional()
+													.describe(
+														'Creation timestamp (Unix time, milliseconds).',
+													),
+												file_id: zod
+													.string()
+													.optional()
+													.describe('File storage identifier.'),
+												height: zod
+													.int()
+													.optional()
+													.describe('Image height in pixels.'),
+												id: zod
+													.string()
+													.optional()
+													.describe('Image identifier.'),
+												message_id: zod
+													.string()
+													.optional()
+													.describe(
+														'Identifier of the message this message belongs to.',
+													),
+												mime: zod
+													.string()
+													.optional()
+													.describe('MIME type of the image.'),
+												url: zod
+													.string()
+													.optional()
+													.describe(
+														'Public signed URL for accessing the image.',
+													),
+												width: zod
+													.int()
+													.optional()
+													.describe('Image width in pixels.'),
+											})
+											.describe(
+												'Image represents an image attachment\nassociated with a message.',
+											),
+									)
+									.optional()
+									.describe('List of image attachments.'),
+								interactive: zod
+									.object({
+										documents: zod
+											.object({
+												documents: zod
+													.array(
+														zod
+															.object({
+																file_name: zod.string().optional(),
+																id: zod.string().optional(),
+																mime_type: zod.string().optional(),
+																size_bytes: zod.string().optional(),
+																url: zod.string().optional(),
+															})
+															.describe(
+																'Represents `Document` message with necessary fields\nto process it into frequently used `document`\nentity in messaging systems.',
+															),
+													)
+													.optional()
+													.describe(
+														'Documents to be attached to the header of interactive message.\nMax allowed documents: 10.',
+													),
+											})
+											.optional()
+											.describe('Document attachments header.'),
+										images: zod
+											.object({
+												images: zod
+													.array(
+														zod
+															.object({
+																id: zod.string().optional(),
+																link: zod.string().optional(),
+																mime_type: zod.string().optional(),
+																name: zod.string().optional(),
+															})
+															.describe(
+																'Represents `Image` entity with\nnecessary fields.',
+															),
+													)
+													.optional()
+													.describe(
+														'Images to be attached to the header of interactive message.\nMax allowed images: 10.',
+													),
+											})
+											.optional()
+											.describe('Images attachment header.'),
+										input_field_state: zod
+											.enum([
+												'INPUT_FIELD_STATE_UNSPECIFIED',
+												'INPUT_FIELD_STATE_REGULAR',
+												'INPUT_FIELD_STATE_MINIMIZED',
+												'INPUT_FIELD_STATE_HIDDEN',
+											])
+											.default(
+												threadManagementSearchResponseItemsItemLastContentMsgInteractiveInputFieldStateDefault,
+											)
+											.describe(
+												'Whether the recipient may still type while this menu is displayed.',
+											),
+										list_reply: zod
+											.object({
+												main_button_title: zod
+													.string()
+													.optional()
+													.describe(
+														'Title of the main button, that on-click show up list.',
+													),
+												sections: zod
+													.array(
+														zod
+															.object({
+																buttons: zod
+																	.array(
+																		zod
+																			.object({
+																				callback: zod
+																					.object({
+																						data: zod
+																							.string()
+																							.optional()
+																							.describe(
+																								'Opaque data payload passed back to the server upon interaction.',
+																							),
+																					})
+																					.optional()
+																					.describe(
+																						'Triggers a backend event (callback) with associated metadata.',
+																					),
+																				id: zod
+																					.string()
+																					.optional()
+																					.describe(
+																						'Unique idempotent identifier for the button.\nUsed by the frontend to track state and prevent duplicate interactions.',
+																					),
+																				label: zod
+																					.string()
+																					.optional()
+																					.describe(
+																						'The human-readable label displayed on the button.',
+																					),
+																				metadata: zod
+																					.looseObject({})
+																					.optional()
+																					.describe(
+																						'Extensible metadata for UI/UX styling (e.g., "color", "theme", "size").\nUsage: Allows for future-proofing without breaking schema changes.',
+																					),
+																				request: zod
+																					.object({
+																						action: zod
+																							.string()
+																							.optional()
+																							.describe(
+																								'The specific action to be performed by the client application.',
+																							),
+																					})
+																					.optional()
+																					.describe(
+																						'Requests sensitive information from the client (e.g., location or contact).',
+																					),
+																				url: zod
+																					.object({
+																						url: zod
+																							.string()
+																							.optional()
+																							.describe(
+																								'Must be a valid absolute URI (e.g., https://example.com).',
+																							),
+																					})
+																					.optional()
+																					.describe(
+																						'Directs the user to an external web resource.',
+																					),
+																			})
+																			.describe(
+																				'Defines a single interactive element within the keyboard.\nEach button must have a unique identifier and a specific action type.',
+																			),
+																	)
+																	.optional()
+																	.describe(
+																		'Collection of buttons within this section.\nMinimum of 1 button is required to prevent empty sections.',
+																	),
+																section: zod
+																	.string()
+																	.optional()
+																	.describe(
+																		'The header text for this section. Must be concise and descriptive.',
+																	),
+															})
+															.describe(
+																'Represents a row of buttons grouped under a specific logical section header.\nUseful for creating categorized menus or structured interactive interfaces.',
+															),
+													)
+													.optional()
+													.describe('List with sections with buttons.'),
+											})
+											.optional()
+											.describe(
+												'List reply with main list button text and sections with buttons.',
+											),
+										markup: zod
+											.object({
+												rows: zod
+													.array(
+														zod
+															.object({
+																buttons: zod
+																	.array(
+																		zod
+																			.object({
+																				callback: zod
+																					.object({
+																						data: zod
+																							.string()
+																							.optional()
+																							.describe(
+																								'Opaque data payload passed back to the server upon interaction.',
+																							),
+																					})
+																					.optional()
+																					.describe(
+																						'Triggers a backend event (callback) with associated metadata.',
+																					),
+																				id: zod
+																					.string()
+																					.optional()
+																					.describe(
+																						'Unique idempotent identifier for the button.\nUsed by the frontend to track state and prevent duplicate interactions.',
+																					),
+																				label: zod
+																					.string()
+																					.optional()
+																					.describe(
+																						'The human-readable label displayed on the button.',
+																					),
+																				metadata: zod
+																					.looseObject({})
+																					.optional()
+																					.describe(
+																						'Extensible metadata for UI/UX styling (e.g., "color", "theme", "size").\nUsage: Allows for future-proofing without breaking schema changes.',
+																					),
+																				request: zod
+																					.object({
+																						action: zod
+																							.string()
+																							.optional()
+																							.describe(
+																								'The specific action to be performed by the client application.',
+																							),
+																					})
+																					.optional()
+																					.describe(
+																						'Requests sensitive information from the client (e.g., location or contact).',
+																					),
+																				url: zod
+																					.object({
+																						url: zod
+																							.string()
+																							.optional()
+																							.describe(
+																								'Must be a valid absolute URI (e.g., https://example.com).',
+																							),
+																					})
+																					.optional()
+																					.describe(
+																						'Directs the user to an external web resource.',
+																					),
+																			})
+																			.describe(
+																				'Defines a single interactive element within the keyboard.\nEach button must have a unique identifier and a specific action type.',
+																			),
+																	)
+																	.optional()
+																	.describe(
+																		'Horizontal collection of buttons.\nCapped at 10 to ensure UI responsiveness and prevent overflow.',
+																	),
+															})
+															.describe(
+																'A standard horizontal row of interactive buttons without a section header.',
+															),
+													)
+													.optional()
+													.describe('Rows of buttons matrix.'),
+											})
+											.optional()
+											.describe('Markup matrix with buttons.'),
+										placement: zod
+											.enum([
+												'MENU_PLACEMENT_UNSPECIFIED',
+												'MENU_PLACEMENT_INLINE',
+												'MENU_PLACEMENT_PERSISTENT',
+											])
+											.default(
+												threadManagementSearchResponseItemsItemLastContentMsgInteractivePlacementDefault,
+											)
+											.describe(
+												'Where the menu is rendered. Channels that only support one placement ignore it.',
+											),
+										single_use: zod
+											.boolean()
+											.optional()
+											.describe('Force to block user keyboard.'),
+									})
+									.optional()
+									.describe(
+										'Interactive represents a rich message with UI elements.',
+									),
+								location: zod
+									.object({
+										address: zod.string().optional(),
+										latitude: zod.number().optional(),
+										longitude: zod.number().optional(),
+										name: zod.string().optional(),
+									})
+									.optional(),
+								metadata: zod
+									.looseObject({})
+									.optional()
+									.describe(
+										'Arbitrary message metadata.\nCan contain structured data depending on message type.',
+									),
+								origin_thread_id: zod
+									.string()
+									.optional()
+									.describe(
+										'Thread the message was originally posted in, when it differs from\nthread_id: the message comes from an earlier conversation merged into\nthis thread after the guest logged in. Empty otherwise.',
+									),
+								reacted_metadata: zod
+									.object({
+										button_code: zod
+											.string()
+											.optional()
+											.describe('Button identifier.'),
+										callback_data: zod
+											.string()
+											.optional()
+											.describe('Optional callback payload.'),
+										in_reply_to: zod
+											.string()
+											.optional()
+											.describe('Original message ID.'),
+										reacted_at: zod
+											.string()
+											.optional()
+											.describe(
+												'Unix time in milliseconds when callback button was clicked.',
+											),
+										reacted_by: zod
+											.object({
+												contact: zod
+													.object({
+														app_id: zod
+															.string()
+															.optional()
+															.describe(
+																'Identifier of the specific integration app or bot.',
+															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+															),
+														created_at: zod
+															.string()
+															.optional()
+															.describe(
+																'Record creation timestamp (Unix Epoch in milliseconds).',
+															),
+														id: zod
+															.string()
+															.optional()
+															.describe('Unique contact identifier.'),
+														is_bot: zod
+															.boolean()
+															.optional()
+															.describe(
+																'Represents if usere is real person or automatic script.',
+															),
+														iss: zod
+															.string()
+															.optional()
+															.describe(
+																'Provider-specific unique identifier (Issuer ID).',
+															),
+														metadata: zod
+															.record(zod.string(), zod.string())
+															.optional()
+															.describe(
+																'Additional dynamic attributes provided by the messenger.',
+															),
+														name: zod
+															.string()
+															.optional()
+															.describe('Display name of the contact.'),
+														phone: zod
+															.string()
+															.optional()
+															.describe(
+																'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+															),
+														sub: zod
+															.string()
+															.optional()
+															.describe(
+																'Associated internal system subject/identifier.',
+															),
+														type: zod
+															.string()
+															.optional()
+															.describe(
+																"Channel type (e.g., 'webchat', 'telegram').",
+															),
+														updated_at: zod
+															.string()
+															.optional()
+															.describe(
+																'Last record update timestamp (Unix Epoch in milliseconds).',
+															),
+														username: zod
+															.string()
+															.optional()
+															.describe('Technical username or handle.'),
+														vias: zod
+															.array(
+																zod.object({
+																	contact_id: zod.string().optional(),
+																	created_at: zod.string().optional(),
+																	disable: zod.boolean().optional(),
+																	disable_reason: zod.string().optional(),
+																	metadata: zod.looseObject({}).optional(),
+																	updated_at: zod.string().optional(),
+																	via: zod.string().optional(),
+																}),
+															)
+															.optional(),
+													})
+													.optional()
+													.describe(
+														'Contact represents an external messaging identity.',
+													),
+												id: zod.string().optional(),
+												permissions: zod
+													.object({
+														can_add_members: zod.boolean().optional(),
+														can_change_members_permissions: zod
+															.boolean()
+															.optional(),
+														can_change_thread_info: zod.boolean().optional(),
+														can_delete_messages: zod.boolean().optional(),
+														can_remove_members: zod.boolean().optional(),
+														can_send_messages: zod.boolean().optional(),
+														created_at: zod.string().optional(),
+														id: zod.string().optional(),
+														member_id: zod.string().optional(),
+														updated_at: zod.string().optional(),
+													})
+													.optional(),
+												role: zod
+													.enum([
+														'ROLE_UNSPECIFIED',
+														'ROLE_MEMBER',
+														'ROLE_ADMIN',
+														'ROLE_OWNER',
+														'ROLE_SUPERVISOR',
+													])
+													.default(
+														threadManagementSearchResponseItemsItemLastContentMsgReactedMetadataReactedByRoleDefault,
+													),
+											})
+											.optional()
+											.describe('User who clicked the button.'),
+									})
+									.optional()
+									.describe(
+										'Metadata for button reaction for interactive message.',
+									),
+								reactions: zod
+									.array(
+										zod
+											.object({
+												count: zod
+													.int()
+													.optional()
+													.describe(
+														'Number of members currently holding this reaction.',
+													),
+												emoji: zod
+													.string()
+													.optional()
+													.describe('Unicode emoji this reaction aggregates.'),
+												last_reacted_at: zod
+													.string()
+													.optional()
+													.describe(
+														'Unix time in milliseconds of the most recent reaction with this emoji.',
+													),
+												reacted_by_me: zod
+													.boolean()
+													.optional()
+													.describe(
+														'True when the requesting caller is one of the reactors.',
+													),
+												reactor_ids: zod
+													.array(zod.string())
+													.optional()
+													.describe(
+														'Capped sample of reactor contact ids (for UI); not necessarily all of them.',
+													),
+											})
+											.describe(
+												'MessageReaction is one emoji aggregate on a history message.',
+											),
+									)
+									.optional()
+									.describe(
+										'Emoji reactions currently held on the message, aggregated per emoji.',
+									),
+								reply_to: zod
+									.object({
+										attachment_address: zod.string().optional(),
+										attachment_kind: zod.string().optional(),
+										attachment_mime: zod.string().optional(),
+										attachment_name: zod.string().optional(),
+										body: zod.string().optional(),
+										created_at: zod.string().optional(),
+										is_deleted: zod.boolean().optional(),
+										message_id: zod.string().optional(),
+										sender: zod
+											.object({
+												contact: zod
+													.object({
+														app_id: zod
+															.string()
+															.optional()
+															.describe(
+																'Identifier of the specific integration app or bot.',
+															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+															),
+														created_at: zod
+															.string()
+															.optional()
+															.describe(
+																'Record creation timestamp (Unix Epoch in milliseconds).',
+															),
+														id: zod
+															.string()
+															.optional()
+															.describe('Unique contact identifier.'),
+														is_bot: zod
+															.boolean()
+															.optional()
+															.describe(
+																'Represents if usere is real person or automatic script.',
+															),
+														iss: zod
+															.string()
+															.optional()
+															.describe(
+																'Provider-specific unique identifier (Issuer ID).',
+															),
+														metadata: zod
+															.record(zod.string(), zod.string())
+															.optional()
+															.describe(
+																'Additional dynamic attributes provided by the messenger.',
+															),
+														name: zod
+															.string()
+															.optional()
+															.describe('Display name of the contact.'),
+														phone: zod
+															.string()
+															.optional()
+															.describe(
+																'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+															),
+														sub: zod
+															.string()
+															.optional()
+															.describe(
+																'Associated internal system subject/identifier.',
+															),
+														type: zod
+															.string()
+															.optional()
+															.describe(
+																"Channel type (e.g., 'webchat', 'telegram').",
+															),
+														updated_at: zod
+															.string()
+															.optional()
+															.describe(
+																'Last record update timestamp (Unix Epoch in milliseconds).',
+															),
+														username: zod
+															.string()
+															.optional()
+															.describe('Technical username or handle.'),
+														vias: zod
+															.array(
+																zod.object({
+																	contact_id: zod.string().optional(),
+																	created_at: zod.string().optional(),
+																	disable: zod.boolean().optional(),
+																	disable_reason: zod.string().optional(),
+																	metadata: zod.looseObject({}).optional(),
+																	updated_at: zod.string().optional(),
+																	via: zod.string().optional(),
+																}),
+															)
+															.optional(),
+													})
+													.optional()
+													.describe(
+														'Contact represents an external messaging identity.',
+													),
+												id: zod.string().optional(),
+												permissions: zod
+													.object({
+														can_add_members: zod.boolean().optional(),
+														can_change_members_permissions: zod
+															.boolean()
+															.optional(),
+														can_change_thread_info: zod.boolean().optional(),
+														can_delete_messages: zod.boolean().optional(),
+														can_remove_members: zod.boolean().optional(),
+														can_send_messages: zod.boolean().optional(),
+														created_at: zod.string().optional(),
+														id: zod.string().optional(),
+														member_id: zod.string().optional(),
+														updated_at: zod.string().optional(),
+													})
+													.optional(),
+												role: zod
+													.enum([
+														'ROLE_UNSPECIFIED',
+														'ROLE_MEMBER',
+														'ROLE_ADMIN',
+														'ROLE_OWNER',
+														'ROLE_SUPERVISOR',
+													])
+													.default(
+														threadManagementSearchResponseItemsItemLastContentMsgReplyToSenderRoleDefault,
+													),
+											})
+											.optional()
+											.describe(
+												'ThreadMember represents a thread participant\nwith optional type-specific settings.',
+											),
+										sender_id: zod.string().optional(),
+										type: zod
+											.string()
+											.optional()
+											.describe(
+												'Kind of the quoted message: text, document, image, system, interactive,\nlocation or contact.',
+											),
+									})
+									.optional(),
+								revision_count: zod
+									.int()
+									.optional()
+									.describe(
+										"Number of entries in the message's change history. Zero means the message\nwas never edited or deleted; otherwise GetMessageRevisions returns that\nmany entries.",
+									),
+								sender: zod
+									.object({
+										contact: zod
+											.object({
+												app_id: zod
+													.string()
+													.optional()
+													.describe(
+														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+													),
+												created_at: zod
+													.string()
+													.optional()
+													.describe(
+														'Record creation timestamp (Unix Epoch in milliseconds).',
+													),
+												id: zod
+													.string()
+													.optional()
+													.describe('Unique contact identifier.'),
+												is_bot: zod
+													.boolean()
+													.optional()
+													.describe(
+														'Represents if usere is real person or automatic script.',
+													),
+												iss: zod
+													.string()
+													.optional()
+													.describe(
+														'Provider-specific unique identifier (Issuer ID).',
+													),
+												metadata: zod
+													.record(zod.string(), zod.string())
+													.optional()
+													.describe(
+														'Additional dynamic attributes provided by the messenger.',
+													),
+												name: zod
+													.string()
+													.optional()
+													.describe('Display name of the contact.'),
+												phone: zod
+													.string()
+													.optional()
+													.describe(
+														'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+													),
+												sub: zod
+													.string()
+													.optional()
+													.describe(
+														'Associated internal system subject/identifier.',
+													),
+												type: zod
+													.string()
+													.optional()
+													.describe(
+														"Channel type (e.g., 'webchat', 'telegram').",
+													),
+												updated_at: zod
+													.string()
+													.optional()
+													.describe(
+														'Last record update timestamp (Unix Epoch in milliseconds).',
+													),
+												username: zod
+													.string()
+													.optional()
+													.describe('Technical username or handle.'),
+												vias: zod
+													.array(
+														zod.object({
+															contact_id: zod.string().optional(),
+															created_at: zod.string().optional(),
+															disable: zod.boolean().optional(),
+															disable_reason: zod.string().optional(),
+															metadata: zod.looseObject({}).optional(),
+															updated_at: zod.string().optional(),
+															via: zod.string().optional(),
+														}),
+													)
+													.optional(),
+											})
+											.optional()
+											.describe(
+												'Contact represents an external messaging identity.',
+											),
+										id: zod.string().optional(),
+										permissions: zod
+											.object({
+												can_add_members: zod.boolean().optional(),
+												can_change_members_permissions: zod
+													.boolean()
+													.optional(),
+												can_change_thread_info: zod.boolean().optional(),
+												can_delete_messages: zod.boolean().optional(),
+												can_remove_members: zod.boolean().optional(),
+												can_send_messages: zod.boolean().optional(),
+												created_at: zod.string().optional(),
+												id: zod.string().optional(),
+												member_id: zod.string().optional(),
+												updated_at: zod.string().optional(),
+											})
+											.optional(),
+										role: zod
+											.enum([
+												'ROLE_UNSPECIFIED',
+												'ROLE_MEMBER',
+												'ROLE_ADMIN',
+												'ROLE_OWNER',
+												'ROLE_SUPERVISOR',
+											])
+											.default(
+												threadManagementSearchResponseItemsItemLastContentMsgSenderRoleDefault,
+											),
+									})
+									.optional()
+									.describe('Sender user aggregated information.'),
+								seq: zod
+									.string()
+									.optional()
+									.describe(
+										'Per-thread monotonic sequence number, assigned on message creation.',
+									),
+								system: zod
+									.object({
+										message_id: zod
+											.string()
+											.optional()
+											.describe(
+												'ID of message for which system messages is binded.',
+											),
+										metadata: zod
+											.looseObject({})
+											.optional()
+											.describe(
+												'Represents additional metadata binded into system  message.',
+											),
+										type: zod
+											.string()
+											.optional()
+											.describe('Represents type of the message.'),
+									})
+									.optional()
+									.describe('System message content.'),
+								thread_id: zod
+									.string()
+									.optional()
+									.describe('Identifier of the thread the message belongs to.'),
+								type: zod.int().optional().describe('Message type identifier.'),
+							})
+							.optional()
+							.describe(
+								'Last content message of the thread: the last message that is not a system\none. last_msg semantics are unchanged (it may be a system message).\nUnset when the thread has no content messages.',
+							),
 						last_msg: zod
 							.object({
 								body: zod.string().optional().describe('Message body content.'),
@@ -234,6 +1617,31 @@ export const ThreadManagementSearchResponse = zod
 													.optional()
 													.describe(
 														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 													),
 												created_at: zod
 													.string()
@@ -423,6 +1831,31 @@ export const ThreadManagementSearchResponse = zod
 																	.optional()
 																	.describe(
 																		'Identifier of the specific integration app or bot.',
+																	),
+																capabilities: zod
+																	.object({
+																		delete: zod
+																			.boolean()
+																			.optional()
+																			.describe(
+																				"A deletion of a sent message is applied on the contact's side.",
+																			),
+																		edit: zod
+																			.boolean()
+																			.optional()
+																			.describe(
+																				'An edit of a sent message is shown to the contact.',
+																			),
+																		reply: zod
+																			.boolean()
+																			.optional()
+																			.describe(
+																				'A reply is shown to the contact as a quote of the original message.',
+																			),
+																	})
+																	.optional()
+																	.describe(
+																		'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 																	),
 																created_at: zod
 																	.string()
@@ -925,6 +2358,12 @@ export const ThreadManagementSearchResponse = zod
 									.describe(
 										'Arbitrary message metadata.\nCan contain structured data depending on message type.',
 									),
+								origin_thread_id: zod
+									.string()
+									.optional()
+									.describe(
+										'Thread the message was originally posted in, when it differs from\nthread_id: the message comes from an earlier conversation merged into\nthis thread after the guest logged in. Empty otherwise.',
+									),
 								reacted_metadata: zod
 									.object({
 										button_code: zod
@@ -954,6 +2393,31 @@ export const ThreadManagementSearchResponse = zod
 															.optional()
 															.describe(
 																'Identifier of the specific integration app or bot.',
+															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 															),
 														created_at: zod
 															.string()
@@ -1130,6 +2594,31 @@ export const ThreadManagementSearchResponse = zod
 															.describe(
 																'Identifier of the specific integration app or bot.',
 															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+															),
 														created_at: zod
 															.string()
 															.optional()
@@ -1265,6 +2754,31 @@ export const ThreadManagementSearchResponse = zod
 													.optional()
 													.describe(
 														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 													),
 												created_at: zod
 													.string()
@@ -1409,7 +2923,9 @@ export const ThreadManagementSearchResponse = zod
 								type: zod.int().optional().describe('Message type identifier.'),
 							})
 							.optional()
-							.describe('Last message of the linked thread.'),
+							.describe(
+								"Last message of the linked thread.\nIn SearchLeft: the last message within the caller's membership period, where\na system message is returned only when the period has no other messages.",
+							),
 						members: zod
 							.array(
 								zod
@@ -1421,6 +2937,31 @@ export const ThreadManagementSearchResponse = zod
 													.optional()
 													.describe(
 														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 													),
 												created_at: zod
 													.string()
@@ -1558,6 +3099,31 @@ export const ThreadManagementSearchResponse = zod
 															.optional()
 															.describe(
 																'Identifier of the specific integration app or bot.',
+															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 															),
 														created_at: zod
 															.string()
@@ -1778,6 +3344,31 @@ export const ThreadManagementSearchResponse = zod
 															.describe(
 																'Identifier of the specific integration app or bot.',
 															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+															),
 														created_at: zod
 															.string()
 															.optional()
@@ -1942,6 +3533,14 @@ export const ThreadManagementCreateBody = zod
 	);
 
 export const threadManagementCreateResponseThreadChannelTypeDefault = `THREAD_CHANNEL_TYPE_UNSPECIFIED`;
+export const threadManagementCreateResponseThreadLastContentMsgDeletedByRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementCreateResponseThreadLastContentMsgFailuresItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementCreateResponseThreadLastContentMsgForwardOriginKindDefault = `FORWARD_ORIGIN_KIND_UNSPECIFIED`;
+export const threadManagementCreateResponseThreadLastContentMsgInteractiveInputFieldStateDefault = `INPUT_FIELD_STATE_UNSPECIFIED`;
+export const threadManagementCreateResponseThreadLastContentMsgInteractivePlacementDefault = `MENU_PLACEMENT_UNSPECIFIED`;
+export const threadManagementCreateResponseThreadLastContentMsgReactedMetadataReactedByRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementCreateResponseThreadLastContentMsgReplyToSenderRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementCreateResponseThreadLastContentMsgSenderRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementCreateResponseThreadLastMsgDeletedByRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementCreateResponseThreadLastMsgFailuresItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementCreateResponseThreadLastMsgForwardOriginKindDefault = `FORWARD_ORIGIN_KIND_UNSPECIFIED`;
@@ -2009,7 +3608,7 @@ export const ThreadManagementCreateResponse = zod
 					})
 					.optional()
 					.describe(
-						'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when it cannot be resolved (e.g. an internal thread).\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
+						'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when the thread has no known source (e.g. an internal thread).\nWhen its details cannot be read, only id is certain: type may be\nUNSPECIFIED and name / address empty.\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
 					),
 				created_at: zod
 					.string()
@@ -2026,6 +3625,1346 @@ export const ThreadManagementCreateResponse = zod
 					.optional()
 					.describe('Optional thread description.'),
 				id: zod.string().optional().describe('Unique thread identifier.'),
+				joined_at: zod
+					.string()
+					.optional()
+					.describe(
+						'The caller\'s join time of the thread (Unix time, milliseconds): when the\ncaller\'s current membership started. 0 when the caller is not a member\n(e.g. a search by a caller with the "im_read_all" permission).\nSearch sorts by it with "joined_at" / "-joined_at".',
+					),
+				last_content_msg: zod
+					.object({
+						body: zod.string().optional().describe('Message body content.'),
+						contact: zod
+							.object({
+								email: zod.string().optional(),
+								name: zod.string().optional(),
+								phone: zod.string().optional(),
+							})
+							.optional(),
+						conversation_id: zod
+							.string()
+							.optional()
+							.describe(
+								"Conversation the message belongs to. Empty for messages outside any\nconversation: internal threads, a welcome before the client's first\nmessage, messages sent before conversations were introduced.",
+							),
+						created_at: zod
+							.string()
+							.optional()
+							.describe(
+								'Message creation timestamp (Unix time, milliseconds).',
+							),
+						deleted: zod
+							.boolean()
+							.optional()
+							.describe(
+								'True when the message was deleted by its author. Every content field\n(body, attachments, contact, location, interactive, metadata) is cleared,\nso clients should render a tombstone.',
+							),
+						deleted_at: zod
+							.string()
+							.optional()
+							.describe(
+								'Unix time in milliseconds when the message was deleted.',
+							),
+						deleted_by: zod
+							.object({
+								contact: zod
+									.object({
+										app_id: zod
+											.string()
+											.optional()
+											.describe(
+												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+											),
+										created_at: zod
+											.string()
+											.optional()
+											.describe(
+												'Record creation timestamp (Unix Epoch in milliseconds).',
+											),
+										id: zod
+											.string()
+											.optional()
+											.describe('Unique contact identifier.'),
+										is_bot: zod
+											.boolean()
+											.optional()
+											.describe(
+												'Represents if usere is real person or automatic script.',
+											),
+										iss: zod
+											.string()
+											.optional()
+											.describe(
+												'Provider-specific unique identifier (Issuer ID).',
+											),
+										metadata: zod
+											.record(zod.string(), zod.string())
+											.optional()
+											.describe(
+												'Additional dynamic attributes provided by the messenger.',
+											),
+										name: zod
+											.string()
+											.optional()
+											.describe('Display name of the contact.'),
+										phone: zod
+											.string()
+											.optional()
+											.describe(
+												'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+											),
+										sub: zod
+											.string()
+											.optional()
+											.describe(
+												'Associated internal system subject/identifier.',
+											),
+										type: zod
+											.string()
+											.optional()
+											.describe("Channel type (e.g., 'webchat', 'telegram')."),
+										updated_at: zod
+											.string()
+											.optional()
+											.describe(
+												'Last record update timestamp (Unix Epoch in milliseconds).',
+											),
+										username: zod
+											.string()
+											.optional()
+											.describe('Technical username or handle.'),
+										vias: zod
+											.array(
+												zod.object({
+													contact_id: zod.string().optional(),
+													created_at: zod.string().optional(),
+													disable: zod.boolean().optional(),
+													disable_reason: zod.string().optional(),
+													metadata: zod.looseObject({}).optional(),
+													updated_at: zod.string().optional(),
+													via: zod.string().optional(),
+												}),
+											)
+											.optional(),
+									})
+									.optional()
+									.describe(
+										'Contact represents an external messaging identity.',
+									),
+								id: zod.string().optional(),
+								permissions: zod
+									.object({
+										can_add_members: zod.boolean().optional(),
+										can_change_members_permissions: zod.boolean().optional(),
+										can_change_thread_info: zod.boolean().optional(),
+										can_delete_messages: zod.boolean().optional(),
+										can_remove_members: zod.boolean().optional(),
+										can_send_messages: zod.boolean().optional(),
+										created_at: zod.string().optional(),
+										id: zod.string().optional(),
+										member_id: zod.string().optional(),
+										updated_at: zod.string().optional(),
+									})
+									.optional(),
+								role: zod
+									.enum([
+										'ROLE_UNSPECIFIED',
+										'ROLE_MEMBER',
+										'ROLE_ADMIN',
+										'ROLE_OWNER',
+										'ROLE_SUPERVISOR',
+									])
+									.default(
+										threadManagementCreateResponseThreadLastContentMsgDeletedByRoleDefault,
+									),
+							})
+							.optional()
+							.describe(
+								'Member who deleted the message, enriched exactly like sender; unset while\nthe message is live.',
+							),
+						documents: zod
+							.array(
+								zod
+									.object({
+										created_at: zod
+											.string()
+											.optional()
+											.describe(
+												'Creation timestamp (Unix time, milliseconds).',
+											),
+										file_id: zod
+											.string()
+											.optional()
+											.describe('File storage identifier.'),
+										id: zod
+											.string()
+											.optional()
+											.describe('Document identifier.'),
+										message_id: zod
+											.string()
+											.optional()
+											.describe(
+												'Identifier of the message this document belongs to.',
+											),
+										mime: zod
+											.string()
+											.optional()
+											.describe('MIME type of the document.'),
+										name: zod
+											.string()
+											.optional()
+											.describe('Original file name.'),
+										size: zod
+											.string()
+											.optional()
+											.describe('File size in bytes.'),
+										url: zod
+											.string()
+											.optional()
+											.describe(
+												'Public signed URL for downloading the document.',
+											),
+									})
+									.describe(
+										'Document represents a file attachment\nassociated with a message.',
+									),
+							)
+							.optional()
+							.describe('List of document attachments.'),
+						edited_at: zod
+							.string()
+							.optional()
+							.describe(
+								'Message last update timestamp (Unix time, milliseconds).',
+							),
+						failures: zod
+							.array(
+								zod
+									.object({
+										error: zod
+											.object({
+												code: zod.string().optional(),
+												message: zod.string().optional(),
+											})
+											.optional()
+											.describe(
+												'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
+											),
+										member: zod
+											.object({
+												contact: zod
+													.object({
+														app_id: zod
+															.string()
+															.optional()
+															.describe(
+																'Identifier of the specific integration app or bot.',
+															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+															),
+														created_at: zod
+															.string()
+															.optional()
+															.describe(
+																'Record creation timestamp (Unix Epoch in milliseconds).',
+															),
+														id: zod
+															.string()
+															.optional()
+															.describe('Unique contact identifier.'),
+														is_bot: zod
+															.boolean()
+															.optional()
+															.describe(
+																'Represents if usere is real person or automatic script.',
+															),
+														iss: zod
+															.string()
+															.optional()
+															.describe(
+																'Provider-specific unique identifier (Issuer ID).',
+															),
+														metadata: zod
+															.record(zod.string(), zod.string())
+															.optional()
+															.describe(
+																'Additional dynamic attributes provided by the messenger.',
+															),
+														name: zod
+															.string()
+															.optional()
+															.describe('Display name of the contact.'),
+														phone: zod
+															.string()
+															.optional()
+															.describe(
+																'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+															),
+														sub: zod
+															.string()
+															.optional()
+															.describe(
+																'Associated internal system subject/identifier.',
+															),
+														type: zod
+															.string()
+															.optional()
+															.describe(
+																"Channel type (e.g., 'webchat', 'telegram').",
+															),
+														updated_at: zod
+															.string()
+															.optional()
+															.describe(
+																'Last record update timestamp (Unix Epoch in milliseconds).',
+															),
+														username: zod
+															.string()
+															.optional()
+															.describe('Technical username or handle.'),
+														vias: zod
+															.array(
+																zod.object({
+																	contact_id: zod.string().optional(),
+																	created_at: zod.string().optional(),
+																	disable: zod.boolean().optional(),
+																	disable_reason: zod.string().optional(),
+																	metadata: zod.looseObject({}).optional(),
+																	updated_at: zod.string().optional(),
+																	via: zod.string().optional(),
+																}),
+															)
+															.optional(),
+													})
+													.optional()
+													.describe(
+														'Contact represents an external messaging identity.',
+													),
+												id: zod.string().optional(),
+												permissions: zod
+													.object({
+														can_add_members: zod.boolean().optional(),
+														can_change_members_permissions: zod
+															.boolean()
+															.optional(),
+														can_change_thread_info: zod.boolean().optional(),
+														can_delete_messages: zod.boolean().optional(),
+														can_remove_members: zod.boolean().optional(),
+														can_send_messages: zod.boolean().optional(),
+														created_at: zod.string().optional(),
+														id: zod.string().optional(),
+														member_id: zod.string().optional(),
+														updated_at: zod.string().optional(),
+													})
+													.optional(),
+												role: zod
+													.enum([
+														'ROLE_UNSPECIFIED',
+														'ROLE_MEMBER',
+														'ROLE_ADMIN',
+														'ROLE_OWNER',
+														'ROLE_SUPERVISOR',
+													])
+													.default(
+														threadManagementCreateResponseThreadLastContentMsgFailuresItemMemberRoleDefault,
+													),
+											})
+											.optional()
+											.describe(
+												'ThreadMember represents a thread participant\nwith optional type-specific settings.',
+											),
+									})
+									.describe(
+										'DeliveryFailure is one member a message could not be delivered to.',
+									),
+							)
+							.optional()
+							.describe(
+								"Members the message could not be delivered to, with the provider's reason.\nEmpty when it reached everyone; an entry is dropped once a later delivery succeeds.",
+							),
+						forward_origin: zod
+							.object({
+								kind: zod
+									.enum([
+										'FORWARD_ORIGIN_KIND_UNSPECIFIED',
+										'FORWARD_ORIGIN_KIND_INTERNAL',
+										'FORWARD_ORIGIN_KIND_EXTERNAL_USER',
+										'FORWARD_ORIGIN_KIND_EXTERNAL_HIDDEN_USER',
+										'FORWARD_ORIGIN_KIND_EXTERNAL_CHAT',
+									])
+									.default(
+										threadManagementCreateResponseThreadLastContentMsgForwardOriginKindDefault,
+									)
+									.describe(
+										'ForwardOriginKind tells the client how to label a forwarded message and\nwhether the origin points at anything addressable inside Webitel.\n\n - FORWARD_ORIGIN_KIND_INTERNAL: Forwarded inside Webitel: sender_id and source_message_id are set.\n - FORWARD_ORIGIN_KIND_EXTERNAL_USER: Forwarded into the chat from an external messenger, author named.\n - FORWARD_ORIGIN_KIND_EXTERNAL_HIDDEN_USER: Same, but the author chose to hide their account, so there is no name.\n - FORWARD_ORIGIN_KIND_EXTERNAL_CHAT: Origin is an external group or channel rather than a person.',
+									),
+								original_sent_at: zod
+									.string()
+									.optional()
+									.describe(
+										'When the original message was sent, Unix time in milliseconds.',
+									),
+								sender_id: zod
+									.string()
+									.optional()
+									.describe(
+										'Contact id of the original author. Empty unless kind is INTERNAL.',
+									),
+								sender_name: zod
+									.string()
+									.optional()
+									.describe(
+										'Display name of the original author — the "from whom" label.',
+									),
+								source_message_id: zod
+									.string()
+									.optional()
+									.describe(
+										'Source message this copy was made from. Empty unless kind is INTERNAL,\nand cleared if the source is later purged.',
+									),
+							})
+							.optional()
+							.describe(
+								'Set when this message is a forward. Never populated for a deleted\nmessage: the tombstone must not leak the origin name.',
+							),
+						id: zod.string().optional().describe('Unique message identifier.'),
+						images: zod
+							.array(
+								zod
+									.object({
+										created_at: zod
+											.string()
+											.optional()
+											.describe(
+												'Creation timestamp (Unix time, milliseconds).',
+											),
+										file_id: zod
+											.string()
+											.optional()
+											.describe('File storage identifier.'),
+										height: zod
+											.int()
+											.optional()
+											.describe('Image height in pixels.'),
+										id: zod.string().optional().describe('Image identifier.'),
+										message_id: zod
+											.string()
+											.optional()
+											.describe(
+												'Identifier of the message this message belongs to.',
+											),
+										mime: zod
+											.string()
+											.optional()
+											.describe('MIME type of the image.'),
+										url: zod
+											.string()
+											.optional()
+											.describe('Public signed URL for accessing the image.'),
+										width: zod
+											.int()
+											.optional()
+											.describe('Image width in pixels.'),
+									})
+									.describe(
+										'Image represents an image attachment\nassociated with a message.',
+									),
+							)
+							.optional()
+							.describe('List of image attachments.'),
+						interactive: zod
+							.object({
+								documents: zod
+									.object({
+										documents: zod
+											.array(
+												zod
+													.object({
+														file_name: zod.string().optional(),
+														id: zod.string().optional(),
+														mime_type: zod.string().optional(),
+														size_bytes: zod.string().optional(),
+														url: zod.string().optional(),
+													})
+													.describe(
+														'Represents `Document` message with necessary fields\nto process it into frequently used `document`\nentity in messaging systems.',
+													),
+											)
+											.optional()
+											.describe(
+												'Documents to be attached to the header of interactive message.\nMax allowed documents: 10.',
+											),
+									})
+									.optional()
+									.describe('Document attachments header.'),
+								images: zod
+									.object({
+										images: zod
+											.array(
+												zod
+													.object({
+														id: zod.string().optional(),
+														link: zod.string().optional(),
+														mime_type: zod.string().optional(),
+														name: zod.string().optional(),
+													})
+													.describe(
+														'Represents `Image` entity with\nnecessary fields.',
+													),
+											)
+											.optional()
+											.describe(
+												'Images to be attached to the header of interactive message.\nMax allowed images: 10.',
+											),
+									})
+									.optional()
+									.describe('Images attachment header.'),
+								input_field_state: zod
+									.enum([
+										'INPUT_FIELD_STATE_UNSPECIFIED',
+										'INPUT_FIELD_STATE_REGULAR',
+										'INPUT_FIELD_STATE_MINIMIZED',
+										'INPUT_FIELD_STATE_HIDDEN',
+									])
+									.default(
+										threadManagementCreateResponseThreadLastContentMsgInteractiveInputFieldStateDefault,
+									)
+									.describe(
+										'Whether the recipient may still type while this menu is displayed.',
+									),
+								list_reply: zod
+									.object({
+										main_button_title: zod
+											.string()
+											.optional()
+											.describe(
+												'Title of the main button, that on-click show up list.',
+											),
+										sections: zod
+											.array(
+												zod
+													.object({
+														buttons: zod
+															.array(
+																zod
+																	.object({
+																		callback: zod
+																			.object({
+																				data: zod
+																					.string()
+																					.optional()
+																					.describe(
+																						'Opaque data payload passed back to the server upon interaction.',
+																					),
+																			})
+																			.optional()
+																			.describe(
+																				'Triggers a backend event (callback) with associated metadata.',
+																			),
+																		id: zod
+																			.string()
+																			.optional()
+																			.describe(
+																				'Unique idempotent identifier for the button.\nUsed by the frontend to track state and prevent duplicate interactions.',
+																			),
+																		label: zod
+																			.string()
+																			.optional()
+																			.describe(
+																				'The human-readable label displayed on the button.',
+																			),
+																		metadata: zod
+																			.looseObject({})
+																			.optional()
+																			.describe(
+																				'Extensible metadata for UI/UX styling (e.g., "color", "theme", "size").\nUsage: Allows for future-proofing without breaking schema changes.',
+																			),
+																		request: zod
+																			.object({
+																				action: zod
+																					.string()
+																					.optional()
+																					.describe(
+																						'The specific action to be performed by the client application.',
+																					),
+																			})
+																			.optional()
+																			.describe(
+																				'Requests sensitive information from the client (e.g., location or contact).',
+																			),
+																		url: zod
+																			.object({
+																				url: zod
+																					.string()
+																					.optional()
+																					.describe(
+																						'Must be a valid absolute URI (e.g., https://example.com).',
+																					),
+																			})
+																			.optional()
+																			.describe(
+																				'Directs the user to an external web resource.',
+																			),
+																	})
+																	.describe(
+																		'Defines a single interactive element within the keyboard.\nEach button must have a unique identifier and a specific action type.',
+																	),
+															)
+															.optional()
+															.describe(
+																'Collection of buttons within this section.\nMinimum of 1 button is required to prevent empty sections.',
+															),
+														section: zod
+															.string()
+															.optional()
+															.describe(
+																'The header text for this section. Must be concise and descriptive.',
+															),
+													})
+													.describe(
+														'Represents a row of buttons grouped under a specific logical section header.\nUseful for creating categorized menus or structured interactive interfaces.',
+													),
+											)
+											.optional()
+											.describe('List with sections with buttons.'),
+									})
+									.optional()
+									.describe(
+										'List reply with main list button text and sections with buttons.',
+									),
+								markup: zod
+									.object({
+										rows: zod
+											.array(
+												zod
+													.object({
+														buttons: zod
+															.array(
+																zod
+																	.object({
+																		callback: zod
+																			.object({
+																				data: zod
+																					.string()
+																					.optional()
+																					.describe(
+																						'Opaque data payload passed back to the server upon interaction.',
+																					),
+																			})
+																			.optional()
+																			.describe(
+																				'Triggers a backend event (callback) with associated metadata.',
+																			),
+																		id: zod
+																			.string()
+																			.optional()
+																			.describe(
+																				'Unique idempotent identifier for the button.\nUsed by the frontend to track state and prevent duplicate interactions.',
+																			),
+																		label: zod
+																			.string()
+																			.optional()
+																			.describe(
+																				'The human-readable label displayed on the button.',
+																			),
+																		metadata: zod
+																			.looseObject({})
+																			.optional()
+																			.describe(
+																				'Extensible metadata for UI/UX styling (e.g., "color", "theme", "size").\nUsage: Allows for future-proofing without breaking schema changes.',
+																			),
+																		request: zod
+																			.object({
+																				action: zod
+																					.string()
+																					.optional()
+																					.describe(
+																						'The specific action to be performed by the client application.',
+																					),
+																			})
+																			.optional()
+																			.describe(
+																				'Requests sensitive information from the client (e.g., location or contact).',
+																			),
+																		url: zod
+																			.object({
+																				url: zod
+																					.string()
+																					.optional()
+																					.describe(
+																						'Must be a valid absolute URI (e.g., https://example.com).',
+																					),
+																			})
+																			.optional()
+																			.describe(
+																				'Directs the user to an external web resource.',
+																			),
+																	})
+																	.describe(
+																		'Defines a single interactive element within the keyboard.\nEach button must have a unique identifier and a specific action type.',
+																	),
+															)
+															.optional()
+															.describe(
+																'Horizontal collection of buttons.\nCapped at 10 to ensure UI responsiveness and prevent overflow.',
+															),
+													})
+													.describe(
+														'A standard horizontal row of interactive buttons without a section header.',
+													),
+											)
+											.optional()
+											.describe('Rows of buttons matrix.'),
+									})
+									.optional()
+									.describe('Markup matrix with buttons.'),
+								placement: zod
+									.enum([
+										'MENU_PLACEMENT_UNSPECIFIED',
+										'MENU_PLACEMENT_INLINE',
+										'MENU_PLACEMENT_PERSISTENT',
+									])
+									.default(
+										threadManagementCreateResponseThreadLastContentMsgInteractivePlacementDefault,
+									)
+									.describe(
+										'Where the menu is rendered. Channels that only support one placement ignore it.',
+									),
+								single_use: zod
+									.boolean()
+									.optional()
+									.describe('Force to block user keyboard.'),
+							})
+							.optional()
+							.describe(
+								'Interactive represents a rich message with UI elements.',
+							),
+						location: zod
+							.object({
+								address: zod.string().optional(),
+								latitude: zod.number().optional(),
+								longitude: zod.number().optional(),
+								name: zod.string().optional(),
+							})
+							.optional(),
+						metadata: zod
+							.looseObject({})
+							.optional()
+							.describe(
+								'Arbitrary message metadata.\nCan contain structured data depending on message type.',
+							),
+						origin_thread_id: zod
+							.string()
+							.optional()
+							.describe(
+								'Thread the message was originally posted in, when it differs from\nthread_id: the message comes from an earlier conversation merged into\nthis thread after the guest logged in. Empty otherwise.',
+							),
+						reacted_metadata: zod
+							.object({
+								button_code: zod
+									.string()
+									.optional()
+									.describe('Button identifier.'),
+								callback_data: zod
+									.string()
+									.optional()
+									.describe('Optional callback payload.'),
+								in_reply_to: zod
+									.string()
+									.optional()
+									.describe('Original message ID.'),
+								reacted_at: zod
+									.string()
+									.optional()
+									.describe(
+										'Unix time in milliseconds when callback button was clicked.',
+									),
+								reacted_by: zod
+									.object({
+										contact: zod
+											.object({
+												app_id: zod
+													.string()
+													.optional()
+													.describe(
+														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+													),
+												created_at: zod
+													.string()
+													.optional()
+													.describe(
+														'Record creation timestamp (Unix Epoch in milliseconds).',
+													),
+												id: zod
+													.string()
+													.optional()
+													.describe('Unique contact identifier.'),
+												is_bot: zod
+													.boolean()
+													.optional()
+													.describe(
+														'Represents if usere is real person or automatic script.',
+													),
+												iss: zod
+													.string()
+													.optional()
+													.describe(
+														'Provider-specific unique identifier (Issuer ID).',
+													),
+												metadata: zod
+													.record(zod.string(), zod.string())
+													.optional()
+													.describe(
+														'Additional dynamic attributes provided by the messenger.',
+													),
+												name: zod
+													.string()
+													.optional()
+													.describe('Display name of the contact.'),
+												phone: zod
+													.string()
+													.optional()
+													.describe(
+														'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+													),
+												sub: zod
+													.string()
+													.optional()
+													.describe(
+														'Associated internal system subject/identifier.',
+													),
+												type: zod
+													.string()
+													.optional()
+													.describe(
+														"Channel type (e.g., 'webchat', 'telegram').",
+													),
+												updated_at: zod
+													.string()
+													.optional()
+													.describe(
+														'Last record update timestamp (Unix Epoch in milliseconds).',
+													),
+												username: zod
+													.string()
+													.optional()
+													.describe('Technical username or handle.'),
+												vias: zod
+													.array(
+														zod.object({
+															contact_id: zod.string().optional(),
+															created_at: zod.string().optional(),
+															disable: zod.boolean().optional(),
+															disable_reason: zod.string().optional(),
+															metadata: zod.looseObject({}).optional(),
+															updated_at: zod.string().optional(),
+															via: zod.string().optional(),
+														}),
+													)
+													.optional(),
+											})
+											.optional()
+											.describe(
+												'Contact represents an external messaging identity.',
+											),
+										id: zod.string().optional(),
+										permissions: zod
+											.object({
+												can_add_members: zod.boolean().optional(),
+												can_change_members_permissions: zod
+													.boolean()
+													.optional(),
+												can_change_thread_info: zod.boolean().optional(),
+												can_delete_messages: zod.boolean().optional(),
+												can_remove_members: zod.boolean().optional(),
+												can_send_messages: zod.boolean().optional(),
+												created_at: zod.string().optional(),
+												id: zod.string().optional(),
+												member_id: zod.string().optional(),
+												updated_at: zod.string().optional(),
+											})
+											.optional(),
+										role: zod
+											.enum([
+												'ROLE_UNSPECIFIED',
+												'ROLE_MEMBER',
+												'ROLE_ADMIN',
+												'ROLE_OWNER',
+												'ROLE_SUPERVISOR',
+											])
+											.default(
+												threadManagementCreateResponseThreadLastContentMsgReactedMetadataReactedByRoleDefault,
+											),
+									})
+									.optional()
+									.describe('User who clicked the button.'),
+							})
+							.optional()
+							.describe(
+								'Metadata for button reaction for interactive message.',
+							),
+						reactions: zod
+							.array(
+								zod
+									.object({
+										count: zod
+											.int()
+											.optional()
+											.describe(
+												'Number of members currently holding this reaction.',
+											),
+										emoji: zod
+											.string()
+											.optional()
+											.describe('Unicode emoji this reaction aggregates.'),
+										last_reacted_at: zod
+											.string()
+											.optional()
+											.describe(
+												'Unix time in milliseconds of the most recent reaction with this emoji.',
+											),
+										reacted_by_me: zod
+											.boolean()
+											.optional()
+											.describe(
+												'True when the requesting caller is one of the reactors.',
+											),
+										reactor_ids: zod
+											.array(zod.string())
+											.optional()
+											.describe(
+												'Capped sample of reactor contact ids (for UI); not necessarily all of them.',
+											),
+									})
+									.describe(
+										'MessageReaction is one emoji aggregate on a history message.',
+									),
+							)
+							.optional()
+							.describe(
+								'Emoji reactions currently held on the message, aggregated per emoji.',
+							),
+						reply_to: zod
+							.object({
+								attachment_address: zod.string().optional(),
+								attachment_kind: zod.string().optional(),
+								attachment_mime: zod.string().optional(),
+								attachment_name: zod.string().optional(),
+								body: zod.string().optional(),
+								created_at: zod.string().optional(),
+								is_deleted: zod.boolean().optional(),
+								message_id: zod.string().optional(),
+								sender: zod
+									.object({
+										contact: zod
+											.object({
+												app_id: zod
+													.string()
+													.optional()
+													.describe(
+														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+													),
+												created_at: zod
+													.string()
+													.optional()
+													.describe(
+														'Record creation timestamp (Unix Epoch in milliseconds).',
+													),
+												id: zod
+													.string()
+													.optional()
+													.describe('Unique contact identifier.'),
+												is_bot: zod
+													.boolean()
+													.optional()
+													.describe(
+														'Represents if usere is real person or automatic script.',
+													),
+												iss: zod
+													.string()
+													.optional()
+													.describe(
+														'Provider-specific unique identifier (Issuer ID).',
+													),
+												metadata: zod
+													.record(zod.string(), zod.string())
+													.optional()
+													.describe(
+														'Additional dynamic attributes provided by the messenger.',
+													),
+												name: zod
+													.string()
+													.optional()
+													.describe('Display name of the contact.'),
+												phone: zod
+													.string()
+													.optional()
+													.describe(
+														'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+													),
+												sub: zod
+													.string()
+													.optional()
+													.describe(
+														'Associated internal system subject/identifier.',
+													),
+												type: zod
+													.string()
+													.optional()
+													.describe(
+														"Channel type (e.g., 'webchat', 'telegram').",
+													),
+												updated_at: zod
+													.string()
+													.optional()
+													.describe(
+														'Last record update timestamp (Unix Epoch in milliseconds).',
+													),
+												username: zod
+													.string()
+													.optional()
+													.describe('Technical username or handle.'),
+												vias: zod
+													.array(
+														zod.object({
+															contact_id: zod.string().optional(),
+															created_at: zod.string().optional(),
+															disable: zod.boolean().optional(),
+															disable_reason: zod.string().optional(),
+															metadata: zod.looseObject({}).optional(),
+															updated_at: zod.string().optional(),
+															via: zod.string().optional(),
+														}),
+													)
+													.optional(),
+											})
+											.optional()
+											.describe(
+												'Contact represents an external messaging identity.',
+											),
+										id: zod.string().optional(),
+										permissions: zod
+											.object({
+												can_add_members: zod.boolean().optional(),
+												can_change_members_permissions: zod
+													.boolean()
+													.optional(),
+												can_change_thread_info: zod.boolean().optional(),
+												can_delete_messages: zod.boolean().optional(),
+												can_remove_members: zod.boolean().optional(),
+												can_send_messages: zod.boolean().optional(),
+												created_at: zod.string().optional(),
+												id: zod.string().optional(),
+												member_id: zod.string().optional(),
+												updated_at: zod.string().optional(),
+											})
+											.optional(),
+										role: zod
+											.enum([
+												'ROLE_UNSPECIFIED',
+												'ROLE_MEMBER',
+												'ROLE_ADMIN',
+												'ROLE_OWNER',
+												'ROLE_SUPERVISOR',
+											])
+											.default(
+												threadManagementCreateResponseThreadLastContentMsgReplyToSenderRoleDefault,
+											),
+									})
+									.optional()
+									.describe(
+										'ThreadMember represents a thread participant\nwith optional type-specific settings.',
+									),
+								sender_id: zod.string().optional(),
+								type: zod
+									.string()
+									.optional()
+									.describe(
+										'Kind of the quoted message: text, document, image, system, interactive,\nlocation or contact.',
+									),
+							})
+							.optional(),
+						revision_count: zod
+							.int()
+							.optional()
+							.describe(
+								"Number of entries in the message's change history. Zero means the message\nwas never edited or deleted; otherwise GetMessageRevisions returns that\nmany entries.",
+							),
+						sender: zod
+							.object({
+								contact: zod
+									.object({
+										app_id: zod
+											.string()
+											.optional()
+											.describe(
+												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+											),
+										created_at: zod
+											.string()
+											.optional()
+											.describe(
+												'Record creation timestamp (Unix Epoch in milliseconds).',
+											),
+										id: zod
+											.string()
+											.optional()
+											.describe('Unique contact identifier.'),
+										is_bot: zod
+											.boolean()
+											.optional()
+											.describe(
+												'Represents if usere is real person or automatic script.',
+											),
+										iss: zod
+											.string()
+											.optional()
+											.describe(
+												'Provider-specific unique identifier (Issuer ID).',
+											),
+										metadata: zod
+											.record(zod.string(), zod.string())
+											.optional()
+											.describe(
+												'Additional dynamic attributes provided by the messenger.',
+											),
+										name: zod
+											.string()
+											.optional()
+											.describe('Display name of the contact.'),
+										phone: zod
+											.string()
+											.optional()
+											.describe(
+												'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+											),
+										sub: zod
+											.string()
+											.optional()
+											.describe(
+												'Associated internal system subject/identifier.',
+											),
+										type: zod
+											.string()
+											.optional()
+											.describe("Channel type (e.g., 'webchat', 'telegram')."),
+										updated_at: zod
+											.string()
+											.optional()
+											.describe(
+												'Last record update timestamp (Unix Epoch in milliseconds).',
+											),
+										username: zod
+											.string()
+											.optional()
+											.describe('Technical username or handle.'),
+										vias: zod
+											.array(
+												zod.object({
+													contact_id: zod.string().optional(),
+													created_at: zod.string().optional(),
+													disable: zod.boolean().optional(),
+													disable_reason: zod.string().optional(),
+													metadata: zod.looseObject({}).optional(),
+													updated_at: zod.string().optional(),
+													via: zod.string().optional(),
+												}),
+											)
+											.optional(),
+									})
+									.optional()
+									.describe(
+										'Contact represents an external messaging identity.',
+									),
+								id: zod.string().optional(),
+								permissions: zod
+									.object({
+										can_add_members: zod.boolean().optional(),
+										can_change_members_permissions: zod.boolean().optional(),
+										can_change_thread_info: zod.boolean().optional(),
+										can_delete_messages: zod.boolean().optional(),
+										can_remove_members: zod.boolean().optional(),
+										can_send_messages: zod.boolean().optional(),
+										created_at: zod.string().optional(),
+										id: zod.string().optional(),
+										member_id: zod.string().optional(),
+										updated_at: zod.string().optional(),
+									})
+									.optional(),
+								role: zod
+									.enum([
+										'ROLE_UNSPECIFIED',
+										'ROLE_MEMBER',
+										'ROLE_ADMIN',
+										'ROLE_OWNER',
+										'ROLE_SUPERVISOR',
+									])
+									.default(
+										threadManagementCreateResponseThreadLastContentMsgSenderRoleDefault,
+									),
+							})
+							.optional()
+							.describe('Sender user aggregated information.'),
+						seq: zod
+							.string()
+							.optional()
+							.describe(
+								'Per-thread monotonic sequence number, assigned on message creation.',
+							),
+						system: zod
+							.object({
+								message_id: zod
+									.string()
+									.optional()
+									.describe(
+										'ID of message for which system messages is binded.',
+									),
+								metadata: zod
+									.looseObject({})
+									.optional()
+									.describe(
+										'Represents additional metadata binded into system  message.',
+									),
+								type: zod
+									.string()
+									.optional()
+									.describe('Represents type of the message.'),
+							})
+							.optional()
+							.describe('System message content.'),
+						thread_id: zod
+							.string()
+							.optional()
+							.describe('Identifier of the thread the message belongs to.'),
+						type: zod.int().optional().describe('Message type identifier.'),
+					})
+					.optional()
+					.describe(
+						'Last content message of the thread: the last message that is not a system\none. last_msg semantics are unchanged (it may be a system message).\nUnset when the thread has no content messages.',
+					),
 				last_msg: zod
 					.object({
 						body: zod.string().optional().describe('Message body content.'),
@@ -2069,6 +5008,31 @@ export const ThreadManagementCreateResponse = zod
 											.optional()
 											.describe(
 												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 											),
 										created_at: zod
 											.string()
@@ -2254,6 +5218,31 @@ export const ThreadManagementCreateResponse = zod
 															.optional()
 															.describe(
 																'Identifier of the specific integration app or bot.',
+															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 															),
 														created_at: zod
 															.string()
@@ -2746,6 +5735,12 @@ export const ThreadManagementCreateResponse = zod
 							.describe(
 								'Arbitrary message metadata.\nCan contain structured data depending on message type.',
 							),
+						origin_thread_id: zod
+							.string()
+							.optional()
+							.describe(
+								'Thread the message was originally posted in, when it differs from\nthread_id: the message comes from an earlier conversation merged into\nthis thread after the guest logged in. Empty otherwise.',
+							),
 						reacted_metadata: zod
 							.object({
 								button_code: zod
@@ -2775,6 +5770,31 @@ export const ThreadManagementCreateResponse = zod
 													.optional()
 													.describe(
 														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 													),
 												created_at: zod
 													.string()
@@ -2951,6 +5971,31 @@ export const ThreadManagementCreateResponse = zod
 													.describe(
 														'Identifier of the specific integration app or bot.',
 													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+													),
 												created_at: zod
 													.string()
 													.optional()
@@ -3086,6 +6131,31 @@ export const ThreadManagementCreateResponse = zod
 											.optional()
 											.describe(
 												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 											),
 										created_at: zod
 											.string()
@@ -3226,7 +6296,9 @@ export const ThreadManagementCreateResponse = zod
 						type: zod.int().optional().describe('Message type identifier.'),
 					})
 					.optional()
-					.describe('Last message of the linked thread.'),
+					.describe(
+						"Last message of the linked thread.\nIn SearchLeft: the last message within the caller's membership period, where\na system message is returned only when the period has no other messages.",
+					),
 				members: zod
 					.array(
 						zod
@@ -3238,6 +6310,31 @@ export const ThreadManagementCreateResponse = zod
 											.optional()
 											.describe(
 												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 											),
 										created_at: zod
 											.string()
@@ -3371,6 +6468,31 @@ export const ThreadManagementCreateResponse = zod
 													.optional()
 													.describe(
 														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 													),
 												created_at: zod
 													.string()
@@ -3588,6 +6710,31 @@ export const ThreadManagementCreateResponse = zod
 													.describe(
 														'Identifier of the specific integration app or bot.',
 													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+													),
 												created_at: zod
 													.string()
 													.optional()
@@ -3758,6 +6905,8 @@ export const ThreadManagementGetCountersResponse = zod
 /**
  * @summary Search threads that the caller has left from
  */
+export const threadManagementSearchLeftQueryQScopeDefault = `THREAD_SEARCH_QUERY_SCOPE_ALL`;
+
 export const ThreadManagementSearchLeftQueryParams = zod.object({
 	fields: zod
 		.array(zod.string())
@@ -3782,7 +6931,7 @@ export const ThreadManagementSearchLeftQueryParams = zod.object({
 		.string()
 		.optional()
 		.describe(
-			'Sorting field.\nOptional "+" or "-" prefix indicates ascending or descending order.\nExample: "-created_at", "subject"\nEach item is one membership period of the caller: "created_at" is when the caller\njoined (Started at), "updated_at" is when they left (Ended at), "subject" is the\nchat name as the caller saw it.\nSort-only keys: "channel_name", "queue_name" (threads without a value sort last),\n"duration" (updated_at - created_at of the period).\nDefault: "-updated_at".',
+			'Sorting field.\nOptional "+" or "-" prefix indicates ascending or descending order.\nExample: "-created_at", "subject"\nEach item is one membership period of the caller: "created_at" is when the caller\njoined (Started at), "updated_at" is when they left (Ended at), "subject" is the\nchat name as the caller saw it.\nSort-only keys: "name" (display name of the other participant, as in Search),\n"channel_name", "queue_name" (threads without a value sort last),\n"duration" (updated_at - created_at of the period).\nDefault: "-updated_at".',
 		),
 	size: zod
 		.int()
@@ -3801,11 +6950,28 @@ export const ThreadManagementSearchLeftQueryParams = zod.object({
 		.string()
 		.optional()
 		.describe(
-			'Case-insensitive substring match against the chat name as the caller saw it\n(Thread.subject in the response).',
+			'Case-insensitive substring match against the chat name as the caller saw it\n(Thread.subject in the response). See q_scope to search by participants.',
+		),
+	q_scope: zod
+		.enum([
+			'THREAD_SEARCH_QUERY_SCOPE_ALL',
+			'THREAD_SEARCH_QUERY_SCOPE_COUNTERPARTS',
+		])
+		.default(threadManagementSearchLeftQueryQScopeDefault)
+		.describe(
+			"Scope of the free-text query q. Default ALL matches the chat name only.\nCOUNTERPARTS matches q only against the display names of the other participants\nwhose membership overlapped the caller's period. Ignored when q is empty.\n\n - THREAD_SEARCH_QUERY_SCOPE_ALL: Default: q is matched against the whole thread (subject, all members, variables).\n - THREAD_SEARCH_QUERY_SCOPE_COUNTERPARTS: q is matched only against the other participants of the thread (not the\ncaller), by the display name the caller sees for them. Subject, variables\nand the caller's own name are not matched. Real name, username or phone of\na participant are never matched when they are hidden from the caller.",
 		),
 });
 
 export const threadManagementSearchLeftResponseItemsItemChannelTypeDefault = `THREAD_CHANNEL_TYPE_UNSPECIFIED`;
+export const threadManagementSearchLeftResponseItemsItemLastContentMsgDeletedByRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementSearchLeftResponseItemsItemLastContentMsgFailuresItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementSearchLeftResponseItemsItemLastContentMsgForwardOriginKindDefault = `FORWARD_ORIGIN_KIND_UNSPECIFIED`;
+export const threadManagementSearchLeftResponseItemsItemLastContentMsgInteractiveInputFieldStateDefault = `INPUT_FIELD_STATE_UNSPECIFIED`;
+export const threadManagementSearchLeftResponseItemsItemLastContentMsgInteractivePlacementDefault = `MENU_PLACEMENT_UNSPECIFIED`;
+export const threadManagementSearchLeftResponseItemsItemLastContentMsgReactedMetadataReactedByRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementSearchLeftResponseItemsItemLastContentMsgReplyToSenderRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementSearchLeftResponseItemsItemLastContentMsgSenderRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementSearchLeftResponseItemsItemLastMsgDeletedByRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementSearchLeftResponseItemsItemLastMsgFailuresItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementSearchLeftResponseItemsItemLastMsgForwardOriginKindDefault = `FORWARD_ORIGIN_KIND_UNSPECIFIED`;
@@ -3880,7 +7046,7 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 						})
 						.optional()
 						.describe(
-							'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when it cannot be resolved (e.g. an internal thread).\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
+							'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when the thread has no known source (e.g. an internal thread).\nWhen its details cannot be read, only id is certain: type may be\nUNSPECIFIED and name / address empty.\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
 						),
 					created_at: zod
 						.string()
@@ -3897,6 +7063,1353 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 						.optional()
 						.describe('Optional thread description.'),
 					id: zod.string().optional().describe('Unique thread identifier.'),
+					joined_at: zod
+						.string()
+						.optional()
+						.describe(
+							'The caller\'s join time of the thread (Unix time, milliseconds): when the\ncaller\'s current membership started. 0 when the caller is not a member\n(e.g. a search by a caller with the "im_read_all" permission).\nSearch sorts by it with "joined_at" / "-joined_at".',
+						),
+					last_content_msg: zod
+						.object({
+							body: zod.string().optional().describe('Message body content.'),
+							contact: zod
+								.object({
+									email: zod.string().optional(),
+									name: zod.string().optional(),
+									phone: zod.string().optional(),
+								})
+								.optional(),
+							conversation_id: zod
+								.string()
+								.optional()
+								.describe(
+									"Conversation the message belongs to. Empty for messages outside any\nconversation: internal threads, a welcome before the client's first\nmessage, messages sent before conversations were introduced.",
+								),
+							created_at: zod
+								.string()
+								.optional()
+								.describe(
+									'Message creation timestamp (Unix time, milliseconds).',
+								),
+							deleted: zod
+								.boolean()
+								.optional()
+								.describe(
+									'True when the message was deleted by its author. Every content field\n(body, attachments, contact, location, interactive, metadata) is cleared,\nso clients should render a tombstone.',
+								),
+							deleted_at: zod
+								.string()
+								.optional()
+								.describe(
+									'Unix time in milliseconds when the message was deleted.',
+								),
+							deleted_by: zod
+								.object({
+									contact: zod
+										.object({
+											app_id: zod
+												.string()
+												.optional()
+												.describe(
+													'Identifier of the specific integration app or bot.',
+												),
+											capabilities: zod
+												.object({
+													delete: zod
+														.boolean()
+														.optional()
+														.describe(
+															"A deletion of a sent message is applied on the contact's side.",
+														),
+													edit: zod
+														.boolean()
+														.optional()
+														.describe(
+															'An edit of a sent message is shown to the contact.',
+														),
+													reply: zod
+														.boolean()
+														.optional()
+														.describe(
+															'A reply is shown to the contact as a quote of the original message.',
+														),
+												})
+												.optional()
+												.describe(
+													'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+												),
+											created_at: zod
+												.string()
+												.optional()
+												.describe(
+													'Record creation timestamp (Unix Epoch in milliseconds).',
+												),
+											id: zod
+												.string()
+												.optional()
+												.describe('Unique contact identifier.'),
+											is_bot: zod
+												.boolean()
+												.optional()
+												.describe(
+													'Represents if usere is real person or automatic script.',
+												),
+											iss: zod
+												.string()
+												.optional()
+												.describe(
+													'Provider-specific unique identifier (Issuer ID).',
+												),
+											metadata: zod
+												.record(zod.string(), zod.string())
+												.optional()
+												.describe(
+													'Additional dynamic attributes provided by the messenger.',
+												),
+											name: zod
+												.string()
+												.optional()
+												.describe('Display name of the contact.'),
+											phone: zod
+												.string()
+												.optional()
+												.describe(
+													'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+												),
+											sub: zod
+												.string()
+												.optional()
+												.describe(
+													'Associated internal system subject/identifier.',
+												),
+											type: zod
+												.string()
+												.optional()
+												.describe(
+													"Channel type (e.g., 'webchat', 'telegram').",
+												),
+											updated_at: zod
+												.string()
+												.optional()
+												.describe(
+													'Last record update timestamp (Unix Epoch in milliseconds).',
+												),
+											username: zod
+												.string()
+												.optional()
+												.describe('Technical username or handle.'),
+											vias: zod
+												.array(
+													zod.object({
+														contact_id: zod.string().optional(),
+														created_at: zod.string().optional(),
+														disable: zod.boolean().optional(),
+														disable_reason: zod.string().optional(),
+														metadata: zod.looseObject({}).optional(),
+														updated_at: zod.string().optional(),
+														via: zod.string().optional(),
+													}),
+												)
+												.optional(),
+										})
+										.optional()
+										.describe(
+											'Contact represents an external messaging identity.',
+										),
+									id: zod.string().optional(),
+									permissions: zod
+										.object({
+											can_add_members: zod.boolean().optional(),
+											can_change_members_permissions: zod.boolean().optional(),
+											can_change_thread_info: zod.boolean().optional(),
+											can_delete_messages: zod.boolean().optional(),
+											can_remove_members: zod.boolean().optional(),
+											can_send_messages: zod.boolean().optional(),
+											created_at: zod.string().optional(),
+											id: zod.string().optional(),
+											member_id: zod.string().optional(),
+											updated_at: zod.string().optional(),
+										})
+										.optional(),
+									role: zod
+										.enum([
+											'ROLE_UNSPECIFIED',
+											'ROLE_MEMBER',
+											'ROLE_ADMIN',
+											'ROLE_OWNER',
+											'ROLE_SUPERVISOR',
+										])
+										.default(
+											threadManagementSearchLeftResponseItemsItemLastContentMsgDeletedByRoleDefault,
+										),
+								})
+								.optional()
+								.describe(
+									'Member who deleted the message, enriched exactly like sender; unset while\nthe message is live.',
+								),
+							documents: zod
+								.array(
+									zod
+										.object({
+											created_at: zod
+												.string()
+												.optional()
+												.describe(
+													'Creation timestamp (Unix time, milliseconds).',
+												),
+											file_id: zod
+												.string()
+												.optional()
+												.describe('File storage identifier.'),
+											id: zod
+												.string()
+												.optional()
+												.describe('Document identifier.'),
+											message_id: zod
+												.string()
+												.optional()
+												.describe(
+													'Identifier of the message this document belongs to.',
+												),
+											mime: zod
+												.string()
+												.optional()
+												.describe('MIME type of the document.'),
+											name: zod
+												.string()
+												.optional()
+												.describe('Original file name.'),
+											size: zod
+												.string()
+												.optional()
+												.describe('File size in bytes.'),
+											url: zod
+												.string()
+												.optional()
+												.describe(
+													'Public signed URL for downloading the document.',
+												),
+										})
+										.describe(
+											'Document represents a file attachment\nassociated with a message.',
+										),
+								)
+								.optional()
+								.describe('List of document attachments.'),
+							edited_at: zod
+								.string()
+								.optional()
+								.describe(
+									'Message last update timestamp (Unix time, milliseconds).',
+								),
+							failures: zod
+								.array(
+									zod
+										.object({
+											error: zod
+												.object({
+													code: zod.string().optional(),
+													message: zod.string().optional(),
+												})
+												.optional()
+												.describe(
+													'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
+												),
+											member: zod
+												.object({
+													contact: zod
+														.object({
+															app_id: zod
+																.string()
+																.optional()
+																.describe(
+																	'Identifier of the specific integration app or bot.',
+																),
+															capabilities: zod
+																.object({
+																	delete: zod
+																		.boolean()
+																		.optional()
+																		.describe(
+																			"A deletion of a sent message is applied on the contact's side.",
+																		),
+																	edit: zod
+																		.boolean()
+																		.optional()
+																		.describe(
+																			'An edit of a sent message is shown to the contact.',
+																		),
+																	reply: zod
+																		.boolean()
+																		.optional()
+																		.describe(
+																			'A reply is shown to the contact as a quote of the original message.',
+																		),
+																})
+																.optional()
+																.describe(
+																	'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+																),
+															created_at: zod
+																.string()
+																.optional()
+																.describe(
+																	'Record creation timestamp (Unix Epoch in milliseconds).',
+																),
+															id: zod
+																.string()
+																.optional()
+																.describe('Unique contact identifier.'),
+															is_bot: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'Represents if usere is real person or automatic script.',
+																),
+															iss: zod
+																.string()
+																.optional()
+																.describe(
+																	'Provider-specific unique identifier (Issuer ID).',
+																),
+															metadata: zod
+																.record(zod.string(), zod.string())
+																.optional()
+																.describe(
+																	'Additional dynamic attributes provided by the messenger.',
+																),
+															name: zod
+																.string()
+																.optional()
+																.describe('Display name of the contact.'),
+															phone: zod
+																.string()
+																.optional()
+																.describe(
+																	'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+																),
+															sub: zod
+																.string()
+																.optional()
+																.describe(
+																	'Associated internal system subject/identifier.',
+																),
+															type: zod
+																.string()
+																.optional()
+																.describe(
+																	"Channel type (e.g., 'webchat', 'telegram').",
+																),
+															updated_at: zod
+																.string()
+																.optional()
+																.describe(
+																	'Last record update timestamp (Unix Epoch in milliseconds).',
+																),
+															username: zod
+																.string()
+																.optional()
+																.describe('Technical username or handle.'),
+															vias: zod
+																.array(
+																	zod.object({
+																		contact_id: zod.string().optional(),
+																		created_at: zod.string().optional(),
+																		disable: zod.boolean().optional(),
+																		disable_reason: zod.string().optional(),
+																		metadata: zod.looseObject({}).optional(),
+																		updated_at: zod.string().optional(),
+																		via: zod.string().optional(),
+																	}),
+																)
+																.optional(),
+														})
+														.optional()
+														.describe(
+															'Contact represents an external messaging identity.',
+														),
+													id: zod.string().optional(),
+													permissions: zod
+														.object({
+															can_add_members: zod.boolean().optional(),
+															can_change_members_permissions: zod
+																.boolean()
+																.optional(),
+															can_change_thread_info: zod.boolean().optional(),
+															can_delete_messages: zod.boolean().optional(),
+															can_remove_members: zod.boolean().optional(),
+															can_send_messages: zod.boolean().optional(),
+															created_at: zod.string().optional(),
+															id: zod.string().optional(),
+															member_id: zod.string().optional(),
+															updated_at: zod.string().optional(),
+														})
+														.optional(),
+													role: zod
+														.enum([
+															'ROLE_UNSPECIFIED',
+															'ROLE_MEMBER',
+															'ROLE_ADMIN',
+															'ROLE_OWNER',
+															'ROLE_SUPERVISOR',
+														])
+														.default(
+															threadManagementSearchLeftResponseItemsItemLastContentMsgFailuresItemMemberRoleDefault,
+														),
+												})
+												.optional()
+												.describe(
+													'ThreadMember represents a thread participant\nwith optional type-specific settings.',
+												),
+										})
+										.describe(
+											'DeliveryFailure is one member a message could not be delivered to.',
+										),
+								)
+								.optional()
+								.describe(
+									"Members the message could not be delivered to, with the provider's reason.\nEmpty when it reached everyone; an entry is dropped once a later delivery succeeds.",
+								),
+							forward_origin: zod
+								.object({
+									kind: zod
+										.enum([
+											'FORWARD_ORIGIN_KIND_UNSPECIFIED',
+											'FORWARD_ORIGIN_KIND_INTERNAL',
+											'FORWARD_ORIGIN_KIND_EXTERNAL_USER',
+											'FORWARD_ORIGIN_KIND_EXTERNAL_HIDDEN_USER',
+											'FORWARD_ORIGIN_KIND_EXTERNAL_CHAT',
+										])
+										.default(
+											threadManagementSearchLeftResponseItemsItemLastContentMsgForwardOriginKindDefault,
+										)
+										.describe(
+											'ForwardOriginKind tells the client how to label a forwarded message and\nwhether the origin points at anything addressable inside Webitel.\n\n - FORWARD_ORIGIN_KIND_INTERNAL: Forwarded inside Webitel: sender_id and source_message_id are set.\n - FORWARD_ORIGIN_KIND_EXTERNAL_USER: Forwarded into the chat from an external messenger, author named.\n - FORWARD_ORIGIN_KIND_EXTERNAL_HIDDEN_USER: Same, but the author chose to hide their account, so there is no name.\n - FORWARD_ORIGIN_KIND_EXTERNAL_CHAT: Origin is an external group or channel rather than a person.',
+										),
+									original_sent_at: zod
+										.string()
+										.optional()
+										.describe(
+											'When the original message was sent, Unix time in milliseconds.',
+										),
+									sender_id: zod
+										.string()
+										.optional()
+										.describe(
+											'Contact id of the original author. Empty unless kind is INTERNAL.',
+										),
+									sender_name: zod
+										.string()
+										.optional()
+										.describe(
+											'Display name of the original author — the "from whom" label.',
+										),
+									source_message_id: zod
+										.string()
+										.optional()
+										.describe(
+											'Source message this copy was made from. Empty unless kind is INTERNAL,\nand cleared if the source is later purged.',
+										),
+								})
+								.optional()
+								.describe(
+									'Set when this message is a forward. Never populated for a deleted\nmessage: the tombstone must not leak the origin name.',
+								),
+							id: zod
+								.string()
+								.optional()
+								.describe('Unique message identifier.'),
+							images: zod
+								.array(
+									zod
+										.object({
+											created_at: zod
+												.string()
+												.optional()
+												.describe(
+													'Creation timestamp (Unix time, milliseconds).',
+												),
+											file_id: zod
+												.string()
+												.optional()
+												.describe('File storage identifier.'),
+											height: zod
+												.int()
+												.optional()
+												.describe('Image height in pixels.'),
+											id: zod.string().optional().describe('Image identifier.'),
+											message_id: zod
+												.string()
+												.optional()
+												.describe(
+													'Identifier of the message this message belongs to.',
+												),
+											mime: zod
+												.string()
+												.optional()
+												.describe('MIME type of the image.'),
+											url: zod
+												.string()
+												.optional()
+												.describe('Public signed URL for accessing the image.'),
+											width: zod
+												.int()
+												.optional()
+												.describe('Image width in pixels.'),
+										})
+										.describe(
+											'Image represents an image attachment\nassociated with a message.',
+										),
+								)
+								.optional()
+								.describe('List of image attachments.'),
+							interactive: zod
+								.object({
+									documents: zod
+										.object({
+											documents: zod
+												.array(
+													zod
+														.object({
+															file_name: zod.string().optional(),
+															id: zod.string().optional(),
+															mime_type: zod.string().optional(),
+															size_bytes: zod.string().optional(),
+															url: zod.string().optional(),
+														})
+														.describe(
+															'Represents `Document` message with necessary fields\nto process it into frequently used `document`\nentity in messaging systems.',
+														),
+												)
+												.optional()
+												.describe(
+													'Documents to be attached to the header of interactive message.\nMax allowed documents: 10.',
+												),
+										})
+										.optional()
+										.describe('Document attachments header.'),
+									images: zod
+										.object({
+											images: zod
+												.array(
+													zod
+														.object({
+															id: zod.string().optional(),
+															link: zod.string().optional(),
+															mime_type: zod.string().optional(),
+															name: zod.string().optional(),
+														})
+														.describe(
+															'Represents `Image` entity with\nnecessary fields.',
+														),
+												)
+												.optional()
+												.describe(
+													'Images to be attached to the header of interactive message.\nMax allowed images: 10.',
+												),
+										})
+										.optional()
+										.describe('Images attachment header.'),
+									input_field_state: zod
+										.enum([
+											'INPUT_FIELD_STATE_UNSPECIFIED',
+											'INPUT_FIELD_STATE_REGULAR',
+											'INPUT_FIELD_STATE_MINIMIZED',
+											'INPUT_FIELD_STATE_HIDDEN',
+										])
+										.default(
+											threadManagementSearchLeftResponseItemsItemLastContentMsgInteractiveInputFieldStateDefault,
+										)
+										.describe(
+											'Whether the recipient may still type while this menu is displayed.',
+										),
+									list_reply: zod
+										.object({
+											main_button_title: zod
+												.string()
+												.optional()
+												.describe(
+													'Title of the main button, that on-click show up list.',
+												),
+											sections: zod
+												.array(
+													zod
+														.object({
+															buttons: zod
+																.array(
+																	zod
+																		.object({
+																			callback: zod
+																				.object({
+																					data: zod
+																						.string()
+																						.optional()
+																						.describe(
+																							'Opaque data payload passed back to the server upon interaction.',
+																						),
+																				})
+																				.optional()
+																				.describe(
+																					'Triggers a backend event (callback) with associated metadata.',
+																				),
+																			id: zod
+																				.string()
+																				.optional()
+																				.describe(
+																					'Unique idempotent identifier for the button.\nUsed by the frontend to track state and prevent duplicate interactions.',
+																				),
+																			label: zod
+																				.string()
+																				.optional()
+																				.describe(
+																					'The human-readable label displayed on the button.',
+																				),
+																			metadata: zod
+																				.looseObject({})
+																				.optional()
+																				.describe(
+																					'Extensible metadata for UI/UX styling (e.g., "color", "theme", "size").\nUsage: Allows for future-proofing without breaking schema changes.',
+																				),
+																			request: zod
+																				.object({
+																					action: zod
+																						.string()
+																						.optional()
+																						.describe(
+																							'The specific action to be performed by the client application.',
+																						),
+																				})
+																				.optional()
+																				.describe(
+																					'Requests sensitive information from the client (e.g., location or contact).',
+																				),
+																			url: zod
+																				.object({
+																					url: zod
+																						.string()
+																						.optional()
+																						.describe(
+																							'Must be a valid absolute URI (e.g., https://example.com).',
+																						),
+																				})
+																				.optional()
+																				.describe(
+																					'Directs the user to an external web resource.',
+																				),
+																		})
+																		.describe(
+																			'Defines a single interactive element within the keyboard.\nEach button must have a unique identifier and a specific action type.',
+																		),
+																)
+																.optional()
+																.describe(
+																	'Collection of buttons within this section.\nMinimum of 1 button is required to prevent empty sections.',
+																),
+															section: zod
+																.string()
+																.optional()
+																.describe(
+																	'The header text for this section. Must be concise and descriptive.',
+																),
+														})
+														.describe(
+															'Represents a row of buttons grouped under a specific logical section header.\nUseful for creating categorized menus or structured interactive interfaces.',
+														),
+												)
+												.optional()
+												.describe('List with sections with buttons.'),
+										})
+										.optional()
+										.describe(
+											'List reply with main list button text and sections with buttons.',
+										),
+									markup: zod
+										.object({
+											rows: zod
+												.array(
+													zod
+														.object({
+															buttons: zod
+																.array(
+																	zod
+																		.object({
+																			callback: zod
+																				.object({
+																					data: zod
+																						.string()
+																						.optional()
+																						.describe(
+																							'Opaque data payload passed back to the server upon interaction.',
+																						),
+																				})
+																				.optional()
+																				.describe(
+																					'Triggers a backend event (callback) with associated metadata.',
+																				),
+																			id: zod
+																				.string()
+																				.optional()
+																				.describe(
+																					'Unique idempotent identifier for the button.\nUsed by the frontend to track state and prevent duplicate interactions.',
+																				),
+																			label: zod
+																				.string()
+																				.optional()
+																				.describe(
+																					'The human-readable label displayed on the button.',
+																				),
+																			metadata: zod
+																				.looseObject({})
+																				.optional()
+																				.describe(
+																					'Extensible metadata for UI/UX styling (e.g., "color", "theme", "size").\nUsage: Allows for future-proofing without breaking schema changes.',
+																				),
+																			request: zod
+																				.object({
+																					action: zod
+																						.string()
+																						.optional()
+																						.describe(
+																							'The specific action to be performed by the client application.',
+																						),
+																				})
+																				.optional()
+																				.describe(
+																					'Requests sensitive information from the client (e.g., location or contact).',
+																				),
+																			url: zod
+																				.object({
+																					url: zod
+																						.string()
+																						.optional()
+																						.describe(
+																							'Must be a valid absolute URI (e.g., https://example.com).',
+																						),
+																				})
+																				.optional()
+																				.describe(
+																					'Directs the user to an external web resource.',
+																				),
+																		})
+																		.describe(
+																			'Defines a single interactive element within the keyboard.\nEach button must have a unique identifier and a specific action type.',
+																		),
+																)
+																.optional()
+																.describe(
+																	'Horizontal collection of buttons.\nCapped at 10 to ensure UI responsiveness and prevent overflow.',
+																),
+														})
+														.describe(
+															'A standard horizontal row of interactive buttons without a section header.',
+														),
+												)
+												.optional()
+												.describe('Rows of buttons matrix.'),
+										})
+										.optional()
+										.describe('Markup matrix with buttons.'),
+									placement: zod
+										.enum([
+											'MENU_PLACEMENT_UNSPECIFIED',
+											'MENU_PLACEMENT_INLINE',
+											'MENU_PLACEMENT_PERSISTENT',
+										])
+										.default(
+											threadManagementSearchLeftResponseItemsItemLastContentMsgInteractivePlacementDefault,
+										)
+										.describe(
+											'Where the menu is rendered. Channels that only support one placement ignore it.',
+										),
+									single_use: zod
+										.boolean()
+										.optional()
+										.describe('Force to block user keyboard.'),
+								})
+								.optional()
+								.describe(
+									'Interactive represents a rich message with UI elements.',
+								),
+							location: zod
+								.object({
+									address: zod.string().optional(),
+									latitude: zod.number().optional(),
+									longitude: zod.number().optional(),
+									name: zod.string().optional(),
+								})
+								.optional(),
+							metadata: zod
+								.looseObject({})
+								.optional()
+								.describe(
+									'Arbitrary message metadata.\nCan contain structured data depending on message type.',
+								),
+							origin_thread_id: zod
+								.string()
+								.optional()
+								.describe(
+									'Thread the message was originally posted in, when it differs from\nthread_id: the message comes from an earlier conversation merged into\nthis thread after the guest logged in. Empty otherwise.',
+								),
+							reacted_metadata: zod
+								.object({
+									button_code: zod
+										.string()
+										.optional()
+										.describe('Button identifier.'),
+									callback_data: zod
+										.string()
+										.optional()
+										.describe('Optional callback payload.'),
+									in_reply_to: zod
+										.string()
+										.optional()
+										.describe('Original message ID.'),
+									reacted_at: zod
+										.string()
+										.optional()
+										.describe(
+											'Unix time in milliseconds when callback button was clicked.',
+										),
+									reacted_by: zod
+										.object({
+											contact: zod
+												.object({
+													app_id: zod
+														.string()
+														.optional()
+														.describe(
+															'Identifier of the specific integration app or bot.',
+														),
+													capabilities: zod
+														.object({
+															delete: zod
+																.boolean()
+																.optional()
+																.describe(
+																	"A deletion of a sent message is applied on the contact's side.",
+																),
+															edit: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'An edit of a sent message is shown to the contact.',
+																),
+															reply: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'A reply is shown to the contact as a quote of the original message.',
+																),
+														})
+														.optional()
+														.describe(
+															'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+														),
+													created_at: zod
+														.string()
+														.optional()
+														.describe(
+															'Record creation timestamp (Unix Epoch in milliseconds).',
+														),
+													id: zod
+														.string()
+														.optional()
+														.describe('Unique contact identifier.'),
+													is_bot: zod
+														.boolean()
+														.optional()
+														.describe(
+															'Represents if usere is real person or automatic script.',
+														),
+													iss: zod
+														.string()
+														.optional()
+														.describe(
+															'Provider-specific unique identifier (Issuer ID).',
+														),
+													metadata: zod
+														.record(zod.string(), zod.string())
+														.optional()
+														.describe(
+															'Additional dynamic attributes provided by the messenger.',
+														),
+													name: zod
+														.string()
+														.optional()
+														.describe('Display name of the contact.'),
+													phone: zod
+														.string()
+														.optional()
+														.describe(
+															'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+														),
+													sub: zod
+														.string()
+														.optional()
+														.describe(
+															'Associated internal system subject/identifier.',
+														),
+													type: zod
+														.string()
+														.optional()
+														.describe(
+															"Channel type (e.g., 'webchat', 'telegram').",
+														),
+													updated_at: zod
+														.string()
+														.optional()
+														.describe(
+															'Last record update timestamp (Unix Epoch in milliseconds).',
+														),
+													username: zod
+														.string()
+														.optional()
+														.describe('Technical username or handle.'),
+													vias: zod
+														.array(
+															zod.object({
+																contact_id: zod.string().optional(),
+																created_at: zod.string().optional(),
+																disable: zod.boolean().optional(),
+																disable_reason: zod.string().optional(),
+																metadata: zod.looseObject({}).optional(),
+																updated_at: zod.string().optional(),
+																via: zod.string().optional(),
+															}),
+														)
+														.optional(),
+												})
+												.optional()
+												.describe(
+													'Contact represents an external messaging identity.',
+												),
+											id: zod.string().optional(),
+											permissions: zod
+												.object({
+													can_add_members: zod.boolean().optional(),
+													can_change_members_permissions: zod
+														.boolean()
+														.optional(),
+													can_change_thread_info: zod.boolean().optional(),
+													can_delete_messages: zod.boolean().optional(),
+													can_remove_members: zod.boolean().optional(),
+													can_send_messages: zod.boolean().optional(),
+													created_at: zod.string().optional(),
+													id: zod.string().optional(),
+													member_id: zod.string().optional(),
+													updated_at: zod.string().optional(),
+												})
+												.optional(),
+											role: zod
+												.enum([
+													'ROLE_UNSPECIFIED',
+													'ROLE_MEMBER',
+													'ROLE_ADMIN',
+													'ROLE_OWNER',
+													'ROLE_SUPERVISOR',
+												])
+												.default(
+													threadManagementSearchLeftResponseItemsItemLastContentMsgReactedMetadataReactedByRoleDefault,
+												),
+										})
+										.optional()
+										.describe('User who clicked the button.'),
+								})
+								.optional()
+								.describe(
+									'Metadata for button reaction for interactive message.',
+								),
+							reactions: zod
+								.array(
+									zod
+										.object({
+											count: zod
+												.int()
+												.optional()
+												.describe(
+													'Number of members currently holding this reaction.',
+												),
+											emoji: zod
+												.string()
+												.optional()
+												.describe('Unicode emoji this reaction aggregates.'),
+											last_reacted_at: zod
+												.string()
+												.optional()
+												.describe(
+													'Unix time in milliseconds of the most recent reaction with this emoji.',
+												),
+											reacted_by_me: zod
+												.boolean()
+												.optional()
+												.describe(
+													'True when the requesting caller is one of the reactors.',
+												),
+											reactor_ids: zod
+												.array(zod.string())
+												.optional()
+												.describe(
+													'Capped sample of reactor contact ids (for UI); not necessarily all of them.',
+												),
+										})
+										.describe(
+											'MessageReaction is one emoji aggregate on a history message.',
+										),
+								)
+								.optional()
+								.describe(
+									'Emoji reactions currently held on the message, aggregated per emoji.',
+								),
+							reply_to: zod
+								.object({
+									attachment_address: zod.string().optional(),
+									attachment_kind: zod.string().optional(),
+									attachment_mime: zod.string().optional(),
+									attachment_name: zod.string().optional(),
+									body: zod.string().optional(),
+									created_at: zod.string().optional(),
+									is_deleted: zod.boolean().optional(),
+									message_id: zod.string().optional(),
+									sender: zod
+										.object({
+											contact: zod
+												.object({
+													app_id: zod
+														.string()
+														.optional()
+														.describe(
+															'Identifier of the specific integration app or bot.',
+														),
+													capabilities: zod
+														.object({
+															delete: zod
+																.boolean()
+																.optional()
+																.describe(
+																	"A deletion of a sent message is applied on the contact's side.",
+																),
+															edit: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'An edit of a sent message is shown to the contact.',
+																),
+															reply: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'A reply is shown to the contact as a quote of the original message.',
+																),
+														})
+														.optional()
+														.describe(
+															'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+														),
+													created_at: zod
+														.string()
+														.optional()
+														.describe(
+															'Record creation timestamp (Unix Epoch in milliseconds).',
+														),
+													id: zod
+														.string()
+														.optional()
+														.describe('Unique contact identifier.'),
+													is_bot: zod
+														.boolean()
+														.optional()
+														.describe(
+															'Represents if usere is real person or automatic script.',
+														),
+													iss: zod
+														.string()
+														.optional()
+														.describe(
+															'Provider-specific unique identifier (Issuer ID).',
+														),
+													metadata: zod
+														.record(zod.string(), zod.string())
+														.optional()
+														.describe(
+															'Additional dynamic attributes provided by the messenger.',
+														),
+													name: zod
+														.string()
+														.optional()
+														.describe('Display name of the contact.'),
+													phone: zod
+														.string()
+														.optional()
+														.describe(
+															'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+														),
+													sub: zod
+														.string()
+														.optional()
+														.describe(
+															'Associated internal system subject/identifier.',
+														),
+													type: zod
+														.string()
+														.optional()
+														.describe(
+															"Channel type (e.g., 'webchat', 'telegram').",
+														),
+													updated_at: zod
+														.string()
+														.optional()
+														.describe(
+															'Last record update timestamp (Unix Epoch in milliseconds).',
+														),
+													username: zod
+														.string()
+														.optional()
+														.describe('Technical username or handle.'),
+													vias: zod
+														.array(
+															zod.object({
+																contact_id: zod.string().optional(),
+																created_at: zod.string().optional(),
+																disable: zod.boolean().optional(),
+																disable_reason: zod.string().optional(),
+																metadata: zod.looseObject({}).optional(),
+																updated_at: zod.string().optional(),
+																via: zod.string().optional(),
+															}),
+														)
+														.optional(),
+												})
+												.optional()
+												.describe(
+													'Contact represents an external messaging identity.',
+												),
+											id: zod.string().optional(),
+											permissions: zod
+												.object({
+													can_add_members: zod.boolean().optional(),
+													can_change_members_permissions: zod
+														.boolean()
+														.optional(),
+													can_change_thread_info: zod.boolean().optional(),
+													can_delete_messages: zod.boolean().optional(),
+													can_remove_members: zod.boolean().optional(),
+													can_send_messages: zod.boolean().optional(),
+													created_at: zod.string().optional(),
+													id: zod.string().optional(),
+													member_id: zod.string().optional(),
+													updated_at: zod.string().optional(),
+												})
+												.optional(),
+											role: zod
+												.enum([
+													'ROLE_UNSPECIFIED',
+													'ROLE_MEMBER',
+													'ROLE_ADMIN',
+													'ROLE_OWNER',
+													'ROLE_SUPERVISOR',
+												])
+												.default(
+													threadManagementSearchLeftResponseItemsItemLastContentMsgReplyToSenderRoleDefault,
+												),
+										})
+										.optional()
+										.describe(
+											'ThreadMember represents a thread participant\nwith optional type-specific settings.',
+										),
+									sender_id: zod.string().optional(),
+									type: zod
+										.string()
+										.optional()
+										.describe(
+											'Kind of the quoted message: text, document, image, system, interactive,\nlocation or contact.',
+										),
+								})
+								.optional(),
+							revision_count: zod
+								.int()
+								.optional()
+								.describe(
+									"Number of entries in the message's change history. Zero means the message\nwas never edited or deleted; otherwise GetMessageRevisions returns that\nmany entries.",
+								),
+							sender: zod
+								.object({
+									contact: zod
+										.object({
+											app_id: zod
+												.string()
+												.optional()
+												.describe(
+													'Identifier of the specific integration app or bot.',
+												),
+											capabilities: zod
+												.object({
+													delete: zod
+														.boolean()
+														.optional()
+														.describe(
+															"A deletion of a sent message is applied on the contact's side.",
+														),
+													edit: zod
+														.boolean()
+														.optional()
+														.describe(
+															'An edit of a sent message is shown to the contact.',
+														),
+													reply: zod
+														.boolean()
+														.optional()
+														.describe(
+															'A reply is shown to the contact as a quote of the original message.',
+														),
+												})
+												.optional()
+												.describe(
+													'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+												),
+											created_at: zod
+												.string()
+												.optional()
+												.describe(
+													'Record creation timestamp (Unix Epoch in milliseconds).',
+												),
+											id: zod
+												.string()
+												.optional()
+												.describe('Unique contact identifier.'),
+											is_bot: zod
+												.boolean()
+												.optional()
+												.describe(
+													'Represents if usere is real person or automatic script.',
+												),
+											iss: zod
+												.string()
+												.optional()
+												.describe(
+													'Provider-specific unique identifier (Issuer ID).',
+												),
+											metadata: zod
+												.record(zod.string(), zod.string())
+												.optional()
+												.describe(
+													'Additional dynamic attributes provided by the messenger.',
+												),
+											name: zod
+												.string()
+												.optional()
+												.describe('Display name of the contact.'),
+											phone: zod
+												.string()
+												.optional()
+												.describe(
+													'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+												),
+											sub: zod
+												.string()
+												.optional()
+												.describe(
+													'Associated internal system subject/identifier.',
+												),
+											type: zod
+												.string()
+												.optional()
+												.describe(
+													"Channel type (e.g., 'webchat', 'telegram').",
+												),
+											updated_at: zod
+												.string()
+												.optional()
+												.describe(
+													'Last record update timestamp (Unix Epoch in milliseconds).',
+												),
+											username: zod
+												.string()
+												.optional()
+												.describe('Technical username or handle.'),
+											vias: zod
+												.array(
+													zod.object({
+														contact_id: zod.string().optional(),
+														created_at: zod.string().optional(),
+														disable: zod.boolean().optional(),
+														disable_reason: zod.string().optional(),
+														metadata: zod.looseObject({}).optional(),
+														updated_at: zod.string().optional(),
+														via: zod.string().optional(),
+													}),
+												)
+												.optional(),
+										})
+										.optional()
+										.describe(
+											'Contact represents an external messaging identity.',
+										),
+									id: zod.string().optional(),
+									permissions: zod
+										.object({
+											can_add_members: zod.boolean().optional(),
+											can_change_members_permissions: zod.boolean().optional(),
+											can_change_thread_info: zod.boolean().optional(),
+											can_delete_messages: zod.boolean().optional(),
+											can_remove_members: zod.boolean().optional(),
+											can_send_messages: zod.boolean().optional(),
+											created_at: zod.string().optional(),
+											id: zod.string().optional(),
+											member_id: zod.string().optional(),
+											updated_at: zod.string().optional(),
+										})
+										.optional(),
+									role: zod
+										.enum([
+											'ROLE_UNSPECIFIED',
+											'ROLE_MEMBER',
+											'ROLE_ADMIN',
+											'ROLE_OWNER',
+											'ROLE_SUPERVISOR',
+										])
+										.default(
+											threadManagementSearchLeftResponseItemsItemLastContentMsgSenderRoleDefault,
+										),
+								})
+								.optional()
+								.describe('Sender user aggregated information.'),
+							seq: zod
+								.string()
+								.optional()
+								.describe(
+									'Per-thread monotonic sequence number, assigned on message creation.',
+								),
+							system: zod
+								.object({
+									message_id: zod
+										.string()
+										.optional()
+										.describe(
+											'ID of message for which system messages is binded.',
+										),
+									metadata: zod
+										.looseObject({})
+										.optional()
+										.describe(
+											'Represents additional metadata binded into system  message.',
+										),
+									type: zod
+										.string()
+										.optional()
+										.describe('Represents type of the message.'),
+								})
+								.optional()
+								.describe('System message content.'),
+							thread_id: zod
+								.string()
+								.optional()
+								.describe('Identifier of the thread the message belongs to.'),
+							type: zod.int().optional().describe('Message type identifier.'),
+						})
+						.optional()
+						.describe(
+							'Last content message of the thread: the last message that is not a system\none. last_msg semantics are unchanged (it may be a system message).\nUnset when the thread has no content messages.',
+						),
 					last_msg: zod
 						.object({
 							body: zod.string().optional().describe('Message body content.'),
@@ -3940,6 +8453,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												.optional()
 												.describe(
 													'Identifier of the specific integration app or bot.',
+												),
+											capabilities: zod
+												.object({
+													delete: zod
+														.boolean()
+														.optional()
+														.describe(
+															"A deletion of a sent message is applied on the contact's side.",
+														),
+													edit: zod
+														.boolean()
+														.optional()
+														.describe(
+															'An edit of a sent message is shown to the contact.',
+														),
+													reply: zod
+														.boolean()
+														.optional()
+														.describe(
+															'A reply is shown to the contact as a quote of the original message.',
+														),
+												})
+												.optional()
+												.describe(
+													'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 												),
 											created_at: zod
 												.string()
@@ -4127,6 +8665,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 																.optional()
 																.describe(
 																	'Identifier of the specific integration app or bot.',
+																),
+															capabilities: zod
+																.object({
+																	delete: zod
+																		.boolean()
+																		.optional()
+																		.describe(
+																			"A deletion of a sent message is applied on the contact's side.",
+																		),
+																	edit: zod
+																		.boolean()
+																		.optional()
+																		.describe(
+																			'An edit of a sent message is shown to the contact.',
+																		),
+																	reply: zod
+																		.boolean()
+																		.optional()
+																		.describe(
+																			'A reply is shown to the contact as a quote of the original message.',
+																		),
+																})
+																.optional()
+																.describe(
+																	'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 																),
 															created_at: zod
 																.string()
@@ -4622,6 +9185,12 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 								.describe(
 									'Arbitrary message metadata.\nCan contain structured data depending on message type.',
 								),
+							origin_thread_id: zod
+								.string()
+								.optional()
+								.describe(
+									'Thread the message was originally posted in, when it differs from\nthread_id: the message comes from an earlier conversation merged into\nthis thread after the guest logged in. Empty otherwise.',
+								),
 							reacted_metadata: zod
 								.object({
 									button_code: zod
@@ -4651,6 +9220,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.optional()
 														.describe(
 															'Identifier of the specific integration app or bot.',
+														),
+													capabilities: zod
+														.object({
+															delete: zod
+																.boolean()
+																.optional()
+																.describe(
+																	"A deletion of a sent message is applied on the contact's side.",
+																),
+															edit: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'An edit of a sent message is shown to the contact.',
+																),
+															reply: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'A reply is shown to the contact as a quote of the original message.',
+																),
+														})
+														.optional()
+														.describe(
+															'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 														),
 													created_at: zod
 														.string()
@@ -4827,6 +9421,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.describe(
 															'Identifier of the specific integration app or bot.',
 														),
+													capabilities: zod
+														.object({
+															delete: zod
+																.boolean()
+																.optional()
+																.describe(
+																	"A deletion of a sent message is applied on the contact's side.",
+																),
+															edit: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'An edit of a sent message is shown to the contact.',
+																),
+															reply: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'A reply is shown to the contact as a quote of the original message.',
+																),
+														})
+														.optional()
+														.describe(
+															'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+														),
 													created_at: zod
 														.string()
 														.optional()
@@ -4962,6 +9581,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												.optional()
 												.describe(
 													'Identifier of the specific integration app or bot.',
+												),
+											capabilities: zod
+												.object({
+													delete: zod
+														.boolean()
+														.optional()
+														.describe(
+															"A deletion of a sent message is applied on the contact's side.",
+														),
+													edit: zod
+														.boolean()
+														.optional()
+														.describe(
+															'An edit of a sent message is shown to the contact.',
+														),
+													reply: zod
+														.boolean()
+														.optional()
+														.describe(
+															'A reply is shown to the contact as a quote of the original message.',
+														),
+												})
+												.optional()
+												.describe(
+													'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 												),
 											created_at: zod
 												.string()
@@ -5104,7 +9748,9 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 							type: zod.int().optional().describe('Message type identifier.'),
 						})
 						.optional()
-						.describe('Last message of the linked thread.'),
+						.describe(
+							"Last message of the linked thread.\nIn SearchLeft: the last message within the caller's membership period, where\na system message is returned only when the period has no other messages.",
+						),
 					members: zod
 						.array(
 							zod
@@ -5116,6 +9762,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												.optional()
 												.describe(
 													'Identifier of the specific integration app or bot.',
+												),
+											capabilities: zod
+												.object({
+													delete: zod
+														.boolean()
+														.optional()
+														.describe(
+															"A deletion of a sent message is applied on the contact's side.",
+														),
+													edit: zod
+														.boolean()
+														.optional()
+														.describe(
+															'An edit of a sent message is shown to the contact.',
+														),
+													reply: zod
+														.boolean()
+														.optional()
+														.describe(
+															'A reply is shown to the contact as a quote of the original message.',
+														),
+												})
+												.optional()
+												.describe(
+													'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 												),
 											created_at: zod
 												.string()
@@ -5251,6 +9922,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.optional()
 														.describe(
 															'Identifier of the specific integration app or bot.',
+														),
+													capabilities: zod
+														.object({
+															delete: zod
+																.boolean()
+																.optional()
+																.describe(
+																	"A deletion of a sent message is applied on the contact's side.",
+																),
+															edit: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'An edit of a sent message is shown to the contact.',
+																),
+															reply: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'A reply is shown to the contact as a quote of the original message.',
+																),
+														})
+														.optional()
+														.describe(
+															'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 														),
 													created_at: zod
 														.string()
@@ -5468,6 +10164,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.describe(
 															'Identifier of the specific integration app or bot.',
 														),
+													capabilities: zod
+														.object({
+															delete: zod
+																.boolean()
+																.optional()
+																.describe(
+																	"A deletion of a sent message is applied on the contact's side.",
+																),
+															edit: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'An edit of a sent message is shown to the contact.',
+																),
+															reply: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'A reply is shown to the contact as a quote of the original message.',
+																),
+														})
+														.optional()
+														.describe(
+															'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+														),
 													created_at: zod
 														.string()
 														.optional()
@@ -5616,6 +10337,14 @@ export const ThreadManagementGetQueryParams = zod.object({
 });
 
 export const threadManagementGetResponseChannelTypeDefault = `THREAD_CHANNEL_TYPE_UNSPECIFIED`;
+export const threadManagementGetResponseLastContentMsgDeletedByRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementGetResponseLastContentMsgFailuresItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementGetResponseLastContentMsgForwardOriginKindDefault = `FORWARD_ORIGIN_KIND_UNSPECIFIED`;
+export const threadManagementGetResponseLastContentMsgInteractiveInputFieldStateDefault = `INPUT_FIELD_STATE_UNSPECIFIED`;
+export const threadManagementGetResponseLastContentMsgInteractivePlacementDefault = `MENU_PLACEMENT_UNSPECIFIED`;
+export const threadManagementGetResponseLastContentMsgReactedMetadataReactedByRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementGetResponseLastContentMsgReplyToSenderRoleDefault = `ROLE_UNSPECIFIED`;
+export const threadManagementGetResponseLastContentMsgSenderRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementGetResponseLastMsgDeletedByRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementGetResponseLastMsgFailuresItemMemberRoleDefault = `ROLE_UNSPECIFIED`;
 export const threadManagementGetResponseLastMsgForwardOriginKindDefault = `FORWARD_ORIGIN_KIND_UNSPECIFIED`;
@@ -5681,7 +10410,7 @@ export const ThreadManagementGetResponse = zod
 			})
 			.optional()
 			.describe(
-				'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when it cannot be resolved (e.g. an internal thread).\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
+				'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when the thread has no known source (e.g. an internal thread).\nWhen its details cannot be read, only id is certain: type may be\nUNSPECIFIED and name / address empty.\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
 			),
 		created_at: zod
 			.string()
@@ -5698,6 +10427,1293 @@ export const ThreadManagementGetResponse = zod
 			.optional()
 			.describe('Optional thread description.'),
 		id: zod.string().optional().describe('Unique thread identifier.'),
+		joined_at: zod
+			.string()
+			.optional()
+			.describe(
+				'The caller\'s join time of the thread (Unix time, milliseconds): when the\ncaller\'s current membership started. 0 when the caller is not a member\n(e.g. a search by a caller with the "im_read_all" permission).\nSearch sorts by it with "joined_at" / "-joined_at".',
+			),
+		last_content_msg: zod
+			.object({
+				body: zod.string().optional().describe('Message body content.'),
+				contact: zod
+					.object({
+						email: zod.string().optional(),
+						name: zod.string().optional(),
+						phone: zod.string().optional(),
+					})
+					.optional(),
+				conversation_id: zod
+					.string()
+					.optional()
+					.describe(
+						"Conversation the message belongs to. Empty for messages outside any\nconversation: internal threads, a welcome before the client's first\nmessage, messages sent before conversations were introduced.",
+					),
+				created_at: zod
+					.string()
+					.optional()
+					.describe('Message creation timestamp (Unix time, milliseconds).'),
+				deleted: zod
+					.boolean()
+					.optional()
+					.describe(
+						'True when the message was deleted by its author. Every content field\n(body, attachments, contact, location, interactive, metadata) is cleared,\nso clients should render a tombstone.',
+					),
+				deleted_at: zod
+					.string()
+					.optional()
+					.describe('Unix time in milliseconds when the message was deleted.'),
+				deleted_by: zod
+					.object({
+						contact: zod
+							.object({
+								app_id: zod
+									.string()
+									.optional()
+									.describe(
+										'Identifier of the specific integration app or bot.',
+									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+									),
+								created_at: zod
+									.string()
+									.optional()
+									.describe(
+										'Record creation timestamp (Unix Epoch in milliseconds).',
+									),
+								id: zod
+									.string()
+									.optional()
+									.describe('Unique contact identifier.'),
+								is_bot: zod
+									.boolean()
+									.optional()
+									.describe(
+										'Represents if usere is real person or automatic script.',
+									),
+								iss: zod
+									.string()
+									.optional()
+									.describe('Provider-specific unique identifier (Issuer ID).'),
+								metadata: zod
+									.record(zod.string(), zod.string())
+									.optional()
+									.describe(
+										'Additional dynamic attributes provided by the messenger.',
+									),
+								name: zod
+									.string()
+									.optional()
+									.describe('Display name of the contact.'),
+								phone: zod
+									.string()
+									.optional()
+									.describe(
+										'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+									),
+								sub: zod
+									.string()
+									.optional()
+									.describe('Associated internal system subject/identifier.'),
+								type: zod
+									.string()
+									.optional()
+									.describe("Channel type (e.g., 'webchat', 'telegram')."),
+								updated_at: zod
+									.string()
+									.optional()
+									.describe(
+										'Last record update timestamp (Unix Epoch in milliseconds).',
+									),
+								username: zod
+									.string()
+									.optional()
+									.describe('Technical username or handle.'),
+								vias: zod
+									.array(
+										zod.object({
+											contact_id: zod.string().optional(),
+											created_at: zod.string().optional(),
+											disable: zod.boolean().optional(),
+											disable_reason: zod.string().optional(),
+											metadata: zod.looseObject({}).optional(),
+											updated_at: zod.string().optional(),
+											via: zod.string().optional(),
+										}),
+									)
+									.optional(),
+							})
+							.optional()
+							.describe('Contact represents an external messaging identity.'),
+						id: zod.string().optional(),
+						permissions: zod
+							.object({
+								can_add_members: zod.boolean().optional(),
+								can_change_members_permissions: zod.boolean().optional(),
+								can_change_thread_info: zod.boolean().optional(),
+								can_delete_messages: zod.boolean().optional(),
+								can_remove_members: zod.boolean().optional(),
+								can_send_messages: zod.boolean().optional(),
+								created_at: zod.string().optional(),
+								id: zod.string().optional(),
+								member_id: zod.string().optional(),
+								updated_at: zod.string().optional(),
+							})
+							.optional(),
+						role: zod
+							.enum([
+								'ROLE_UNSPECIFIED',
+								'ROLE_MEMBER',
+								'ROLE_ADMIN',
+								'ROLE_OWNER',
+								'ROLE_SUPERVISOR',
+							])
+							.default(
+								threadManagementGetResponseLastContentMsgDeletedByRoleDefault,
+							),
+					})
+					.optional()
+					.describe(
+						'Member who deleted the message, enriched exactly like sender; unset while\nthe message is live.',
+					),
+				documents: zod
+					.array(
+						zod
+							.object({
+								created_at: zod
+									.string()
+									.optional()
+									.describe('Creation timestamp (Unix time, milliseconds).'),
+								file_id: zod
+									.string()
+									.optional()
+									.describe('File storage identifier.'),
+								id: zod.string().optional().describe('Document identifier.'),
+								message_id: zod
+									.string()
+									.optional()
+									.describe(
+										'Identifier of the message this document belongs to.',
+									),
+								mime: zod
+									.string()
+									.optional()
+									.describe('MIME type of the document.'),
+								name: zod.string().optional().describe('Original file name.'),
+								size: zod.string().optional().describe('File size in bytes.'),
+								url: zod
+									.string()
+									.optional()
+									.describe('Public signed URL for downloading the document.'),
+							})
+							.describe(
+								'Document represents a file attachment\nassociated with a message.',
+							),
+					)
+					.optional()
+					.describe('List of document attachments.'),
+				edited_at: zod
+					.string()
+					.optional()
+					.describe('Message last update timestamp (Unix time, milliseconds).'),
+				failures: zod
+					.array(
+						zod
+							.object({
+								error: zod
+									.object({
+										code: zod.string().optional(),
+										message: zod.string().optional(),
+									})
+									.optional()
+									.describe(
+										'DeliveryError is a delivery failure reported for one recipient.\n\ncode is a stable, channel-independent value for the client to branch on:\n  file_too_large        - an attachment exceeds the channel\'s size limit\n  file_unavailable      - the channel could not fetch or read an attachment\n  unsupported_media     - the channel does not accept this content/file type\n  recipient_unavailable - the recipient blocked the bot, left, or is unreachable\n  channel_unavailable   - the channel or im-providers could not be reached\n  send_failed           - any other rejection\nmessage is the provider\'s raw, human-readable detail (not for display logic),\ne.g. {code: "recipient_unavailable", message: "bot was blocked by the user"}.',
+									),
+								member: zod
+									.object({
+										contact: zod
+											.object({
+												app_id: zod
+													.string()
+													.optional()
+													.describe(
+														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+													),
+												created_at: zod
+													.string()
+													.optional()
+													.describe(
+														'Record creation timestamp (Unix Epoch in milliseconds).',
+													),
+												id: zod
+													.string()
+													.optional()
+													.describe('Unique contact identifier.'),
+												is_bot: zod
+													.boolean()
+													.optional()
+													.describe(
+														'Represents if usere is real person or automatic script.',
+													),
+												iss: zod
+													.string()
+													.optional()
+													.describe(
+														'Provider-specific unique identifier (Issuer ID).',
+													),
+												metadata: zod
+													.record(zod.string(), zod.string())
+													.optional()
+													.describe(
+														'Additional dynamic attributes provided by the messenger.',
+													),
+												name: zod
+													.string()
+													.optional()
+													.describe('Display name of the contact.'),
+												phone: zod
+													.string()
+													.optional()
+													.describe(
+														'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+													),
+												sub: zod
+													.string()
+													.optional()
+													.describe(
+														'Associated internal system subject/identifier.',
+													),
+												type: zod
+													.string()
+													.optional()
+													.describe(
+														"Channel type (e.g., 'webchat', 'telegram').",
+													),
+												updated_at: zod
+													.string()
+													.optional()
+													.describe(
+														'Last record update timestamp (Unix Epoch in milliseconds).',
+													),
+												username: zod
+													.string()
+													.optional()
+													.describe('Technical username or handle.'),
+												vias: zod
+													.array(
+														zod.object({
+															contact_id: zod.string().optional(),
+															created_at: zod.string().optional(),
+															disable: zod.boolean().optional(),
+															disable_reason: zod.string().optional(),
+															metadata: zod.looseObject({}).optional(),
+															updated_at: zod.string().optional(),
+															via: zod.string().optional(),
+														}),
+													)
+													.optional(),
+											})
+											.optional()
+											.describe(
+												'Contact represents an external messaging identity.',
+											),
+										id: zod.string().optional(),
+										permissions: zod
+											.object({
+												can_add_members: zod.boolean().optional(),
+												can_change_members_permissions: zod
+													.boolean()
+													.optional(),
+												can_change_thread_info: zod.boolean().optional(),
+												can_delete_messages: zod.boolean().optional(),
+												can_remove_members: zod.boolean().optional(),
+												can_send_messages: zod.boolean().optional(),
+												created_at: zod.string().optional(),
+												id: zod.string().optional(),
+												member_id: zod.string().optional(),
+												updated_at: zod.string().optional(),
+											})
+											.optional(),
+										role: zod
+											.enum([
+												'ROLE_UNSPECIFIED',
+												'ROLE_MEMBER',
+												'ROLE_ADMIN',
+												'ROLE_OWNER',
+												'ROLE_SUPERVISOR',
+											])
+											.default(
+												threadManagementGetResponseLastContentMsgFailuresItemMemberRoleDefault,
+											),
+									})
+									.optional()
+									.describe(
+										'ThreadMember represents a thread participant\nwith optional type-specific settings.',
+									),
+							})
+							.describe(
+								'DeliveryFailure is one member a message could not be delivered to.',
+							),
+					)
+					.optional()
+					.describe(
+						"Members the message could not be delivered to, with the provider's reason.\nEmpty when it reached everyone; an entry is dropped once a later delivery succeeds.",
+					),
+				forward_origin: zod
+					.object({
+						kind: zod
+							.enum([
+								'FORWARD_ORIGIN_KIND_UNSPECIFIED',
+								'FORWARD_ORIGIN_KIND_INTERNAL',
+								'FORWARD_ORIGIN_KIND_EXTERNAL_USER',
+								'FORWARD_ORIGIN_KIND_EXTERNAL_HIDDEN_USER',
+								'FORWARD_ORIGIN_KIND_EXTERNAL_CHAT',
+							])
+							.default(
+								threadManagementGetResponseLastContentMsgForwardOriginKindDefault,
+							)
+							.describe(
+								'ForwardOriginKind tells the client how to label a forwarded message and\nwhether the origin points at anything addressable inside Webitel.\n\n - FORWARD_ORIGIN_KIND_INTERNAL: Forwarded inside Webitel: sender_id and source_message_id are set.\n - FORWARD_ORIGIN_KIND_EXTERNAL_USER: Forwarded into the chat from an external messenger, author named.\n - FORWARD_ORIGIN_KIND_EXTERNAL_HIDDEN_USER: Same, but the author chose to hide their account, so there is no name.\n - FORWARD_ORIGIN_KIND_EXTERNAL_CHAT: Origin is an external group or channel rather than a person.',
+							),
+						original_sent_at: zod
+							.string()
+							.optional()
+							.describe(
+								'When the original message was sent, Unix time in milliseconds.',
+							),
+						sender_id: zod
+							.string()
+							.optional()
+							.describe(
+								'Contact id of the original author. Empty unless kind is INTERNAL.',
+							),
+						sender_name: zod
+							.string()
+							.optional()
+							.describe(
+								'Display name of the original author — the "from whom" label.',
+							),
+						source_message_id: zod
+							.string()
+							.optional()
+							.describe(
+								'Source message this copy was made from. Empty unless kind is INTERNAL,\nand cleared if the source is later purged.',
+							),
+					})
+					.optional()
+					.describe(
+						'Set when this message is a forward. Never populated for a deleted\nmessage: the tombstone must not leak the origin name.',
+					),
+				id: zod.string().optional().describe('Unique message identifier.'),
+				images: zod
+					.array(
+						zod
+							.object({
+								created_at: zod
+									.string()
+									.optional()
+									.describe('Creation timestamp (Unix time, milliseconds).'),
+								file_id: zod
+									.string()
+									.optional()
+									.describe('File storage identifier.'),
+								height: zod
+									.int()
+									.optional()
+									.describe('Image height in pixels.'),
+								id: zod.string().optional().describe('Image identifier.'),
+								message_id: zod
+									.string()
+									.optional()
+									.describe(
+										'Identifier of the message this message belongs to.',
+									),
+								mime: zod
+									.string()
+									.optional()
+									.describe('MIME type of the image.'),
+								url: zod
+									.string()
+									.optional()
+									.describe('Public signed URL for accessing the image.'),
+								width: zod.int().optional().describe('Image width in pixels.'),
+							})
+							.describe(
+								'Image represents an image attachment\nassociated with a message.',
+							),
+					)
+					.optional()
+					.describe('List of image attachments.'),
+				interactive: zod
+					.object({
+						documents: zod
+							.object({
+								documents: zod
+									.array(
+										zod
+											.object({
+												file_name: zod.string().optional(),
+												id: zod.string().optional(),
+												mime_type: zod.string().optional(),
+												size_bytes: zod.string().optional(),
+												url: zod.string().optional(),
+											})
+											.describe(
+												'Represents `Document` message with necessary fields\nto process it into frequently used `document`\nentity in messaging systems.',
+											),
+									)
+									.optional()
+									.describe(
+										'Documents to be attached to the header of interactive message.\nMax allowed documents: 10.',
+									),
+							})
+							.optional()
+							.describe('Document attachments header.'),
+						images: zod
+							.object({
+								images: zod
+									.array(
+										zod
+											.object({
+												id: zod.string().optional(),
+												link: zod.string().optional(),
+												mime_type: zod.string().optional(),
+												name: zod.string().optional(),
+											})
+											.describe(
+												'Represents `Image` entity with\nnecessary fields.',
+											),
+									)
+									.optional()
+									.describe(
+										'Images to be attached to the header of interactive message.\nMax allowed images: 10.',
+									),
+							})
+							.optional()
+							.describe('Images attachment header.'),
+						input_field_state: zod
+							.enum([
+								'INPUT_FIELD_STATE_UNSPECIFIED',
+								'INPUT_FIELD_STATE_REGULAR',
+								'INPUT_FIELD_STATE_MINIMIZED',
+								'INPUT_FIELD_STATE_HIDDEN',
+							])
+							.default(
+								threadManagementGetResponseLastContentMsgInteractiveInputFieldStateDefault,
+							)
+							.describe(
+								'Whether the recipient may still type while this menu is displayed.',
+							),
+						list_reply: zod
+							.object({
+								main_button_title: zod
+									.string()
+									.optional()
+									.describe(
+										'Title of the main button, that on-click show up list.',
+									),
+								sections: zod
+									.array(
+										zod
+											.object({
+												buttons: zod
+													.array(
+														zod
+															.object({
+																callback: zod
+																	.object({
+																		data: zod
+																			.string()
+																			.optional()
+																			.describe(
+																				'Opaque data payload passed back to the server upon interaction.',
+																			),
+																	})
+																	.optional()
+																	.describe(
+																		'Triggers a backend event (callback) with associated metadata.',
+																	),
+																id: zod
+																	.string()
+																	.optional()
+																	.describe(
+																		'Unique idempotent identifier for the button.\nUsed by the frontend to track state and prevent duplicate interactions.',
+																	),
+																label: zod
+																	.string()
+																	.optional()
+																	.describe(
+																		'The human-readable label displayed on the button.',
+																	),
+																metadata: zod
+																	.looseObject({})
+																	.optional()
+																	.describe(
+																		'Extensible metadata for UI/UX styling (e.g., "color", "theme", "size").\nUsage: Allows for future-proofing without breaking schema changes.',
+																	),
+																request: zod
+																	.object({
+																		action: zod
+																			.string()
+																			.optional()
+																			.describe(
+																				'The specific action to be performed by the client application.',
+																			),
+																	})
+																	.optional()
+																	.describe(
+																		'Requests sensitive information from the client (e.g., location or contact).',
+																	),
+																url: zod
+																	.object({
+																		url: zod
+																			.string()
+																			.optional()
+																			.describe(
+																				'Must be a valid absolute URI (e.g., https://example.com).',
+																			),
+																	})
+																	.optional()
+																	.describe(
+																		'Directs the user to an external web resource.',
+																	),
+															})
+															.describe(
+																'Defines a single interactive element within the keyboard.\nEach button must have a unique identifier and a specific action type.',
+															),
+													)
+													.optional()
+													.describe(
+														'Collection of buttons within this section.\nMinimum of 1 button is required to prevent empty sections.',
+													),
+												section: zod
+													.string()
+													.optional()
+													.describe(
+														'The header text for this section. Must be concise and descriptive.',
+													),
+											})
+											.describe(
+												'Represents a row of buttons grouped under a specific logical section header.\nUseful for creating categorized menus or structured interactive interfaces.',
+											),
+									)
+									.optional()
+									.describe('List with sections with buttons.'),
+							})
+							.optional()
+							.describe(
+								'List reply with main list button text and sections with buttons.',
+							),
+						markup: zod
+							.object({
+								rows: zod
+									.array(
+										zod
+											.object({
+												buttons: zod
+													.array(
+														zod
+															.object({
+																callback: zod
+																	.object({
+																		data: zod
+																			.string()
+																			.optional()
+																			.describe(
+																				'Opaque data payload passed back to the server upon interaction.',
+																			),
+																	})
+																	.optional()
+																	.describe(
+																		'Triggers a backend event (callback) with associated metadata.',
+																	),
+																id: zod
+																	.string()
+																	.optional()
+																	.describe(
+																		'Unique idempotent identifier for the button.\nUsed by the frontend to track state and prevent duplicate interactions.',
+																	),
+																label: zod
+																	.string()
+																	.optional()
+																	.describe(
+																		'The human-readable label displayed on the button.',
+																	),
+																metadata: zod
+																	.looseObject({})
+																	.optional()
+																	.describe(
+																		'Extensible metadata for UI/UX styling (e.g., "color", "theme", "size").\nUsage: Allows for future-proofing without breaking schema changes.',
+																	),
+																request: zod
+																	.object({
+																		action: zod
+																			.string()
+																			.optional()
+																			.describe(
+																				'The specific action to be performed by the client application.',
+																			),
+																	})
+																	.optional()
+																	.describe(
+																		'Requests sensitive information from the client (e.g., location or contact).',
+																	),
+																url: zod
+																	.object({
+																		url: zod
+																			.string()
+																			.optional()
+																			.describe(
+																				'Must be a valid absolute URI (e.g., https://example.com).',
+																			),
+																	})
+																	.optional()
+																	.describe(
+																		'Directs the user to an external web resource.',
+																	),
+															})
+															.describe(
+																'Defines a single interactive element within the keyboard.\nEach button must have a unique identifier and a specific action type.',
+															),
+													)
+													.optional()
+													.describe(
+														'Horizontal collection of buttons.\nCapped at 10 to ensure UI responsiveness and prevent overflow.',
+													),
+											})
+											.describe(
+												'A standard horizontal row of interactive buttons without a section header.',
+											),
+									)
+									.optional()
+									.describe('Rows of buttons matrix.'),
+							})
+							.optional()
+							.describe('Markup matrix with buttons.'),
+						placement: zod
+							.enum([
+								'MENU_PLACEMENT_UNSPECIFIED',
+								'MENU_PLACEMENT_INLINE',
+								'MENU_PLACEMENT_PERSISTENT',
+							])
+							.default(
+								threadManagementGetResponseLastContentMsgInteractivePlacementDefault,
+							)
+							.describe(
+								'Where the menu is rendered. Channels that only support one placement ignore it.',
+							),
+						single_use: zod
+							.boolean()
+							.optional()
+							.describe('Force to block user keyboard.'),
+					})
+					.optional()
+					.describe('Interactive represents a rich message with UI elements.'),
+				location: zod
+					.object({
+						address: zod.string().optional(),
+						latitude: zod.number().optional(),
+						longitude: zod.number().optional(),
+						name: zod.string().optional(),
+					})
+					.optional(),
+				metadata: zod
+					.looseObject({})
+					.optional()
+					.describe(
+						'Arbitrary message metadata.\nCan contain structured data depending on message type.',
+					),
+				origin_thread_id: zod
+					.string()
+					.optional()
+					.describe(
+						'Thread the message was originally posted in, when it differs from\nthread_id: the message comes from an earlier conversation merged into\nthis thread after the guest logged in. Empty otherwise.',
+					),
+				reacted_metadata: zod
+					.object({
+						button_code: zod.string().optional().describe('Button identifier.'),
+						callback_data: zod
+							.string()
+							.optional()
+							.describe('Optional callback payload.'),
+						in_reply_to: zod
+							.string()
+							.optional()
+							.describe('Original message ID.'),
+						reacted_at: zod
+							.string()
+							.optional()
+							.describe(
+								'Unix time in milliseconds when callback button was clicked.',
+							),
+						reacted_by: zod
+							.object({
+								contact: zod
+									.object({
+										app_id: zod
+											.string()
+											.optional()
+											.describe(
+												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+											),
+										created_at: zod
+											.string()
+											.optional()
+											.describe(
+												'Record creation timestamp (Unix Epoch in milliseconds).',
+											),
+										id: zod
+											.string()
+											.optional()
+											.describe('Unique contact identifier.'),
+										is_bot: zod
+											.boolean()
+											.optional()
+											.describe(
+												'Represents if usere is real person or automatic script.',
+											),
+										iss: zod
+											.string()
+											.optional()
+											.describe(
+												'Provider-specific unique identifier (Issuer ID).',
+											),
+										metadata: zod
+											.record(zod.string(), zod.string())
+											.optional()
+											.describe(
+												'Additional dynamic attributes provided by the messenger.',
+											),
+										name: zod
+											.string()
+											.optional()
+											.describe('Display name of the contact.'),
+										phone: zod
+											.string()
+											.optional()
+											.describe(
+												'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+											),
+										sub: zod
+											.string()
+											.optional()
+											.describe(
+												'Associated internal system subject/identifier.',
+											),
+										type: zod
+											.string()
+											.optional()
+											.describe("Channel type (e.g., 'webchat', 'telegram')."),
+										updated_at: zod
+											.string()
+											.optional()
+											.describe(
+												'Last record update timestamp (Unix Epoch in milliseconds).',
+											),
+										username: zod
+											.string()
+											.optional()
+											.describe('Technical username or handle.'),
+										vias: zod
+											.array(
+												zod.object({
+													contact_id: zod.string().optional(),
+													created_at: zod.string().optional(),
+													disable: zod.boolean().optional(),
+													disable_reason: zod.string().optional(),
+													metadata: zod.looseObject({}).optional(),
+													updated_at: zod.string().optional(),
+													via: zod.string().optional(),
+												}),
+											)
+											.optional(),
+									})
+									.optional()
+									.describe(
+										'Contact represents an external messaging identity.',
+									),
+								id: zod.string().optional(),
+								permissions: zod
+									.object({
+										can_add_members: zod.boolean().optional(),
+										can_change_members_permissions: zod.boolean().optional(),
+										can_change_thread_info: zod.boolean().optional(),
+										can_delete_messages: zod.boolean().optional(),
+										can_remove_members: zod.boolean().optional(),
+										can_send_messages: zod.boolean().optional(),
+										created_at: zod.string().optional(),
+										id: zod.string().optional(),
+										member_id: zod.string().optional(),
+										updated_at: zod.string().optional(),
+									})
+									.optional(),
+								role: zod
+									.enum([
+										'ROLE_UNSPECIFIED',
+										'ROLE_MEMBER',
+										'ROLE_ADMIN',
+										'ROLE_OWNER',
+										'ROLE_SUPERVISOR',
+									])
+									.default(
+										threadManagementGetResponseLastContentMsgReactedMetadataReactedByRoleDefault,
+									),
+							})
+							.optional()
+							.describe('User who clicked the button.'),
+					})
+					.optional()
+					.describe('Metadata for button reaction for interactive message.'),
+				reactions: zod
+					.array(
+						zod
+							.object({
+								count: zod
+									.int()
+									.optional()
+									.describe(
+										'Number of members currently holding this reaction.',
+									),
+								emoji: zod
+									.string()
+									.optional()
+									.describe('Unicode emoji this reaction aggregates.'),
+								last_reacted_at: zod
+									.string()
+									.optional()
+									.describe(
+										'Unix time in milliseconds of the most recent reaction with this emoji.',
+									),
+								reacted_by_me: zod
+									.boolean()
+									.optional()
+									.describe(
+										'True when the requesting caller is one of the reactors.',
+									),
+								reactor_ids: zod
+									.array(zod.string())
+									.optional()
+									.describe(
+										'Capped sample of reactor contact ids (for UI); not necessarily all of them.',
+									),
+							})
+							.describe(
+								'MessageReaction is one emoji aggregate on a history message.',
+							),
+					)
+					.optional()
+					.describe(
+						'Emoji reactions currently held on the message, aggregated per emoji.',
+					),
+				reply_to: zod
+					.object({
+						attachment_address: zod.string().optional(),
+						attachment_kind: zod.string().optional(),
+						attachment_mime: zod.string().optional(),
+						attachment_name: zod.string().optional(),
+						body: zod.string().optional(),
+						created_at: zod.string().optional(),
+						is_deleted: zod.boolean().optional(),
+						message_id: zod.string().optional(),
+						sender: zod
+							.object({
+								contact: zod
+									.object({
+										app_id: zod
+											.string()
+											.optional()
+											.describe(
+												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+											),
+										created_at: zod
+											.string()
+											.optional()
+											.describe(
+												'Record creation timestamp (Unix Epoch in milliseconds).',
+											),
+										id: zod
+											.string()
+											.optional()
+											.describe('Unique contact identifier.'),
+										is_bot: zod
+											.boolean()
+											.optional()
+											.describe(
+												'Represents if usere is real person or automatic script.',
+											),
+										iss: zod
+											.string()
+											.optional()
+											.describe(
+												'Provider-specific unique identifier (Issuer ID).',
+											),
+										metadata: zod
+											.record(zod.string(), zod.string())
+											.optional()
+											.describe(
+												'Additional dynamic attributes provided by the messenger.',
+											),
+										name: zod
+											.string()
+											.optional()
+											.describe('Display name of the contact.'),
+										phone: zod
+											.string()
+											.optional()
+											.describe(
+												'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+											),
+										sub: zod
+											.string()
+											.optional()
+											.describe(
+												'Associated internal system subject/identifier.',
+											),
+										type: zod
+											.string()
+											.optional()
+											.describe("Channel type (e.g., 'webchat', 'telegram')."),
+										updated_at: zod
+											.string()
+											.optional()
+											.describe(
+												'Last record update timestamp (Unix Epoch in milliseconds).',
+											),
+										username: zod
+											.string()
+											.optional()
+											.describe('Technical username or handle.'),
+										vias: zod
+											.array(
+												zod.object({
+													contact_id: zod.string().optional(),
+													created_at: zod.string().optional(),
+													disable: zod.boolean().optional(),
+													disable_reason: zod.string().optional(),
+													metadata: zod.looseObject({}).optional(),
+													updated_at: zod.string().optional(),
+													via: zod.string().optional(),
+												}),
+											)
+											.optional(),
+									})
+									.optional()
+									.describe(
+										'Contact represents an external messaging identity.',
+									),
+								id: zod.string().optional(),
+								permissions: zod
+									.object({
+										can_add_members: zod.boolean().optional(),
+										can_change_members_permissions: zod.boolean().optional(),
+										can_change_thread_info: zod.boolean().optional(),
+										can_delete_messages: zod.boolean().optional(),
+										can_remove_members: zod.boolean().optional(),
+										can_send_messages: zod.boolean().optional(),
+										created_at: zod.string().optional(),
+										id: zod.string().optional(),
+										member_id: zod.string().optional(),
+										updated_at: zod.string().optional(),
+									})
+									.optional(),
+								role: zod
+									.enum([
+										'ROLE_UNSPECIFIED',
+										'ROLE_MEMBER',
+										'ROLE_ADMIN',
+										'ROLE_OWNER',
+										'ROLE_SUPERVISOR',
+									])
+									.default(
+										threadManagementGetResponseLastContentMsgReplyToSenderRoleDefault,
+									),
+							})
+							.optional()
+							.describe(
+								'ThreadMember represents a thread participant\nwith optional type-specific settings.',
+							),
+						sender_id: zod.string().optional(),
+						type: zod
+							.string()
+							.optional()
+							.describe(
+								'Kind of the quoted message: text, document, image, system, interactive,\nlocation or contact.',
+							),
+					})
+					.optional(),
+				revision_count: zod
+					.int()
+					.optional()
+					.describe(
+						"Number of entries in the message's change history. Zero means the message\nwas never edited or deleted; otherwise GetMessageRevisions returns that\nmany entries.",
+					),
+				sender: zod
+					.object({
+						contact: zod
+							.object({
+								app_id: zod
+									.string()
+									.optional()
+									.describe(
+										'Identifier of the specific integration app or bot.',
+									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+									),
+								created_at: zod
+									.string()
+									.optional()
+									.describe(
+										'Record creation timestamp (Unix Epoch in milliseconds).',
+									),
+								id: zod
+									.string()
+									.optional()
+									.describe('Unique contact identifier.'),
+								is_bot: zod
+									.boolean()
+									.optional()
+									.describe(
+										'Represents if usere is real person or automatic script.',
+									),
+								iss: zod
+									.string()
+									.optional()
+									.describe('Provider-specific unique identifier (Issuer ID).'),
+								metadata: zod
+									.record(zod.string(), zod.string())
+									.optional()
+									.describe(
+										'Additional dynamic attributes provided by the messenger.',
+									),
+								name: zod
+									.string()
+									.optional()
+									.describe('Display name of the contact.'),
+								phone: zod
+									.string()
+									.optional()
+									.describe(
+										'Phone number in E.164 format (e.g. +380671234567). Empty if unknown.',
+									),
+								sub: zod
+									.string()
+									.optional()
+									.describe('Associated internal system subject/identifier.'),
+								type: zod
+									.string()
+									.optional()
+									.describe("Channel type (e.g., 'webchat', 'telegram')."),
+								updated_at: zod
+									.string()
+									.optional()
+									.describe(
+										'Last record update timestamp (Unix Epoch in milliseconds).',
+									),
+								username: zod
+									.string()
+									.optional()
+									.describe('Technical username or handle.'),
+								vias: zod
+									.array(
+										zod.object({
+											contact_id: zod.string().optional(),
+											created_at: zod.string().optional(),
+											disable: zod.boolean().optional(),
+											disable_reason: zod.string().optional(),
+											metadata: zod.looseObject({}).optional(),
+											updated_at: zod.string().optional(),
+											via: zod.string().optional(),
+										}),
+									)
+									.optional(),
+							})
+							.optional()
+							.describe('Contact represents an external messaging identity.'),
+						id: zod.string().optional(),
+						permissions: zod
+							.object({
+								can_add_members: zod.boolean().optional(),
+								can_change_members_permissions: zod.boolean().optional(),
+								can_change_thread_info: zod.boolean().optional(),
+								can_delete_messages: zod.boolean().optional(),
+								can_remove_members: zod.boolean().optional(),
+								can_send_messages: zod.boolean().optional(),
+								created_at: zod.string().optional(),
+								id: zod.string().optional(),
+								member_id: zod.string().optional(),
+								updated_at: zod.string().optional(),
+							})
+							.optional(),
+						role: zod
+							.enum([
+								'ROLE_UNSPECIFIED',
+								'ROLE_MEMBER',
+								'ROLE_ADMIN',
+								'ROLE_OWNER',
+								'ROLE_SUPERVISOR',
+							])
+							.default(
+								threadManagementGetResponseLastContentMsgSenderRoleDefault,
+							),
+					})
+					.optional()
+					.describe('Sender user aggregated information.'),
+				seq: zod
+					.string()
+					.optional()
+					.describe(
+						'Per-thread monotonic sequence number, assigned on message creation.',
+					),
+				system: zod
+					.object({
+						message_id: zod
+							.string()
+							.optional()
+							.describe('ID of message for which system messages is binded.'),
+						metadata: zod
+							.looseObject({})
+							.optional()
+							.describe(
+								'Represents additional metadata binded into system  message.',
+							),
+						type: zod
+							.string()
+							.optional()
+							.describe('Represents type of the message.'),
+					})
+					.optional()
+					.describe('System message content.'),
+				thread_id: zod
+					.string()
+					.optional()
+					.describe('Identifier of the thread the message belongs to.'),
+				type: zod.int().optional().describe('Message type identifier.'),
+			})
+			.optional()
+			.describe(
+				'Last content message of the thread: the last message that is not a system\none. last_msg semantics are unchanged (it may be a system message).\nUnset when the thread has no content messages.',
+			),
 		last_msg: zod
 			.object({
 				body: zod.string().optional().describe('Message body content.'),
@@ -5737,6 +11753,31 @@ export const ThreadManagementGetResponse = zod
 									.optional()
 									.describe(
 										'Identifier of the specific integration app or bot.',
+									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 									),
 								created_at: zod
 									.string()
@@ -5899,6 +11940,31 @@ export const ThreadManagementGetResponse = zod
 													.optional()
 													.describe(
 														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 													),
 												created_at: zod
 													.string()
@@ -6384,6 +12450,12 @@ export const ThreadManagementGetResponse = zod
 					.describe(
 						'Arbitrary message metadata.\nCan contain structured data depending on message type.',
 					),
+				origin_thread_id: zod
+					.string()
+					.optional()
+					.describe(
+						'Thread the message was originally posted in, when it differs from\nthread_id: the message comes from an earlier conversation merged into\nthis thread after the guest logged in. Empty otherwise.',
+					),
 				reacted_metadata: zod
 					.object({
 						button_code: zod.string().optional().describe('Button identifier.'),
@@ -6410,6 +12482,31 @@ export const ThreadManagementGetResponse = zod
 											.optional()
 											.describe(
 												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 											),
 										created_at: zod
 											.string()
@@ -6580,6 +12677,31 @@ export const ThreadManagementGetResponse = zod
 											.describe(
 												'Identifier of the specific integration app or bot.',
 											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+											),
 										created_at: zod
 											.string()
 											.optional()
@@ -6712,6 +12834,31 @@ export const ThreadManagementGetResponse = zod
 									.describe(
 										'Identifier of the specific integration app or bot.',
 									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+									),
 								created_at: zod
 									.string()
 									.optional()
@@ -6841,7 +12988,9 @@ export const ThreadManagementGetResponse = zod
 				type: zod.int().optional().describe('Message type identifier.'),
 			})
 			.optional()
-			.describe('Last message of the linked thread.'),
+			.describe(
+				"Last message of the linked thread.\nIn SearchLeft: the last message within the caller's membership period, where\na system message is returned only when the period has no other messages.",
+			),
 		members: zod
 			.array(
 				zod
@@ -6853,6 +13002,31 @@ export const ThreadManagementGetResponse = zod
 									.optional()
 									.describe(
 										'Identifier of the specific integration app or bot.',
+									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 									),
 								created_at: zod
 									.string()
@@ -6978,6 +13152,31 @@ export const ThreadManagementGetResponse = zod
 											.optional()
 											.describe(
 												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 											),
 										created_at: zod
 											.string()
@@ -7190,6 +13389,31 @@ export const ThreadManagementGetResponse = zod
 											.optional()
 											.describe(
 												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 											),
 										created_at: zod
 											.string()
@@ -7500,6 +13724,29 @@ export const ThreadManagementAddMemberResponse = zod.object({
 						.string()
 						.optional()
 						.describe('Identifier of the specific integration app or bot.'),
+					capabilities: zod
+						.object({
+							delete: zod
+								.boolean()
+								.optional()
+								.describe(
+									"A deletion of a sent message is applied on the contact's side.",
+								),
+							edit: zod
+								.boolean()
+								.optional()
+								.describe('An edit of a sent message is shown to the contact.'),
+							reply: zod
+								.boolean()
+								.optional()
+								.describe(
+									'A reply is shown to the contact as a quote of the original message.',
+								),
+						})
+						.optional()
+						.describe(
+							'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+						),
 					created_at: zod
 						.string()
 						.optional()
@@ -7674,6 +13921,29 @@ export const ThreadManagementTransferResponse = zod.object({
 						.string()
 						.optional()
 						.describe('Identifier of the specific integration app or bot.'),
+					capabilities: zod
+						.object({
+							delete: zod
+								.boolean()
+								.optional()
+								.describe(
+									"A deletion of a sent message is applied on the contact's side.",
+								),
+							edit: zod
+								.boolean()
+								.optional()
+								.describe('An edit of a sent message is shown to the contact.'),
+							reply: zod
+								.boolean()
+								.optional()
+								.describe(
+									'A reply is shown to the contact as a quote of the original message.',
+								),
+						})
+						.optional()
+						.describe(
+							'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+						),
 					created_at: zod
 						.string()
 						.optional()
@@ -7837,6 +14107,31 @@ export const ThreadManagementLocateVariablesResponse = zod
 									.optional()
 									.describe(
 										'Identifier of the specific integration app or bot.',
+									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 									),
 								created_at: zod
 									.string()
@@ -8021,6 +14316,31 @@ export const ThreadManagementSetVariablesResponse = zod
 									.describe(
 										'Identifier of the specific integration app or bot.',
 									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+									),
 								created_at: zod
 									.string()
 									.optional()
@@ -8193,6 +14513,31 @@ export const ThreadManagementFlushVariablesResponse = zod
 									.describe(
 										'Identifier of the specific integration app or bot.',
 									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+									),
 								created_at: zod
 									.string()
 									.optional()
@@ -8344,6 +14689,31 @@ export const ThreadManagementSearchVariablesResponse = zod
 													.optional()
 													.describe(
 														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 													),
 												created_at: zod
 													.string()

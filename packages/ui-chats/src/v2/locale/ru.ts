@@ -7,12 +7,19 @@ export default {
 		emoji: 'Эмодзи',
 		send: 'Отправить',
 	},
+	attach: {
+		photoVideo: 'Фото/видео',
+		selected: 'Выбранные файлы ({count})',
+		captionPlaceholder: 'Добавьте подпись',
+		mediaCaptionPlaceholder: 'Подпись (необязательно)',
+	},
 	history: {
 		today: 'Сегодня',
 		waitingForOperator: 'Ожидание, пока оператор примет чат…',
 		deletedMessage: 'Сообщение удалено',
 		unsupportedMessage: 'Неподдерживаемый тип сообщения',
 		download: 'Скачать',
+		openImage: 'Открыть изображение',
 		edited: 'изменено',
 		failure: {
 			file_too_large: 'Файл превышает лимит канала',
@@ -20,8 +27,10 @@ export default {
 			unsupported_media: 'Неподдерживаемый формат файла',
 			recipient_unavailable: 'Получатель недоступен',
 			channel_unavailable: 'Канал недоступен, попробуйте позже',
-			send_failed: 'Не отправлено',
+			send_failed: 'Не отправлено | Не отправлено файлов: {count}',
 		},
+		fileSendError: 'Ошибка отправки файла',
+		fileSendErrorRetry: 'Ошибка отправки файла. Попробуйте ещё раз',
 		retry: 'Повторить',
 	},
 	systemNotice: {

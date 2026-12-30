@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { clearableNumberSchema } from '../_shared/clearableNumber.validations';
 
 import { queueAmdSchema } from './queueAmd.validations';
+import { queueCommunicationTimeoutSchema } from './queueCommunicationTimeout.validations';
 
 /**
  * @description
@@ -42,6 +43,9 @@ export const queuePayloadSchema = z.object({
 	loadFactor: clearableNumberSchema,
 	playbackSilence: clearableNumberSchema,
 	statisticTime: clearableNumberSchema,
+	sequentialCommunications: z.boolean().optional(),
+	waitAgentSchemaId: clearableNumberSchema,
+	communicationTimeouts: z.array(queueCommunicationTimeoutSchema).optional(),
 
 	// waiting and distribution
 	timeBaseScore: z.string().optional(),

@@ -7,12 +7,19 @@ export default {
 		emoji: 'Емодзі',
 		send: 'Надіслати',
 	},
+	attach: {
+		photoVideo: 'Фото/відео',
+		selected: 'Вибрані файли ({count})',
+		captionPlaceholder: 'Додайте підпис',
+		mediaCaptionPlaceholder: 'Підпис (необовʼязково)',
+	},
 	history: {
 		today: 'Сьогодні',
 		waitingForOperator: 'Очікування, поки оператор прийме чат…',
 		deletedMessage: 'Повідомлення видалено',
 		unsupportedMessage: 'Непідтримуваний тип повідомлення',
 		download: 'Завантажити',
+		openImage: 'Відкрити зображення',
 		edited: 'змінено',
 		failure: {
 			file_too_large: 'Файл перевищує ліміт каналу',
@@ -20,8 +27,10 @@ export default {
 			unsupported_media: 'Непідтримуваний формат файлу',
 			recipient_unavailable: 'Отримувач недоступний',
 			channel_unavailable: 'Канал недоступний, спробуйте пізніше',
-			send_failed: 'Не надіслано',
+			send_failed: 'Не надіслано | Не надіслано файлів: {count}',
 		},
+		fileSendError: 'Помилка надсилання файлу',
+		fileSendErrorRetry: 'Помилка надсилання файлу. Спробуйте ще раз',
 		retry: 'Повторити',
 	},
 	systemNotice: {

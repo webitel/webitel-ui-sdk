@@ -160,6 +160,12 @@ export const tableStoreBody = <Entity extends Identifiable>(
 		parentId: parentId.value,
 	});
 
+	let loadAbortController = new AbortController();
+	const abortLoadsInFlight = () => {
+		loadAbortController.abort();
+		loadAbortController = new AbortController();
+	};
+
 	const loadDataList = async ({
 		withLoading = true,
 	}: LoadDataListOptions = {}) => {
@@ -181,13 +187,19 @@ export const tableStoreBody = <Entity extends Identifiable>(
 		});
 
 		const params = getLoadDataParams();
+		abortLoadsInFlight();
+		const { signal } = loadAbortController;
 
 		try {
 			const {
 				items,
 				next,
 				aggs: responseAggs,
-			} = await apiModule.getList(params);
+			} = await apiModule.getList(params, {
+				signal,
+			});
+
+			if (signal.aborted) return;
 
 			dataList.value = items ?? [];
 			aggs.value = responseAggs;
@@ -205,10 +217,13 @@ export const tableStoreBody = <Entity extends Identifiable>(
 				next,
 			});
 		} catch (err) {
+			/* [Claude] nobody waits for an overtaken request, its failure included */
+			if (signal.aborted) return;
 			error.value = err;
 			throw err;
 		} finally {
-			if (withLoading) {
+			/* [Claude] only the latest load hides the loader */
+			if (!signal.aborted) {
 				isLoading.value = false;
 			}
 		}
@@ -230,13 +245,19 @@ export const tableStoreBody = <Entity extends Identifiable>(
 		updatePage(page.value + 1);
 
 		const params = getLoadDataParams();
+		/* [Claude] the signal of the load this append adds to */
+		const { signal } = loadAbortController;
 
 		try {
 			const {
 				items,
 				next,
 				aggs: responseAggs,
-			} = await apiModule.getList(params);
+			} = await apiModule.getList(params, {
+				signal,
+			});
+
+			if (signal.aborted) return;
 
 			dataList.value.push(...(items ?? []));
 			aggs.value = responseAggs;
@@ -244,10 +265,13 @@ export const tableStoreBody = <Entity extends Identifiable>(
 				next,
 			});
 		} catch (err) {
+			if (signal.aborted) return;
 			error.value = err;
 			throw err;
 		} finally {
-			isLoading.value = false;
+			if (!signal.aborted) {
+				isLoading.value = false;
+			}
 		}
 	};
 
@@ -437,6 +461,8 @@ export const tableStoreBody = <Entity extends Identifiable>(
 	 * per app lifetime — and so is `isStoreSetUp`, for the same reason.
 	 */
 	const $reset = () => {
+		/* [Claude] whatever is still in flight belongs to the parent being dropped */
+		abortLoadsInFlight();
 		dataList.value = [];
 		selected.value = [];
 		error.value = null;

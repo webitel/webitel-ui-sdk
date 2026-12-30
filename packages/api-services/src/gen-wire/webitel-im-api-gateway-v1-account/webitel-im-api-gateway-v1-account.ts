@@ -12,6 +12,9 @@ import type {
 	AccountRegisterDeviceParams,
 	AccountUnregisterDeviceParams,
 	WebitelImApiGatewayV1Authorization,
+	WebitelImApiGatewayV1GetWebPushKeyResponse,
+	WebitelImApiGatewayV1LinkIdentityRequest,
+	WebitelImApiGatewayV1LinkIdentityResponse,
 	WebitelImApiGatewayV1LogoutResponse,
 	WebitelImApiGatewayV1PUSHSubscription,
 	WebitelImApiGatewayV1RegisterDeviceRequest,
@@ -29,6 +32,23 @@ export const // --- title start
 		// --- title end
 		(axiosInstance: AxiosInstance = axios) => {
 			// --- header end
+			/**
+			 * Called once the guest of the widget logs in on the customer site.
+			 * [X-Webitel-Access] ; REQUIRED. Customer JWT (target Contact).
+			 * [X-Webitel-Client] ; REQUIRED. Application (Client) ID.
+			 * [X-Webitel-Device] ; REQUIRED. Device ID.
+			 * @summary Link anonymous (guest) identity to the authenticated (JWT) Contact.
+			 */
+			const accountLinkIdentity = (
+				webitelImApiGatewayV1LinkIdentityRequest: WebitelImApiGatewayV1LinkIdentityRequest,
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<WebitelImApiGatewayV1LinkIdentityResponse>> => {
+				return axiosInstance.post(
+					`/im/v1/account/link`,
+					webitelImApiGatewayV1LinkIdentityRequest,
+					options,
+				);
+			};
 			/**
 			 * @summary Deletes a device by its token, stops sending PUSH-notifications to it.
 			 */
@@ -118,6 +138,14 @@ export const // --- title start
 				);
 			};
 			/**
+			 * @summary Public VAPID key of the caller's application for direct web push.
+			 */
+			const accountGetWebPushKey = (
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<WebitelImApiGatewayV1GetWebPushKeyResponse>> => {
+				return axiosInstance.get(`/im/v1/auth/devices/web/key`, options);
+			};
+			/**
 			 * @summary Logout Device Request
 			 */
 			const accountLogout = (
@@ -150,16 +178,20 @@ rpc Auth(AuthRequest) returns (AuthResponse);
 
 			// --- footer start
 			return {
+				accountLinkIdentity,
 				accountUnregisterDevice2,
 				accountRegisterDevice2,
 				accountUnregisterDevice3,
 				accountRegisterDevice,
 				accountUnregisterDevice,
+				accountGetWebPushKey,
 				accountLogout,
 				accountInspect,
 				accountToken,
 			};
 		};
+export type AccountLinkIdentityResult =
+	AxiosResponse<WebitelImApiGatewayV1LinkIdentityResponse>;
 export type AccountUnregisterDevice2Result =
 	AxiosResponse<WebitelImApiGatewayV1UnregisterDeviceResponse>;
 export type AccountRegisterDevice2Result =
@@ -170,6 +202,8 @@ export type AccountRegisterDeviceResult =
 	AxiosResponse<WebitelImApiGatewayV1RegisterDeviceResponse>;
 export type AccountUnregisterDeviceResult =
 	AxiosResponse<WebitelImApiGatewayV1UnregisterDeviceResponse>;
+export type AccountGetWebPushKeyResult =
+	AxiosResponse<WebitelImApiGatewayV1GetWebPushKeyResponse>;
 export type AccountLogoutResult =
 	AxiosResponse<WebitelImApiGatewayV1LogoutResponse>;
 export type AccountInspectResult =

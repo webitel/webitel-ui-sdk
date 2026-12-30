@@ -27,6 +27,10 @@ export type AccountRegisterDeviceParams = {
 	 */
 	'voip.web.key.p256dh'?: string;
 	/**
+	 * Token issued by the web push proxy set in application.push_service.web.proxy.
+	 */
+	'voip.web_proxy_token'?: string;
+	/**
 	 * For FCM and APNS VoIP, optional encryption key used to encrypt push notifications
 	 */
 	'voip.secret'?: string;

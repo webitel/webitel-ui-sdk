@@ -18,8 +18,8 @@ export interface WfmAgentScheduleShift {
 	etag?: string;
 	id?: string;
 	pauses?: WfmAgentScheduleShiftPause[];
-	/** Set by the server for a planner's shift: the planning run that wrote it. */
-	planner_run_id?: string;
+	/** Set by the server for a planner's shift: the planning job that wrote it. */
+	planning_job_id?: string;
 	skills?: WfmAgentScheduleShiftSkill[];
 	/** Set by the server. */
 	source?: WfmShiftSource;

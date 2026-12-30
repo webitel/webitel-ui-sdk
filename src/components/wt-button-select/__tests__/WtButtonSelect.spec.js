@@ -2,7 +2,6 @@ import { mount, shallowMount } from '@vue/test-utils';
 
 import WtButtonSelect from '../wt-button-select.vue';
 
-// helps to mock @floating-ui/vue autoUpdate method
 global.ResizeObserver = vi.fn().mockImplementation(() => ({
 	observe: vi.fn(),
 	unobserve: vi.fn(),

@@ -108,6 +108,16 @@ defineExpose({
 	 * Does nothing while there is no composer (not in active mode).
 	 */
 	clear: () => composer.value?.clear(),
+	/**
+	 * Puts the focus in the composer's field.
+	 * Does nothing while there is no composer (not in active mode).
+	 */
+	focus: () => composer.value?.focus(),
+	/**
+	 * Whether the focus is in the composer's field; false while there is no
+	 * composer (not in active mode).
+	 */
+	isFocused: (): boolean => composer.value?.isFocused() ?? false,
 });
 </script>
 
