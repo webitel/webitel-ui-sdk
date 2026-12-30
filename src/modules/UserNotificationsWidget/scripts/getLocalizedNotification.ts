@@ -1,5 +1,6 @@
 import i18n from '../../../locale/i18n';
 import { USER_NOTIFICATION_CONFIGS_MAP } from '../../UserNotifications/maps/userNotificationConfigsMap';
+import { getLocale } from '../../UserNotifications/scripts/getLocale';
 import { getWarningText } from '../../UserNotifications/scripts/getWarningText';
 import type { UserNotification } from '../types/UserNotification';
 
@@ -8,8 +9,6 @@ export const getLocalizedNotification = ({
 	warningId,
 	warningData,
 }: UserNotification) => {
-	const locale = (localStorage.getItem('lang') ||
-		i18n.global.locale.value) as typeof i18n.global.locale.value;
 	const warning =
 		warningId &&
 		USER_NOTIFICATION_CONFIGS_MAP.get(warningId)?.({
@@ -25,7 +24,7 @@ export const getLocalizedNotification = ({
 			titleKey,
 			{},
 			{
-				locale,
+				locale: getLocale(),
 			},
 		),
 		text: warning && warningData ? getWarningText(warning) : message,
