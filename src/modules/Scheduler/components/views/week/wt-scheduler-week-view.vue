@@ -19,6 +19,10 @@
         :total="total"
         @select-all="emit('selectAll')"
       />
+      <wt-scheduler-forecast-label
+        v-if="forecast"
+        v-model:collapsed="forecastCollapsed"
+      />
     </template>
 
     <template #head-day="{ scope: { timestamp } }">
@@ -26,12 +30,20 @@
         :date="timestamp.date"
         :month-days="getMonthDays({ date: timestamp.date, view: SchedulerView.Week, around: date })"
       />
+      <wt-scheduler-forecast-cell
+        v-if="forecast"
+        :forecast="forecastDays.forecast[timestamp.date] ?? 0"
+        :planned="forecastDays.planned[timestamp.date] ?? 0"
+        :max="forecastDays.max"
+        :collapsed="forecastCollapsed"
+      />
     </template>
 
     <template #resource-label="{ scope: { resource: agent, resourceIndex } }">
       <wt-scheduler-agent
         v-model:selected-ids="selectedIds"
         :agent="agent"
+        :is-deletable="!!schedule"
       />
       <!-- [Claude] On the last agent: once it is in view, the next page of agents is asked for. -->
       <wt-intersection-observer
@@ -65,6 +77,7 @@ import { useI18n } from 'vue-i18n';
 import { SchedulerView } from '../../../enums/SchedulerView';
 import { toAgentsWithDays } from '../../../scripts/agentsWithDays';
 import { getCellSelection, isActiveCell } from '../../../scripts/cell';
+import { getForecastByDays } from '../../../scripts/forecast';
 import {
 	getDayClass,
 	getMonthDays,
@@ -78,6 +91,8 @@ import type {
 	SchedulerGridProps,
 } from '../../../types/Scheduler';
 import WtSchedulerCell from '../../cell/wt-scheduler-cell.vue';
+import WtSchedulerForecastCell from '../../forecast/wt-scheduler-forecast-cell.vue';
+import WtSchedulerForecastLabel from '../../forecast/wt-scheduler-forecast-label.vue';
 import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
 import WtSchedulerAgentsHeader from '../../wt-scheduler-agents-header.vue';
 import WtSchedulerWeekHeader from './wt-scheduler-week-header.vue';
@@ -93,6 +108,11 @@ const selectedIds = defineModel<string[]>('selectedIds', {
 	default: () => [],
 });
 
+/** [Claude] The Forecast row is collapsed: bars without numbers. */
+const forecastCollapsed = defineModel<boolean>('forecastCollapsed', {
+	default: false,
+});
+
 const emit = defineEmits<SchedulerGridEmits>();
 
 const { locale } = useI18n();
@@ -101,6 +121,14 @@ const agents = computed(() => toAgentsWithDays(props.agents));
 
 const select = (click: SchedulerCellClick) =>
 	emit('select', click.event, getCellSelection(click));
+
+/** [Claude] Once for the week, not in each day's cell. */
+const forecastDays = computed(() =>
+	getForecastByDays({
+		forecast: props.forecast?.days,
+		planned: props.planned?.days,
+	}),
+);
 
 const today = getToday();
 

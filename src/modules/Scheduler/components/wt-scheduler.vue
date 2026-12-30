@@ -16,6 +16,7 @@
       :is="viewComponents[view]"
       v-model:date="date"
       v-model:selected-ids="selectedIds"
+      v-model:forecast-collapsed="forecastCollapsed"
       :agents="agents"
       :total="total"
       :next="next"
@@ -23,6 +24,8 @@
       :schedule="schedule"
       :calendar="calendar"
       :holidays="holidays"
+      :forecast="forecast"
+      :planned="planned"
       :active-cell="cell"
       @select="select"
       @load-more="emit('loadMore')"
@@ -40,6 +43,14 @@
       </template>
     </component>
 
+    <!-- [Claude] Over the grid, not instead of it: the grid stays mounted, since its first render emits `change` that loads the agents. -->
+    <div
+      v-if="loading && !agents.length"
+      class="wt-scheduler__loader"
+    >
+      <wt-loader />
+    </div>
+
     <wt-popover
       ref="schedulerPopover"
       @hide="cell = null"
@@ -50,6 +61,7 @@
             v-if="hasAbsence(cell.day)"
             :key="`${cell.agent.id}-${cell.date}`"
             :day="cell.day"
+            :is-delete-disabled="isAbsenceDeleteDisabled"
             @save="saveAbsence"
             @delete="deleteAbsence"
             @cancel="hide()"
@@ -81,6 +93,7 @@ import { ref, useTemplateRef } from 'vue';
 
 import '../css/_variables.css';
 
+import WtLoader from '../../../components/wt-loader/wt-loader.vue';
 import WtPopover from '../../../components/wt-popover/wt-popover.vue';
 import { SchedulerView } from '../enums/SchedulerView';
 import { hasAbsence } from '../scripts/agentsWithDays';
@@ -104,6 +117,8 @@ const props = withDefaults(
 		SchedulerViewProps & {
 			/** [Claude] The views the switcher offers, in order; all of them by default. */
 			views?: SchedulerView[];
+			/** [Claude] The bin of the Absence popover is inactive: the user has no Delete on agent absences. */
+			isAbsenceDeleteDisabled?: boolean;
 		}
 	>(),
 	{
@@ -150,16 +165,22 @@ const emit = defineEmits<{
 	];
 }>();
 
+/** [Claude] The Forecast row is collapsed; kept here so it stays when the view changes. */
+const forecastCollapsed = ref(false);
+
 const schedulerPopover = useTemplateRef('schedulerPopover');
 
 /** [Claude] The cell of the popover while it is open: the popover shows it, the cell has the Active frame. */
 const cell = ref<SchedulerCellSelection | null>(null);
 
-/** [Claude] A click on a cell with shifts or an absence opens the popover; an empty cell opens nothing. */
+/**
+ * [Claude] A click on a cell with shifts or an absence opens the popover; an empty cell opens nothing.
+ * A repeat click on the cell of the open popover closes it (`toggle`): a click on another cell finds it already hidden by `wt-popover`.
+ */
 const select = (event: MouseEvent, selection: SchedulerCellSelection) => {
 	if (!selection.day?.shifts?.length && !hasAbsence(selection.day)) return;
 	cell.value = selection;
-	schedulerPopover.value?.show(event);
+	schedulerPopover.value?.toggle(event);
 };
 
 /** [Claude] The header's checkbox with none selected: all the loaded agents. */
@@ -214,10 +235,20 @@ const viewComponents = {
 
 <style scoped>
 .wt-scheduler {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 0;
   height: 100%;
+}
+
+.wt-scheduler__loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--content-wrapper-color);
 }
 
 .wt-scheduler__navigation {
@@ -232,6 +263,12 @@ const viewComponents = {
   display: block;
   overflow: visible;
   border-right: none;
+}
+
+.wt-scheduler :deep(.q-calendar-scheduler__head--resources),
+.wt-scheduler :deep(.q-calendar-resource__head--resources) {
+  flex-direction: column;
+  align-items: stretch;
 }
 
 .wt-scheduler :deep(.q-calendar-scheduler__resource--text),
