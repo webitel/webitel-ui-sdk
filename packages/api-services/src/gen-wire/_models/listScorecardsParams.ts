@@ -4,9 +4,9 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
-import type { SearchScorecardsTypesItem } from './searchScorecardsTypesItem';
+import type { ListScorecardsTypesItem } from './listScorecardsTypesItem';
 
-export type SearchScorecardsParams = {
+export type ListScorecardsParams = {
 	/**
 	 * Page number, starting from 1. Empty returns the first page.
 	 */
@@ -21,7 +21,7 @@ export type SearchScorecardsParams = {
 	q?: string;
 	/**
 	 * Comma-separated: id, name, description, enabled, editable, created_at, updated_at; "-" prefix for descending.
-	 * Empty sorts by -created_at; with user_id set, empty puts the forms of the user's teams first, then sorts by name.
+	 * Empty sorts by -created_at.
 	 */
 	sort?: string;
 	/**
@@ -37,5 +37,5 @@ export type SearchScorecardsParams = {
 	 * Agent's user id: only forms without teams or with a team of this user, those first if sort is empty. 0 = no filter.
 	 */
 	user_id?: string;
-	types?: SearchScorecardsTypesItem[];
+	types?: ListScorecardsTypesItem[];
 };

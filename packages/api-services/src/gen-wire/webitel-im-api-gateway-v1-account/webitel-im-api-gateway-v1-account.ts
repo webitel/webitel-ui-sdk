@@ -12,6 +12,7 @@ import type {
 	AccountRegisterDeviceParams,
 	AccountUnregisterDeviceParams,
 	WebitelImApiGatewayV1Authorization,
+	WebitelImApiGatewayV1GetWebPushKeyResponse,
 	WebitelImApiGatewayV1LinkIdentityRequest,
 	WebitelImApiGatewayV1LinkIdentityResponse,
 	WebitelImApiGatewayV1LogoutResponse,
@@ -137,6 +138,14 @@ export const // --- title start
 				);
 			};
 			/**
+			 * @summary Public VAPID key of the caller's application for direct web push.
+			 */
+			const accountGetWebPushKey = (
+				options?: AxiosRequestConfig,
+			): Promise<AxiosResponse<WebitelImApiGatewayV1GetWebPushKeyResponse>> => {
+				return axiosInstance.get(`/im/v1/auth/devices/web/key`, options);
+			};
+			/**
 			 * @summary Logout Device Request
 			 */
 			const accountLogout = (
@@ -175,6 +184,7 @@ rpc Auth(AuthRequest) returns (AuthResponse);
 				accountUnregisterDevice3,
 				accountRegisterDevice,
 				accountUnregisterDevice,
+				accountGetWebPushKey,
 				accountLogout,
 				accountInspect,
 				accountToken,
@@ -192,6 +202,8 @@ export type AccountRegisterDeviceResult =
 	AxiosResponse<WebitelImApiGatewayV1RegisterDeviceResponse>;
 export type AccountUnregisterDeviceResult =
 	AxiosResponse<WebitelImApiGatewayV1UnregisterDeviceResponse>;
+export type AccountGetWebPushKeyResult =
+	AxiosResponse<WebitelImApiGatewayV1GetWebPushKeyResponse>;
 export type AccountLogoutResult =
 	AxiosResponse<WebitelImApiGatewayV1LogoutResponse>;
 export type AccountInspectResult =

@@ -16,7 +16,7 @@ export interface WebitelImProviderV1ProviderSummary {
 	 */
 	address?: string;
 	/**
-	 * Delivery-status receipts the channel is able to produce; unset when no
+	 * Delivery-status receipts and message operations of the channel; unset when no
 	 * provider adapter is registered for the channel type.
 	 */
 	capabilities?: WebitelImProviderV1ProviderStatusCapabilities;

@@ -272,6 +272,23 @@ export const getThreadManagementSearchResponseMock = (
 										}),
 										undefined,
 									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
 									created_at: faker.helpers.arrayElement([
 										faker.string.alpha({
 											length: {
@@ -658,6 +675,23 @@ export const getThreadManagementSearchResponseMock = (
 														max: 20,
 													},
 												}),
+												undefined,
+											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
 												undefined,
 											]),
 											created_at: faker.helpers.arrayElement([
@@ -1488,6 +1522,23 @@ export const getThreadManagementSearchResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -1880,6 +1931,23 @@ export const getThreadManagementSearchResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -2165,6 +2233,23 @@ export const getThreadManagementSearchResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -2554,6 +2639,23 @@ export const getThreadManagementSearchResponseMock = (
 										}),
 										undefined,
 									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
 									created_at: faker.helpers.arrayElement([
 										faker.string.alpha({
 											length: {
@@ -2940,6 +3042,23 @@ export const getThreadManagementSearchResponseMock = (
 														max: 20,
 													},
 												}),
+												undefined,
+											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
 												undefined,
 											]),
 											created_at: faker.helpers.arrayElement([
@@ -3770,6 +3889,23 @@ export const getThreadManagementSearchResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -4162,6 +4298,23 @@ export const getThreadManagementSearchResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -4447,6 +4600,23 @@ export const getThreadManagementSearchResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -4770,6 +4940,23 @@ export const getThreadManagementSearchResponseMock = (
 								}),
 								undefined,
 							]),
+							capabilities: faker.helpers.arrayElement([
+								{
+									delete: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									edit: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reply: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
 							created_at: faker.helpers.arrayElement([
 								faker.string.alpha({
 									length: {
@@ -5071,6 +5258,23 @@ export const getThreadManagementSearchResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -5480,6 +5684,23 @@ export const getThreadManagementSearchResponseMock = (
 													max: 20,
 												},
 											}),
+											undefined,
+										]),
+										capabilities: faker.helpers.arrayElement([
+											{
+												delete: faker.helpers.arrayElement([
+													faker.datatype.boolean(),
+													undefined,
+												]),
+												edit: faker.helpers.arrayElement([
+													faker.datatype.boolean(),
+													undefined,
+												]),
+												reply: faker.helpers.arrayElement([
+													faker.datatype.boolean(),
+													undefined,
+												]),
+											},
 											undefined,
 										]),
 										created_at: faker.helpers.arrayElement([
@@ -5926,6 +6147,23 @@ export const getThreadManagementCreateResponseMock = (
 										}),
 										undefined,
 									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
 									created_at: faker.helpers.arrayElement([
 										faker.string.alpha({
 											length: {
@@ -6312,6 +6550,23 @@ export const getThreadManagementCreateResponseMock = (
 														max: 20,
 													},
 												}),
+												undefined,
+											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
 												undefined,
 											]),
 											created_at: faker.helpers.arrayElement([
@@ -7142,6 +7397,23 @@ export const getThreadManagementCreateResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -7534,6 +7806,23 @@ export const getThreadManagementCreateResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -7819,6 +8108,23 @@ export const getThreadManagementCreateResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -8208,6 +8514,23 @@ export const getThreadManagementCreateResponseMock = (
 										}),
 										undefined,
 									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
 									created_at: faker.helpers.arrayElement([
 										faker.string.alpha({
 											length: {
@@ -8594,6 +8917,23 @@ export const getThreadManagementCreateResponseMock = (
 														max: 20,
 													},
 												}),
+												undefined,
+											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
 												undefined,
 											]),
 											created_at: faker.helpers.arrayElement([
@@ -9424,6 +9764,23 @@ export const getThreadManagementCreateResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -9816,6 +10173,23 @@ export const getThreadManagementCreateResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -10101,6 +10475,23 @@ export const getThreadManagementCreateResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -10424,6 +10815,23 @@ export const getThreadManagementCreateResponseMock = (
 								}),
 								undefined,
 							]),
+							capabilities: faker.helpers.arrayElement([
+								{
+									delete: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									edit: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reply: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
 							created_at: faker.helpers.arrayElement([
 								faker.string.alpha({
 									length: {
@@ -10725,6 +11133,23 @@ export const getThreadManagementCreateResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -11134,6 +11559,23 @@ export const getThreadManagementCreateResponseMock = (
 													max: 20,
 												},
 											}),
+											undefined,
+										]),
+										capabilities: faker.helpers.arrayElement([
+											{
+												delete: faker.helpers.arrayElement([
+													faker.datatype.boolean(),
+													undefined,
+												]),
+												edit: faker.helpers.arrayElement([
+													faker.datatype.boolean(),
+													undefined,
+												]),
+												reply: faker.helpers.arrayElement([
+													faker.datatype.boolean(),
+													undefined,
+												]),
+											},
 											undefined,
 										]),
 										created_at: faker.helpers.arrayElement([
@@ -11599,6 +12041,23 @@ export const getThreadManagementSearchLeftResponseMock = (
 										}),
 										undefined,
 									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
 									created_at: faker.helpers.arrayElement([
 										faker.string.alpha({
 											length: {
@@ -11985,6 +12444,23 @@ export const getThreadManagementSearchLeftResponseMock = (
 														max: 20,
 													},
 												}),
+												undefined,
+											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
 												undefined,
 											]),
 											created_at: faker.helpers.arrayElement([
@@ -12815,6 +13291,23 @@ export const getThreadManagementSearchLeftResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -13207,6 +13700,23 @@ export const getThreadManagementSearchLeftResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -13492,6 +14002,23 @@ export const getThreadManagementSearchLeftResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -13881,6 +14408,23 @@ export const getThreadManagementSearchLeftResponseMock = (
 										}),
 										undefined,
 									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
 									created_at: faker.helpers.arrayElement([
 										faker.string.alpha({
 											length: {
@@ -14267,6 +14811,23 @@ export const getThreadManagementSearchLeftResponseMock = (
 														max: 20,
 													},
 												}),
+												undefined,
+											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
 												undefined,
 											]),
 											created_at: faker.helpers.arrayElement([
@@ -15097,6 +15658,23 @@ export const getThreadManagementSearchLeftResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -15489,6 +16067,23 @@ export const getThreadManagementSearchLeftResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -15774,6 +16369,23 @@ export const getThreadManagementSearchLeftResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -16097,6 +16709,23 @@ export const getThreadManagementSearchLeftResponseMock = (
 								}),
 								undefined,
 							]),
+							capabilities: faker.helpers.arrayElement([
+								{
+									delete: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									edit: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reply: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
 							created_at: faker.helpers.arrayElement([
 								faker.string.alpha({
 									length: {
@@ -16398,6 +17027,23 @@ export const getThreadManagementSearchLeftResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -16807,6 +17453,23 @@ export const getThreadManagementSearchLeftResponseMock = (
 													max: 20,
 												},
 											}),
+											undefined,
+										]),
+										capabilities: faker.helpers.arrayElement([
+											{
+												delete: faker.helpers.arrayElement([
+													faker.datatype.boolean(),
+													undefined,
+												]),
+												edit: faker.helpers.arrayElement([
+													faker.datatype.boolean(),
+													undefined,
+												]),
+												reply: faker.helpers.arrayElement([
+													faker.datatype.boolean(),
+													undefined,
+												]),
+											},
 											undefined,
 										]),
 										created_at: faker.helpers.arrayElement([
@@ -17238,6 +17901,23 @@ export const getThreadManagementGetResponseMock = (
 								}),
 								undefined,
 							]),
+							capabilities: faker.helpers.arrayElement([
+								{
+									delete: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									edit: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reply: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
 							created_at: faker.helpers.arrayElement([
 								faker.string.alpha({
 									length: {
@@ -17624,6 +18304,23 @@ export const getThreadManagementGetResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -18453,6 +19150,23 @@ export const getThreadManagementGetResponseMock = (
 										}),
 										undefined,
 									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
 									created_at: faker.helpers.arrayElement([
 										faker.string.alpha({
 											length: {
@@ -18844,6 +19558,23 @@ export const getThreadManagementGetResponseMock = (
 										}),
 										undefined,
 									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
 									created_at: faker.helpers.arrayElement([
 										faker.string.alpha({
 											length: {
@@ -19128,6 +19859,23 @@ export const getThreadManagementGetResponseMock = (
 										max: 20,
 									},
 								}),
+								undefined,
+							]),
+							capabilities: faker.helpers.arrayElement([
+								{
+									delete: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									edit: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reply: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
 								undefined,
 							]),
 							created_at: faker.helpers.arrayElement([
@@ -19517,6 +20265,23 @@ export const getThreadManagementGetResponseMock = (
 								}),
 								undefined,
 							]),
+							capabilities: faker.helpers.arrayElement([
+								{
+									delete: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									edit: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reply: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
+								undefined,
+							]),
 							created_at: faker.helpers.arrayElement([
 								faker.string.alpha({
 									length: {
@@ -19903,6 +20668,23 @@ export const getThreadManagementGetResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -20732,6 +21514,23 @@ export const getThreadManagementGetResponseMock = (
 										}),
 										undefined,
 									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
 									created_at: faker.helpers.arrayElement([
 										faker.string.alpha({
 											length: {
@@ -21123,6 +21922,23 @@ export const getThreadManagementGetResponseMock = (
 										}),
 										undefined,
 									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
 									created_at: faker.helpers.arrayElement([
 										faker.string.alpha({
 											length: {
@@ -21407,6 +22223,23 @@ export const getThreadManagementGetResponseMock = (
 										max: 20,
 									},
 								}),
+								undefined,
+							]),
+							capabilities: faker.helpers.arrayElement([
+								{
+									delete: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									edit: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reply: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
 								undefined,
 							]),
 							created_at: faker.helpers.arrayElement([
@@ -21730,6 +22563,23 @@ export const getThreadManagementGetResponseMock = (
 						}),
 						undefined,
 					]),
+					capabilities: faker.helpers.arrayElement([
+						{
+							delete: faker.helpers.arrayElement([
+								faker.datatype.boolean(),
+								undefined,
+							]),
+							edit: faker.helpers.arrayElement([
+								faker.datatype.boolean(),
+								undefined,
+							]),
+							reply: faker.helpers.arrayElement([
+								faker.datatype.boolean(),
+								undefined,
+							]),
+						},
+						undefined,
+					]),
 					created_at: faker.helpers.arrayElement([
 						faker.string.alpha({
 							length: {
@@ -22031,6 +22881,23 @@ export const getThreadManagementGetResponseMock = (
 										max: 20,
 									},
 								}),
+								undefined,
+							]),
+							capabilities: faker.helpers.arrayElement([
+								{
+									delete: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									edit: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+									reply: faker.helpers.arrayElement([
+										faker.datatype.boolean(),
+										undefined,
+									]),
+								},
 								undefined,
 							]),
 							created_at: faker.helpers.arrayElement([
@@ -22440,6 +23307,23 @@ export const getThreadManagementGetResponseMock = (
 									}),
 									undefined,
 								]),
+								capabilities: faker.helpers.arrayElement([
+									{
+										delete: faker.helpers.arrayElement([
+											faker.datatype.boolean(),
+											undefined,
+										]),
+										edit: faker.helpers.arrayElement([
+											faker.datatype.boolean(),
+											undefined,
+										]),
+										reply: faker.helpers.arrayElement([
+											faker.datatype.boolean(),
+											undefined,
+										]),
+									},
+									undefined,
+								]),
 								created_at: faker.helpers.arrayElement([
 									faker.string.alpha({
 										length: {
@@ -22769,6 +23653,23 @@ export const getThreadManagementAddMemberResponseMock = (
 						}),
 						undefined,
 					]),
+					capabilities: faker.helpers.arrayElement([
+						{
+							delete: faker.helpers.arrayElement([
+								faker.datatype.boolean(),
+								undefined,
+							]),
+							edit: faker.helpers.arrayElement([
+								faker.datatype.boolean(),
+								undefined,
+							]),
+							reply: faker.helpers.arrayElement([
+								faker.datatype.boolean(),
+								undefined,
+							]),
+						},
+						undefined,
+					]),
 					created_at: faker.helpers.arrayElement([
 						faker.string.alpha({
 							length: {
@@ -23039,6 +23940,23 @@ export const getThreadManagementTransferResponseMock = (
 								max: 20,
 							},
 						}),
+						undefined,
+					]),
+					capabilities: faker.helpers.arrayElement([
+						{
+							delete: faker.helpers.arrayElement([
+								faker.datatype.boolean(),
+								undefined,
+							]),
+							edit: faker.helpers.arrayElement([
+								faker.datatype.boolean(),
+								undefined,
+							]),
+							reply: faker.helpers.arrayElement([
+								faker.datatype.boolean(),
+								undefined,
+							]),
+						},
 						undefined,
 					]),
 					created_at: faker.helpers.arrayElement([
@@ -23344,6 +24262,23 @@ export const getThreadManagementLocateVariablesResponseMock = (
 							}),
 							undefined,
 						]),
+						capabilities: faker.helpers.arrayElement([
+							{
+								delete: faker.helpers.arrayElement([
+									faker.datatype.boolean(),
+									undefined,
+								]),
+								edit: faker.helpers.arrayElement([
+									faker.datatype.boolean(),
+									undefined,
+								]),
+								reply: faker.helpers.arrayElement([
+									faker.datatype.boolean(),
+									undefined,
+								]),
+							},
+							undefined,
+						]),
 						created_at: faker.helpers.arrayElement([
 							faker.string.alpha({
 								length: {
@@ -23572,6 +24507,23 @@ export const getThreadManagementSetVariablesResponseMock = (
 							}),
 							undefined,
 						]),
+						capabilities: faker.helpers.arrayElement([
+							{
+								delete: faker.helpers.arrayElement([
+									faker.datatype.boolean(),
+									undefined,
+								]),
+								edit: faker.helpers.arrayElement([
+									faker.datatype.boolean(),
+									undefined,
+								]),
+								reply: faker.helpers.arrayElement([
+									faker.datatype.boolean(),
+									undefined,
+								]),
+							},
+							undefined,
+						]),
 						created_at: faker.helpers.arrayElement([
 							faker.string.alpha({
 								length: {
@@ -23798,6 +24750,23 @@ export const getThreadManagementFlushVariablesResponseMock = (
 									max: 20,
 								},
 							}),
+							undefined,
+						]),
+						capabilities: faker.helpers.arrayElement([
+							{
+								delete: faker.helpers.arrayElement([
+									faker.datatype.boolean(),
+									undefined,
+								]),
+								edit: faker.helpers.arrayElement([
+									faker.datatype.boolean(),
+									undefined,
+								]),
+								reply: faker.helpers.arrayElement([
+									faker.datatype.boolean(),
+									undefined,
+								]),
+							},
 							undefined,
 						]),
 						created_at: faker.helpers.arrayElement([
@@ -24036,6 +25005,23 @@ export const getThreadManagementSearchVariablesResponseMock = (
 											max: 20,
 										},
 									}),
+									undefined,
+								]),
+								capabilities: faker.helpers.arrayElement([
+									{
+										delete: faker.helpers.arrayElement([
+											faker.datatype.boolean(),
+											undefined,
+										]),
+										edit: faker.helpers.arrayElement([
+											faker.datatype.boolean(),
+											undefined,
+										]),
+										reply: faker.helpers.arrayElement([
+											faker.datatype.boolean(),
+											undefined,
+										]),
+									},
 									undefined,
 								]),
 								created_at: faker.helpers.arrayElement([

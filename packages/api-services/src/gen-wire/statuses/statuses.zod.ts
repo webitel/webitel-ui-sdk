@@ -47,6 +47,10 @@ export const ListStatusesResponse = zod.object({
 					})
 					.optional(),
 				description: zod.string().optional(),
+				empty: zod
+					.boolean()
+					.optional()
+					.describe('Output only. True if the status has no conditions.'),
 				id: zod.string().optional(),
 				name: zod.string().optional(),
 				updated_at: zod.string().optional(),
@@ -87,6 +91,10 @@ export const CreateStatusResponse = zod.object({
 		})
 		.optional(),
 	description: zod.string().optional(),
+	empty: zod
+		.boolean()
+		.optional()
+		.describe('Output only. True if the status has no conditions.'),
 	id: zod.string().optional(),
 	name: zod.string().optional(),
 	updated_at: zod.string().optional(),
@@ -114,6 +122,10 @@ export const DeleteStatusResponse = zod.object({
 		})
 		.optional(),
 	description: zod.string().optional(),
+	empty: zod
+		.boolean()
+		.optional()
+		.describe('Output only. True if the status has no conditions.'),
 	id: zod.string().optional(),
 	name: zod.string().optional(),
 	updated_at: zod.string().optional(),
@@ -147,6 +159,10 @@ export const LocateStatusResponse = zod.object({
 				})
 				.optional(),
 			description: zod.string().optional(),
+			empty: zod
+				.boolean()
+				.optional()
+				.describe('Output only. True if the status has no conditions.'),
 			id: zod.string().optional(),
 			name: zod.string().optional(),
 			updated_at: zod.string().optional(),
@@ -188,6 +204,10 @@ export const UpdateStatus2Response = zod.object({
 		})
 		.optional(),
 	description: zod.string().optional(),
+	empty: zod
+		.boolean()
+		.optional()
+		.describe('Output only. True if the status has no conditions.'),
 	id: zod.string().optional(),
 	name: zod.string().optional(),
 	updated_at: zod.string().optional(),
@@ -227,6 +247,10 @@ export const UpdateStatusResponse = zod.object({
 		})
 		.optional(),
 	description: zod.string().optional(),
+	empty: zod
+		.boolean()
+		.optional()
+		.describe('Output only. True if the status has no conditions.'),
 	id: zod.string().optional(),
 	name: zod.string().optional(),
 	updated_at: zod.string().optional(),

@@ -9,13 +9,14 @@ import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 import axios from '../../api/axios/genClient';
 
 import type {
-	SearchScorecardsParams,
+	ListScorecardsParams,
+	UpdateScorecardParams,
 	WebitelAuditV1CreateScorecardResponse,
 	WebitelAuditV1DeleteScorecardResponse,
-	WebitelAuditV1ReadScorecardResponse,
+	WebitelAuditV1GetScorecardResponse,
+	WebitelAuditV1ListScorecardsResponse,
 	WebitelAuditV1Scorecard,
 	WebitelAuditV1ScorecardBody,
-	WebitelAuditV1SearchScorecardsResponse,
 	WebitelAuditV1UpdateScorecardResponse,
 } from '../_models';
 
@@ -59,10 +60,10 @@ export const // --- title start
 		// --- title end
 		(axiosInstance: AxiosInstance = axios) => {
 			// --- header end
-			const searchScorecards = (
-				params?: SearchScorecardsParams,
+			const listScorecards = (
+				params?: ListScorecardsParams,
 				options?: AxiosRequestConfig,
-			): Promise<AxiosResponse<WebitelAuditV1SearchScorecardsResponse>> => {
+			): Promise<AxiosResponse<WebitelAuditV1ListScorecardsResponse>> => {
 				return axiosInstance.get(`/v1/audit/scorecards`, {
 					...options,
 					params: {
@@ -90,44 +91,51 @@ export const // --- title start
 			): Promise<AxiosResponse<WebitelAuditV1DeleteScorecardResponse>> => {
 				return axiosInstance.delete(`/v1/audit/scorecards/${id}`, options);
 			};
-			const readScorecard = (
+			const getScorecard = (
 				id: string,
 				options?: AxiosRequestConfig,
-			): Promise<AxiosResponse<WebitelAuditV1ReadScorecardResponse>> => {
+			): Promise<AxiosResponse<WebitelAuditV1GetScorecardResponse>> => {
 				return axiosInstance.get(`/v1/audit/scorecards/${id}`, options);
 			};
 			/**
-			 * @summary UpdateScorecard changes the fields listed in update_mask.
+			 * @summary UpdateScorecard changes the fields listed in x_json_mask.
 			 */
 			const updateScorecard = (
 				id: string,
 				webitelAuditV1Scorecard: NonReadonly<WebitelAuditV1Scorecard>,
+				params?: UpdateScorecardParams,
 				options?: AxiosRequestConfig,
 			): Promise<AxiosResponse<WebitelAuditV1UpdateScorecardResponse>> => {
 				return axiosInstance.patch(
 					`/v1/audit/scorecards/${id}`,
 					webitelAuditV1Scorecard,
-					options,
+					{
+						...options,
+						params: {
+							...params,
+							...options?.params,
+						},
+					},
 				);
 			};
 
 			// --- footer start
 			return {
-				searchScorecards,
+				listScorecards,
 				createScorecard,
 				deleteScorecard,
-				readScorecard,
+				getScorecard,
 				updateScorecard,
 			};
 		};
-export type SearchScorecardsResult =
-	AxiosResponse<WebitelAuditV1SearchScorecardsResponse>;
+export type ListScorecardsResult =
+	AxiosResponse<WebitelAuditV1ListScorecardsResponse>;
 export type CreateScorecardResult =
 	AxiosResponse<WebitelAuditV1CreateScorecardResponse>;
 export type DeleteScorecardResult =
 	AxiosResponse<WebitelAuditV1DeleteScorecardResponse>;
-export type ReadScorecardResult =
-	AxiosResponse<WebitelAuditV1ReadScorecardResponse>;
+export type GetScorecardResult =
+	AxiosResponse<WebitelAuditV1GetScorecardResponse>;
 export type UpdateScorecardResult =
 	AxiosResponse<WebitelAuditV1UpdateScorecardResponse>;
 

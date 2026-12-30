@@ -6,6 +6,7 @@
  */
 import type { WebitelAuditV1Scorecard } from './webitelAuditV1Scorecard';
 
-export interface WebitelAuditV1ReadScorecardResponse {
-	scorecard?: WebitelAuditV1Scorecard;
+export interface WebitelAuditV1ListScorecardsResponse {
+	items?: WebitelAuditV1Scorecard[];
+	next?: boolean;
 }

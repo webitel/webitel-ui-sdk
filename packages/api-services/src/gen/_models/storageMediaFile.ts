@@ -5,6 +5,7 @@
  * OpenAPI spec version: 24.04.0
  */
 import type { EngineLookup } from './engineLookup';
+import type { StorageMediaFileSource } from './storageMediaFileSource';
 
 export interface StorageMediaFile {
 	createdAt?: string;
@@ -13,6 +14,7 @@ export interface StorageMediaFile {
 	mimeType?: string;
 	name?: string;
 	size?: string;
+	source?: StorageMediaFileSource;
 	updatedAt?: string;
 	updatedBy?: EngineLookup;
 }

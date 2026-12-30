@@ -16,7 +16,20 @@ export const SearchMediaFileQueryParams = zod.object({
 	sort: zod.string().optional(),
 	fields: zod.array(zod.string()).optional(),
 	id: zod.array(zod.int()).optional(),
+	source: zod
+		.array(
+			zod.enum([
+				'UnknownSource',
+				'UploadSource',
+				'TtsSource',
+				'PersonalGreetingSource',
+			]),
+		)
+		.optional(),
+	created_by: zod.array(zod.string()).optional(),
 });
+
+export const searchMediaFileResponseItemsItemSourceDefault = `UnknownSource`;
 
 export const SearchMediaFileResponse = zod.object({
 	items: zod
@@ -33,6 +46,14 @@ export const SearchMediaFileResponse = zod.object({
 				mime_type: zod.string().optional(),
 				name: zod.string().optional(),
 				size: zod.string().optional(),
+				source: zod
+					.enum([
+						'UnknownSource',
+						'UploadSource',
+						'TtsSource',
+						'PersonalGreetingSource',
+					])
+					.default(searchMediaFileResponseItemsItemSourceDefault),
 				updated_at: zod.string().optional(),
 				updated_by: zod
 					.object({
@@ -58,6 +79,8 @@ export const DeleteMediaFileQueryParams = zod.object({
 	force: zod.boolean().optional(),
 });
 
+export const deleteMediaFileResponseSourceDefault = `UnknownSource`;
+
 export const DeleteMediaFileResponse = zod.object({
 	created_at: zod.string().optional(),
 	created_by: zod
@@ -70,6 +93,14 @@ export const DeleteMediaFileResponse = zod.object({
 	mime_type: zod.string().optional(),
 	name: zod.string().optional(),
 	size: zod.string().optional(),
+	source: zod
+		.enum([
+			'UnknownSource',
+			'UploadSource',
+			'TtsSource',
+			'PersonalGreetingSource',
+		])
+		.default(deleteMediaFileResponseSourceDefault),
 	updated_at: zod.string().optional(),
 	updated_by: zod
 		.object({
@@ -90,6 +121,8 @@ export const ReadMediaFileQueryParams = zod.object({
 	domain_id: zod.string().optional(),
 });
 
+export const readMediaFileResponseSourceDefault = `UnknownSource`;
+
 export const ReadMediaFileResponse = zod.object({
 	created_at: zod.string().optional(),
 	created_by: zod
@@ -102,6 +135,14 @@ export const ReadMediaFileResponse = zod.object({
 	mime_type: zod.string().optional(),
 	name: zod.string().optional(),
 	size: zod.string().optional(),
+	source: zod
+		.enum([
+			'UnknownSource',
+			'UploadSource',
+			'TtsSource',
+			'PersonalGreetingSource',
+		])
+		.default(readMediaFileResponseSourceDefault),
 	updated_at: zod.string().optional(),
 	updated_by: zod
 		.object({

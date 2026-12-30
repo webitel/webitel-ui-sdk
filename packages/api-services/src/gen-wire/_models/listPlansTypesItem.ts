@@ -5,10 +5,10 @@
  * OpenAPI spec version: 24.04.0
  */
 
-export type SearchScorecardsTypesItem =
-	(typeof SearchScorecardsTypesItem)[keyof typeof SearchScorecardsTypesItem];
+export type ListPlansTypesItem =
+	(typeof ListPlansTypesItem)[keyof typeof ListPlansTypesItem];
 
-export const SearchScorecardsTypesItem = {
+export const ListPlansTypesItem = {
 	InteractionTypeUnspecified: 'INTERACTION_TYPE_UNSPECIFIED',
 	InteractionTypeCall: 'INTERACTION_TYPE_CALL',
 	InteractionTypeChat: 'INTERACTION_TYPE_CHAT',

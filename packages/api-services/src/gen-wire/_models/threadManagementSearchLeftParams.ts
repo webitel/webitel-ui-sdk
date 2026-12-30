@@ -4,6 +4,7 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
+import type { ThreadManagementSearchLeftQScope } from './threadManagementSearchLeftQScope';
 import type { ThreadManagementSearchLeftTypesItem } from './threadManagementSearchLeftTypesItem';
 
 export type ThreadManagementSearchLeftParams = {
@@ -31,7 +32,8 @@ export type ThreadManagementSearchLeftParams = {
 	 * Each item is one membership period of the caller: "created_at" is when the caller
 	 * joined (Started at), "updated_at" is when they left (Ended at), "subject" is the
 	 * chat name as the caller saw it.
-	 * Sort-only keys: "channel_name", "queue_name" (threads without a value sort last),
+	 * Sort-only keys: "name" (display name of the other participant, as in Search),
+	 * "channel_name", "queue_name" (threads without a value sort last),
 	 * "duration" (updated_at - created_at of the period).
 	 * Default: "-updated_at".
 	 */
@@ -51,7 +53,19 @@ export type ThreadManagementSearchLeftParams = {
 	ids?: string[];
 	/**
 	 * Case-insensitive substring match against the chat name as the caller saw it
-	 * (Thread.subject in the response).
+	 * (Thread.subject in the response). See q_scope to search by participants.
 	 */
 	q?: string;
+	/**
+	 * Scope of the free-text query q. Default ALL matches the chat name only.
+	 * COUNTERPARTS matches q only against the display names of the other participants
+	 * whose membership overlapped the caller's period. Ignored when q is empty.
+	 *
+	 *  - THREAD_SEARCH_QUERY_SCOPE_ALL: Default: q is matched against the whole thread (subject, all members, variables).
+	 *  - THREAD_SEARCH_QUERY_SCOPE_COUNTERPARTS: q is matched only against the other participants of the thread (not the
+	 * caller), by the display name the caller sees for them. Subject, variables
+	 * and the caller's own name are not matched. Real name, username or phone of
+	 * a participant are never matched when they are hidden from the caller.
+	 */
+	q_scope?: ThreadManagementSearchLeftQScope;
 };

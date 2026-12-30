@@ -18,6 +18,8 @@ export const SearchOutboundResourceQueryParams = zod.object({
 	id: zod.array(zod.int()).optional(),
 });
 
+export const searchOutboundResourceResponseItemsItemTypeDefault = `type_unspecified`;
+
 export const SearchOutboundResourceResponse = zod.object({
 	items: zod
 		.array(
@@ -57,6 +59,16 @@ export const SearchOutboundResourceResponse = zod.object({
 				reserve: zod.boolean().optional(),
 				rps: zod.int().optional(),
 				successively_errors: zod.int().optional(),
+				type: zod
+					.enum([
+						'type_unspecified',
+						'gateway',
+						'app',
+					])
+					.default(searchOutboundResourceResponseItemsItemTypeDefault)
+					.describe(
+						'- type_unspecified: Not set: [gateway] on create/update ; never returned\n - gateway: Through the SIP gateway (default)\n - app: To the Mobile Voice SDK application: the destination is the IM contact, no gateway required',
+					),
 				updated_at: zod.string().optional(),
 				updated_by: zod
 					.object({
@@ -74,6 +86,8 @@ export const SearchOutboundResourceResponse = zod.object({
 /**
  * @summary Create OutboundResource
  */
+export const createOutboundResourceBodyTypeDefault = `type_unspecified`;
+
 export const CreateOutboundResourceBody = zod.object({
 	parameters: zod
 		.object({
@@ -98,8 +112,20 @@ export const CreateOutboundResourceBody = zod.object({
 	patterns: zod.array(zod.string()).optional(),
 	reserve: zod.boolean().optional(),
 	rps: zod.int().optional(),
+	type: zod
+		.enum([
+			'type_unspecified',
+			'gateway',
+			'app',
+		])
+		.default(createOutboundResourceBodyTypeDefault)
+		.describe(
+			'- type_unspecified: Not set: [gateway] on create/update ; never returned\n - gateway: Through the SIP gateway (default)\n - app: To the Mobile Voice SDK application: the destination is the IM contact, no gateway required',
+		),
 	variables: zod.record(zod.string(), zod.string()).optional(),
 });
+
+export const createOutboundResourceResponseTypeDefault = `type_unspecified`;
 
 export const CreateOutboundResourceResponse = zod.object({
 	parameters: zod
@@ -137,6 +163,16 @@ export const CreateOutboundResourceResponse = zod.object({
 	reserve: zod.boolean().optional(),
 	rps: zod.int().optional(),
 	successively_errors: zod.int().optional(),
+	type: zod
+		.enum([
+			'type_unspecified',
+			'gateway',
+			'app',
+		])
+		.default(createOutboundResourceResponseTypeDefault)
+		.describe(
+			'- type_unspecified: Not set: [gateway] on create/update ; never returned\n - gateway: Through the SIP gateway (default)\n - app: To the Mobile Voice SDK application: the destination is the IM contact, no gateway required',
+		),
 	updated_at: zod.string().optional(),
 	updated_by: zod
 		.object({
@@ -157,6 +193,8 @@ export const DeleteOutboundResourceParams = zod.object({
 export const DeleteOutboundResourceQueryParams = zod.object({
 	domain_id: zod.string().optional(),
 });
+
+export const deleteOutboundResourceResponseTypeDefault = `type_unspecified`;
 
 export const DeleteOutboundResourceResponse = zod.object({
 	parameters: zod
@@ -194,6 +232,16 @@ export const DeleteOutboundResourceResponse = zod.object({
 	reserve: zod.boolean().optional(),
 	rps: zod.int().optional(),
 	successively_errors: zod.int().optional(),
+	type: zod
+		.enum([
+			'type_unspecified',
+			'gateway',
+			'app',
+		])
+		.default(deleteOutboundResourceResponseTypeDefault)
+		.describe(
+			'- type_unspecified: Not set: [gateway] on create/update ; never returned\n - gateway: Through the SIP gateway (default)\n - app: To the Mobile Voice SDK application: the destination is the IM contact, no gateway required',
+		),
 	updated_at: zod.string().optional(),
 	updated_by: zod
 		.object({
@@ -214,6 +262,8 @@ export const ReadOutboundResourceParams = zod.object({
 export const ReadOutboundResourceQueryParams = zod.object({
 	domain_id: zod.string().optional(),
 });
+
+export const readOutboundResourceResponseTypeDefault = `type_unspecified`;
 
 export const ReadOutboundResourceResponse = zod.object({
 	parameters: zod
@@ -251,6 +301,16 @@ export const ReadOutboundResourceResponse = zod.object({
 	reserve: zod.boolean().optional(),
 	rps: zod.int().optional(),
 	successively_errors: zod.int().optional(),
+	type: zod
+		.enum([
+			'type_unspecified',
+			'gateway',
+			'app',
+		])
+		.default(readOutboundResourceResponseTypeDefault)
+		.describe(
+			'- type_unspecified: Not set: [gateway] on create/update ; never returned\n - gateway: Through the SIP gateway (default)\n - app: To the Mobile Voice SDK application: the destination is the IM contact, no gateway required',
+		),
 	updated_at: zod.string().optional(),
 	updated_by: zod
 		.object({
@@ -267,6 +327,8 @@ export const ReadOutboundResourceResponse = zod.object({
 export const PatchOutboundResourceParams = zod.object({
 	id: zod.string(),
 });
+
+export const patchOutboundResourceBodyTypeDefault = `type_unspecified`;
 
 export const PatchOutboundResourceBody = zod.object({
 	parameters: zod
@@ -293,8 +355,20 @@ export const PatchOutboundResourceBody = zod.object({
 	patterns: zod.array(zod.string()).optional(),
 	reserve: zod.boolean().optional(),
 	rps: zod.int().optional(),
+	type: zod
+		.enum([
+			'type_unspecified',
+			'gateway',
+			'app',
+		])
+		.default(patchOutboundResourceBodyTypeDefault)
+		.describe(
+			'- type_unspecified: Not set: [gateway] on create/update ; never returned\n - gateway: Through the SIP gateway (default)\n - app: To the Mobile Voice SDK application: the destination is the IM contact, no gateway required',
+		),
 	variables: zod.record(zod.string(), zod.string()).optional(),
 });
+
+export const patchOutboundResourceResponseTypeDefault = `type_unspecified`;
 
 export const PatchOutboundResourceResponse = zod.object({
 	parameters: zod
@@ -332,6 +406,16 @@ export const PatchOutboundResourceResponse = zod.object({
 	reserve: zod.boolean().optional(),
 	rps: zod.int().optional(),
 	successively_errors: zod.int().optional(),
+	type: zod
+		.enum([
+			'type_unspecified',
+			'gateway',
+			'app',
+		])
+		.default(patchOutboundResourceResponseTypeDefault)
+		.describe(
+			'- type_unspecified: Not set: [gateway] on create/update ; never returned\n - gateway: Through the SIP gateway (default)\n - app: To the Mobile Voice SDK application: the destination is the IM contact, no gateway required',
+		),
 	updated_at: zod.string().optional(),
 	updated_by: zod
 		.object({
@@ -348,6 +432,8 @@ export const PatchOutboundResourceResponse = zod.object({
 export const UpdateOutboundResourceParams = zod.object({
 	id: zod.string(),
 });
+
+export const updateOutboundResourceBodyTypeDefault = `type_unspecified`;
 
 export const UpdateOutboundResourceBody = zod.object({
 	parameters: zod
@@ -373,8 +459,20 @@ export const UpdateOutboundResourceBody = zod.object({
 	patterns: zod.array(zod.string()).optional(),
 	reserve: zod.boolean().optional(),
 	rps: zod.int().optional(),
+	type: zod
+		.enum([
+			'type_unspecified',
+			'gateway',
+			'app',
+		])
+		.default(updateOutboundResourceBodyTypeDefault)
+		.describe(
+			'- type_unspecified: Not set: [gateway] on create/update ; never returned\n - gateway: Through the SIP gateway (default)\n - app: To the Mobile Voice SDK application: the destination is the IM contact, no gateway required',
+		),
 	variables: zod.record(zod.string(), zod.string()).optional(),
 });
+
+export const updateOutboundResourceResponseTypeDefault = `type_unspecified`;
 
 export const UpdateOutboundResourceResponse = zod.object({
 	parameters: zod
@@ -412,6 +510,16 @@ export const UpdateOutboundResourceResponse = zod.object({
 	reserve: zod.boolean().optional(),
 	rps: zod.int().optional(),
 	successively_errors: zod.int().optional(),
+	type: zod
+		.enum([
+			'type_unspecified',
+			'gateway',
+			'app',
+		])
+		.default(updateOutboundResourceResponseTypeDefault)
+		.describe(
+			'- type_unspecified: Not set: [gateway] on create/update ; never returned\n - gateway: Through the SIP gateway (default)\n - app: To the Mobile Voice SDK application: the destination is the IM contact, no gateway required',
+		),
 	updated_at: zod.string().optional(),
 	updated_by: zod
 		.object({

@@ -4,14 +4,19 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
+import type { EngineAgentStatusStatisticItemActivityType } from './engineAgentStatusStatisticItemActivityType';
+import type { EngineAgentStatusStatisticItemScore } from './engineAgentStatusStatisticItemScore';
 import type { EngineLookup } from './engineLookup';
 
 export interface EngineAgentStatusStatisticItem {
+	activityTypes?: EngineAgentStatusStatisticItemActivityType[];
 	agentId?: number;
 	auditor?: EngineLookup[];
 	chatCount?: number;
 	descTrack?: boolean;
 	extension?: string;
+	/** Audit rates of the last 30 days, whatever the requested time. */
+	lastMonthScore?: EngineAgentStatusStatisticItemScore;
 	name?: string;
 	offline?: string;
 	online?: string;
@@ -28,6 +33,8 @@ export interface EngineAgentStatusStatisticItem {
 	statusDuration?: string;
 	supervisor?: EngineLookup[];
 	team?: EngineLookup;
+	/** Team admins (agent id). */
+	teamAdmin?: EngineLookup[];
 	user?: EngineLookup;
 	userDeactivated?: boolean;
 }

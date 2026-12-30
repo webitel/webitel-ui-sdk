@@ -126,6 +126,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 										}),
 										undefined,
 									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
 									created_at: faker.helpers.arrayElement([
 										faker.string.alpha({
 											length: {
@@ -616,6 +633,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -1003,6 +1037,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 																max: 20,
 															},
 														}),
+														undefined,
+													]),
+													capabilities: faker.helpers.arrayElement([
+														{
+															delete: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+															edit: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+															reply: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+														},
 														undefined,
 													]),
 													created_at: faker.helpers.arrayElement([
@@ -1834,6 +1885,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 														}),
 														undefined,
 													]),
+													capabilities: faker.helpers.arrayElement([
+														{
+															delete: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+															edit: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+															reply: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+														},
+														undefined,
+													]),
 													created_at: faker.helpers.arrayElement([
 														faker.string.alpha({
 															length: {
@@ -2227,6 +2295,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 														}),
 														undefined,
 													]),
+													capabilities: faker.helpers.arrayElement([
+														{
+															delete: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+															edit: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+															reply: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+														},
+														undefined,
+													]),
 													created_at: faker.helpers.arrayElement([
 														faker.string.alpha({
 															length: {
@@ -2513,6 +2598,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 														max: 20,
 													},
 												}),
+												undefined,
+											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
 												undefined,
 											]),
 											created_at: faker.helpers.arrayElement([
@@ -2903,6 +3005,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -3290,6 +3409,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 																max: 20,
 															},
 														}),
+														undefined,
+													]),
+													capabilities: faker.helpers.arrayElement([
+														{
+															delete: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+															edit: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+															reply: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+														},
 														undefined,
 													]),
 													created_at: faker.helpers.arrayElement([
@@ -4121,6 +4257,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 														}),
 														undefined,
 													]),
+													capabilities: faker.helpers.arrayElement([
+														{
+															delete: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+															edit: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+															reply: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+														},
+														undefined,
+													]),
 													created_at: faker.helpers.arrayElement([
 														faker.string.alpha({
 															length: {
@@ -4514,6 +4667,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 														}),
 														undefined,
 													]),
+													capabilities: faker.helpers.arrayElement([
+														{
+															delete: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+															edit: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+															reply: faker.helpers.arrayElement([
+																faker.datatype.boolean(),
+																undefined,
+															]),
+														},
+														undefined,
+													]),
 													created_at: faker.helpers.arrayElement([
 														faker.string.alpha({
 															length: {
@@ -4800,6 +4970,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 														max: 20,
 													},
 												}),
+												undefined,
+											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
 												undefined,
 											]),
 											created_at: faker.helpers.arrayElement([
@@ -5124,6 +5311,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 										}),
 										undefined,
 									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
+										undefined,
+									]),
 									created_at: faker.helpers.arrayElement([
 										faker.string.alpha({
 											length: {
@@ -5425,6 +5629,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 														max: 20,
 													},
 												}),
+												undefined,
+											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
 												undefined,
 											]),
 											created_at: faker.helpers.arrayElement([
@@ -5837,6 +6058,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 													}),
 													undefined,
 												]),
+												capabilities: faker.helpers.arrayElement([
+													{
+														delete: faker.helpers.arrayElement([
+															faker.datatype.boolean(),
+															undefined,
+														]),
+														edit: faker.helpers.arrayElement([
+															faker.datatype.boolean(),
+															undefined,
+														]),
+														reply: faker.helpers.arrayElement([
+															faker.datatype.boolean(),
+															undefined,
+														]),
+													},
+													undefined,
+												]),
 												created_at: faker.helpers.arrayElement([
 													faker.string.alpha({
 														length: {
@@ -6047,6 +6285,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -6308,6 +6563,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -6768,6 +7040,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 														max: 20,
 													},
 												}),
+												undefined,
+											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
 												undefined,
 											]),
 											created_at: faker.helpers.arrayElement([
@@ -7589,6 +7878,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -7981,6 +8287,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -8262,6 +8585,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -8585,6 +8925,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([
@@ -9066,6 +9423,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -9885,6 +10259,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -10277,6 +10668,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 												}),
 												undefined,
 											]),
+											capabilities: faker.helpers.arrayElement([
+												{
+													delete: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													edit: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+													reply: faker.helpers.arrayElement([
+														faker.datatype.boolean(),
+														undefined,
+													]),
+												},
+												undefined,
+											]),
 											created_at: faker.helpers.arrayElement([
 												faker.string.alpha({
 													length: {
@@ -10558,6 +10966,23 @@ export const getUpdatesGetUpdatesResponseMock = (
 												max: 20,
 											},
 										}),
+										undefined,
+									]),
+									capabilities: faker.helpers.arrayElement([
+										{
+											delete: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											edit: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+											reply: faker.helpers.arrayElement([
+												faker.datatype.boolean(),
+												undefined,
+											]),
+										},
 										undefined,
 									]),
 									created_at: faker.helpers.arrayElement([

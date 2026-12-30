@@ -23,7 +23,9 @@ export interface WebitelImApiGatewayV1Thread {
 	/**
 	 * Channel the external participant reaches the thread through: a provider
 	 * gate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget
-	 * application. Unset when it cannot be resolved (e.g. an internal thread).
+	 * application. Unset when the thread has no known source (e.g. an internal thread).
+	 * When its details cannot be read, only id is certain: type may be
+	 * UNSPECIFIED and name / address empty.
 	 * Search sorts by channel.name with the sort-only key "channel_name"
 	 * (+channel_name / -channel_name); threads without a gate name sort last.
 	 */
@@ -52,7 +54,11 @@ export interface WebitelImApiGatewayV1Thread {
 	 * Unset when the thread has no content messages.
 	 */
 	lastContentMsg?: WebitelImApiGatewayV1HistoryMessage;
-	/** Last message of the linked thread. */
+	/**
+	 * Last message of the linked thread.
+	 * In SearchLeft: the last message within the caller's membership period, where
+	 * a system message is returned only when the period has no other messages.
+	 */
 	lastMsg?: WebitelImApiGatewayV1HistoryMessage;
 	/** Detailed member information. */
 	members?: WebitelImApiGatewayV1ThreadMember[];

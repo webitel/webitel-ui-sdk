@@ -9,6 +9,7 @@ import type { RequestHandlerOptions } from 'msw';
 import { HttpResponse, http } from 'msw';
 import type {
 	WebitelImApiGatewayV1Authorization,
+	WebitelImApiGatewayV1GetWebPushKeyResponse,
 	WebitelImApiGatewayV1LinkIdentityResponse,
 	WebitelImApiGatewayV1LogoutResponse,
 	WebitelImApiGatewayV1RegisterDeviceResponse,
@@ -1064,6 +1065,23 @@ export const getAccountRegisterDeviceResponseMock =
 
 export const getAccountUnregisterDeviceResponseMock =
 	(): WebitelImApiGatewayV1UnregisterDeviceResponse => ({});
+
+export const getAccountGetWebPushKeyResponseMock = (
+	overrideResponse: Partial<
+		Extract<WebitelImApiGatewayV1GetWebPushKeyResponse, object>
+	> = {},
+): WebitelImApiGatewayV1GetWebPushKeyResponse => ({
+	public_key: faker.helpers.arrayElement([
+		faker.string.alpha({
+			length: {
+				min: 10,
+				max: 20,
+			},
+		}),
+		undefined,
+	]),
+	...overrideResponse,
+});
 
 export const getAccountLogoutResponseMock =
 	(): WebitelImApiGatewayV1LogoutResponse => ({});
@@ -2448,6 +2466,34 @@ export const getAccountUnregisterDeviceMockHandler = (
 	);
 };
 
+export const getAccountGetWebPushKeyMockHandler = (
+	overrideResponse?:
+		| WebitelImApiGatewayV1GetWebPushKeyResponse
+		| ((
+				info: Parameters<Parameters<typeof http.get>[1]>[0],
+		  ) =>
+				| Promise<WebitelImApiGatewayV1GetWebPushKeyResponse>
+				| WebitelImApiGatewayV1GetWebPushKeyResponse),
+	options?: RequestHandlerOptions,
+) => {
+	return http.get(
+		'*/im/v1/auth/devices/web/key',
+		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+			return HttpResponse.json(
+				overrideResponse !== undefined
+					? typeof overrideResponse === 'function'
+						? await overrideResponse(info)
+						: overrideResponse
+					: getAccountGetWebPushKeyResponseMock(),
+				{
+					status: 200,
+				},
+			);
+		},
+		options,
+	);
+};
+
 export const getAccountLogoutMockHandler = (
 	overrideResponse?:
 		| WebitelImApiGatewayV1LogoutResponse
@@ -2538,6 +2584,7 @@ export const getWebitelImApiGatewayV1AccountMock = () => [
 	getAccountUnregisterDevice3MockHandler(),
 	getAccountRegisterDeviceMockHandler(),
 	getAccountUnregisterDeviceMockHandler(),
+	getAccountGetWebPushKeyMockHandler(),
 	getAccountLogoutMockHandler(),
 	getAccountInspectMockHandler(),
 	getAccountTokenMockHandler(),

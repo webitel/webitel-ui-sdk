@@ -247,7 +247,7 @@ export const AccountLinkIdentityResponse = zod
 							.string()
 							.optional()
 							.describe(
-								'SIP authorization username ; device (session) identifier [X-Webitel-Device].',
+								'SIP authorization username of the device (session) ; random, NOT the [X-Webitel-Device] ;\nrotated together with the [secret] ; always use the one issued.',
 							),
 						display_name: zod
 							.string()
@@ -635,6 +635,12 @@ export const AccountUnregisterDevice2Body = zod.object({
 						.optional(),
 				})
 				.optional(),
+			web_proxy_token: zod
+				.string()
+				.optional()
+				.describe(
+					'Token issued by the web push proxy set in application.push_service.web.proxy.',
+				),
 		})
 		.optional()
 		.describe('PUSH Notification subscription to cancel.'),
@@ -654,6 +660,12 @@ export const AccountUnregisterDevice2Body = zod.object({
 						.optional(),
 				})
 				.optional(),
+			web_proxy_token: zod
+				.string()
+				.optional()
+				.describe(
+					'Token issued by the web push proxy set in application.push_service.web.proxy.',
+				),
 		})
 		.optional()
 		.describe('VoIP PUSH (incoming calls) subscription to cancel.'),
@@ -681,6 +693,12 @@ export const AccountRegisterDevice2Body = zod.object({
 						.optional(),
 				})
 				.optional(),
+			web_proxy_token: zod
+				.string()
+				.optional()
+				.describe(
+					'Token issued by the web push proxy set in application.push_service.web.proxy.',
+				),
 		})
 		.optional()
 		.describe(
@@ -702,6 +720,12 @@ export const AccountRegisterDevice2Body = zod.object({
 						.optional(),
 				})
 				.optional(),
+			web_proxy_token: zod
+				.string()
+				.optional()
+				.describe(
+					'Token issued by the web push proxy set in application.push_service.web.proxy.',
+				),
 		})
 		.optional()
 		.describe(
@@ -731,6 +755,12 @@ export const AccountUnregisterDevice3Body = zod.object({
 						.optional(),
 				})
 				.optional(),
+			web_proxy_token: zod
+				.string()
+				.optional()
+				.describe(
+					'Token issued by the web push proxy set in application.push_service.web.proxy.',
+				),
 		})
 		.optional()
 		.describe('PUSH Notification subscription to cancel.'),
@@ -750,6 +780,12 @@ export const AccountUnregisterDevice3Body = zod.object({
 						.optional(),
 				})
 				.optional(),
+			web_proxy_token: zod
+				.string()
+				.optional()
+				.describe(
+					'Token issued by the web push proxy set in application.push_service.web.proxy.',
+				),
 		})
 		.optional()
 		.describe('VoIP PUSH (incoming calls) subscription to cancel.'),
@@ -789,6 +825,12 @@ export const AccountRegisterDeviceQueryParams = zod.object({
 		.describe(
 			'p256dh: Base64url-encoded P-256 elliptic curve Diffie-Hellman public key',
 		),
+	'voip.web_proxy_token': zod
+		.string()
+		.optional()
+		.describe(
+			'Token issued by the web push proxy set in application.push_service.web.proxy.',
+		),
 	'voip.secret': zod
 		.string()
 		.optional()
@@ -812,6 +854,12 @@ export const AccountRegisterDeviceBody = zod.object({
 				.optional(),
 		})
 		.optional(),
+	web_proxy_token: zod
+		.string()
+		.optional()
+		.describe(
+			'Token issued by the web push proxy set in application.push_service.web.proxy.',
+		),
 });
 
 export const AccountRegisterDeviceResponse = zod.looseObject({});
@@ -848,6 +896,12 @@ export const AccountUnregisterDeviceQueryParams = zod.object({
 		.describe(
 			'p256dh: Base64url-encoded P-256 elliptic curve Diffie-Hellman public key',
 		),
+	'voip.web_proxy_token': zod
+		.string()
+		.optional()
+		.describe(
+			'Token issued by the web push proxy set in application.push_service.web.proxy.',
+		),
 	'voip.secret': zod
 		.string()
 		.optional()
@@ -871,9 +925,25 @@ export const AccountUnregisterDeviceBody = zod.object({
 				.optional(),
 		})
 		.optional(),
+	web_proxy_token: zod
+		.string()
+		.optional()
+		.describe(
+			'Token issued by the web push proxy set in application.push_service.web.proxy.',
+		),
 });
 
 export const AccountUnregisterDeviceResponse = zod.looseObject({});
+
+/**
+ * @summary Public VAPID key of the caller's application for direct web push.
+ */
+export const AccountGetWebPushKeyResponse = zod.object({
+	public_key: zod
+		.string()
+		.optional()
+		.describe('base64url without padding, 65-byte uncompressed P-256 point.'),
+});
 
 /**
  * @summary Logout Device Request
@@ -1086,7 +1156,7 @@ export const AccountInspectResponse = zod.object({
 				.string()
 				.optional()
 				.describe(
-					'SIP authorization username ; device (session) identifier [X-Webitel-Device].',
+					'SIP authorization username of the device (session) ; random, NOT the [X-Webitel-Device] ;\nrotated together with the [secret] ; always use the one issued.',
 				),
 			display_name: zod
 				.string()
@@ -1527,7 +1597,7 @@ export const AccountTokenResponse = zod.object({
 				.string()
 				.optional()
 				.describe(
-					'SIP authorization username ; device (session) identifier [X-Webitel-Device].',
+					'SIP authorization username of the device (session) ; random, NOT the [X-Webitel-Device] ;\nrotated together with the [secret] ; always use the one issued.',
 				),
 			display_name: zod
 				.string()

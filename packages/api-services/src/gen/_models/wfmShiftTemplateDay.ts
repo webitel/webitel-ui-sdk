@@ -4,12 +4,12 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
-import type { WfmShiftTemplateRange } from './wfmShiftTemplateRange';
+import type { WfmShiftTemplateTime } from './wfmShiftTemplateTime';
 
 /**
  * ShiftTemplateDay holds the shifts of one day of week, several when the agent works
  * on different skills at different hours.
  */
 export interface WfmShiftTemplateDay {
-	ranges?: WfmShiftTemplateRange[];
+	ranges?: WfmShiftTemplateTime[];
 }

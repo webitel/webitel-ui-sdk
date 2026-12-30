@@ -1448,11 +1448,14 @@ export {
 	DeleteMediaFileParams,
 	DeleteMediaFileQueryParams,
 	DeleteMediaFileResponse,
+	deleteMediaFileResponseSourceDefault,
 	ReadMediaFileParams,
 	ReadMediaFileQueryParams,
 	ReadMediaFileResponse,
+	readMediaFileResponseSourceDefault,
 	SearchMediaFileQueryParams,
 	SearchMediaFileResponse,
+	searchMediaFileResponseItemsItemSourceDefault,
 } from './media-file-service/media-file-service.zod';
 export * from './meeting-service/meeting-service';
 export * from './meeting-service/meeting-service.zod';
@@ -1613,6 +1616,8 @@ export {
 	CreateOutboundResourceDisplayParams,
 	CreateOutboundResourceDisplayResponse,
 	CreateOutboundResourceResponse,
+	createOutboundResourceBodyTypeDefault,
+	createOutboundResourceResponseTypeDefault,
 	DeleteOutboundResourceDisplayParams,
 	DeleteOutboundResourceDisplayQueryParams,
 	DeleteOutboundResourceDisplayResponse,
@@ -1622,26 +1627,33 @@ export {
 	DeleteOutboundResourceParams,
 	DeleteOutboundResourceQueryParams,
 	DeleteOutboundResourceResponse,
+	deleteOutboundResourceResponseTypeDefault,
 	PatchOutboundResourceBody,
 	PatchOutboundResourceParams,
 	PatchOutboundResourceResponse,
+	patchOutboundResourceBodyTypeDefault,
+	patchOutboundResourceResponseTypeDefault,
 	ReadOutboundResourceDisplayParams,
 	ReadOutboundResourceDisplayQueryParams,
 	ReadOutboundResourceDisplayResponse,
 	ReadOutboundResourceParams,
 	ReadOutboundResourceQueryParams,
 	ReadOutboundResourceResponse,
+	readOutboundResourceResponseTypeDefault,
 	SearchOutboundResourceDisplayParams,
 	SearchOutboundResourceDisplayQueryParams,
 	SearchOutboundResourceDisplayResponse,
 	SearchOutboundResourceQueryParams,
 	SearchOutboundResourceResponse,
+	searchOutboundResourceResponseItemsItemTypeDefault,
 	UpdateOutboundResourceBody,
 	UpdateOutboundResourceDisplayBody,
 	UpdateOutboundResourceDisplayParams,
 	UpdateOutboundResourceDisplayResponse,
 	UpdateOutboundResourceParams,
 	UpdateOutboundResourceResponse,
+	updateOutboundResourceBodyTypeDefault,
+	updateOutboundResourceResponseTypeDefault,
 } from './outbound-resource-service/outbound-resource-service.zod';
 export * from './pause-template-service/pause-template-service';
 export {
@@ -1762,6 +1774,32 @@ export {
 	UpdatePhotosQueryParams,
 	UpdatePhotosResponse,
 } from './photos/photos.zod';
+export * from './plan-service/plan-service';
+export {
+	CreatePlanBody,
+	CreatePlanResponse,
+	createPlanBodyTypesItemDefault,
+	createPlanResponsePlanTypesItemDefault,
+	DeletePlanParams,
+	DeletePlanResponse,
+	GetPlanParams,
+	GetPlanQueryParams,
+	GetPlanResponse,
+	getPlanResponsePlanTypesItemDefault,
+	ListPlansQueryParams,
+	ListPlansResponse,
+	listPlansResponseItemsItemTypesItemDefault,
+	SetPlanEnabledBody,
+	SetPlanEnabledParams,
+	SetPlanEnabledResponse,
+	setPlanEnabledResponsePlanTypesItemDefault,
+	UpdatePlanBody,
+	UpdatePlanParams,
+	UpdatePlanQueryParams,
+	UpdatePlanResponse,
+	updatePlanBodyTypesItemDefault,
+	updatePlanResponsePlanTypesItemDefault,
+} from './plan-service/plan-service.zod';
 export * from './presence/presence';
 export * from './presence/presence.zod';
 export * from './preset-query-service/preset-query-service';
@@ -1891,6 +1929,30 @@ export {
 } from './queue-skill-service/queue-skill-service.zod';
 export * from './quick-replies-service/quick-replies-service';
 export * from './quick-replies-service/quick-replies-service.zod';
+export * from './rating-service/rating-service';
+export {
+	CreateRatingBody,
+	CreateRatingResponse,
+	createRatingResponseRatingScoreOptionalUnitDefault,
+	createRatingResponseRatingScoreRequiredUnitDefault,
+	DeleteRatingParams,
+	DeleteRatingResponse,
+	GetRatingParams,
+	GetRatingQueryParams,
+	GetRatingResponse,
+	getRatingResponseRatingScoreOptionalUnitDefault,
+	getRatingResponseRatingScoreRequiredUnitDefault,
+	ListRatingsQueryParams,
+	ListRatingsResponse,
+	listRatingsResponseItemsItemScoreOptionalUnitDefault,
+	listRatingsResponseItemsItemScoreRequiredUnitDefault,
+	UpdateRatingBody,
+	UpdateRatingParams,
+	UpdateRatingQueryParams,
+	UpdateRatingResponse,
+	updateRatingResponseRatingScoreOptionalUnitDefault,
+	updateRatingResponseRatingScoreRequiredUnitDefault,
+} from './rating-service/rating-service.zod';
 export * from './records/records';
 export {
 	_DeleteParams,
@@ -2051,7 +2113,26 @@ export {
 export * from './schema-variables-service/schema-variables-service';
 export * from './schema-variables-service/schema-variables-service.zod';
 export * from './scorecard-service/scorecard-service';
-export * from './scorecard-service/scorecard-service.zod';
+export {
+	CreateScorecardBody,
+	CreateScorecardResponse,
+	createScorecardBodyTypesItemDefault,
+	createScorecardResponseScorecardTypesItemDefault,
+	DeleteScorecardParams,
+	DeleteScorecardResponse,
+	GetScorecardParams,
+	GetScorecardResponse,
+	getScorecardResponseScorecardTypesItemDefault,
+	ListScorecardsQueryParams,
+	ListScorecardsResponse,
+	listScorecardsResponseItemsItemTypesItemDefault,
+	UpdateScorecardBody,
+	UpdateScorecardParams,
+	UpdateScorecardQueryParams,
+	UpdateScorecardResponse,
+	updateScorecardBodyTypesItemDefault,
+	updateScorecardResponseScorecardTypesItemDefault,
+} from './scorecard-service/scorecard-service.zod';
 export * from './services/services';
 export {
 	CreateServiceBody,
@@ -2812,6 +2893,7 @@ export {
 	threadManagementListContactCandidatesResponseCandidatesItemTrustDefault,
 	threadManagementListContactCandidatesResponseCrmContactSourceDefault,
 	threadManagementLocateVariablesResponseVariablesScopeDefault,
+	threadManagementSearchLeftQueryQScopeDefault,
 	threadManagementSearchLeftResponseItemsItemChannelTypeDefault,
 	threadManagementSearchLeftResponseItemsItemLastContentMsgDeletedByRoleDefault,
 	threadManagementSearchLeftResponseItemsItemLastContentMsgFailuresItemMemberRoleDefault,

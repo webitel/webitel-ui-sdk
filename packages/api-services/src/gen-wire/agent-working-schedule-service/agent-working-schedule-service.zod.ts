@@ -290,7 +290,7 @@ export const AgentWorkingScheduleServiceCreateAgentsWorkingScheduleShiftsBody =
 											start: zod.int().optional(),
 										})
 										.describe(
-											'ShiftTemplateRange is one shift of a day, in minutes from midnight. An end before the\nstart crosses midnight: 1320 to 360 is 22:00 to 06:00, a shift of the day it starts on.',
+											'ShiftTemplateTime is one shift of a day, in minutes from midnight. An end before the\nstart crosses midnight: 1320 to 360 is 22:00 to 06:00, a shift of the day it starts on.',
 										),
 								)
 								.optional(),

@@ -18,6 +18,8 @@ export interface EngineAgentInQueue {
 	agents?: EngineAgentInQueueAgentsInQueue;
 	/** Total number of members assigned to the queue. */
 	count_members?: number;
+	/** Queue description; returned only when requested in fields. */
+	description?: string;
 	/** Indicates whether the queue is enabled. */
 	enabled?: boolean;
 	/** Maximum number of members allowed in the queue. */

@@ -60,6 +60,7 @@ export const SearchSystemSettingQueryParams = zod.object({
 				'max_login_attempts',
 				'block_login_time',
 				'notification_display_timeout',
+				'open_new_interaction_card',
 			]),
 		)
 		.optional()
@@ -120,6 +121,7 @@ export const SearchSystemSettingResponse = zod.object({
 						'max_login_attempts',
 						'block_login_time',
 						'notification_display_timeout',
+						'open_new_interaction_card',
 					])
 					.default(searchSystemSettingResponseItemsItemNameDefault),
 			}),
@@ -178,6 +180,7 @@ export const CreateSystemSettingBody = zod.object({
 			'max_login_attempts',
 			'block_login_time',
 			'notification_display_timeout',
+			'open_new_interaction_card',
 		])
 		.default(createSystemSettingBodyNameDefault),
 });
@@ -233,6 +236,7 @@ export const CreateSystemSettingResponse = zod.object({
 			'max_login_attempts',
 			'block_login_time',
 			'notification_display_timeout',
+			'open_new_interaction_card',
 		])
 		.default(createSystemSettingResponseNameDefault),
 });
@@ -311,6 +315,7 @@ export const DeleteSystemSettingResponse = zod.object({
 			'max_login_attempts',
 			'block_login_time',
 			'notification_display_timeout',
+			'open_new_interaction_card',
 		])
 		.default(deleteSystemSettingResponseNameDefault),
 });
@@ -370,6 +375,7 @@ export const ReadSystemSettingResponse = zod.object({
 			'max_login_attempts',
 			'block_login_time',
 			'notification_display_timeout',
+			'open_new_interaction_card',
 		])
 		.default(readSystemSettingResponseNameDefault),
 });
@@ -433,6 +439,7 @@ export const PatchSystemSettingResponse = zod.object({
 			'max_login_attempts',
 			'block_login_time',
 			'notification_display_timeout',
+			'open_new_interaction_card',
 		])
 		.default(patchSystemSettingResponseNameDefault),
 });
@@ -494,6 +501,7 @@ export const UpdateSystemSettingResponse = zod.object({
 			'max_login_attempts',
 			'block_login_time',
 			'notification_display_timeout',
+			'open_new_interaction_card',
 		])
 		.default(updateSystemSettingResponseNameDefault),
 });
