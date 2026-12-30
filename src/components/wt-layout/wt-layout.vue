@@ -187,6 +187,7 @@ onBeforeUnmount(() => stopResize?.());
   background: var(--wt-layout-background-color);
   min-width: var(--wt-layout-min-width);
   min-height: 0;
+  overflow: hidden;
 }
 
 .wt-layout--density-compact {
@@ -226,11 +227,11 @@ onBeforeUnmount(() => stopResize?.());
 }
 
 .wt-layout__resizer--end {
-  right: calc(var(--wt-layout-resizer-width) * -1);
+  right: 0;
 }
 
 .wt-layout__resizer--start {
-  left: calc(var(--wt-layout-resizer-width) * -1);
+  left: 0;
 }
 
 .wt-layout__resizer::after {

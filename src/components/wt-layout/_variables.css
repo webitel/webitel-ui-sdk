@@ -17,7 +17,7 @@
 
 	--wt-layout-min-width: 320px;
 
-	--wt-layout-resizer-width: var(--spacing-xs);
+	--wt-layout-resizer-width: var(--spacing-2xs);
 	--wt-layout-resizer-line-width: 2px;
 	--wt-layout-resizer-active-color: var(--p-primary-color);
 }

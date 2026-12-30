@@ -46,6 +46,20 @@ describe('WtContentWrapper', () => {
 		);
 	});
 
+	it('is not scrollable by default', () => {
+		const wrapper = shallowMount(WtContentWrapper);
+		expect(wrapper.classes('wt-content-wrapper--scrollable')).toBe(false);
+	});
+
+	it('applies scrollable prop', () => {
+		const wrapper = shallowMount(WtContentWrapper, {
+			props: {
+				scrollable: true,
+			},
+		});
+		expect(wrapper.classes('wt-content-wrapper--scrollable')).toBe(true);
+	});
+
 	it('applies align prop', () => {
 		const wrapper = shallowMount(WtContentWrapper, {
 			props: {
