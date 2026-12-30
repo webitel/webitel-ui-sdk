@@ -28,6 +28,6 @@ export const getLocalizedNotification = ({
 				locale,
 			},
 		),
-		text: warning ? getWarningText(warning) : message,
+		text: warning && warningData ? getWarningText(warning) : message,
 	};
 };
