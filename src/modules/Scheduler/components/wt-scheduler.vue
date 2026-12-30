@@ -52,6 +52,7 @@
             v-if="hasAbsence(cell.day)"
             :key="`${cell.agent.id}-${cell.date}`"
             :day="cell.day"
+            :is-delete-disabled="isAbsenceDeleteDisabled"
             @save="emit('save-absence', cell, $event); hide()"
             @delete="emit('delete-absence', cell); hide()"
             @cancel="hide()"
@@ -106,6 +107,8 @@ const props = withDefaults(
 		SchedulerViewProps & {
 			/** [Claude] The views the switcher offers, in order; all of them by default. */
 			views?: SchedulerView[];
+			/** [Claude] The bin of the Absence popover is inactive: the user has no Delete on agent absences. */
+			isAbsenceDeleteDisabled?: boolean;
 		}
 	>(),
 	{
@@ -160,11 +163,14 @@ const schedulerPopover = useTemplateRef('schedulerPopover');
 /** [Claude] The cell of the popover while it is open: the popover shows it, the cell has the Active frame. */
 const cell = ref<SchedulerCellSelection | null>(null);
 
-/** [Claude] A click on a cell with shifts or an absence opens the popover; an empty cell opens nothing. */
+/**
+ * [Claude] A click on a cell with shifts or an absence opens the popover; an empty cell opens nothing.
+ * A repeat click on the cell of the open popover closes it (`toggle`): a click on another cell finds it already hidden by `wt-popover`.
+ */
 const select = (event: MouseEvent, selection: SchedulerCellSelection) => {
 	if (!selection.day?.shifts?.length && !hasAbsence(selection.day)) return;
 	cell.value = selection;
-	schedulerPopover.value?.show(event);
+	schedulerPopover.value?.toggle(event);
 };
 
 /** [Claude] The header's checkbox with none selected: all the loaded agents. */

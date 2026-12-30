@@ -150,6 +150,9 @@ export const mapScopeClassToWtObjects: Partial<Record<ScopeClass, WtObject[]>> =
 		[ScopeClass.AgentWorkingConditions]: [
 			WtObject.AgentWorkingCondition,
 		],
+		[ScopeClass.AgentAbsences]: [
+			WtObject.AgentAbsence,
+		],
 		[ScopeClass.ListNumber]: [
 			WtObject.ListNumber,
 		],
