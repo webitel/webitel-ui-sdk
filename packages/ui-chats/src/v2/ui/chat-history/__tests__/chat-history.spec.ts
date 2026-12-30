@@ -1,5 +1,4 @@
 import { flushPromises } from '@vue/test-utils';
-import type { MessageDelivery } from '@webitel/chat-web-sdk';
 import { WtIcon } from '@webitel/ui-sdk/components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,14 +6,13 @@ import {
 	bot,
 	client,
 	colleague,
-	type MessageInput,
 	message,
 	operator,
 	thread,
 } from '../../../scripts/__tests__/fixtures';
 import {
-	type ChatHistoryMessage,
-	type ChatMessageStatus,
+	type ChatParticipant,
+	ChatPerspective,
 	ChatThreadMode,
 } from '../../../types';
 import { deferred, mountWithChats } from '../../__tests__/mountWithChats';
@@ -946,36 +944,24 @@ describe('ChatHistory', () => {
 		expect(last?.classList.contains('chat-history__entry')).toBe(false);
 	});
 
-	// [Claude] ADR 0004 addendum: messages with their own answers and only a threadId
-	describe('without a thread, for messages that carry their own author, delivery and member change', () => {
-		type OwnFields = Pick<
-			ChatHistoryMessage,
-			'author' | 'delivery' | 'memberChange'
-		>;
+	// [Claude] the one using the UI is the client (a site visitor); members as a timeline gives them, read-only
+	describe('from a client’s perspective', () => {
+		const members: readonly ChatParticipant[] = [
+			operator,
+			bot,
+			client,
+		];
 
-		const own = (
-			fields: OwnFields,
-			overrides: MessageInput = {},
-		): ChatHistoryMessage => ({
-			...message(overrides),
-			...fields,
-		});
-
-		const delivery = (
-			status: ChatMessageStatus,
-			mine = true,
-		): MessageDelivery => ({
-			mine,
-			status,
-			readBy: [],
-			deliveredTo: [],
-		});
-
-		const setupOwn = (props = {}) =>
+		const setupClient = (props = {}) =>
 			mountWithChats(ChatHistory, {
 				props: {
-					threadId: 'thread-1',
+					thread: {
+						id: 'thread-1',
+						members,
+					},
 					messages: [],
+					selfMemberId: client.id,
+					perspective: ChatPerspective.Client,
 					...props,
 				},
 				global: {
@@ -985,232 +971,67 @@ describe('ChatHistory', () => {
 				},
 			});
 
-		const avatarOf = (row: ReturnType<ReturnType<typeof setupOwn>['find']>) =>
-			row.findComponent({
-				name: 'WtAvatar',
-			});
-
-		it('puts self on the outgoing side, unnamed, and member and bot on the other, named', () => {
-			const wrapper = setupOwn({
+		it('puts the operator and the bot on the incoming side and the client on the outgoing one', () => {
+			const rows = setupClient({
 				messages: [
-					own(
-						{
-							author: 'self',
-						},
-						{
-							sender: undefined,
-						},
-					),
-					own(
-						{
-							author: 'member',
-						},
-						{
-							sender: operator,
-						},
-					),
-					own(
-						{
-							author: 'bot',
-						},
-						{
-							sender: bot,
-						},
-					),
-				],
-			});
-			const [self, member, botRow] = wrapper.findAll('.chat-message');
-
-			expect(self.classes()).toContain('chat-message--outgoing');
-			expect(avatarOf(self).props('username')).toBeFalsy();
-			expect(avatarOf(self).props('src')).toBeFalsy();
-
-			expect(member.classes()).not.toContain('chat-message--outgoing');
-			expect(avatarOf(member).props('username')).toBe('Alina Timoshenko');
-			expect(avatarOf(member).props('bot')).toBe(false);
-
-			expect(botRow.classes()).not.toContain('chat-message--outgoing');
-			expect(avatarOf(botRow).props('username')).toBe('Helper');
-			expect(avatarOf(botRow).props('bot')).toBe(true);
-		});
-
-		it.each([
-			[
-				'sending',
-				'history',
-			],
-			[
-				'sent',
-				null,
-			],
-			[
-				'delivered',
-				'chat-message-status-sent',
-			],
-			[
-				'read',
-				'chat-message-status-read',
-			],
-		] as const)('shows the %s delivery of an own message as its icon', (status, icon) => {
-			const wrapper = setupOwn({
-				messages: [
-					own({
-						author: 'self',
-						delivery: delivery(status),
+					message({
+						sender: operator,
+					}),
+					message({
+						sender: bot,
+					}),
+					message({
+						sender: client,
 					}),
 				],
-			});
-			const statusIcon = wrapper
-				.findAllComponents(WtIcon)
-				.find((wtIcon) => wtIcon.classes('message-status'));
-			expect(statusIcon?.props('icon') ?? null).toBe(icon);
+			}).findAll('.chat-message');
+			expect(rows.map((row) => row.classes('chat-message--outgoing'))).toEqual([
+				false,
+				false,
+				true,
+			]);
 		});
 
-		it('shows no ticks on others’, deleted or system messages', () => {
-			const wrapper = setupOwn({
+		it('shows the client’s message as read once the operator read it, with no ticks on the operator’s', () => {
+			const wrapper = setupClient({
 				messages: [
-					own({
-						author: 'member',
-						delivery: delivery('read', false),
+					message({
+						sender: operator,
+						seq: 2,
 					}),
-					own(
-						{
-							author: 'self',
-							delivery: delivery('read'),
-						},
-						{
-							deleted: true,
-						},
-					),
-					own(
-						{
-							author: 'system',
-							delivery: delivery('read'),
-							memberChange: undefined,
-						},
-						{
-							system: {
-								type: 'transferred',
-							},
-						},
-					),
+					message({
+						sender: client,
+						seq: 3,
+					}),
 				],
+				readStates: {
+					[operator.id]: {
+						readUpToSeq: 3,
+					},
+				},
 			});
-			expect(wrapper.find('.message-status').exists()).toBe(false);
+			const rows = wrapper.findAll('.chat-message');
+			expect(rows[0].find('.message-status').exists()).toBe(false);
+			expect(rows[1].find('.message-status--read').exists()).toBe(true);
 		});
 
-		it('shows the failure and a Retry that calls onRetry with the message', async () => {
-			const failed = own(
-				{
-					author: 'self',
-					delivery: delivery('failed'),
-				},
-				{
-					sender: client,
-					status: 'failed',
-				},
-			);
+		it('offers Retry on the client’s failed message', async () => {
+			const failed = message({
+				sender: client,
+				seq: 3,
+				status: 'failed',
+			});
 			const onRetry = vi.fn(() => Promise.resolve());
-			const wrapper = setupOwn({
+			const wrapper = setupClient({
 				messages: [
 					failed,
 				],
 				onRetry,
 			});
-			expect(wrapper.find('.message-failure__reason').text()).toBe('Not sent');
-
 			await wrapper.find('.message-failure__retry').trigger('click');
 			expect(onRetry).toHaveBeenCalledWith({
 				message: failed,
 			});
-		});
-
-		it('names the member of a member change, else the sender or the backend’s text', () => {
-			const wrapper = setupOwn({
-				messages: [
-					own(
-						{
-							author: 'system',
-							memberChange: {
-								type: 'member_added',
-								member: {
-									id: operator.id,
-									contact: operator.contact,
-								},
-							},
-						},
-						{
-							sender: colleague,
-							system: {
-								type: 'member_added',
-							},
-						},
-					),
-					own(
-						{
-							author: 'system',
-							memberChange: undefined,
-						},
-						{
-							sender: colleague,
-							system: {
-								type: 'transferred',
-							},
-						},
-					),
-					own(
-						{
-							author: 'system',
-							memberChange: undefined,
-						},
-						{
-							sender: undefined,
-							body: 'Flow says hi',
-							system: {
-								type: 'flow_custom',
-							},
-						},
-					),
-				],
-			});
-			const texts = wrapper
-				.findAll('.chat-system-notice__text')
-				.map((text) => text.text());
-			expect(texts).toEqual([
-				'Alina Timoshenko joined the chat',
-				'Oleh Bondar transferred the chat',
-				'Flow says hi',
-			]);
-		});
-
-		it('closes the gallery when threadId changes', async () => {
-			const wrapper = setupOwn({
-				messages: [
-					own(
-						{
-							author: 'member',
-						},
-						{
-							body: undefined,
-							images: [
-								{
-									id: 'i1',
-									url: 'https://x/1.png',
-									width: 4,
-									height: 3,
-								},
-							],
-						},
-					),
-				],
-			});
-			await wrapper.find('.message-image-grid__cell').trigger('click');
-			expect(wrapper.find('.galleria-stub').exists()).toBe(true);
-
-			await wrapper.setProps({
-				threadId: 'thread-2',
-			});
-			expect(wrapper.find('.galleria-stub').exists()).toBe(false);
 		});
 	});
 });

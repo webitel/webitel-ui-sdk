@@ -1,10 +1,7 @@
 import type {
-	ChatMemberChange,
 	ChatMessage,
 	ChatMessageDocument,
 	ChatMessageImage,
-	MessageAuthor,
-	MessageDelivery,
 	MessageDeliveryStatus,
 	ThreadMemberReadState,
 	ThreadModel,
@@ -19,19 +16,25 @@ import type {
 export type { ChatMessage, ThreadModel };
 
 /**
- * [Claude] A `ChatMessage` that may already carry how it reads to the one
- * viewing the history. A field that is present wins over v2's own answer,
- * which needs `thread` and `selfMemberId`.
+ * [Claude] Whose side of the chat the one using the UI is on. It decides which
+ * messages sit on the outgoing side and by which rule ticks are counted.
  */
-export type ChatHistoryMessage = ChatMessage &
-	Partial<{
-		/** [Claude] who sent it, from the viewer's side; `self` is the viewer's own */
-		author: MessageAuthor;
-		/** [Claude] its ticks, shown only when `mine` */
-		delivery: MessageDelivery;
-		/** [Claude] who joined or left, for a membership system message */
-		memberChange: ChatMemberChange;
-	}>;
+export const ChatPerspective = {
+	/**
+	 * [Claude] speaks for the contact centre (an operator): every operator and bot
+	 * shares the outgoing side against a client; ticks by chat-web-sdk's
+	 * `'every-client'` rule, read once every client read the message
+	 */
+	ContactCentre: 'contact-centre',
+	/**
+	 * [Claude] a client: only their own messages are outgoing; ticks by the SDK's
+	 * default `'any-member'` rule, read once anyone else read the message
+	 */
+	Client: 'client',
+} as const;
+
+export type ChatPerspective =
+	(typeof ChatPerspective)[keyof typeof ChatPerspective];
 
 export const ChatThreadMode = {
 	/** offered to the operator, not accepted yet: no composer, waiting line */
@@ -125,29 +128,22 @@ export interface ChatComposerSlotProps {
 }
 
 /**
- * [Claude] Where the history's chat comes from: the thread with the operator
- * using the UI, or, when the messages carry their own `author`, `delivery`
- * and `memberChange`, only its id. One of the two is required: it keys the
- * scroll state and the composer per chat.
+ * [Claude] The part of a thread v2 reads. A `ThreadModel` fits; so does a
+ * thread put together from a timeline (members may be read-only).
  */
-export type ChatHistorySource =
-	| {
-			/** its members name the authors and tell the client from the contact centre */
-			thread: ThreadModel;
-			/** thread-member id of the operator using the UI */
-			selfMemberId: string;
-			threadId?: never;
-	  }
-	| {
-			thread?: never;
-			selfMemberId?: never;
-			/** [Claude] the chat's id */
-			threadId: string;
-	  };
+export type ChatHistoryThread = Pick<ThreadModel, 'id' | 'readStates'> & {
+	members?: readonly NonNullable<ThreadModel['members']>[number][];
+};
 
-export type ChatHistoryProps = ChatHistorySource & {
+export interface ChatHistoryProps {
+	/** its members name the authors and tell the client from the contact centre */
+	thread: ChatHistoryThread;
 	/** oldest → newest; current and earlier sessions */
-	messages: readonly ChatHistoryMessage[];
+	messages: readonly ChatMessage[];
+	/** thread-member id of the one using the UI */
+	selfMemberId: string;
+	/** [Claude] Default: `contact-centre`. */
+	perspective?: ChatPerspective;
 	/**
 	 * Members' read horizons, as a thread timeline keeps them live
 	 * (`snapshot.readStates`). Omit to read them from `thread.readStates`.
@@ -157,13 +153,13 @@ export type ChatHistoryProps = ChatHistorySource & {
 	hasMore?: boolean;
 	onLoadMore?: ChatLoadMoreHandler;
 	/**
-	 * Shows Retry on the operator's own failed messages, in `active` mode only.
+	 * Shows Retry on the own failed messages of the one using the UI, in `active` mode only.
 	 * Retry stays disabled while the promise is pending; a rejection enables it
 	 * again and propagates to the app.
 	 */
 	onRetry?: ChatRetryHandler;
 	resolveAvatarUrl?: ResolveAvatarUrl;
-};
+}
 
 export interface ChatComposerProps {
 	onSend?: ChatSendHandler;
@@ -173,8 +169,7 @@ export interface ChatComposerProps {
 	disabled?: boolean;
 }
 
-export type ChatThreadProps = ChatHistoryProps &
-	ChatComposerProps & {
-		/** controlled draft (v-model:draft); omit to let the composer own it */
-		draft?: string;
-	};
+export interface ChatThreadProps extends ChatHistoryProps, ChatComposerProps {
+	/** controlled draft (v-model:draft); omit to let the composer own it */
+	draft?: string;
+}

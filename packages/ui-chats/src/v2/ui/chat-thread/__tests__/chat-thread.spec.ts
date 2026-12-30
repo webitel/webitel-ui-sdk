@@ -2,8 +2,13 @@ import { flushPromises } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 
-import { message, operator, thread } from '../../../scripts/__tests__/fixtures';
-import { ChatThreadMode } from '../../../types';
+import {
+	client,
+	message,
+	operator,
+	thread,
+} from '../../../scripts/__tests__/fixtures';
+import { ChatPerspective, ChatThreadMode } from '../../../types';
 import { deferred, mountWithChats } from '../../__tests__/mountWithChats';
 import ChatThread from '../chat-thread.vue';
 
@@ -73,29 +78,6 @@ describe('ChatThread', () => {
 			thread: thread({
 				id: 'thread-2',
 			}),
-		});
-		expect(wrapper.find('textarea').element.value).toBe('');
-	});
-
-	// [Claude] ADR 0004 addendum: a threadId in place of thread and selfMemberId
-	it('renders without a thread and drops the draft when threadId changes', async () => {
-		const wrapper = mountWithChats(ChatThread, {
-			attachTo: document.body,
-			props: {
-				threadId: 'thread-1',
-				messages: [
-					{
-						...message(),
-						author: 'member' as const,
-					},
-				],
-			},
-		});
-		expect(wrapper.find('.chat-message').exists()).toBe(true);
-
-		await wrapper.find('textarea').setValue('half-written');
-		await wrapper.setProps({
-			threadId: 'thread-2',
 		});
 		expect(wrapper.find('textarea').element.value).toBe('');
 	});
@@ -313,6 +295,21 @@ describe('ChatThread', () => {
 		expect(onRetry).toHaveBeenCalledWith({
 			message: failed,
 		});
+	});
+
+	it('forwards perspective to the history', () => {
+		const wrapper = setup({
+			messages: [
+				message({
+					sender: operator,
+				}),
+			],
+			selfMemberId: client.id,
+			perspective: ChatPerspective.Client,
+		});
+		expect(wrapper.find('.chat-message').classes()).not.toContain(
+			'chat-message--outgoing',
+		);
 	});
 
 	it('forwards the history-end slot to the history', () => {

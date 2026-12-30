@@ -5,7 +5,7 @@
       :thread="props.thread"
       :messages="props.messages"
       :self-member-id="props.selfMemberId"
-      :thread-id="props.threadId"
+      :perspective="props.perspective"
       :read-states="props.readStates"
       :mode="props.mode"
       :has-more="props.hasMore"
@@ -24,7 +24,7 @@
     <!-- keyed by thread: switching chats drops the draft and any pending state -->
     <chat-composer
       v-if="props.mode === ChatThreadMode.Active"
-      :key="chatId"
+      :key="props.thread.id"
       ref="composer"
       class="chat-thread__composer"
       :on-send="props.onSend"
@@ -45,12 +45,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, getCurrentInstance, useTemplateRef } from 'vue';
+import { getCurrentInstance, useTemplateRef } from 'vue';
 
 import {
 	ChatComposerAction,
 	type ChatComposerSlotProps,
-	type ChatHistoryMessage,
+	type ChatMessage,
 	ChatThreadMode,
 	type ChatThreadProps,
 } from '../../types';
@@ -72,7 +72,7 @@ const props = withDefaults(defineProps<ChatThreadProps>(), {
 
 const emit = defineEmits<{
 	seen: [
-		message: ChatHistoryMessage,
+		message: ChatMessage,
 	];
 	'update:draft': [
 		draft: string,
@@ -83,11 +83,6 @@ const slots = defineSlots<{
 	actions?: (props: ChatComposerSlotProps) => unknown;
 	'history-end'?: () => unknown;
 }>();
-
-// [Claude] the chat the composer is keyed by; `threadId` when there is no thread
-const chatId = computed(() =>
-	props.thread ? props.thread.id : props.threadId,
-);
 
 const instance = getCurrentInstance();
 
