@@ -21,9 +21,13 @@ export const getLocalizedNotification = ({
 		: 'vocabulary.notification';
 
 	return {
-		title: i18n.global.t(titleKey, 1, {
-			locale,
-		}),
+		title: i18n.global.t(
+			titleKey,
+			{},
+			{
+				locale,
+			},
+		),
 		text: warning ? getWarningText(warning) : message,
 	};
 };
