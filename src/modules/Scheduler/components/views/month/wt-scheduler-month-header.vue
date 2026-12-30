@@ -25,14 +25,22 @@ const props = defineProps<SchedulerHeaderProps>();
 const { locale } = useI18n();
 
 const weekday = computed(() =>
-	formatDayLabel(props.date, locale.value, {
-		weekday: 'short',
+	formatDayLabel({
+		date: props.date,
+		locale: locale.value,
+		options: {
+			weekday: 'short',
+		},
 	}),
 );
 
 const day = computed(() =>
-	formatDayLabel(props.date, locale.value, {
-		day: 'numeric',
+	formatDayLabel({
+		date: props.date,
+		locale: locale.value,
+		options: {
+			day: 'numeric',
+		},
 	}),
 );
 </script>

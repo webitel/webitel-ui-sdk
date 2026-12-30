@@ -27,25 +27,24 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 
+import WtButton from '../../../components/wt-button/wt-button.vue';
+import WtCheckbox from '../../../components/wt-checkbox/wt-checkbox.vue';
 import { ButtonColor, ButtonVariant, ComponentSize } from '../../../enums';
+import { useSchedulerGridState } from '../composables/useSchedulerGridState';
 
 defineProps<{
-	/** [Claude] Agents that match the filters, on all pages. */
 	total?: string;
 }>();
 
-const selectedIds = defineModel<string[]>('selectedIds', {
-	default: () => [],
-});
-
-/** [Claude] No agent selected: `wt-scheduler` selects all the loaded ones (it has them). */
 const emit = defineEmits<{
 	selectAll: [];
 }>();
 
 const { t } = useI18n();
 
-/** [Claude] Figma Header «Selection=Some»: the checkbox is on while any agent is selected, and a click drops them all. */
+const { selectedIds } = useSchedulerGridState();
+
+/** [Claude] Figma «Selection=Some»: with any agent selected, a click clears all. */
 const toggleAll = () => {
 	if (selectedIds.value.length) {
 		selectedIds.value = [];

@@ -40,7 +40,12 @@ const props = withDefaults(
 
 const timeZone = useSchedulerTimeZone();
 
-const time = computed(() => formatTimeRange(props.pause, timeZone.value));
+const time = computed(() =>
+	formatTimeRange({
+		...props.pause,
+		timeZone: timeZone.value,
+	}),
+);
 
 const colors = Object.values(PauseChipColor);
 

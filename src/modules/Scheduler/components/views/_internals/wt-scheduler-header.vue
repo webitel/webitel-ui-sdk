@@ -24,9 +24,13 @@ const { locale } = useI18n();
 
 const month = computed(() =>
 	props.monthDays
-		? formatDayLabel(props.date, locale.value, {
-				month: 'long',
-				year: 'numeric',
+		? formatDayLabel({
+				date: props.date,
+				locale: locale.value,
+				options: {
+					month: 'long',
+					year: 'numeric',
+				},
 			})
 		: '',
 );

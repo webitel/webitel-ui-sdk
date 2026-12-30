@@ -1,5 +1,5 @@
 <template>
-  <!-- [Claude] Figma PauseChip, Type=More: the pauses that have no chip in the cell. -->
+  <!-- [Claude] Figma PauseChip, Type=More. -->
   <div class="wt-scheduler-pause-more-chip">
     +{{ count }}
   </div>
@@ -7,7 +7,6 @@
 
 <script setup lang="ts">
 defineProps<{
-	/** [Claude] How many pauses have no chip; the pauses themselves stay in the parent, for the click. */
 	count: number;
 }>();
 </script>

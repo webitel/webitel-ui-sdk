@@ -1,6 +1,5 @@
 <template>
-  <!-- [Claude] Figma Absence popover: the content of the popover, `wt-scheduler` opens it on an absence. -->
-  <wt-scheduler-popover-wrapper :date="utcDayTimestampToIsoDay(day.date)">
+  <wt-scheduler-popover-wrapper :date="date">
     <template #title>
       {{ t('webitelUI.scheduler.absence') }}
     </template>
@@ -11,7 +10,7 @@
       <wt-icon-action
         :action="IconAction.DELETE"
         :size="ComponentSize.SM"
-        :disabled="isDeleteDisabled"
+        :disabled="!canDelete"
         @click="emit('delete')"
       />
     </template>
@@ -85,13 +84,11 @@ import WtSchedulerPopoverWrapper from '../_internals/wt-scheduler-popover-wrappe
 import WtSchedulerAbsenceCell from './wt-scheduler-absence-cell.vue';
 
 const props = defineProps<{
-	/** [Claude] The clicked cell's day: of a long absence too, the day clicked. */
+	/** [Claude] The clicked day, even inside a long absence. */
 	day: SchedulerAbsenceDay;
-	/** [Claude] The bin is inactive: no Delete on agent absences. */
-	isDeleteDisabled?: boolean;
+	canDelete: boolean;
 }>();
 
-/** [Claude] Nothing is sent from here: the page saves or deletes the absence. */
 const emit = defineEmits<{
 	save: [
 		change: SchedulerAbsenceChange,
@@ -102,27 +99,22 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-/** [Claude] The types to choose from: all of `WfmAbsenceType` but `UNSPECIFIED` (no absence). */
 const absenceTypes = Object.values(WfmAbsenceType).filter(
 	(type) => type !== WfmAbsenceType.AbsenceTypeUnspecified,
 );
 
+const date = computed(() => utcDayTimestampToIsoDay(props.day.date));
+
 const selectedAbsence = ref(props.day.absence);
 
-/**
- * [Claude] Both dates start at the clicked day. The day comes as the backend sends it (00:00 UTC, epoch ms), and
- * `wt-datepicker` in UTC shows that day and gives the chosen one back the same way, so it goes to the backend as is.
- */
+/** [Claude] Epoch ms at 00:00 UTC: `wt-datepicker` in UTC shows and returns it as is, so it goes to the backend unchanged. */
 const dateFrom = ref<number | null>(Number(props.day.date));
 const dateTo = ref<number | null>(Number(props.day.date));
 
-/**
- * [Claude] US_02.06: the period may grow but must include the clicked day: Start not after it, End not before it (so End is not before Start either).
- * The bound goes as the day `wt-datepicker` in UTC shows it.
- */
+/** [Claude] The period must include the clicked day: Start not after it, End not before it. */
 const clickedDay = toZonedTime(Number(props.day.date), 'UTC');
 
-/** [Claude] Both dates are chosen, or Save is disabled: none goes to the backend as `'null'`. */
+/** [Claude] So no date goes to the backend as `'null'`. */
 const hasDates = computed(() => !!dateFrom.value && !!dateTo.value);
 
 const save = () => {

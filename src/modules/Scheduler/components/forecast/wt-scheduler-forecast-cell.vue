@@ -1,5 +1,5 @@
 <template>
-  <wt-scheduler-forecast-cell-wrapper :collapsed="collapsed">
+  <wt-scheduler-forecast-cell-wrapper :collapsed="forecastCollapsed">
     <wt-scheduler-forecast-bar
       v-for="(bar, index) in bars"
       :key="index"
@@ -7,7 +7,7 @@
       :value="bar.value"
       :state="bar.state"
       :max="max"
-      :collapsed="collapsed"
+      :collapsed="forecastCollapsed"
     />
   </wt-scheduler-forecast-cell-wrapper>
 </template>
@@ -16,28 +16,30 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import { useSchedulerGridState } from '../../composables/useSchedulerGridState';
 import { ForecastBarState } from '../../enums/ForecastBarState';
-import { getForecastState } from '../../scripts/forecast';
+import { getForecastState, getForecastTooltip } from '../../scripts/forecast';
 import WtSchedulerForecastCellWrapper from './_internals/wt-scheduler-forecast-cell-wrapper.vue';
 import WtSchedulerForecastBar from './wt-scheduler-forecast-bar.vue';
 
-/** [Claude] Figma «Forecast Bar Cell» of Week and Month: under a day, the forecast bar (gray) and the planned one. */
 const props = defineProps<{
-	/** [Claude] The agents the day needs: its busiest hour. */
+	/** [Claude] The day's busiest hour. */
 	forecast: number;
-	/** [Claude] The agents with a shift on the day. */
 	planned: number;
-	/** [Claude] The biggest bar of the shown period: 100% of the height. */
+	/** [Claude] The biggest bar of the period: 100% of the height. */
 	max: number;
-	collapsed?: boolean;
 }>();
 
 const { t } = useI18n();
 
-/** [Claude] The same text over both bars of the day. */
-const tooltip = computed(
-	() =>
-		`${t('webitelUI.scheduler.forecast')}: ${props.forecast} / ${t('webitelUI.scheduler.planned')}: ${props.planned}`,
+const { forecastCollapsed } = useSchedulerGridState();
+
+const tooltip = computed(() =>
+	getForecastTooltip({
+		forecast: props.forecast,
+		planned: props.planned,
+		t,
+	}),
 );
 
 const bars = computed(() => [

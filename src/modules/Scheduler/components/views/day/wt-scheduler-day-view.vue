@@ -1,5 +1,5 @@
 <template>
-  <!-- [Claude] QCalendarResource, not the scheduler: the day is split into the hours of the schedule. -->
+  <!-- [Claude] QCalendarResource, not the scheduler: the day is split into hours. -->
   <q-calendar-resource
     :model-value="date"
     :model-resources="agents"
@@ -17,14 +17,10 @@
     @click-time="select"
   >
     <template #head-resources>
-      <wt-scheduler-agents-header
-        v-model:selected-ids="selectedIds"
+      <wt-scheduler-head-resources
         :total="total"
+        :has-forecast="!!forecast"
         @select-all="emit('selectAll')"
-      />
-      <wt-scheduler-forecast-label
-        v-if="forecast"
-        v-model:collapsed="forecastCollapsed"
       />
     </template>
 
@@ -38,47 +34,36 @@
         v-if="forecast"
         v-bind="forecastCells[timestamp.hour]"
         :max="forecastMax"
-        :collapsed="forecastCollapsed"
       />
     </template>
 
     <template #resource-label="{ scope: { resource: agent, resourceIndex } }">
-      <wt-scheduler-agent
-        v-model:selected-ids="selectedIds"
+      <wt-scheduler-resource-label
         :agent="agent"
-        :is-deletable="!!schedule"
-      />
-      <!-- [Claude] On the last agent: once it is in view, the next page of agents is asked for. -->
-      <wt-intersection-observer
-        v-if="resourceIndex === agents.length - 1"
-        :can-load-more="next"
-        :loading="loading"
-        @next="emit('loadMore')"
+        :can-delete="!!schedule"
+        :can-load-more="resourceIndex === agents.length - 1 && next"
+        @load-more="emit('loadMore')"
       />
     </template>
 
-    <!-- [Claude] A cell per hour, as in Figma Day: an hour of a shift is filled whole, with the pauses that start in it. -->
     <template #resource-interval="{ scope: { timestamp, resource } }">
-      <!-- [Claude] `hour` is QCalendar's: after midnight it goes on past 23 on the same `date` (22:00–06:00 → hours 22–29). -->
-      <slot
-        name="day"
-        :agent="resource"
+      <!-- [Claude] Past midnight QCalendar's `hour` goes on past 23 on the same `date` (22:00–06:00 → 22–29). -->
+      <wt-scheduler-cell
+        v-if="resource.hourCells[timestamp.hour]"
+        v-bind="resource.hourCells[timestamp.hour]"
+        :view="SchedulerView.Day"
+        :agent-id="resource.id"
         :date="timestamp.date"
         :hour="timestamp.hour"
-      >
-        <wt-scheduler-cell
-          v-bind="resource.hourCells[timestamp.hour]"
-          :view="SchedulerView.Day"
-          :is-active="isActiveCell({ activeCell, agentId: resource.id, timestamp })"
-        />
-      </slot>
+      />
     </template>
   </q-calendar-resource>
 </template>
 
 <script setup lang="ts">
 import { QCalendarResource } from '@quasar/quasar-ui-qcalendar/QCalendarResource';
-import type { Interval } from 'date-fns';
+import { getToday } from '@webitel/api-services/utils';
+import { getDay, type Interval, parseISO } from 'date-fns';
 import {
 	millisecondsInMinute,
 	minutesInDay,
@@ -91,36 +76,27 @@ import { useI18n } from 'vue-i18n';
 import { useSchedulerTimeZone } from '../../../composables/useSchedulerTimeZone';
 import { SchedulerView } from '../../../enums/SchedulerView';
 import { toAgentsWithDays } from '../../../scripts/agentsWithDays';
-import { getCellSelection, isActiveCell } from '../../../scripts/cell';
+import { getCellSelection } from '../../../scripts/cell';
 import { getAgentsByTime } from '../../../scripts/forecast';
 import { getDayHourCells, getDayHours } from '../../../scripts/hourCells';
-import { getDayClass, getToday } from '../../../scripts/period';
+import { getDayClass, getHolidayDays } from '../../../scripts/period';
 import type {
+	SchedulerAgent,
 	SchedulerCellClick,
 	SchedulerGridEmits,
-	SchedulerGridProps,
+	SchedulerViewProps,
 } from '../../../types/Scheduler';
 import WtSchedulerCell from '../../cell/wt-scheduler-cell.vue';
-import WtSchedulerForecastLabel from '../../forecast/wt-scheduler-forecast-label.vue';
-import WtSchedulerAgent from '../../wt-scheduler-agent.vue';
-import WtSchedulerAgentsHeader from '../../wt-scheduler-agents-header.vue';
+import WtSchedulerHeadResources from '../_internals/wt-scheduler-head-resources.vue';
+import WtSchedulerResourceLabel from '../_internals/wt-scheduler-resource-label.vue';
 import WtSchedulerDayForecastCell from './wt-scheduler-day-forecast-cell.vue';
 import WtSchedulerDayHeader from './wt-scheduler-day-header.vue';
 
-const props = defineProps<SchedulerGridProps>();
+const props = defineProps<SchedulerViewProps>();
 
 /** [Claude] The shown day, `YYYY-MM-DD`. */
 const date = defineModel<string>('date', {
 	required: true,
-});
-
-const selectedIds = defineModel<string[]>('selectedIds', {
-	default: () => [],
-});
-
-/** [Claude] The Forecast row is collapsed: bars without numbers. */
-const forecastCollapsed = defineModel<boolean>('forecastCollapsed', {
-	default: false,
 });
 
 const emit = defineEmits<SchedulerGridEmits>();
@@ -129,17 +105,17 @@ const { locale } = useI18n();
 
 const timeZone = useSchedulerTimeZone();
 
-/** [Claude] The shown day: a weekend is red, today is blue. */
 const dayClass = computed(() =>
 	getDayClass({
 		date: date.value,
+		weekday: getDay(parseISO(date.value)),
 		today: getToday(timeZone.value),
 		calendar: props.calendar,
-		holidays: props.holidays,
+		holidayDays: getHolidayDays(props.holidays),
 	}),
 );
 
-/** [Claude] `startTimeAt – endTimeAt`: `540 – 1260` → `{ start: 9, count: 12 }`, none → `{ start: 0, count: 24 }`, `1320 – 360` → `{ start: 22, count: 8 }`. */
+/** [Claude] Minutes → hours: `540–1260` → `{ start: 9, count: 12 }`; through midnight `1320–360` → `{ start: 22, count: 8 }`. */
 const hours = computed(() => {
 	const start = Math.floor(
 		Number(props.schedule?.startTimeAt ?? 0) / minutesInHour,
@@ -154,7 +130,6 @@ const hours = computed(() => {
 	};
 });
 
-/** [Claude] The shown hours as moments in the zone: once for the day, for all the agents and the Forecast row. */
 const dayHours = computed(() =>
 	getDayHours({
 		date: date.value,
@@ -163,41 +138,63 @@ const dayHours = computed(() =>
 	}),
 );
 
-/** [Claude] The agents with their hour cells of the shown day: counted here once, not in the template per cell. */
+type SchedulerDayAgent = SchedulerAgent & {
+	hourCells: ReturnType<typeof getDayHourCells>;
+};
+
+/** [Claude] Cache per agent and `dayHours`: on the next page loaded agents keep their props and do not re-render. */
+const dayAgents = new WeakMap<
+	SchedulerAgent,
+	{
+		dayHours: typeof dayHours.value;
+		dayAgent: SchedulerDayAgent;
+	}
+>();
+
 const agents = computed(() =>
-	toAgentsWithDays(props.agents).map((agent) => ({
-		...agent,
-		hourCells: getDayHourCells({
-			days: agent.days,
-			date: date.value,
+	toAgentsWithDays(props.agents).map((agent) => {
+		const cached = dayAgents.get(agent);
+		if (cached?.dayHours === dayHours.value) return cached.dayAgent;
+		const dayAgent = {
+			...agent,
+			hourCells: getDayHourCells({
+				days: agent.days,
+				date: date.value,
+				dayHours: dayHours.value,
+			}),
+		};
+		dayAgents.set(agent, {
 			dayHours: dayHours.value,
-		}),
-	})),
+			dayAgent,
+		});
+		return dayAgent;
+	}),
 );
 
-const select = (click: SchedulerCellClick<(typeof agents.value)[number]>) =>
+/** [Claude] The popover gets only the clicked hour's shifts, not the whole day. */
+const select = (click: SchedulerCellClick<(typeof agents.value)[number]>) => {
+	const { resource, timestamp } = click.scope;
 	emit(
 		'select',
 		click.event,
-		getCellSelection(
+		getCellSelection({
 			click,
-			click.scope.resource.hourCells[click.scope.timestamp.hour]?.day,
-		),
+			day: resource.hourCells[timestamp.hour]?.day,
+		}),
 	);
+};
 
-/** [Claude] A planned slot is 15 minutes, as the API gives it. */
+/** [Claude] The API gives planned slots of 15 minutes. */
 const SLOT_MS = 15 * millisecondsInMinute;
 
-/** [Claude] The forecast hours and the planned slots by their start, once for the day, not in each hour. */
 const forecastByStart = computed(() => ({
 	forecast: getAgentsByTime(props.forecast?.hours),
 	planned: getAgentsByTime(props.planned?.slots),
 }));
 
-/** [Claude] The hour's forecast and its 4 planned slots, 0 for a slot the API left out. */
+/** [Claude] 4 slots per hour; 0 for a slot the API left out. */
 const getForecastCell = ({ start, end }: Interval<Date>) => ({
 	forecast: forecastByStart.value.forecast[Number(start)] ?? 0,
-	// [Claude] 09:00–10:00 → 09:00, 09:15, 09:30, 09:45.
 	plannedSlots: range(Number(start), Number(end), SLOT_MS).map((slotStart) => ({
 		startAt: String(slotStart),
 		endAt: String(slotStart + SLOT_MS),
@@ -205,7 +202,7 @@ const getForecastCell = ({ start, end }: Interval<Date>) => ({
 	})),
 });
 
-/** [Claude] The forecast cells of the shown day by QCalendar's hour (22–29 after midnight): counted once, not in the template per hour. */
+/** [Claude] By QCalendar's hour (22–29 past midnight); counted once, not per hour in the template. */
 const forecastCells = computed(() =>
 	Object.fromEntries(
 		dayHours.value.map(({ hour, hourInterval }) => [
@@ -215,10 +212,7 @@ const forecastCells = computed(() =>
 	),
 );
 
-/**
- * [Claude] 100% of a bar's height: the biggest planned slot of the shown hours, not of the whole day
- * (the Day row has no forecast bars). Hours 9–21 with the peak at 7:00 → the peak of 9–21.
- */
+/** [Claude] The biggest planned slot of the shown hours, not of the whole day (Day has no forecast bars). */
 const forecastMax = computed(() =>
 	Math.max(
 		0,

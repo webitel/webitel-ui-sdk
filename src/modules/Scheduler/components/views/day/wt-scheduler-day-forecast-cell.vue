@@ -1,7 +1,7 @@
 <template>
-  <wt-scheduler-forecast-cell-wrapper :collapsed="collapsed">
+  <wt-scheduler-forecast-cell-wrapper :collapsed="forecastCollapsed">
     <template
-      v-if="!collapsed"
+      v-if="!forecastCollapsed"
       #top
     >
       <div class="wt-scheduler-day-forecast-cell__forecast typo-body-2">
@@ -9,7 +9,7 @@
       </div>
     </template>
 
-    <!-- [Claude] The tooltip is on the wrapper, the whole height: a bar of 0 planned has no height to hover. -->
+    <!-- [Claude] Tooltip on the full-height wrapper: a bar of 0 has no height to hover. -->
     <div
       v-for="bar of bars"
       :key="bar.startAt"
@@ -20,7 +20,7 @@
         :value="bar.value"
         :max="max"
         :state="bar.state"
-        :collapsed="collapsed"
+        :collapsed="forecastCollapsed"
       />
     </div>
   </wt-scheduler-forecast-cell-wrapper>
@@ -30,35 +30,35 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import { useSchedulerGridState } from '../../../composables/useSchedulerGridState';
 import { useSchedulerTimeZone } from '../../../composables/useSchedulerTimeZone';
-import { getForecastState } from '../../../scripts/forecast';
+import {
+	getForecastState,
+	getForecastTooltip,
+} from '../../../scripts/forecast';
 import { formatTimeRange } from '../../../scripts/period';
 import WtSchedulerForecastCellWrapper from '../../forecast/_internals/wt-scheduler-forecast-cell-wrapper.vue';
 import WtSchedulerForecastBar from '../../forecast/wt-scheduler-forecast-bar.vue';
 
-/** [Claude] Figma «Forecast Bar Cell» of Day: under an hour, the hour's forecast as a number and a planned bar per 15 minutes. */
 const props = defineProps<{
-	/** [Claude] The agents the hour needs. */
 	forecast: number;
-	/** [Claude] The hour's 15 minutes with the agents on a shift and not on a pause; `getForecastCell` of the Day view. */
+	/** [Claude] 15-minute slots: agents on a shift and not on a pause. */
 	plannedSlots: {
 		startAt: string;
 		endAt: string;
 		agents: number;
 	}[];
-	/** [Claude] The biggest bar of the shown day: 100% of the height. */
+	/** [Claude] The biggest bar of the day: 100% of the height. */
 	max: number;
-	collapsed?: boolean;
 }>();
 
 const { t } = useI18n();
 
 const timeZone = useSchedulerTimeZone();
 
-/**
- * [Claude] A bar per 15 minutes, counted once, not in the template per bar;
- * the tooltip in two lines (it keeps `\n`): the 15 minutes, then the forecast and the planned agents.
- */
+const { forecastCollapsed } = useSchedulerGridState();
+
+/** [Claude] The tooltip keeps `\n`: time on the first line, numbers on the second. */
 const bars = computed(() =>
 	props.plannedSlots.map((slot) => ({
 		startAt: slot.startAt,
@@ -67,7 +67,14 @@ const bars = computed(() =>
 			planned: slot.agents,
 			forecast: props.forecast,
 		}),
-		tooltip: `${formatTimeRange(slot, timeZone.value)}\n${t('webitelUI.scheduler.forecast')}: ${props.forecast} / ${t('webitelUI.scheduler.planned')}: ${slot.agents}`,
+		tooltip: `${formatTimeRange({
+			...slot,
+			timeZone: timeZone.value,
+		})}\n${getForecastTooltip({
+			forecast: props.forecast,
+			planned: slot.agents,
+			t,
+		})}`,
 	})),
 );
 </script>

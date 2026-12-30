@@ -1,17 +1,21 @@
+import type { WfmAgentSchedule } from '@webitel/api-services/gen/models';
+
 import type {
 	SchedulerCellClick,
 	SchedulerCellSelection,
 	SchedulerCellTimestamp,
 } from '../types/Scheduler';
 
-/**
- * [Claude] The clicked cell for the popover: the agent, the day and what the cell shows of it. Week, Month: the day;
- * Day passes the day of the hour (`getDayHourCells`). `wt-scheduler-{day,week,month}-view`.
- */
-export const getCellSelection = (
-	{ scope: { resource, timestamp } }: SchedulerCellClick,
+/** [Claude] Day view passes `day` with only the hour's shifts (`getDayHourCells`). */
+export const getCellSelection = ({
+	click: {
+		scope: { resource, timestamp },
+	},
 	day = resource.days[timestamp.date],
-): SchedulerCellSelection => ({
+}: {
+	click: SchedulerCellClick;
+	day?: WfmAgentSchedule;
+}): SchedulerCellSelection => ({
 	agent: {
 		id: resource.id,
 		name: resource.name,
@@ -21,7 +25,6 @@ export const getCellSelection = (
 	day,
 });
 
-/** [Claude] The slot's cell (its agent, day and hour) is the one whose popover is open. */
 export const isActiveCell = ({
 	activeCell,
 	agentId,

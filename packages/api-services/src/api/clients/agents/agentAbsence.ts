@@ -195,7 +195,7 @@ const deleteAgentAbsence = async ({
 
 /**
  * [Claude] Absences of several types over ranges of dates for several agents, each day replacing the absence it had.
- * `deleteShifts` is not sent yet: a day with shifts refuses with `storage.absence.shifts_to_delete` (US_02.05 Delete shifts, next).
+ * `deleteShifts` is not sent yet: a day with shifts refuses with `storage.absence.shifts_to_delete` (Delete shifts, next).
  */
 const addAgentsAbsences = async (
 	itemInstance: Pick<WfmCreateAgentsAbsencesRequest, 'items' | 'agentIds'>,

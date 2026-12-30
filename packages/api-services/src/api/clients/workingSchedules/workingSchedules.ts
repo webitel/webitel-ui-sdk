@@ -25,7 +25,7 @@ import type {
 
 /**
  * [Claude] team_id and state are not in SearchWorkingScheduleRequest yet: the register filters
- * of US_05.02 need them from the backend, so the list is explicit instead of the generated zod schema.
+ * of Team and Status need them from the backend, so the list is explicit instead of the generated zod schema.
  * `fields` is not sent: its list lacks calendar and total_agents.
  */
 const listParamsToSend = [

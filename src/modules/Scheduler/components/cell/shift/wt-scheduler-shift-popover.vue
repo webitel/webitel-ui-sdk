@@ -1,5 +1,4 @@
 <template>
-  <!-- [Claude] Figma Shift popover: the content of the popover, `wt-scheduler` opens it on a shift. -->
   <wt-scheduler-popover-wrapper :date="date">
     <template #title>
       {{ t('webitelUI.scheduler.shift') }}
@@ -48,12 +47,11 @@ import WtSchedulerPopoverWrapper from '../_internals/wt-scheduler-popover-wrappe
 import WtSchedulerPauseChip from './_internals/wt-scheduler-pause-chip.vue';
 
 const props = defineProps<{
-	/** [Claude] The clicked cell's day, `YYYY-MM-DD`. */
+	/** [Claude] `YYYY-MM-DD`. */
 	date: string;
 	shift: WfmAgentScheduleShift;
 }>();
 
-/** [Claude] The pencil (the shift modal) and the bin (delete the shift with its pauses); the page does the rest. */
 const emit = defineEmits<{
 	edit: [];
 	delete: [];
@@ -63,7 +61,12 @@ const { t } = useI18n();
 
 const timeZone = useSchedulerTimeZone();
 
-const time = computed(() => formatTimeRange(props.shift, timeZone.value));
+const time = computed(() =>
+	formatTimeRange({
+		...props.shift,
+		timeZone: timeZone.value,
+	}),
+);
 </script>
 
 <style scoped>

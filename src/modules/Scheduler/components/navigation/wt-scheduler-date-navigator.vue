@@ -23,22 +23,23 @@
 </template>
 
 <script setup lang="ts">
-import { utcDayTimestampToIsoDay } from '@webitel/api-services/utils';
+import type { WfmWorkingSchedule } from '@webitel/api-services/gen/models';
+import { getToday, utcDayTimestampToIsoDay } from '@webitel/api-services/utils';
 import { parseISO } from 'date-fns';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import WtButton from '../../../../components/wt-button/wt-button.vue';
 import { ButtonColor, ButtonVariant, ComponentSize } from '../../../../enums';
 import { useSchedulerTimeZone } from '../../composables/useSchedulerTimeZone';
 import { SchedulerView } from '../../enums/SchedulerView';
-import { getToday, periods, toIsoDay } from '../../scripts/period';
-import type { SchedulerScheduleProps } from '../../types/Scheduler';
+import { periods, toIsoDay } from '../../scripts/period';
 
-const props = defineProps<
-	SchedulerScheduleProps & {
-		view: SchedulerView;
-	}
->();
+const props = defineProps<{
+	view: SchedulerView;
+	/** [Claude] None on the Agents page: no navigation bounds. */
+	schedule?: WfmWorkingSchedule;
+}>();
 
 /** [Claude] Any day of the shown period, `YYYY-MM-DD`. */
 const date = defineModel<string>({

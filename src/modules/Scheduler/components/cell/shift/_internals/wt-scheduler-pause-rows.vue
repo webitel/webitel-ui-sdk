@@ -10,8 +10,8 @@
       :size="chipSize"
     />
     <wt-scheduler-pause-more-chip
-      v-if="hiddenPauses.length"
-      :count="hiddenPauses.length"
+      v-if="hiddenCount"
+      :count="hiddenCount"
     />
   </div>
 </template>
@@ -30,20 +30,14 @@ const props = defineProps<{
 	view: SchedulerView;
 }>();
 
-/**
- * [Claude] How many pauses fit in the cell (Figma Scheduler cell spec): Day — 3 rows of 1, Week — 2 rows of 2,
- * Month — one row of 2 dots.
- */
+/** [Claude] Figma cell spec: Day — 3 rows of 1, Week — 2 rows of 2, Month — 1 row of 2 dots. */
 const maxDisplayedPauses = {
 	[SchedulerView.Day]: 3,
 	[SchedulerView.Week]: 4,
 	[SchedulerView.Month]: 2,
 };
 
-/**
- * [Claude] The pauses with a chip: all that fit; when more — «+N» takes the last place (Week 5 pauses → 3 chips and «+2»),
- * in Month the whole row (only «+N»).
- */
+/** [Claude] When not all fit — «+N» takes the last place (Week: 5 → 3 chips + «+2»); in Month — the whole row. */
 const shownPauses = computed(() => {
 	const max = maxDisplayedPauses[props.view];
 	if (props.pauses.length <= max) return props.pauses;
@@ -53,14 +47,12 @@ const shownPauses = computed(() => {
 	);
 });
 
-/** [Claude] Month: only the dots; Day, Week: the dot and the time. */
 const chipSize = computed(() =>
 	props.view === SchedulerView.Month ? ComponentSize.SM : ComponentSize.MD,
 );
 
-/** [Claude] The pauses without a chip, in «+N». */
-const hiddenPauses = computed(() =>
-	props.pauses.slice(shownPauses.value.length),
+const hiddenCount = computed(
+	() => props.pauses.length - shownPauses.value.length,
 );
 </script>
 
