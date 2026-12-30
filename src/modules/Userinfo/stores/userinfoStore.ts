@@ -3,13 +3,13 @@ import { defineStore, storeToRefs } from 'pinia';
 import { ref } from 'vue';
 
 import type { WtObject } from '../../../enums';
+import eventBus from '../../../scripts/eventBus';
 import {
 	clearSessionUser,
 	notifySessionUser,
 	runBeforeLogout,
 } from '../../../scripts/sessionHooks';
 import { createUserNotificationsStore } from '../../UserNotifications/stores/userNotificationsStore';
-import { useUserNotificationsWidgetStore } from '../../UserNotificationsWidget/stores/userNotificationsWidgetStore';
 import { getSession, getUiVisibilityAccess, logout } from '../api/UserinfoAPI';
 import { createUserAccessStore } from './accessStore';
 import { createSettingsStore } from './settingsStore';
@@ -85,7 +85,7 @@ export const createUserinfoStore = () => {
 
 		const showUserNotifications = async () => {
 			const isShown = await showNotifications(userId.value);
-			if (isShown) await useUserNotificationsWidgetStore().loadUnreadCount();
+			if (isShown) eventBus.$emit('user-warnings-shown');
 		};
 
 		const clearStorageNotifications = (ids?: string | string[]): void =>
