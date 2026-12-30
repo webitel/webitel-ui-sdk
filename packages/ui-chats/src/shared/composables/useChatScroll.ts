@@ -33,6 +33,11 @@ export interface UseChatScrollOptions<TItem = unknown> {
 		scrollToBottom: (behavior?: ScrollBehavior) => void;
 	}) => void;
 	/**
+	 * Asked before content growth re-pins the history to the bottom; false
+	 * keeps the position (v2 opening at the New messages divider). Default: always.
+	 */
+	shouldStickToBottom?: () => boolean;
+	/**
 	 * @author ye-pohranichna
 	 * Fired when the viewer is at the bottom and has therefore seen the
 	 * latest messages
@@ -68,6 +73,7 @@ export const useChatScroll = <TItem = unknown>({
 	onBeforeStart = (options) => {
 		options.scrollToBottom();
 	},
+	shouldStickToBottom = () => true,
 	onSeen,
 }: UseChatScrollOptions<TItem>) => {
 	const { arrivedState } = useScroll(chatContainer, {
@@ -221,7 +227,9 @@ export const useChatScroll = <TItem = unknown>({
 			 * so the distance is also checked manually.
 			 */
 			const shouldScrollToBottom =
-				contentGrown && (arrivedState.bottom || wasNearBottom);
+				contentGrown &&
+				(arrivedState.bottom || wasNearBottom) &&
+				shouldStickToBottom();
 
 			if (shouldScrollToBottom) {
 				scrollToBottom('instant');

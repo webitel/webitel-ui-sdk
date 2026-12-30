@@ -15,6 +15,8 @@ export default {
 	},
 	history: {
 		today: 'Сегодня',
+		yesterday: 'Вчера',
+		newMessages: 'Новые сообщения',
 		waitingForOperator: 'Ожидание, пока оператор примет чат…',
 		deletedMessage: 'Сообщение удалено',
 		unsupportedMessage: 'Неподдерживаемый тип сообщения',

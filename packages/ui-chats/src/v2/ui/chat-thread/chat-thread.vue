@@ -7,11 +7,14 @@
       :self-member-id="props.selfMemberId"
       :read-states="props.readStates"
       :mode="props.mode"
+      :unread-from-id="props.unreadFromId"
+      :unread-count="props.unreadCount"
       :has-more="props.hasMore"
       :on-load-more="props.onLoadMore"
       :on-retry="props.onRetry"
       :resolve-avatar-url="props.resolveAvatarUrl"
       @seen="emit('seen', $event)"
+      @bottom-change="emit('bottom-change', $event)"
     >
       <template
         v-if="slots['history-end']"
@@ -32,6 +35,7 @@
       :submit-on-enter="props.submitOnEnter"
       :disabled="props.disabled"
       v-bind="draftBinding()"
+      @input="handleComposerInput"
     >
       <template #actions="slotProps">
         <slot
@@ -76,6 +80,16 @@ const emit = defineEmits<{
 	'update:draft': [
 		draft: string,
 	];
+	/** the history reached or left the bottom; first on (re)opening */
+	'bottom-change': [
+		atBottom: boolean,
+	];
+	/**
+	 * The operator started typing while the "New messages" divider shows;
+	 * once per `unreadFromId`. (`update:draft` is no such signal: it also
+	 * fires on send and `clear()`, and only with v-model:draft.)
+	 */
+	compose: [];
 }>();
 
 const slots = defineSlots<{
@@ -98,6 +112,16 @@ function draftBinding() {
 				'onUpdate:draft': (value: string) => emit('update:draft', value),
 			}
 		: {};
+}
+
+// the divider the operator last typed under: one compose per divider
+let composedUnderId: string | undefined;
+
+function handleComposerInput() {
+	const { unreadFromId } = props;
+	if (!unreadFromId || unreadFromId === composedUnderId) return;
+	composedUnderId = unreadFromId;
+	emit('compose');
 }
 
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>('composer');

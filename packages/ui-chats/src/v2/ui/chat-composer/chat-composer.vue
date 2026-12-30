@@ -11,7 +11,7 @@
       :disabled="isLocked"
       :submit-on-enter="props.submitOnEnter"
       autoresize
-      @update:model-value="draft = $event ?? ''"
+      @update:model-value="handleInput"
       @enter="send"
     />
     <div class="chat-composer__actions">
@@ -105,6 +105,11 @@ const draft = defineModel<string>('draft', {
 	default: '',
 });
 
+const emit = defineEmits<{
+	/** the operator changed the text: typing, pasting, an emoji; never a programmatic change */
+	input: [];
+}>();
+
 defineSlots<{
 	actions?: (props: ChatComposerSlotProps) => unknown;
 }>();
@@ -145,6 +150,11 @@ const hasAction = (action: ChatComposerAction) =>
 const textarea = (): HTMLTextAreaElement | null =>
 	(field.value?.$el as HTMLElement | undefined)?.querySelector('textarea') ??
 	null;
+
+function handleInput(value: string | undefined) {
+	draft.value = value ?? '';
+	emit('input');
+}
 
 function focus() {
 	textarea()?.focus();

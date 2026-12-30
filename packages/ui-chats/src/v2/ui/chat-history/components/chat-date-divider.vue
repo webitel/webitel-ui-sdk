@@ -1,6 +1,9 @@
 <template>
   <div class="chat-date-divider">
-    <wt-chip :color="ChipColor.SECONDARY">
+    <wt-chip
+      class="chat-date-divider__chip"
+      :color="ChipColor.SECONDARY"
+    >
       {{ label }}
     </wt-chip>
   </div>
@@ -24,6 +27,7 @@ const label = computed(() =>
 	formatDividerDate(props.date, {
 		locale: locale.value,
 		todayLabel: t('history.today'),
+		yesterdayLabel: t('history.yesterday'),
 	}),
 );
 </script>
@@ -34,9 +38,9 @@ const label = computed(() =>
   justify-content: center;
 }
 
-/* DES-730 draws the chip a step lighter than the default secondary; the
-   surface palette does not flip with the theme, so dark keeps the default */
-:global(:root:not(.theme--dark)) .chat-date-divider {
-  --p-chip-secondary-background: var(--p-surface-50);
+/* date separator, Figma 16181:29533: the chip's sizes and secondary colours, plus a min width */
+.chat-date-divider__chip {
+  justify-content: center;
+  min-width: 40px;
 }
 </style>
