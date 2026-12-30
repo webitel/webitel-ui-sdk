@@ -15,7 +15,7 @@ import type {
 	WfmCreateAgentsAbsencesRequest as AgentsAbsencesCreateWireBody,
 } from '../../../gen-wire/_models';
 import { dateToUtcDayTimestamp } from '../../../utils/utcDayTimestamp';
-import { getDefaultGetParams } from '../../defaults';
+import { getDefaultGetListResponse, getDefaultGetParams } from '../../defaults';
 import {
 	applyTransform,
 	camelToSnake,
@@ -65,6 +65,7 @@ const getAgentAbsenceList = async (params: ApiParams) => {
 			);
 		const { items, next, total } = applyTransform(response.data, [
 			snakeToCamel(),
+			merge(getDefaultGetListResponse()),
 		]);
 		return {
 			items,
