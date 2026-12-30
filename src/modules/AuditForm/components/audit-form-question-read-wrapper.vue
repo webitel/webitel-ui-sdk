@@ -1,7 +1,7 @@
 <template>
   <article
     :class="{
-      'audit-form-question-read--filled': isAnswer && answerModel.score != null,
+      'audit-form-question-read--filled': hasAnswerValue(answerModel),
       'audit-form-question-read--readonly': readonly,
     }"
     class="audit-form-question-read"
@@ -72,7 +72,7 @@
 <script lang="ts" setup>
 import type {
 	EngineQuestion,
-	EngineQuestionAnswer,
+	WebitelAuditV1Answer,
 } from '@webitel/api-services/gen/models';
 import { EngineAuditQuestionType } from '@webitel/api-services/gen/models';
 import { computed, inject } from 'vue';
@@ -81,6 +81,7 @@ import { useI18n } from 'vue-i18n';
 import { WtDivider, WtIcon } from '../../../components';
 import { IconColor } from '../../../enums';
 import isEmpty from '../../../scripts/isEmpty.js';
+import { hasAnswerValue, replaceAnswerValue } from '../scripts/auditFormAnswer';
 import AuditFormAnswerEditingInfo from './form-answers/answer-editing-info/audit-form-answer-editing-info.vue';
 import AuditFormQuestionOptions from './form-questions/options/audit-form-question-options.vue';
 import AuditFormQuestionScore from './form-questions/score/audit-form-question-score.vue';
@@ -88,7 +89,7 @@ import AuditFormQuestionYes from './form-questions/yes/audit-form-question-yes.v
 
 const readonly = inject('readonly');
 
-const answerModel = defineModel<EngineQuestionAnswer | null>('answer');
+const answerModel = defineModel<WebitelAuditV1Answer | null>('answer');
 
 const props = defineProps<{
 	question: EngineQuestion;
@@ -124,7 +125,7 @@ const showCriticalViolationIcon = computed(() => {
 });
 const showMoveIcon = computed(() => !props.disableDragging && !readonly.value);
 
-const updateAnswer = (value: EngineQuestionAnswer) => {
+const updateAnswer = (value: WebitelAuditV1Answer) => {
 	if (readonly.value) return; // if ... then in preview mode
 
 	// coz only some properties of answer may be patched
@@ -136,10 +137,9 @@ const updateAnswer = (value: EngineQuestionAnswer) => {
 };
 
 const resetAnswer = () => {
-	answerModel.value = {
-		...answerModel.value,
-		score: null, // reset only score field
-	};
+	answerModel.value = replaceAnswerValue(answerModel.value, {
+		score: null,
+	});
 };
 </script>
 

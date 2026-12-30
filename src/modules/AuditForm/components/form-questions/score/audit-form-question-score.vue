@@ -81,21 +81,21 @@
           :min="question.min"
           :max="question.max"
           :width="300"
-          @update:model-value="updateAnswer"
+          @update:model-value="updateAnswer({ score: $event })"
         />
         <span>{{ question.max }}</span>
         <wt-input-number
-          :model-value="numericScore"
+          :model-value="answerModel?.score"
           :min="question.min"
           :max="question.max"
-          @update:model-value="updateAnswer"
+          @update:model-value="updateAnswer({ score: $event })"
         />
         <wt-radio
           v-if="questionModel.allowNa"
           :label="$t('webitelUI.auditForm.allowNa.label')"
-          :selected="answerModel?.score"
-          value="na"
-          @update:selected="updateAnswer"
+          :selected="answerModel?.na"
+          :value="true"
+          @update:selected="updateAnswer({ na: true })"
         />
       </div>
       <div
@@ -108,14 +108,14 @@
           :label="`${score}`"
           :selected="answerModel?.score"
           :value="score"
-          @update:selected="updateAnswer"
+          @update:selected="updateAnswer({ score })"
         />
         <wt-radio
           v-if="questionModel.allowNa"
           :label="$t('webitelUI.auditForm.allowNa.label')"
-          :selected="answerModel?.score"
-          value="na"
-          @update:selected="updateAnswer"
+          :selected="answerModel?.na"
+          :value="true"
+          @update:selected="updateAnswer({ na: true })"
         />
       </div>
     </template>
@@ -127,7 +127,7 @@ import { useVuelidate } from '@vuelidate/core';
 import { integer, maxValue, minValue, required } from '@vuelidate/validators';
 import type {
 	EngineQuestion,
-	EngineQuestionAnswer,
+	WebitelAuditV1Answer,
 } from '@webitel/api-services/gen/models';
 import { computed, inject, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -138,8 +138,9 @@ import WtRadio from '../../../../../components/wt-radio/wt-radio.vue';
 import WtSlider from '../../../../../components/wt-slider/wt-slider.vue';
 import WtTextarea from '../../../../../components/wt-textarea/wt-textarea.vue';
 import updateObject from '../../../../../scripts/updateObject.js';
+import { replaceAnswerValue } from '../../../scripts/auditFormAnswer';
 
-const answerModel = defineModel<EngineQuestionAnswer | null>('answer');
+const answerModel = defineModel<WebitelAuditV1Answer | null>('answer');
 const questionModel = defineModel<EngineQuestion>('question');
 const readonly = inject<boolean>('readonly', false);
 const { t } = useI18n();
@@ -217,23 +218,12 @@ const isSliderScale = computed(
 		questionModel.value.min < 0,
 );
 
-const numericScore = computed(() =>
-	Number.isFinite(answerModel.value?.score) ? answerModel.value.score : null,
-);
-
 const sliderValue = computed(
-	() => numericScore.value ?? questionModel.value.min,
+	() => answerModel.value?.score ?? questionModel.value.min,
 );
 
-function updateAnswer(score) {
-	answerModel.value = answerModel.value
-		? {
-				...answerModel.value,
-				score,
-			}
-		: {
-				score,
-			};
+function updateAnswer(value: Pick<WebitelAuditV1Answer, 'score' | 'na'>) {
+	answerModel.value = replaceAnswerValue(answerModel.value, value);
 }
 
 function updateQuestion({ path, value }: { path: string; value: unknown }) {

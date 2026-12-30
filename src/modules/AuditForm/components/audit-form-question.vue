@@ -26,13 +26,14 @@ import { useVuelidate } from '@vuelidate/core';
 import { integer, maxValue, minValue, required } from '@vuelidate/validators';
 import type {
 	EngineQuestion,
-	EngineQuestionAnswer,
+	WebitelAuditV1Answer,
 } from '@webitel/api-services/gen/models';
 import { EngineAuditQuestionType } from '@webitel/api-services/gen/models';
 import { computed, inject, onMounted, ref } from 'vue';
 
 import vClickaway from '../../../directives/clickaway/clickaway.js';
 import isEmpty from '../../../scripts/isEmpty.js';
+import { hasAnswerValue } from '../scripts/auditFormAnswer';
 import QuestionRead from './audit-form-question-read-wrapper.vue';
 import QuestionWrite from './audit-form-question-write-wrapper.vue';
 
@@ -40,7 +41,7 @@ const mode = inject('mode');
 const readonly = inject<boolean>('readonly', false);
 
 const questionModel = defineModel<EngineQuestion>('question');
-const answerModel = defineModel<EngineQuestionAnswer | null>('answer');
+const answerModel = defineModel<WebitelAuditV1Answer | null>('answer');
 
 const emit = defineEmits<{
 	copy: [];
@@ -84,8 +85,7 @@ const v$ = useVuelidate(
 							)
 								return true;
 
-							// For other types, having a score is sufficient
-							if (value && value?.score != null) {
+							if (hasAnswerValue(value)) {
 								return true;
 							}
 						},

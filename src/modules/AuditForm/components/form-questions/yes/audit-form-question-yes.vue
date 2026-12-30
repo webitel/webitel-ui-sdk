@@ -35,9 +35,9 @@
         />
         <wt-radio
           :label="t('webitelUI.auditForm.allowNa.label')"
-          :selected="answerModel?.score"
-          value="na"
-          @update:selected="updateAnswer"
+          :selected="answerModel?.na"
+          :value="true"
+          @update:selected="updateAnswer({ na: true })"
         />
       </template>
       <wt-checkbox
@@ -53,7 +53,7 @@
 <script lang="ts" setup>
 import type {
 	EngineQuestion,
-	EngineQuestionAnswer,
+	WebitelAuditV1Answer,
 } from '@webitel/api-services/gen/models';
 import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -62,9 +62,10 @@ import WtCheckbox from '../../../../../components/wt-checkbox/wt-checkbox.vue';
 import WtRadio from '../../../../../components/wt-radio/wt-radio.vue';
 import WtTextarea from '../../../../../components/wt-textarea/wt-textarea.vue';
 import updateObject from '../../../../../scripts/updateObject.js';
+import { replaceAnswerValue } from '../../../scripts/auditFormAnswer';
 
 const questionModel = defineModel<EngineQuestion>('question');
-const answerModel = defineModel<EngineQuestionAnswer | null>('answer');
+const answerModel = defineModel<WebitelAuditV1Answer | null>('answer');
 const readonly = inject<boolean>('readonly', false);
 
 defineProps<{
@@ -93,23 +94,15 @@ const criticalViolationHint = computed(() =>
 
 const isYes = computed(() => answerModel.value?.score === 1);
 
-function updateAnswer(score) {
-	answerModel.value = {
-		...answerModel.value,
-		score,
-	};
+function updateAnswer(value: Pick<WebitelAuditV1Answer, 'score' | 'na'>) {
+	answerModel.value = replaceAnswerValue(answerModel.value, value);
 }
 
 function toggleYes(value: boolean | string[]) {
 	const boolValue = typeof value === 'boolean' ? value : value.length > 0;
-	answerModel.value = answerModel.value
-		? {
-				...answerModel.value,
-				score: boolValue ? 1 : 0,
-			}
-		: {
-				score: boolValue ? 1 : 0,
-			};
+	updateAnswer({
+		score: boolValue ? 1 : 0,
+	});
 }
 </script>
 

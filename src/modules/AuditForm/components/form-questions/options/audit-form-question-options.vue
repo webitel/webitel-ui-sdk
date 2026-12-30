@@ -48,16 +48,16 @@
         v-for="opt of questionModel.options"
         :key="opt.id ?? opt.score + opt.name"
         :label="opt.name"
-        :selected="answerModel?.score"
+        :selected="opt.id ? answerModel?.optionId : answerModel?.score"
         :value="opt.id ?? opt.score"
-        @update:selected="updateAnswer"
+        @update:selected="selectOption(opt)"
       />
       <wt-radio
         v-if="questionModel.allowNa"
         :label="$t('webitelUI.auditForm.allowNa.label')"
-        :selected="answerModel?.score"
-        value="na"
-        @update:selected="updateAnswer"
+        :selected="answerModel?.na"
+        :value="true"
+        @update:selected="updateAnswer({ na: true })"
       />
     </div>
     <div v-else>Unknown mode: {{ mode }}</div>
@@ -66,7 +66,12 @@
 
 <script lang="ts" setup>
 import { useVuelidate } from '@vuelidate/core';
-import type { EngineQuestionAnswer } from '@webitel/api-services/gen/models';
+import type {
+	EngineQuestion,
+	WebitelAuditV1Answer,
+	WebitelAuditV1Choice,
+	WebitelAuditV1Option,
+} from '@webitel/api-services/gen/models';
 import { computed, inject, onMounted } from 'vue';
 import {
 	WtButton,
@@ -82,11 +87,13 @@ import {
 } from '../../../../../enums';
 import updateObject from '../../../../../scripts/updateObject.js';
 import { generateOption } from '../../../schemas/AuditFormQuestionOptionsSchema';
-import type { AuditFormQuestionOptionsModel } from '../../../types/auditFormQuestionOptions';
+import { replaceAnswerValue } from '../../../scripts/auditFormAnswer';
 import OptionsWriteRow from './audit-form-question-options-write-row.vue';
 
-const questionModel = defineModel<AuditFormQuestionOptionsModel>('question');
-const answerModel = defineModel<EngineQuestionAnswer | null>('answer');
+const questionModel = defineModel<EngineQuestion & WebitelAuditV1Choice>(
+	'question',
+);
+const answerModel = defineModel<WebitelAuditV1Answer | null>('answer');
 const readonly = inject<boolean>('readonly', false);
 
 defineProps<{
@@ -151,15 +158,22 @@ function deleteQuestionOption({ key }) {
 
 onMounted(() => v$.value.$touch());
 
-function updateAnswer(score) {
-	answerModel.value = answerModel.value
-		? {
-				...answerModel.value,
-				score,
-			}
-		: {
-				score,
-			};
+function updateAnswer(
+	value: Pick<WebitelAuditV1Answer, 'score' | 'optionId' | 'na'>,
+) {
+	answerModel.value = replaceAnswerValue(answerModel.value, value);
+}
+
+function selectOption({ id, score }: WebitelAuditV1Option) {
+	updateAnswer(
+		id
+			? {
+					optionId: id,
+				}
+			: {
+					score,
+				},
+	);
 }
 </script>
 
