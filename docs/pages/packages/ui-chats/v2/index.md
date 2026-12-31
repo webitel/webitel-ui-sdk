@@ -296,6 +296,11 @@ PrimeVue: `--spacing-*`, `--text-*`, `--p-*` тощо). Значення за з
 | `--wt-ui-chats-history-background` | фон історії | `chat-window-colors-root-background` |
 | `--wt-ui-chats-history-gap` | між рядками історії; відступ кнопки «вниз» | `chat-window-sizes-root-gap` |
 | `--wt-ui-chats-history-padding-x` / `-padding-y` | поля історії | `chat-window-sizes-root-padding-x` / `-y` |
+| `--wt-ui-chats-history-padding-right` | правий відступ історії до смуги прокрутки | `--wt-ui-chats-history-padding-x` + `--wt-ui-chats-history-gap` |
+| `--wt-ui-chats-scrollbar-size` | ширина смуги прокрутки історії | `--scrollbar-width` (ui-sdk) |
+| `--wt-ui-chats-scrollbar-inset-x` / `-inset-y` | відступ смуги від країв жолоба / від верху й низу історії | `0px` / `0px` |
+| `--wt-ui-chats-scrollbar-border-radius` | радіус смуги | `--scrollbar-border-radius` (ui-sdk) |
+| `--wt-ui-chats-scrollbar-track-color` / `-thumb-color` / `-thumb-hover-color` | доріжка й повзунок | `--scrollbar-bg-color` / `--scrollbar-thumb-color` / `--scrollbar-hover-thumb-color` (ui-sdk) |
 | `--wt-ui-chats-message-gap` | між аватаркою й бульбашкою | `chat-window-sizes-message-item-gap` |
 | `--wt-ui-chats-message-padding-x` / `-padding-y` | поля рядка повідомлення | `chat-window-sizes-message-item-padding-x` / `-y` |
 | `--wt-ui-chats-bubble-gap` | між частинами бульбашки (вкладення, текст, час) | `chat-window-sizes-message-item-chat-message-gap` |
@@ -310,6 +315,8 @@ PrimeVue: `--spacing-*`, `--text-*`, `--p-*` тощо). Значення за з
 | `--wt-ui-chats-composer-padding-x` / `-padding-y` | поля поля введення | `message-composer-sizes-root-padding-x` / `-y` |
 | `--wt-ui-chats-attach-grid-gap` | сітка прев'ю в модалці «Attach files» | `chat-queue-pannel-sizes-control-panel-gap` |
 | `--wt-ui-chats-attach-file-info-color` | назва й розмір файлу в модалці | `chat-queue-pannel-colors-last-message-text-client-read-color` |
+
+Смугу прокрутки історії малює `::-webkit-scrollbar` (Chrome, Edge, Safari): відступи — прозора рамка навколо смуги, тож жолоб ширший за намальовану смугу. Firefox такого не вміє: там тонка смуга тих самих кольорів, без відступів.
 
 Компоненти й функції ui-sdk v2 імпортує за шляхом
 (`@webitel/ui-sdk/components/wt-icon/wt-icon.vue`, `@webitel/ui-sdk/scripts/prettifyFileSize`),
