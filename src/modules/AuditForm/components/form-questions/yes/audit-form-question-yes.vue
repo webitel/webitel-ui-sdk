@@ -29,13 +29,13 @@
       <template v-if="questionModel.allowNa">
         <wt-radio
           :label="t('vocabulary.yes')"
-          :selected="answerModel?.score"
+          :selected="selectedScore"
           :value="1"
           @update:selected="toggleYes(true)"
         />
         <wt-radio
           :label="t('webitelUI.auditForm.allowNa.label')"
-          :selected="answerModel?.na"
+          :selected="isNa"
           :value="true"
           @update:selected="updateAnswer({ na: true })"
         />
@@ -51,10 +51,7 @@
 </template>
 
 <script lang="ts" setup>
-import type {
-	EngineQuestion,
-	WebitelAuditV1Answer,
-} from '@webitel/api-services/gen/models';
+import type { WebitelAuditV1Answer } from '@webitel/api-services/gen/models';
 import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -63,9 +60,14 @@ import WtRadio from '../../../../../components/wt-radio/wt-radio.vue';
 import WtTextarea from '../../../../../components/wt-textarea/wt-textarea.vue';
 import updateObject from '../../../../../scripts/updateObject.js';
 import { replaceAnswerValue } from '../../../scripts/auditFormAnswer';
+import type { AuditFormQuestion } from '../../../scripts/criteriaTree';
 
-const questionModel = defineModel<EngineQuestion>('question');
-const answerModel = defineModel<WebitelAuditV1Answer | null>('answer');
+const questionModel = defineModel<AuditFormQuestion>('question', {
+	required: true,
+});
+const answerModel = defineModel<WebitelAuditV1Answer | null>('answer', {
+	default: null,
+});
 const readonly = inject<boolean>('readonly', false);
 
 defineProps<{
@@ -93,6 +95,10 @@ const criticalViolationHint = computed(() =>
 );
 
 const isYes = computed(() => answerModel.value?.score === 1);
+
+const selectedScore = computed(() => answerModel.value?.score ?? false);
+
+const isNa = computed(() => !!answerModel.value?.na);
 
 function updateAnswer(value: Pick<WebitelAuditV1Answer, 'score' | 'na'>) {
 	answerModel.value = replaceAnswerValue(answerModel.value, value);

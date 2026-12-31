@@ -1,7 +1,19 @@
-import type { EngineQuestion } from '@webitel/api-services/gen/models';
+import type {
+	EngineQuestion,
+	WebitelAuditV1Choice,
+	WebitelAuditV1Criterion,
+	WebitelAuditV1Score,
+} from '@webitel/api-services/gen/models';
 import { cloneDeep } from 'lodash-es';
 
-export type AuditFormQuestionModel = EngineQuestion & {
+export type AuditFormQuestion = Omit<EngineQuestion, 'options'> &
+	WebitelAuditV1Choice &
+	Pick<WebitelAuditV1Criterion, 'allowNa'> &
+	Pick<WebitelAuditV1Score, 'commentThreshold'> & {
+		requireComment?: boolean;
+	};
+
+export type AuditFormQuestionModel = AuditFormQuestion & {
 	id: string;
 	groupId?: string;
 	position?: number;

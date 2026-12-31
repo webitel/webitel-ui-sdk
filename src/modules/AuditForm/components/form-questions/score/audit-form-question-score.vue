@@ -93,7 +93,7 @@
         <wt-radio
           v-if="questionModel.allowNa"
           :label="$t('webitelUI.auditForm.allowNa.label')"
-          :selected="answerModel?.na"
+          :selected="isNa"
           :value="true"
           @update:selected="updateAnswer({ na: true })"
         />
@@ -106,14 +106,14 @@
           v-for="score of scoreRange"
           :key="score"
           :label="`${score}`"
-          :selected="answerModel?.score"
+          :selected="selectedScore"
           :value="score"
           @update:selected="updateAnswer({ score })"
         />
         <wt-radio
           v-if="questionModel.allowNa"
           :label="$t('webitelUI.auditForm.allowNa.label')"
-          :selected="answerModel?.na"
+          :selected="isNa"
           :value="true"
           @update:selected="updateAnswer({ na: true })"
         />
@@ -125,10 +125,7 @@
 <script lang="ts" setup>
 import { useVuelidate } from '@vuelidate/core';
 import { integer, maxValue, minValue, required } from '@vuelidate/validators';
-import type {
-	EngineQuestion,
-	WebitelAuditV1Answer,
-} from '@webitel/api-services/gen/models';
+import type { WebitelAuditV1Answer } from '@webitel/api-services/gen/models';
 import { computed, inject, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -139,9 +136,16 @@ import WtSlider from '../../../../../components/wt-slider/wt-slider.vue';
 import WtTextarea from '../../../../../components/wt-textarea/wt-textarea.vue';
 import updateObject from '../../../../../scripts/updateObject.js';
 import { replaceAnswerValue } from '../../../scripts/auditFormAnswer';
+import type { AuditFormQuestion } from '../../../scripts/criteriaTree';
 
-const answerModel = defineModel<WebitelAuditV1Answer | null>('answer');
-const questionModel = defineModel<EngineQuestion>('question');
+const answerModel = defineModel<WebitelAuditV1Answer | null>('answer', {
+	default: null,
+});
+const questionModel = defineModel<
+	AuditFormQuestion & Required<Pick<AuditFormQuestion, 'min' | 'max'>>
+>('question', {
+	required: true,
+});
 const readonly = inject<boolean>('readonly', false);
 const { t } = useI18n();
 
@@ -222,6 +226,10 @@ const sliderValue = computed(
 	() => answerModel.value?.score ?? questionModel.value.min,
 );
 
+const selectedScore = computed(() => answerModel.value?.score ?? false);
+
+const isNa = computed(() => !!answerModel.value?.na);
+
 function updateAnswer(value: Pick<WebitelAuditV1Answer, 'score' | 'na'>) {
 	answerModel.value = replaceAnswerValue(answerModel.value, value);
 }
@@ -235,11 +243,11 @@ function updateQuestion({ path, value }: { path: string; value: unknown }) {
 	});
 }
 
-function handleRequireCommentChange(requireComment: boolean) {
+function handleRequireCommentChange(requireComment: boolean | string[]) {
 	if (readonly) return;
 	questionModel.value = {
 		...questionModel.value,
-		requireComment,
+		requireComment: !!requireComment,
 		commentThreshold:
 			questionModel.value.commentThreshold ?? questionModel.value.min,
 	};

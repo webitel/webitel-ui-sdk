@@ -41,7 +41,9 @@ const mode = inject('mode');
 const readonly = inject<boolean>('readonly', false);
 
 const questionModel = defineModel<EngineQuestion>('question');
-const answerModel = defineModel<WebitelAuditV1Answer | null>('answer');
+const answerModel = defineModel<WebitelAuditV1Answer | null>('answer', {
+	default: null,
+});
 
 const emit = defineEmits<{
 	copy: [];

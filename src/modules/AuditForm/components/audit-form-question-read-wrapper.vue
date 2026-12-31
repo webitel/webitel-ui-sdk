@@ -89,7 +89,9 @@ import AuditFormQuestionYes from './form-questions/yes/audit-form-question-yes.v
 
 const readonly = inject('readonly');
 
-const answerModel = defineModel<WebitelAuditV1Answer | null>('answer');
+const answerModel = defineModel<WebitelAuditV1Answer | null>('answer', {
+	default: null,
+});
 
 const props = defineProps<{
 	question: EngineQuestion;
