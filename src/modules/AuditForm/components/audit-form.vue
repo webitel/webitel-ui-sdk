@@ -70,7 +70,7 @@
 
 <script lang="ts" setup>
 import { useVuelidate } from '@vuelidate/core';
-import type { EngineQuestionAnswer } from '@webitel/api-services/gen/models';
+import type { WebitelAuditV1Answer } from '@webitel/api-services/gen/models';
 import { computed, onMounted, provide, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -88,7 +88,7 @@ import AuditFormQuestion from './audit-form-question.vue';
 import AuditFormFooter from './form/form-footer/audit-form-footer.vue';
 import AuditFormGroup from './form-groups/audit-form-group.vue';
 
-const answersModel = defineModel<EngineQuestionAnswer[]>('answers');
+const answersModel = defineModel<WebitelAuditV1Answer[]>('answers');
 
 /**
  * todo: rename to questionsModel and use instead of 'update:questions' event
@@ -172,7 +172,7 @@ function buildQuestionBindings(question: AuditFormQuestionModel, groupId = '') {
 		onDelete: () => deleteItem(question, groupId),
 		'onUpdate:question': (value: AuditFormQuestionModel) =>
 			updateItem(value, groupId),
-		'onUpdate:answer': (value: EngineQuestionAnswer) =>
+		'onUpdate:answer': (value: WebitelAuditV1Answer) =>
 			handleAnswerUpdate({
 				key: index,
 				value,

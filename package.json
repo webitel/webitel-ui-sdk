@@ -407,6 +407,10 @@
 			"types": "./types/modules/AppConfig/index.d.ts",
 			"import": "./src/modules/AppConfig/index.ts"
 		},
+		"./modules/AuditForm": {
+			"types": "./types/modules/AuditForm/index.d.ts",
+			"import": "./src/modules/AuditForm/index.ts"
+		},
 		"./modules/DebugRecorder": {
 			"types": "./types/modules/DebugRecorder/index.d.ts",
 			"import": "./src/modules/DebugRecorder/index.ts"

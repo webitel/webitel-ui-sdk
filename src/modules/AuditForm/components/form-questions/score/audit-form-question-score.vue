@@ -60,7 +60,6 @@
       <div class="audit-form-question-score__description">
         <wt-divider />
         <wt-textarea
-          class="audit-form-question-score__textarea"
           :label="$t('vocabulary.description')"
           :model-value="questionModel.description"
           :disabled="readonly"
@@ -81,14 +80,21 @@
           :min="question.min"
           :max="question.max"
           :width="300"
-          @update:model-value="updateAnswer"
+          @update:model-value="updateAnswer({ score: $event })"
         />
         <span>{{ question.max }}</span>
         <wt-input-number
           :model-value="answerModel?.score"
           :min="question.min"
           :max="question.max"
-          @update:model-value="updateAnswer"
+          @update:model-value="updateAnswer({ score: $event })"
+        />
+        <wt-radio
+          v-if="questionModel.allowNa"
+          :label="$t('webitelUI.auditForm.allowNa.label')"
+          :selected="isNa"
+          :value="true"
+          @update:selected="updateAnswer({ na: true })"
         />
       </div>
       <div
@@ -99,15 +105,16 @@
           v-for="score of scoreRange"
           :key="score"
           :label="`${score}`"
-          :selected="answerModel?.score"
+          :selected="selectedScore"
           :value="score"
-          @update:selected="updateAnswer"
+          @update:selected="updateAnswer({ score })"
         />
         <wt-radio
           v-if="questionModel.allowNa"
           :label="$t('webitelUI.auditForm.allowNa.label')"
-          :selected="answerModel?.score"
-          value="na"
+          :selected="isNa"
+          :value="true"
+          @update:selected="updateAnswer({ na: true })"
         />
       </div>
     </template>
@@ -117,10 +124,7 @@
 <script lang="ts" setup>
 import { useVuelidate } from '@vuelidate/core';
 import { integer, maxValue, minValue, required } from '@vuelidate/validators';
-import type {
-	EngineQuestion,
-	EngineQuestionAnswer,
-} from '@webitel/api-services/gen/models';
+import type { WebitelAuditV1Answer } from '@webitel/api-services/gen/models';
 import { computed, inject, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -130,9 +134,17 @@ import WtRadio from '../../../../../components/wt-radio/wt-radio.vue';
 import WtSlider from '../../../../../components/wt-slider/wt-slider.vue';
 import WtTextarea from '../../../../../components/wt-textarea/wt-textarea.vue';
 import updateObject from '../../../../../scripts/updateObject.js';
+import { replaceAnswerValue } from '../../../scripts/auditFormAnswer';
+import type { AuditFormQuestion } from '../../../scripts/criteriaTree';
 
-const answerModel = defineModel<EngineQuestionAnswer | null>('answer');
-const questionModel = defineModel<EngineQuestion>('question');
+const answerModel = defineModel<WebitelAuditV1Answer | null>('answer', {
+	default: null,
+});
+const questionModel = defineModel<
+	AuditFormQuestion & Required<Pick<AuditFormQuestion, 'min' | 'max'>>
+>('question', {
+	required: true,
+});
 const readonly = inject<boolean>('readonly', false);
 const { t } = useI18n();
 
@@ -213,15 +225,12 @@ const sliderValue = computed(
 	() => answerModel.value?.score ?? questionModel.value.min,
 );
 
-function updateAnswer(score) {
-	answerModel.value = answerModel.value
-		? {
-				...answerModel.value,
-				score,
-			}
-		: {
-				score,
-			};
+const selectedScore = computed(() => answerModel.value?.score ?? false);
+
+const isNa = computed(() => !!answerModel.value?.na);
+
+function updateAnswer(value: Pick<WebitelAuditV1Answer, 'score' | 'na'>) {
+	answerModel.value = replaceAnswerValue(answerModel.value, value);
 }
 
 function updateQuestion({ path, value }: { path: string; value: unknown }) {
@@ -233,11 +242,11 @@ function updateQuestion({ path, value }: { path: string; value: unknown }) {
 	});
 }
 
-function handleRequireCommentChange(requireComment: boolean) {
+function handleRequireCommentChange(requireComment: boolean | string[]) {
 	if (readonly) return;
 	questionModel.value = {
 		...questionModel.value,
-		requireComment,
+		requireComment: !!requireComment,
 		commentThreshold:
 			questionModel.value.commentThreshold ?? questionModel.value.min,
 	};
@@ -248,10 +257,6 @@ onMounted(() => v$.value.$touch());
 </script>
 
 <style lang="scss" scoped>
-.audit-form-question-score__textarea :deep(.wt-textarea__textarea) {
-  min-height: auto;
-}
-
 .audit-form-question-score__write {
   display: grid;
   grid-template-columns: 1fr 1fr 2fr;
