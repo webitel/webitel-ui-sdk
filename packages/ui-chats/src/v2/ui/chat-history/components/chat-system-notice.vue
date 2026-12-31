@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { WtAvatar } from '@webitel/ui-sdk/components';
+import WtAvatar from '@webitel/ui-sdk/components/wt-avatar/wt-avatar.vue';
 import { computed } from 'vue';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
@@ -44,6 +44,7 @@ const props = defineProps<{
 	message: ChatMessage;
 	thread: ChatHistoryThread;
 	resolveAvatarUrl?: ResolveAvatarUrl;
+	timeZone?: string;
 }>();
 
 const { t } = useChatsV2I18n();
@@ -70,7 +71,7 @@ const text = computed(() =>
 
 const time = computed(() => {
 	const { createdAt } = props.message;
-	return createdAt > 0 ? formatMessageTime(createdAt) : '';
+	return createdAt > 0 ? formatMessageTime(createdAt, props.timeZone) : '';
 });
 </script>
 

@@ -1,4 +1,3 @@
-import { getUserTimeZone } from '@webitel/api-services/utils';
 import { isSameDay, isSameYear } from 'date-fns';
 import { formatInTimeZone, toZonedTime } from 'date-fns-tz';
 
@@ -7,6 +6,10 @@ const INTL_LOCALE_ALIASES: Record<string, string> = {
 	kz: 'kk',
 	ua: 'uk',
 };
+
+/** [Claude] The browser's own time zone: the default when the app passes none. */
+export const getBrowserTimeZone = (): string =>
+	Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 const toIntlLocale = (locale: string) => {
 	const candidate = INTL_LOCALE_ALIASES[locale] ?? locale;
@@ -20,13 +23,13 @@ const toIntlLocale = (locale: string) => {
 };
 
 /**
- * Whether two instants fall on the same calendar day in `timeZone` — the
- * operator's setting by default, the one the rest of the app formats with.
+ * Whether two instants fall on the same calendar day in `timeZone` (the
+ * browser's by default).
  */
 export const isSameDayInZone = (
 	a: number,
 	b: number,
-	timeZone: string = getUserTimeZone(),
+	timeZone: string = getBrowserTimeZone(),
 ): boolean => isSameDay(toZonedTime(a, timeZone), toZonedTime(b, timeZone));
 
 /** "Today" · "September 15" · "September 15, 2025" (AC_03.02.02). */
@@ -36,7 +39,7 @@ export const formatDividerDate = (
 		locale,
 		todayLabel,
 		now = Date.now(),
-		timeZone = getUserTimeZone(),
+		timeZone = getBrowserTimeZone(),
 	}: {
 		locale: string;
 		todayLabel: string;
@@ -65,10 +68,10 @@ export const formatDividerDate = (
 };
 
 /**
- * 24h "HH:mm", as in DES-730, in the operator's time zone. Not the shared
+ * 24h "HH:mm", as in DES-730, in `timeZone` (the browser's by default). Not the shared
  * formatDate 'time' mode: its uk 'p' pattern drops the leading zero ("9:05").
  */
 export const formatMessageTime = (
 	timestamp: number,
-	timeZone: string = getUserTimeZone(),
+	timeZone: string = getBrowserTimeZone(),
 ): string => formatInTimeZone(timestamp, timeZone, 'HH:mm');

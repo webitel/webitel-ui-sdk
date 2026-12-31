@@ -12,6 +12,7 @@
       :on-load-more="props.onLoadMore"
       :on-retry="props.onRetry"
       :resolve-avatar-url="props.resolveAvatarUrl"
+      :time-zone="props.timeZone"
       @seen="emit('seen', $event)"
     >
       <template
@@ -126,7 +127,7 @@ defineExpose({
 .chat-thread {
   display: flex;
   flex-direction: column;
-  gap: var(--wt-ws-chat-window-sizes-root-gap);
+  gap: var(--wt-ui-chats-thread-gap);
   min-height: 0;
   height: 100%;
 }

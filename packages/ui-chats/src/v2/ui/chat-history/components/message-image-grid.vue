@@ -57,7 +57,9 @@
 </template>
 
 <script setup lang="ts">
-import { WtChip, WtIcon, WtLoader } from '@webitel/ui-sdk/components';
+import WtChip from '@webitel/ui-sdk/components/wt-chip/wt-chip.vue';
+import WtIcon from '@webitel/ui-sdk/components/wt-icon/wt-icon.vue';
+import WtLoader from '@webitel/ui-sdk/components/wt-loader/wt-loader.vue';
 import { ComponentSize } from '@webitel/ui-sdk/enums';
 import { computed, inject } from 'vue';
 

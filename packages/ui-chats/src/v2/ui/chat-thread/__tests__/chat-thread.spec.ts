@@ -12,8 +12,9 @@ import { ChatPerspective, ChatThreadMode } from '../../../types';
 import { deferred, mountWithChats } from '../../__tests__/mountWithChats';
 import ChatThread from '../chat-thread.vue';
 
-vi.mock('@webitel/ui-sdk/components', async (importOriginal) => ({
-	...(await importOriginal<typeof import('@webitel/ui-sdk/components')>()),
+// [Claude] stubs for the components v2 loads on demand, rendered at once
+vi.mock('../../lazyComponents', async (importOriginal) => ({
+	...(await importOriginal<typeof import('../../lazyComponents')>()),
 	WtChatEmoji: {
 		name: 'WtChatEmoji',
 		emits: [
@@ -295,6 +296,18 @@ describe('ChatThread', () => {
 		expect(onRetry).toHaveBeenCalledWith({
 			message: failed,
 		});
+	});
+
+	it('forwards timeZone to the history', () => {
+		const wrapper = setup({
+			messages: [
+				message({
+					createdAt: Date.UTC(2026, 8, 15, 21, 30),
+				}),
+			],
+			timeZone: 'Europe/Kyiv',
+		});
+		expect(wrapper.find('.chat-message__meta').text()).toBe('00:30');
 	});
 
 	it('forwards perspective to the history', () => {

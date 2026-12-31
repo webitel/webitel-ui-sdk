@@ -1,0 +1,90 @@
+/*
+ * [Claude] The variables v2 components read, one per role. Colours are named
+ * by side: outgoing is the operator's in Workspace and the visitor's in a
+ * site widget. Defaults point at the Workspace tokens
+ * (@webitel/styleguide/agent-workspace-app), in the lowest layer, so a value
+ * an app sets anywhere wins whatever the load order. :host covers a shadow
+ * root.
+ */
+@layer wt-ui-chats-defaults {
+	:root,
+	:host {
+		/* thread: between the history and the composer */
+		--wt-ui-chats-thread-gap: var(--wt-ws-chat-window-sizes-root-gap);
+
+		/* history */
+		--wt-ui-chats-history-background: var(
+			--wt-ws-chat-window-colors-root-background
+		);
+		--wt-ui-chats-history-gap: var(--wt-ws-chat-window-sizes-root-gap);
+		--wt-ui-chats-history-padding-x: var(
+			--wt-ws-chat-window-sizes-root-padding-x
+		);
+		--wt-ui-chats-history-padding-y: var(
+			--wt-ws-chat-window-sizes-root-padding-y
+		);
+
+		/* message row: avatar and bubble */
+		--wt-ui-chats-message-gap: var(--wt-ws-chat-window-sizes-message-item-gap);
+		--wt-ui-chats-message-padding-x: var(
+			--wt-ws-chat-window-sizes-message-item-padding-x
+		);
+		--wt-ui-chats-message-padding-y: var(
+			--wt-ws-chat-window-sizes-message-item-padding-y
+		);
+
+		/* bubble */
+		--wt-ui-chats-bubble-gap: var(
+			--wt-ws-chat-window-sizes-message-item-chat-message-gap
+		);
+		--wt-ui-chats-bubble-padding-x: var(
+			--wt-ws-chat-window-sizes-message-item-chat-message-padding-x
+		);
+		--wt-ui-chats-bubble-padding-y: var(
+			--wt-ws-chat-window-sizes-message-item-chat-message-padding-y
+		);
+		--wt-ui-chats-bubble-border-radius: var(
+			--wt-ws-chat-window-sizes-message-item-chat-message-border-radius
+		);
+		--wt-ui-chats-bubble-incoming-background: var(
+			--wt-ws-chat-window-colors-message-item-chat-message-client-background
+		);
+		--wt-ui-chats-bubble-incoming-color: var(
+			--wt-ws-chat-window-colors-message-item-chat-message-client-color
+		);
+		--wt-ui-chats-bubble-outgoing-background: var(
+			--wt-ws-chat-window-colors-message-item-chat-message-agent-background
+		);
+		--wt-ui-chats-bubble-outgoing-color: var(
+			--wt-ws-chat-window-colors-message-item-chat-message-agent-color
+		);
+		/* the reason under a message that was not sent */
+		--wt-ui-chats-bubble-error-color: var(
+			--wt-ws-chat-window-colors-message-item-chat-message-agent-error-color
+		);
+
+		/* composer */
+		--wt-ui-chats-composer-background: var(
+			--wt-ws-message-composer-colors-root-background
+		);
+		--wt-ui-chats-composer-border-radius: var(
+			--wt-ws-message-composer-sizes-root-border-radius
+		);
+		--wt-ui-chats-composer-gap: var(--wt-ws-message-composer-sizes-root-gap);
+		--wt-ui-chats-composer-padding-x: var(
+			--wt-ws-message-composer-sizes-root-padding-x
+		);
+		--wt-ui-chats-composer-padding-y: var(
+			--wt-ws-message-composer-sizes-root-padding-y
+		);
+
+		/* attach files modal: the photo/video grid and a file's name and size;
+		   the Figma grid and file info are bound to these chat-queue-pannel tokens */
+		--wt-ui-chats-attach-grid-gap: var(
+			--wt-ws-chat-queue-pannel-sizes-control-panel-gap
+		);
+		--wt-ui-chats-attach-file-info-color: var(
+			--wt-ws-chat-queue-pannel-colors-last-message-text-client-read-color
+		);
+	}
+}

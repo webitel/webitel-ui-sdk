@@ -9,8 +9,9 @@ import { mountWithChats } from '../../../__tests__/mountWithChats';
 import { type ChatGallery, ChatGalleryKey } from '../../gallery';
 import MessageAttachments from '../message-attachments.vue';
 
-vi.mock('@webitel/ui-sdk/components', async (importOriginal) => ({
-	...(await importOriginal<typeof import('@webitel/ui-sdk/components')>()),
+// [Claude] stubs for the components v2 loads on demand, rendered at once
+vi.mock('../../../lazyComponents', async (importOriginal) => ({
+	...(await importOriginal<typeof import('../../../lazyComponents')>()),
 	WtPlayer: {
 		name: 'WtPlayer',
 		props: [

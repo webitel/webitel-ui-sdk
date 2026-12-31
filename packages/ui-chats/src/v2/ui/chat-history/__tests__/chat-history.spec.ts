@@ -18,8 +18,9 @@ import {
 import { deferred, mountWithChats } from '../../__tests__/mountWithChats';
 import ChatHistory from '../chat-history.vue';
 
-vi.mock('@webitel/ui-sdk/components', async (importOriginal) => ({
-	...(await importOriginal<typeof import('@webitel/ui-sdk/components')>()),
+// [Claude] stubs for the components v2 loads on demand, rendered at once
+vi.mock('../../lazyComponents', async (importOriginal) => ({
+	...(await importOriginal<typeof import('../../lazyComponents')>()),
 	WtChatEmoji: {
 		name: 'WtChatEmoji',
 		emits: [
@@ -942,6 +943,93 @@ describe('ChatHistory', () => {
 		expect(last?.querySelector('.snooze')).not.toBeNull();
 		// not an entry: the scroll anchor and the seen tracking skip it
 		expect(last?.classList.contains('chat-history__entry')).toBe(false);
+	});
+
+	// [Claude] 20:30 and 21:30 UTC on Sep 15 are 23:30 on Sep 15 and 00:30 on Sep 16 in Kyiv
+	describe('time zone', () => {
+		const lateEvening = () => [
+			message({
+				createdAt: Date.UTC(2026, 8, 15, 20, 30),
+			}),
+			message({
+				createdAt: Date.UTC(2026, 8, 15, 21, 30),
+				sender: operator,
+				system: {
+					type: 'transferred',
+				},
+			}),
+		];
+
+		const shown = (wrapper: ReturnType<typeof setup>) => ({
+			dividers: wrapper
+				.findAll('.chat-date-divider')
+				.map((divider) => divider.text()),
+			times: [
+				wrapper.find('.chat-message__meta').text(),
+				wrapper.find('.chat-system-notice__time').text(),
+			],
+		});
+
+		afterEach(() => {
+			vi.restoreAllMocks();
+		});
+
+		it('puts the dividers and times in the timeZone it is given', () => {
+			expect(
+				shown(
+					setup({
+						messages: lateEvening(),
+						timeZone: 'UTC',
+					}),
+				),
+			).toEqual({
+				dividers: [
+					expect.stringContaining('September 15'),
+				],
+				times: [
+					'20:30',
+					'• 21:30',
+				],
+			});
+			expect(
+				shown(
+					setup({
+						messages: lateEvening(),
+						timeZone: 'Europe/Kyiv',
+					}),
+				),
+			).toEqual({
+				dividers: [
+					expect.stringContaining('September 15'),
+					expect.stringContaining('September 16'),
+				],
+				times: [
+					'23:30',
+					'• 00:30',
+				],
+			});
+		});
+
+		it('uses the browser’s time zone without one', () => {
+			const browser = Intl.DateTimeFormat().resolvedOptions();
+			vi.spyOn(
+				Intl.DateTimeFormat.prototype,
+				'resolvedOptions',
+			).mockReturnValue({
+				...browser,
+				timeZone: 'Europe/Kyiv',
+			});
+			expect(
+				shown(
+					setup({
+						messages: lateEvening(),
+					}),
+				).times,
+			).toEqual([
+				'23:30',
+				'• 00:30',
+			]);
+		});
 	});
 
 	// [Claude] the one using the UI is the client (a site visitor); members as a timeline gives them, read-only
