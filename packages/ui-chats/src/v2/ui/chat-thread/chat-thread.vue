@@ -5,12 +5,14 @@
       :thread="props.thread"
       :messages="props.messages"
       :self-member-id="props.selfMemberId"
+      :perspective="props.perspective"
       :read-states="props.readStates"
       :mode="props.mode"
       :has-more="props.hasMore"
       :on-load-more="props.onLoadMore"
       :on-retry="props.onRetry"
       :resolve-avatar-url="props.resolveAvatarUrl"
+      :time-zone="props.timeZone"
       @seen="emit('seen', $event)"
     >
       <template
@@ -125,7 +127,7 @@ defineExpose({
 .chat-thread {
   display: flex;
   flex-direction: column;
-  gap: var(--wt-ws-chat-window-sizes-root-gap);
+  gap: var(--wt-ui-chats-thread-gap);
   min-height: 0;
   height: 100%;
 }

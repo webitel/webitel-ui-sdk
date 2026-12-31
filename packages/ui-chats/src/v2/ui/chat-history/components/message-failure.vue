@@ -33,7 +33,7 @@ import {
 	type ChatMessageFailure,
 	ChatMessageFailureCode,
 } from '@webitel/chat-web-sdk';
-import { WtIcon } from '@webitel/ui-sdk/components';
+import WtIcon from '@webitel/ui-sdk/components/wt-icon/wt-icon.vue';
 import { computed, ref } from 'vue';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
@@ -94,7 +94,7 @@ async function retry() {
   align-items: center;
   gap: var(--spacing-2xs);
   min-width: 0;
-  color: var(--wt-ws-chat-window-colors-message-item-chat-message-agent-error-color);
+  color: var(--wt-ui-chats-bubble-error-color);
 }
 
 /* wt-icon paints with fill: var(--icon-color) */

@@ -27,6 +27,10 @@ export type AccountUnregisterDeviceParams = {
 	 */
 	voipWebKeyP256Dh?: string;
 	/**
+	 * Token issued by the web push proxy set in application.push_service.web.proxy.
+	 */
+	voipWebProxyToken?: string;
+	/**
 	 * For FCM and APNS VoIP, optional encryption key used to encrypt push notifications
 	 */
 	voipSecret?: string;

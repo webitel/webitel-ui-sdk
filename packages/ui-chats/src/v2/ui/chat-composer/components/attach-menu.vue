@@ -32,12 +32,14 @@
 </template>
 
 <script setup lang="ts">
-import { WtButton, WtContextMenu, WtIcon } from '@webitel/ui-sdk/components';
+import WtButton from '@webitel/ui-sdk/components/wt-button/wt-button.vue';
+import WtIcon from '@webitel/ui-sdk/components/wt-icon/wt-icon.vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
 import type { AttachKind } from '../../../types';
+import { WtContextMenu } from '../../lazyComponents';
 
 const props = defineProps<{
 	disabled?: boolean;

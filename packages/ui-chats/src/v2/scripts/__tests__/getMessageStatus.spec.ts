@@ -1,7 +1,11 @@
 import { toReadStates } from '@webitel/chat-web-sdk';
 import { describe, expect, it } from 'vitest';
 
-import type { ChatMessage, ThreadModel } from '../../types';
+import {
+	type ChatMessage,
+	ChatPerspective,
+	type ThreadModel,
+} from '../../types';
 import { getMessageStatus as getStatus } from '../getMessageStatus';
 import { bot, client, message, operator, thread } from './fixtures';
 
@@ -234,5 +238,94 @@ describe('getMessageStatus', () => {
 				),
 			).toBeNull();
 		});
+	});
+});
+
+// [Claude] the one using the UI is the client (a site visitor)
+describe('from a client’s perspective', () => {
+	const withClient = thread({
+		members: [
+			operator,
+			bot,
+			client,
+		],
+	});
+
+	const status = (
+		chatMessage: ChatMessage,
+		readStates: Parameters<typeof getStatus>[1]['readStates'],
+		perspective?: ChatPerspective,
+	) =>
+		getStatus(chatMessage, {
+			thread: withClient,
+			readStates,
+			selfMemberId: client.id,
+			perspective,
+		});
+
+	const clientOwn = message({
+		sender: client,
+		seq: 3,
+	});
+
+	it('reads the client’s message once an operator or a bot read it', () => {
+		expect(
+			status(
+				clientOwn,
+				{
+					[operator.id]: {
+						readUpToSeq: 3,
+					},
+				},
+				ChatPerspective.Client,
+			),
+		).toBe('read');
+		expect(
+			status(
+				clientOwn,
+				{
+					[bot.id]: {
+						readUpToSeq: 3,
+					},
+				},
+				ChatPerspective.Client,
+			),
+		).toBe('read');
+		expect(
+			status(
+				clientOwn,
+				{
+					[operator.id]: {
+						deliveredUpToSeq: 3,
+					},
+				},
+				ChatPerspective.Client,
+			),
+		).toBe('delivered');
+		expect(status(clientOwn, {}, ChatPerspective.Client)).toBe('sent');
+	});
+
+	it('counts by every client without it, so a client’s message never reads', () => {
+		expect(
+			status(clientOwn, {
+				[operator.id]: {
+					readUpToSeq: 3,
+				},
+			}),
+		).toBe('sent');
+	});
+
+	it('shows no ticks on the operator’s messages', () => {
+		expect(
+			status(
+				own('3'),
+				{
+					[client.id]: {
+						readUpToSeq: 3,
+					},
+				},
+				ChatPerspective.Client,
+			),
+		).toBeNull();
 	});
 });

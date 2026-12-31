@@ -1,10 +1,10 @@
 import { toMemberChange } from '@webitel/chat-web-sdk';
 
 import type {
+	ChatHistoryThread,
 	ChatMessage,
 	ChatNoticeTone,
 	ChatParticipant,
-	ThreadModel,
 } from '../types';
 
 export interface SystemNoticeDefinition {
@@ -73,7 +73,7 @@ export interface ResolvedSystemNotice {
  */
 const findActor = (
 	message: ChatMessage,
-	thread: ThreadModel,
+	thread: ChatHistoryThread,
 ): ChatParticipant | undefined => {
 	const members = thread.members ?? [];
 	const change = toMemberChange(message, {
@@ -100,7 +100,7 @@ const findActor = (
 
 export const resolveSystemNotice = (
 	message: ChatMessage,
-	thread: ThreadModel,
+	thread: ChatHistoryThread,
 ): ResolvedSystemNotice => {
 	const type = message.system?.type;
 	const definition =

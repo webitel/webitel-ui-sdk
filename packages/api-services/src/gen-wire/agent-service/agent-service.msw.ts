@@ -1281,6 +1281,51 @@ export const getSearchAgentStatusStatisticItemResponseMock = (
 		Extract<EngineAgentStatusStatisticItem, object>
 	> = {},
 ): EngineAgentStatusStatisticItem => ({
+	activity_types: faker.helpers.arrayElement([
+		Array.from(
+			{
+				length: faker.number.int({
+					min: 1,
+					max: 10,
+				}),
+			},
+			(_, i) => i + 1,
+		).map(() => ({
+			duration: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			status: faker.helpers.arrayElement([
+				{
+					id: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+					name: faker.helpers.arrayElement([
+						faker.string.alpha({
+							length: {
+								min: 10,
+								max: 20,
+							},
+						}),
+						undefined,
+					]),
+				},
+				undefined,
+			]),
+		})),
+		undefined,
+	]),
 	agent_id: faker.helpers.arrayElement([
 		faker.number.int(),
 		undefined,
@@ -1331,6 +1376,32 @@ export const getSearchAgentStatusStatisticItemResponseMock = (
 				max: 20,
 			},
 		}),
+		undefined,
+	]),
+	last_month_score: faker.helpers.arrayElement([
+		{
+			count: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			optional_avg: faker.helpers.arrayElement([
+				faker.number.float({
+					fractionDigits: 2,
+				}),
+				undefined,
+			]),
+			required_avg: faker.helpers.arrayElement([
+				faker.number.float({
+					fractionDigits: 2,
+				}),
+				undefined,
+			]),
+		},
 		undefined,
 	]),
 	name: faker.helpers.arrayElement([
@@ -1509,6 +1580,37 @@ export const getSearchAgentStatusStatisticItemResponseMock = (
 				undefined,
 			]),
 		},
+		undefined,
+	]),
+	team_admin: faker.helpers.arrayElement([
+		Array.from(
+			{
+				length: faker.number.int({
+					min: 1,
+					max: 10,
+				}),
+			},
+			(_, i) => i + 1,
+		).map(() => ({
+			id: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+			name: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
+				undefined,
+			]),
+		})),
 		undefined,
 	]),
 	user: faker.helpers.arrayElement([
@@ -3673,6 +3775,15 @@ export const getSearchAgentInQueueResponseMock = (
 			]),
 			count_members: faker.helpers.arrayElement([
 				faker.number.int(),
+				undefined,
+			]),
+			description: faker.helpers.arrayElement([
+				faker.string.alpha({
+					length: {
+						min: 10,
+						max: 20,
+					},
+				}),
 				undefined,
 			]),
 			enabled: faker.helpers.arrayElement([

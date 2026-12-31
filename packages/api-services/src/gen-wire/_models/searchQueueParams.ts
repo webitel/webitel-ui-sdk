@@ -16,4 +16,6 @@ export type SearchQueueParams = {
 	team_id?: number[];
 	tags?: string[];
 	enabled?: boolean;
+	resource_id?: string[];
+	resource_group_id?: string[];
 };

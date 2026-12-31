@@ -70,6 +70,10 @@ export const getListCloseReasonGroupsResponseMock = (
 				}),
 				undefined,
 			]),
+			empty: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
+				undefined,
+			]),
 			id: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -178,6 +182,10 @@ export const getCreateCloseReasonGroupResponseMock = (
 		}),
 		undefined,
 	]),
+	empty: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
+		undefined,
+	]),
 	id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -273,6 +281,10 @@ export const getDeleteCloseReasonGroupResponseMock = (
 				max: 20,
 			},
 		}),
+		undefined,
+	]),
+	empty: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
 		undefined,
 	]),
 	id: faker.helpers.arrayElement([
@@ -376,6 +388,10 @@ export const getLocateCloseReasonGroupResponseMock = (
 				}),
 				undefined,
 			]),
+			empty: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
+				undefined,
+			]),
 			id: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -476,6 +492,10 @@ export const getUpdateCloseReasonGroup2ResponseMock = (
 		}),
 		undefined,
 	]),
+	empty: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
+		undefined,
+	]),
 	id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -571,6 +591,10 @@ export const getUpdateCloseReasonGroupResponseMock = (
 				max: 20,
 			},
 		}),
+		undefined,
+	]),
+	empty: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
 		undefined,
 	]),
 	id: faker.helpers.arrayElement([

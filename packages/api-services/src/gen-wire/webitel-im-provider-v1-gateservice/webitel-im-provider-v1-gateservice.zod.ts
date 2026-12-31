@@ -69,10 +69,22 @@ export const GateServiceListGatesResponse = zod
 						),
 					capabilities: zod
 						.object({
+							delete: zod
+								.boolean()
+								.optional()
+								.describe(
+									'A deletion of a sent message reaches the chat partner.',
+								),
 							delivered: zod
 								.boolean()
 								.optional()
 								.describe('The channel emits delivery receipts.'),
+							edit: zod
+								.boolean()
+								.optional()
+								.describe(
+									'An edit of a sent message reaches the chat partner.',
+								),
 							failed: zod
 								.boolean()
 								.optional()
@@ -81,6 +93,12 @@ export const GateServiceListGatesResponse = zod
 								.boolean()
 								.optional()
 								.describe('The channel emits read/seen receipts.'),
+							reply: zod
+								.boolean()
+								.optional()
+								.describe(
+									'A reply reaches the chat partner as a native quote of the original message.',
+								),
 							typing: zod
 								.boolean()
 								.optional()
@@ -90,7 +108,7 @@ export const GateServiceListGatesResponse = zod
 						})
 						.optional()
 						.describe(
-							'Delivery-status receipts the channel is able to produce; unset when no\nprovider adapter is registered for the channel type.',
+							'Delivery-status receipts and message operations of the channel; unset when no\nprovider adapter is registered for the channel type.',
 						),
 					contact: zod.string().optional(),
 					created_at: zod.string().optional(),

@@ -6,7 +6,7 @@
  */
 import * as zod from 'zod';
 
-export const SearchScorecardsQueryParams = zod.object({
+export const ListScorecardsQueryParams = zod.object({
 	page: zod
 		.int()
 		.optional()
@@ -25,7 +25,7 @@ export const SearchScorecardsQueryParams = zod.object({
 		.string()
 		.optional()
 		.describe(
-			'Comma-separated: id, name, description, enabled, editable, created_at, updated_at; "-" prefix for descending.\nEmpty sorts by -created_at; with user_id set, empty puts the forms of the user\'s teams first, then sorts by name.',
+			'Comma-separated: id, name, description, enabled, editable, created_at, updated_at; "-" prefix for descending.\nEmpty sorts by -created_at.',
 		),
 	fields: zod
 		.array(zod.string())
@@ -55,9 +55,9 @@ export const SearchScorecardsQueryParams = zod.object({
 		.optional(),
 });
 
-export const searchScorecardsResponseItemsItemTypesItemDefault = `INTERACTION_TYPE_UNSPECIFIED`;
+export const listScorecardsResponseItemsItemTypesItemDefault = `INTERACTION_TYPE_UNSPECIFIED`;
 
-export const SearchScorecardsResponse = zod.object({
+export const ListScorecardsResponse = zod.object({
 	items: zod
 		.array(
 			zod.object({
@@ -155,10 +155,7 @@ export const SearchScorecardsResponse = zod.object({
 												.describe('Required when critical is set.'),
 											critical: zod.boolean().optional(),
 										})
-										.optional()
-										.describe(
-											'A Yes criterion is never required and has no weight.',
-										),
+										.optional(),
 								})
 								.optional(),
 							group: zod
@@ -241,10 +238,7 @@ export const SearchScorecardsResponse = zod.object({
 															.describe('Required when critical is set.'),
 														critical: zod.boolean().optional(),
 													})
-													.optional()
-													.describe(
-														'A Yes criterion is never required and has no weight.',
-													),
+													.optional(),
 											}),
 										)
 										.optional()
@@ -284,7 +278,7 @@ export const SearchScorecardsResponse = zod.object({
 								'INTERACTION_TYPE_CHAT',
 								'INTERACTION_TYPE_EMAIL',
 							])
-							.default(searchScorecardsResponseItemsItemTypesItemDefault),
+							.default(listScorecardsResponseItemsItemTypesItemDefault),
 					)
 					.optional()
 					.describe('At least one on write.'),
@@ -381,8 +375,7 @@ export const CreateScorecardBody = zod.object({
 									.describe('Required when critical is set.'),
 								critical: zod.boolean().optional(),
 							})
-							.optional()
-							.describe('A Yes criterion is never required and has no weight.'),
+							.optional(),
 					})
 					.optional(),
 				group: zod
@@ -462,10 +455,7 @@ export const CreateScorecardBody = zod.object({
 												.describe('Required when critical is set.'),
 											critical: zod.boolean().optional(),
 										})
-										.optional()
-										.describe(
-											'A Yes criterion is never required and has no weight.',
-										),
+										.optional(),
 								}),
 							)
 							.optional()
@@ -607,10 +597,7 @@ export const CreateScorecardResponse = zod.object({
 											.describe('Required when critical is set.'),
 										critical: zod.boolean().optional(),
 									})
-									.optional()
-									.describe(
-										'A Yes criterion is never required and has no weight.',
-									),
+									.optional(),
 							})
 							.optional(),
 						group: zod
@@ -693,10 +680,7 @@ export const CreateScorecardResponse = zod.object({
 														.describe('Required when critical is set.'),
 													critical: zod.boolean().optional(),
 												})
-												.optional()
-												.describe(
-													'A Yes criterion is never required and has no weight.',
-												),
+												.optional(),
 										}),
 									)
 									.optional()
@@ -761,13 +745,13 @@ export const DeleteScorecardParams = zod.object({
 
 export const DeleteScorecardResponse = zod.looseObject({});
 
-export const ReadScorecardParams = zod.object({
+export const GetScorecardParams = zod.object({
 	id: zod.string(),
 });
 
-export const readScorecardResponseScorecardTypesItemDefault = `INTERACTION_TYPE_UNSPECIFIED`;
+export const getScorecardResponseScorecardTypesItemDefault = `INTERACTION_TYPE_UNSPECIFIED`;
 
-export const ReadScorecardResponse = zod.object({
+export const GetScorecardResponse = zod.object({
 	scorecard: zod
 		.object({
 			created_at: zod.string().optional().describe('Output only. Unix ms.'),
@@ -861,10 +845,7 @@ export const ReadScorecardResponse = zod.object({
 											.describe('Required when critical is set.'),
 										critical: zod.boolean().optional(),
 									})
-									.optional()
-									.describe(
-										'A Yes criterion is never required and has no weight.',
-									),
+									.optional(),
 							})
 							.optional(),
 						group: zod
@@ -947,10 +928,7 @@ export const ReadScorecardResponse = zod.object({
 														.describe('Required when critical is set.'),
 													critical: zod.boolean().optional(),
 												})
-												.optional()
-												.describe(
-													'A Yes criterion is never required and has no weight.',
-												),
+												.optional(),
 										}),
 									)
 									.optional()
@@ -990,7 +968,7 @@ export const ReadScorecardResponse = zod.object({
 							'INTERACTION_TYPE_CHAT',
 							'INTERACTION_TYPE_EMAIL',
 						])
-						.default(readScorecardResponseScorecardTypesItemDefault),
+						.default(getScorecardResponseScorecardTypesItemDefault),
 				)
 				.optional()
 				.describe('At least one on write.'),
@@ -1007,10 +985,19 @@ export const ReadScorecardResponse = zod.object({
 });
 
 /**
- * @summary UpdateScorecard changes the fields listed in update_mask.
+ * @summary UpdateScorecard changes the fields listed in x_json_mask.
  */
 export const UpdateScorecardParams = zod.object({
 	id: zod.string(),
+});
+
+export const UpdateScorecardQueryParams = zod.object({
+	x_json_mask: zod
+		.array(zod.string())
+		.optional()
+		.describe(
+			'Fields of scorecard to change: name, description, enabled, types, teams, items; "*" is all of them.\nRequired: an empty mask is rejected. A listed field is replaced as sent (an omitted value clears it).',
+		),
 });
 
 export const updateScorecardBodyTypesItemDefault = `INTERACTION_TYPE_UNSPECIFIED`;
@@ -1092,8 +1079,7 @@ export const UpdateScorecardBody = zod.object({
 									.describe('Required when critical is set.'),
 								critical: zod.boolean().optional(),
 							})
-							.optional()
-							.describe('A Yes criterion is never required and has no weight.'),
+							.optional(),
 					})
 					.optional(),
 				group: zod
@@ -1173,10 +1159,7 @@ export const UpdateScorecardBody = zod.object({
 												.describe('Required when critical is set.'),
 											critical: zod.boolean().optional(),
 										})
-										.optional()
-										.describe(
-											'A Yes criterion is never required and has no weight.',
-										),
+										.optional(),
 								}),
 							)
 							.optional()
@@ -1318,10 +1301,7 @@ export const UpdateScorecardResponse = zod.object({
 											.describe('Required when critical is set.'),
 										critical: zod.boolean().optional(),
 									})
-									.optional()
-									.describe(
-										'A Yes criterion is never required and has no weight.',
-									),
+									.optional(),
 							})
 							.optional(),
 						group: zod
@@ -1404,10 +1384,7 @@ export const UpdateScorecardResponse = zod.object({
 														.describe('Required when critical is set.'),
 													critical: zod.boolean().optional(),
 												})
-												.optional()
-												.describe(
-													'A Yes criterion is never required and has no weight.',
-												),
+												.optional(),
 										}),
 									)
 									.optional()

@@ -1,6 +1,6 @@
 import { getMessageAuthor, toMessageOwner } from '@webitel/chat-web-sdk';
 
-import type { ChatMessage, ThreadModel } from '../types';
+import type { ChatHistoryThread, ChatMessage } from '../types';
 
 /**
  * Whether a bot sent this message, by the SDK's rule for who a message is
@@ -12,7 +12,7 @@ export const isBotMessage = ({
 	selfMemberId,
 }: {
 	message: ChatMessage;
-	thread: ThreadModel;
+	thread: ChatHistoryThread;
 	selfMemberId: string;
 }): boolean =>
 	getMessageAuthor(

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { formatDividerDate, formatMessageTime } from '../formatDate';
 
@@ -72,6 +72,7 @@ describe('formatDividerDate', () => {
 describe('formatMessageTime', () => {
 	afterEach(() => {
 		localStorage.removeItem('user-timezone-setting');
+		vi.restoreAllMocks();
 	});
 
 	it('is 24-hour HH:mm', () => {
@@ -88,9 +89,14 @@ describe('formatMessageTime', () => {
 		expect(formatMessageTime(lateEveningUtc, 'Europe/Kyiv')).toBe('00:30');
 	});
 
-	// the same setting the rest of the app formats dates with
-	it('defaults to the operator’s time zone setting', () => {
-		localStorage.setItem('user-timezone-setting', 'Asia/Tokyo');
+	// [Claude] the app passes its user's setting; the library reads none of its own
+	it('defaults to the browser’s time zone, not the operator’s setting', () => {
+		const browser = Intl.DateTimeFormat().resolvedOptions();
+		vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
+			...browser,
+			timeZone: 'Asia/Tokyo',
+		});
+		localStorage.setItem('user-timezone-setting', 'Europe/Kyiv');
 		expect(formatMessageTime(lateEveningUtc)).toBe('06:30');
 	});
 });

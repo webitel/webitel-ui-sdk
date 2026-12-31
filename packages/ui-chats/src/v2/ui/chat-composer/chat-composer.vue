@@ -1,6 +1,5 @@
 <template>
   <div
-    :id="composerId"
     ref="root"
     class="chat-composer"
   >
@@ -43,10 +42,10 @@
         </template>
         <wt-chat-emoji
           v-if="hasAction(ChatComposerAction.Emoji)"
-          :popup-teleport-to="`#${composerId}`"
+          :popup-align="PopupAlign.LEFT"
           :rounded="false"
-          variant="text"
-          size="sm"
+          :variant="ButtonVariant.TEXT"
+          :size="ComponentSize.SM"
           :title="t('composer.emoji')"
           @insert-emoji="insertText"
         />
@@ -59,8 +58,8 @@
         v-if="hasAction(ChatComposerAction.Send)"
         class="chat-composer__send"
         icon="chat-send"
-        color="secondary"
-        size="sm"
+        :color="ButtonColor.SECONDARY"
+        :size="ComponentSize.SM"
         :loading="isSending"
         :disabled="!canSend"
         :title="t('composer.send')"
@@ -72,16 +71,16 @@
 </template>
 
 <script setup lang="ts">
-import { WtButton, WtChatEmoji, WtTextarea } from '@webitel/ui-sdk/components';
-import insertTextAtCursor from 'insert-text-at-cursor';
+import WtButton from '@webitel/ui-sdk/components/wt-button/wt-button.vue';
+import WtTextarea from '@webitel/ui-sdk/components/wt-textarea/wt-textarea.vue';
 import {
-	computed,
-	nextTick,
-	onBeforeUnmount,
-	ref,
-	useId,
-	useTemplateRef,
-} from 'vue';
+	ButtonColor,
+	ButtonVariant,
+	ComponentSize,
+	PopupAlign,
+} from '@webitel/ui-sdk/enums';
+import insertTextAtCursor from 'insert-text-at-cursor';
+import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef } from 'vue';
 
 import { useChatsV2I18n } from '../../locale/useChatsV2I18n';
 import {
@@ -90,6 +89,7 @@ import {
 	type ChatComposerProps,
 	type ChatComposerSlotProps,
 } from '../../types';
+import { WtChatEmoji } from '../lazyComponents';
 import AttachFilesModal from './components/attach-files-modal.vue';
 import AttachMenu from './components/attach-menu.vue';
 
@@ -112,9 +112,6 @@ defineSlots<{
 }>();
 
 const { t } = useChatsV2I18n();
-
-// unique per instance: the emoji popup teleports into its own composer
-const composerId = `chat-composer-${useId()}`;
 
 const root = useTemplateRef<HTMLElement>('root');
 const field = useTemplateRef<InstanceType<typeof WtTextarea>>('field');
@@ -294,10 +291,10 @@ defineExpose({
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--wt-ws-message-composer-sizes-root-gap);
-  padding: var(--wt-ws-message-composer-sizes-root-padding-y) var(--wt-ws-message-composer-sizes-root-padding-x);
-  border-radius: var(--wt-ws-message-composer-sizes-root-border-radius);
-  background: var(--wt-ws-message-composer-colors-root-background);
+  gap: var(--wt-ui-chats-composer-gap);
+  padding: var(--wt-ui-chats-composer-padding-y) var(--wt-ui-chats-composer-padding-x);
+  border-radius: var(--wt-ui-chats-composer-border-radius);
+  background: var(--wt-ui-chats-composer-background);
 }
 
 .chat-composer__field {
@@ -315,7 +312,7 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--wt-ws-message-composer-sizes-root-gap);
+  gap: var(--wt-ui-chats-composer-gap);
 }
 
 .chat-composer__actions-start {

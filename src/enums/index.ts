@@ -12,6 +12,7 @@ export {
 } from '@webitel/api-services/enums';
 export { default as AbstractUserStatus } from './AbstractUserStatus/AbstractUserStatus.enum.js';
 export { default as AgentStatus } from './AgentStatus/AgentStatus.enum.js';
+export { BadgeColor } from './BadgeColor/BadgeColor';
 export { BroadcastChannelName } from './BroadcastChannelName/BroadcastChannelName';
 export type {
 	UserSettingsBroadcastMessage,
@@ -42,6 +43,7 @@ export { MessageVariant } from './MessageVariant/MessageVariant';
 export { MimeTypes } from './MimeTypes/MimeTypes.enum';
 export { PasswordAction } from './PasswordAction/PasswordAction';
 export { PasswordCategories } from './PasswordCategories/PasswordCategories.enum';
+export { PopupAlign } from './PopupAlign/PopupAlign';
 export { ProcessingTableColumnType } from './ProcessingTableColumnType/ProcessingTableColumnType';
 export { QueueType, QueueTypeName } from './QueueType/QueueType.enum';
 export { RelativeDatetimeValue } from './RelativeDatetimeValue/RelativeDatetimeValue';

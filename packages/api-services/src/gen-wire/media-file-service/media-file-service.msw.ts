@@ -7,8 +7,8 @@
 import { faker } from '@faker-js/faker';
 import type { RequestHandlerOptions } from 'msw';
 import { HttpResponse, http } from 'msw';
-
 import type { StorageListMedia, StorageMediaFile } from '../_models';
+import { StorageMediaFileSource } from '../_models';
 
 export const getSearchMediaFileResponseMock = (
 	overrideResponse: Partial<Extract<StorageListMedia, object>> = {},
@@ -89,6 +89,10 @@ export const getSearchMediaFileResponseMock = (
 						max: 20,
 					},
 				}),
+				undefined,
+			]),
+			source: faker.helpers.arrayElement([
+				faker.helpers.arrayElement(Object.values(StorageMediaFileSource)),
 				undefined,
 			]),
 			updated_at: faker.helpers.arrayElement([
@@ -204,6 +208,10 @@ export const getDeleteMediaFileResponseMock = (
 		}),
 		undefined,
 	]),
+	source: faker.helpers.arrayElement([
+		faker.helpers.arrayElement(Object.values(StorageMediaFileSource)),
+		undefined,
+	]),
 	updated_at: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -308,6 +316,10 @@ export const getReadMediaFileResponseMock = (
 				max: 20,
 			},
 		}),
+		undefined,
+	]),
+	source: faker.helpers.arrayElement([
+		faker.helpers.arrayElement(Object.values(StorageMediaFileSource)),
 		undefined,
 	]),
 	updated_at: faker.helpers.arrayElement([

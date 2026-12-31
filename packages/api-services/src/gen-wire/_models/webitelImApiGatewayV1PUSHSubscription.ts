@@ -11,4 +11,6 @@ export interface WebitelImApiGatewayV1PUSHSubscription {
 	fcm?: string;
 	secret?: string;
 	web?: WebitelImApiGatewayV1WebPushSubscription;
+	/** Token issued by the web push proxy set in application.push_service.web.proxy. */
+	web_proxy_token?: string;
 }

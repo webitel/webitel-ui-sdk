@@ -3,7 +3,6 @@
     :class="{
         'p-button--width-by-content': widthByContent || icon,
         'p-button--wide': wide,
-        'p-button--with-badge': props.badge,
         'p-button--loading': showLoader,
         'p-button--icon': icon,
         [`p-button--size-${size}`]: true,
@@ -32,20 +31,6 @@
         <slot> no content provided</slot>
       </span>
 
-      <wt-badge
-        v-if="props.badge"
-        :value="props.badge"
-        :severity="props.badgeSeverity"
-        :class="badgeClass"
-        :size="ComponentSize.MD"
-      >
-        <template #default>
-          <slot name="badge">
-            {{ props.badge }}
-          </slot>
-        </template>
-      </wt-badge>
-
       <wt-icon
         v-if="icon"
         :class="{
@@ -71,8 +56,6 @@ import {
 	ComponentSize,
 	type IconColor,
 } from '../../enums';
-import type { BadgeSeverity } from '../wt-badge-new/types/WtBadge';
-import WtBadge from '../wt-badge-new/wt-badge.vue';
 import WtIcon from '../wt-icon/wt-icon.vue';
 import WtLoader from '../wt-loader/wt-loader.vue';
 
@@ -101,9 +84,6 @@ interface WtButtonProps extends /* @vue-ignore */ ButtonProps {
 	 */
 	iconColor?: IconColor;
 	iconPrefix?: string;
-	badge?: string;
-	badgeSeverity?: BadgeSeverity;
-	badgeAbsolutePosition?: boolean;
 	variant?: ButtonVariant;
 }
 
@@ -126,10 +106,6 @@ const emit = defineEmits([
 const attrs = useAttrs();
 
 const showLoader = ref(false);
-
-const badgeClass = computed(() => ({
-	'wt-badge--absolute': props.badgeAbsolutePosition,
-}));
 
 const darkMode = toRef(inject<boolean>('darkMode'));
 
@@ -168,10 +144,6 @@ watch(
   position: relative;
 }
 
-.p-button--with-badge {
-  overflow: visible;
-}
-
 .wt-button__contents {
   display: contents;
 }
@@ -207,11 +179,5 @@ watch(
 */
 .p-button:not(:disabled) .wt-button__icon--custom-color svg {
   fill: inherit !important;
-}
-
-.wt-badge.wt-badge--absolute {
-  position: absolute;
-  top: 0;
-  right: 0;
 }
 </style>

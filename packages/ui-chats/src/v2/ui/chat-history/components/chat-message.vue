@@ -4,7 +4,7 @@
     :class="{ 'chat-message--outgoing': isOutgoing }"
   >
     <wt-avatar
-      v-tooltip.top="{ value: authorName, disabled: !authorName }"
+      v-tooltip.top="{ value: authorName, disabled: isBot || !authorName }"
       class="chat-message__avatar"
       size="sm"
       :src="avatarUrl"
@@ -61,7 +61,7 @@
 
 <script setup lang="ts">
 import { canRetryMessage } from '@webitel/chat-web-sdk';
-import { WtAvatar } from '@webitel/ui-sdk/components';
+import WtAvatar from '@webitel/ui-sdk/components/wt-avatar/wt-avatar.vue';
 import { computed } from 'vue';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
@@ -73,12 +73,13 @@ import { isBotMessage } from '../../../scripts/isBotMessage';
 import { isOutgoingMessage } from '../../../scripts/isOutgoingMessage';
 import { participantName } from '../../../scripts/resolveSystemNotice';
 import {
+	type ChatHistoryThread,
 	type ChatMessage,
+	ChatPerspective,
 	type ChatReadStates,
 	type ChatRetryHandler,
 	ChatThreadMode,
 	type ResolveAvatarUrl,
-	type ThreadModel,
 } from '../../../types';
 import MessageAttachments from './message-attachments.vue';
 import MessageFailure from './message-failure.vue';
@@ -87,12 +88,14 @@ import MessageText from './message-text.vue';
 
 const props = defineProps<{
 	message: ChatMessage;
-	thread: ThreadModel;
+	thread: ChatHistoryThread;
 	selfMemberId: string;
+	perspective?: ChatPerspective;
 	readStates: ChatReadStates;
 	mode: ChatThreadMode;
 	onRetry?: ChatRetryHandler;
 	resolveAvatarUrl?: ResolveAvatarUrl;
+	timeZone?: string;
 }>();
 
 const { t } = useChatsV2I18n();
@@ -102,6 +105,7 @@ const isOutgoing = computed(() =>
 		message: props.message,
 		thread: props.thread,
 		selfMemberId: props.selfMemberId,
+		perspective: props.perspective,
 	}),
 );
 
@@ -131,7 +135,7 @@ const withAttachments = computed(() => hasAttachments(props.message));
 
 const time = computed(() => {
 	const { createdAt } = props.message;
-	return createdAt > 0 ? formatMessageTime(createdAt) : '';
+	return createdAt > 0 ? formatMessageTime(createdAt, props.timeZone) : '';
 });
 
 // the SDK keeps `editedAt` only for a message that was edited
@@ -144,10 +148,11 @@ const status = computed(() =>
 		thread: props.thread,
 		readStates: props.readStates,
 		selfMemberId: props.selfMemberId,
+		perspective: props.perspective,
 	}),
 );
 
-// only the operator's own messages carry a status, so only theirs can fail
+// only the own messages of the one using the UI carry a status, so only theirs can fail
 const isFailed = computed(() => status.value === 'failed');
 
 // `sent` shows no icon; `failed` shows message-failure instead
@@ -173,8 +178,8 @@ const canRetry = computed(
 
   display: flex;
   align-items: flex-start;
-  gap: var(--wt-ws-chat-window-sizes-message-item-gap);
-  padding: var(--wt-ws-chat-window-sizes-message-item-padding-y) var(--wt-ws-chat-window-sizes-message-item-padding-x);
+  gap: var(--wt-ui-chats-message-gap);
+  padding: var(--wt-ui-chats-message-padding-y) var(--wt-ui-chats-message-padding-x);
 }
 
 .chat-message--outgoing {
@@ -188,20 +193,20 @@ const canRetry = computed(
 .chat-message__bubble {
   display: flex;
   flex-direction: column;
-  gap: var(--wt-ws-chat-window-sizes-message-item-chat-message-gap);
+  gap: var(--wt-ui-chats-bubble-gap);
   position: relative;
   max-width: 70%;
   min-width: 0;
-  padding: var(--wt-ws-chat-window-sizes-message-item-chat-message-padding-y) var(--wt-ws-chat-window-sizes-message-item-chat-message-padding-x);
-  border-radius: var(--wt-ws-chat-window-sizes-message-item-chat-message-border-radius);
+  padding: var(--wt-ui-chats-bubble-padding-y) var(--wt-ui-chats-bubble-padding-x);
+  border-radius: var(--wt-ui-chats-bubble-border-radius);
   background: var(--chat-message-bubble-background);
-  color: var(--wt-ws-chat-window-colors-message-item-chat-message-client-color);
-  --chat-message-bubble-background: var(--wt-ws-chat-window-colors-message-item-chat-message-client-background);
+  color: var(--wt-ui-chats-bubble-incoming-color);
+  --chat-message-bubble-background: var(--wt-ui-chats-bubble-incoming-background);
 }
 
 /* images and players set the bubble's width; the text wraps under them */
 .chat-message__bubble:has(.message-attachments--media) {
-  max-width: min(70%, calc(256px + 2 * var(--wt-ws-chat-window-sizes-message-item-chat-message-padding-x)));
+  max-width: min(70%, calc(256px + 2 * var(--wt-ui-chats-bubble-padding-x)));
 }
 
 /* the corner next to the avatar is square and carries an 8px tail, as in DES-730 */
@@ -213,8 +218,8 @@ const canRetry = computed(
 .chat-message--outgoing .chat-message__bubble {
   margin-right: var(--chat-message-tail-size);
   border-top-right-radius: 0;
-  --chat-message-bubble-background: var(--wt-ws-chat-window-colors-message-item-chat-message-agent-background);
-  color: var(--wt-ws-chat-window-colors-message-item-chat-message-agent-color);
+  --chat-message-bubble-background: var(--wt-ui-chats-bubble-outgoing-background);
+  color: var(--wt-ui-chats-bubble-outgoing-color);
 }
 
 /* the tail is the bubble colour left over once a circle is cut out of the

@@ -4,6 +4,7 @@
  * Webitel API
  * OpenAPI spec version: 24.04.0
  */
+import type { SearchMediaFileSourceItem } from './searchMediaFileSourceItem';
 
 export type SearchMediaFileParams = {
 	page?: number;
@@ -12,4 +13,6 @@ export type SearchMediaFileParams = {
 	sort?: string;
 	fields?: string[];
 	id?: number[];
+	source?: SearchMediaFileSourceItem[];
+	createdBy?: string[];
 };

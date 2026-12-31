@@ -10,6 +10,8 @@ export interface WebitelCasesStatus {
 	createdAt?: string;
 	createdBy?: GeneralLookup;
 	description?: string;
+	/** Output only. True if the status has no conditions. */
+	readonly empty?: boolean;
 	id?: string;
 	name?: string;
 	updatedAt?: string;

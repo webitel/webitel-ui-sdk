@@ -68,6 +68,10 @@ export const getListStatusesResponseMock = (
 				}),
 				undefined,
 			]),
+			empty: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
+				undefined,
+			]),
 			id: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -176,6 +180,10 @@ export const getCreateStatusResponseMock = (
 		}),
 		undefined,
 	]),
+	empty: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
+		undefined,
+	]),
 	id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -271,6 +279,10 @@ export const getDeleteStatusResponseMock = (
 				max: 20,
 			},
 		}),
+		undefined,
+	]),
+	empty: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
 		undefined,
 	]),
 	id: faker.helpers.arrayElement([
@@ -374,6 +386,10 @@ export const getLocateStatusResponseMock = (
 				}),
 				undefined,
 			]),
+			empty: faker.helpers.arrayElement([
+				faker.datatype.boolean(),
+				undefined,
+			]),
 			id: faker.helpers.arrayElement([
 				faker.string.alpha({
 					length: {
@@ -474,6 +490,10 @@ export const getUpdateStatus2ResponseMock = (
 		}),
 		undefined,
 	]),
+	empty: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
+		undefined,
+	]),
 	id: faker.helpers.arrayElement([
 		faker.string.alpha({
 			length: {
@@ -569,6 +589,10 @@ export const getUpdateStatusResponseMock = (
 				max: 20,
 			},
 		}),
+		undefined,
+	]),
+	empty: faker.helpers.arrayElement([
+		faker.datatype.boolean(),
 		undefined,
 	]),
 	id: faker.helpers.arrayElement([

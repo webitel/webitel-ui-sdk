@@ -10,12 +10,17 @@ import {
 	operator,
 	thread,
 } from '../../../scripts/__tests__/fixtures';
-import { ChatThreadMode } from '../../../types';
+import {
+	type ChatParticipant,
+	ChatPerspective,
+	ChatThreadMode,
+} from '../../../types';
 import { deferred, mountWithChats } from '../../__tests__/mountWithChats';
 import ChatHistory from '../chat-history.vue';
 
-vi.mock('@webitel/ui-sdk/components', async (importOriginal) => ({
-	...(await importOriginal<typeof import('@webitel/ui-sdk/components')>()),
+// [Claude] stubs for the components v2 loads on demand, rendered at once
+vi.mock('../../lazyComponents', async (importOriginal) => ({
+	...(await importOriginal<typeof import('../../lazyComponents')>()),
 	WtChatEmoji: {
 		name: 'WtChatEmoji',
 		emits: [
@@ -938,6 +943,184 @@ describe('ChatHistory', () => {
 		expect(last?.querySelector('.snooze')).not.toBeNull();
 		// not an entry: the scroll anchor and the seen tracking skip it
 		expect(last?.classList.contains('chat-history__entry')).toBe(false);
+	});
+
+	// [Claude] 20:30 and 21:30 UTC on Sep 15 are 23:30 on Sep 15 and 00:30 on Sep 16 in Kyiv
+	describe('time zone', () => {
+		const lateEvening = () => [
+			message({
+				createdAt: Date.UTC(2026, 8, 15, 20, 30),
+			}),
+			message({
+				createdAt: Date.UTC(2026, 8, 15, 21, 30),
+				sender: operator,
+				system: {
+					type: 'transferred',
+				},
+			}),
+		];
+
+		const shown = (wrapper: ReturnType<typeof setup>) => ({
+			dividers: wrapper
+				.findAll('.chat-date-divider')
+				.map((divider) => divider.text()),
+			times: [
+				wrapper.find('.chat-message__meta').text(),
+				wrapper.find('.chat-system-notice__time').text(),
+			],
+		});
+
+		afterEach(() => {
+			vi.restoreAllMocks();
+		});
+
+		it('puts the dividers and times in the timeZone it is given', () => {
+			expect(
+				shown(
+					setup({
+						messages: lateEvening(),
+						timeZone: 'UTC',
+					}),
+				),
+			).toEqual({
+				dividers: [
+					expect.stringContaining('September 15'),
+				],
+				times: [
+					'20:30',
+					'• 21:30',
+				],
+			});
+			expect(
+				shown(
+					setup({
+						messages: lateEvening(),
+						timeZone: 'Europe/Kyiv',
+					}),
+				),
+			).toEqual({
+				dividers: [
+					expect.stringContaining('September 15'),
+					expect.stringContaining('September 16'),
+				],
+				times: [
+					'23:30',
+					'• 00:30',
+				],
+			});
+		});
+
+		it('uses the browser’s time zone without one', () => {
+			const browser = Intl.DateTimeFormat().resolvedOptions();
+			vi.spyOn(
+				Intl.DateTimeFormat.prototype,
+				'resolvedOptions',
+			).mockReturnValue({
+				...browser,
+				timeZone: 'Europe/Kyiv',
+			});
+			expect(
+				shown(
+					setup({
+						messages: lateEvening(),
+					}),
+				).times,
+			).toEqual([
+				'23:30',
+				'• 00:30',
+			]);
+		});
+	});
+
+	// [Claude] the one using the UI is the client (a site visitor); members as a timeline gives them, read-only
+	describe('from a client’s perspective', () => {
+		const members: readonly ChatParticipant[] = [
+			operator,
+			bot,
+			client,
+		];
+
+		const setupClient = (props = {}) =>
+			mountWithChats(ChatHistory, {
+				props: {
+					thread: {
+						id: 'thread-1',
+						members,
+					},
+					messages: [],
+					selfMemberId: client.id,
+					perspective: ChatPerspective.Client,
+					...props,
+				},
+				global: {
+					config: {
+						errorHandler: vi.fn(),
+					},
+				},
+			});
+
+		it('puts the operator and the bot on the incoming side and the client on the outgoing one', () => {
+			const rows = setupClient({
+				messages: [
+					message({
+						sender: operator,
+					}),
+					message({
+						sender: bot,
+					}),
+					message({
+						sender: client,
+					}),
+				],
+			}).findAll('.chat-message');
+			expect(rows.map((row) => row.classes('chat-message--outgoing'))).toEqual([
+				false,
+				false,
+				true,
+			]);
+		});
+
+		it('shows the client’s message as read once the operator read it, with no ticks on the operator’s', () => {
+			const wrapper = setupClient({
+				messages: [
+					message({
+						sender: operator,
+						seq: 2,
+					}),
+					message({
+						sender: client,
+						seq: 3,
+					}),
+				],
+				readStates: {
+					[operator.id]: {
+						readUpToSeq: 3,
+					},
+				},
+			});
+			const rows = wrapper.findAll('.chat-message');
+			expect(rows[0].find('.message-status').exists()).toBe(false);
+			expect(rows[1].find('.message-status--read').exists()).toBe(true);
+		});
+
+		it('offers Retry on the client’s failed message', async () => {
+			const failed = message({
+				sender: client,
+				seq: 3,
+				status: 'failed',
+			});
+			const onRetry = vi.fn(() => Promise.resolve());
+			const wrapper = setupClient({
+				messages: [
+					failed,
+				],
+				onRetry,
+			});
+			await wrapper.find('.message-failure__retry').trigger('click');
+			expect(onRetry).toHaveBeenCalledWith({
+				message: failed,
+			});
+		});
 	});
 });
 

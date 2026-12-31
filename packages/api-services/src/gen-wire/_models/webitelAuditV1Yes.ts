@@ -5,9 +5,6 @@
  * OpenAPI spec version: 24.04.0
  */
 
-/**
- * A Yes criterion is never required and has no weight.
- */
 export interface WebitelAuditV1Yes {
 	/** Required when critical is set. */
 	comment_required?: boolean;

@@ -10,17 +10,17 @@ import { HttpResponse, http } from 'msw';
 import type {
 	WebitelAuditV1CreateScorecardResponse,
 	WebitelAuditV1DeleteScorecardResponse,
-	WebitelAuditV1ReadScorecardResponse,
-	WebitelAuditV1SearchScorecardsResponse,
+	WebitelAuditV1GetScorecardResponse,
+	WebitelAuditV1ListScorecardsResponse,
 	WebitelAuditV1UpdateScorecardResponse,
 } from '../_models';
 import { WebitelAuditV1InteractionType } from '../_models';
 
-export const getSearchScorecardsResponseMock = (
+export const getListScorecardsResponseMock = (
 	overrideResponse: Partial<
-		Extract<WebitelAuditV1SearchScorecardsResponse, object>
+		Extract<WebitelAuditV1ListScorecardsResponse, object>
 	> = {},
-): WebitelAuditV1SearchScorecardsResponse => ({
+): WebitelAuditV1ListScorecardsResponse => ({
 	items: faker.helpers.arrayElement([
 		Array.from(
 			{
@@ -965,11 +965,11 @@ export const getCreateScorecardResponseMock = (
 export const getDeleteScorecardResponseMock =
 	(): WebitelAuditV1DeleteScorecardResponse => ({});
 
-export const getReadScorecardResponseMock = (
+export const getGetScorecardResponseMock = (
 	overrideResponse: Partial<
-		Extract<WebitelAuditV1ReadScorecardResponse, object>
+		Extract<WebitelAuditV1GetScorecardResponse, object>
 	> = {},
-): WebitelAuditV1ReadScorecardResponse => ({
+): WebitelAuditV1GetScorecardResponse => ({
 	scorecard: faker.helpers.arrayElement([
 		{
 			created_at: faker.helpers.arrayElement([
@@ -1899,14 +1899,14 @@ export const getUpdateScorecardResponseMock = (
 	...overrideResponse,
 });
 
-export const getSearchScorecardsMockHandler = (
+export const getListScorecardsMockHandler = (
 	overrideResponse?:
-		| WebitelAuditV1SearchScorecardsResponse
+		| WebitelAuditV1ListScorecardsResponse
 		| ((
 				info: Parameters<Parameters<typeof http.get>[1]>[0],
 		  ) =>
-				| Promise<WebitelAuditV1SearchScorecardsResponse>
-				| WebitelAuditV1SearchScorecardsResponse),
+				| Promise<WebitelAuditV1ListScorecardsResponse>
+				| WebitelAuditV1ListScorecardsResponse),
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
@@ -1917,7 +1917,7 @@ export const getSearchScorecardsMockHandler = (
 					? typeof overrideResponse === 'function'
 						? await overrideResponse(info)
 						: overrideResponse
-					: getSearchScorecardsResponseMock(),
+					: getListScorecardsResponseMock(),
 				{
 					status: 200,
 				},
@@ -1983,14 +1983,14 @@ export const getDeleteScorecardMockHandler = (
 	);
 };
 
-export const getReadScorecardMockHandler = (
+export const getGetScorecardMockHandler = (
 	overrideResponse?:
-		| WebitelAuditV1ReadScorecardResponse
+		| WebitelAuditV1GetScorecardResponse
 		| ((
 				info: Parameters<Parameters<typeof http.get>[1]>[0],
 		  ) =>
-				| Promise<WebitelAuditV1ReadScorecardResponse>
-				| WebitelAuditV1ReadScorecardResponse),
+				| Promise<WebitelAuditV1GetScorecardResponse>
+				| WebitelAuditV1GetScorecardResponse),
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
@@ -2001,7 +2001,7 @@ export const getReadScorecardMockHandler = (
 					? typeof overrideResponse === 'function'
 						? await overrideResponse(info)
 						: overrideResponse
-					: getReadScorecardResponseMock(),
+					: getGetScorecardResponseMock(),
 				{
 					status: 200,
 				},
@@ -2039,9 +2039,9 @@ export const getUpdateScorecardMockHandler = (
 	);
 };
 export const getScorecardServiceMock = () => [
-	getSearchScorecardsMockHandler(),
+	getListScorecardsMockHandler(),
 	getCreateScorecardMockHandler(),
 	getDeleteScorecardMockHandler(),
-	getReadScorecardMockHandler(),
+	getGetScorecardMockHandler(),
 	getUpdateScorecardMockHandler(),
 ];

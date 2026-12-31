@@ -5,6 +5,10 @@
  * OpenAPI spec version: 24.04.0
  */
 
+/**
+ * ShiftTemplateTime is one shift of a day, in minutes from midnight. An end before the
+ * start crosses midnight: 1320 to 360 is 22:00 to 06:00, a shift of the day it starts on.
+ */
 export interface WfmShiftTemplateTime {
 	end?: number;
 	start?: number;

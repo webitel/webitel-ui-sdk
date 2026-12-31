@@ -76,6 +76,7 @@ export { getPdfServiceMock } from './pdf-service/pdf-service.msw';
 export { getPermissionsMock } from './permissions/permissions.msw';
 export { getPhonesMock } from './phones/phones.msw';
 export { getPhotosMock } from './photos/photos.msw';
+export { getPlanServiceMock } from './plan-service/plan-service.msw';
 export { getPresenceMock } from './presence/presence.msw';
 export { getPresetQueryServiceMock } from './preset-query-service/preset-query-service.msw';
 export { getPrioritiesMock } from './priorities/priorities.msw';
@@ -85,6 +86,7 @@ export { getQueueResourcesServiceMock } from './queue-resources-service/queue-re
 export { getQueueServiceMock } from './queue-service/queue-service.msw';
 export { getQueueSkillServiceMock } from './queue-skill-service/queue-skill-service.msw';
 export { getQuickRepliesServiceMock } from './quick-replies-service/quick-replies-service.msw';
+export { getRatingServiceMock } from './rating-service/rating-service.msw';
 export { getRecordsMock } from './records/records.msw';
 export { getRegionServiceMock } from './region-service/region-service.msw';
 export { getRelatedCasesMock } from './related-cases/related-cases.msw';

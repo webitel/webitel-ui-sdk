@@ -199,7 +199,7 @@ export const ThreadManagementSearchResponse = zod
 							})
 							.optional()
 							.describe(
-								'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when it cannot be resolved (e.g. an internal thread).\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
+								'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when the thread has no known source (e.g. an internal thread).\nWhen its details cannot be read, only id is certain: type may be\nUNSPECIFIED and name / address empty.\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
 							),
 						created_at: zod
 							.string()
@@ -265,6 +265,31 @@ export const ThreadManagementSearchResponse = zod
 													.optional()
 													.describe(
 														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 													),
 												created_at: zod
 													.string()
@@ -454,6 +479,31 @@ export const ThreadManagementSearchResponse = zod
 																	.optional()
 																	.describe(
 																		'Identifier of the specific integration app or bot.',
+																	),
+																capabilities: zod
+																	.object({
+																		delete: zod
+																			.boolean()
+																			.optional()
+																			.describe(
+																				"A deletion of a sent message is applied on the contact's side.",
+																			),
+																		edit: zod
+																			.boolean()
+																			.optional()
+																			.describe(
+																				'An edit of a sent message is shown to the contact.',
+																			),
+																		reply: zod
+																			.boolean()
+																			.optional()
+																			.describe(
+																				'A reply is shown to the contact as a quote of the original message.',
+																			),
+																	})
+																	.optional()
+																	.describe(
+																		'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 																	),
 																created_at: zod
 																	.string()
@@ -992,6 +1042,31 @@ export const ThreadManagementSearchResponse = zod
 															.describe(
 																'Identifier of the specific integration app or bot.',
 															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+															),
 														created_at: zod
 															.string()
 															.optional()
@@ -1167,6 +1242,31 @@ export const ThreadManagementSearchResponse = zod
 															.describe(
 																'Identifier of the specific integration app or bot.',
 															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+															),
 														created_at: zod
 															.string()
 															.optional()
@@ -1302,6 +1402,31 @@ export const ThreadManagementSearchResponse = zod
 													.optional()
 													.describe(
 														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 													),
 												created_at: zod
 													.string()
@@ -1493,6 +1618,31 @@ export const ThreadManagementSearchResponse = zod
 													.describe(
 														'Identifier of the specific integration app or bot.',
 													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+													),
 												created_at: zod
 													.string()
 													.optional()
@@ -1681,6 +1831,31 @@ export const ThreadManagementSearchResponse = zod
 																	.optional()
 																	.describe(
 																		'Identifier of the specific integration app or bot.',
+																	),
+																capabilities: zod
+																	.object({
+																		delete: zod
+																			.boolean()
+																			.optional()
+																			.describe(
+																				"A deletion of a sent message is applied on the contact's side.",
+																			),
+																		edit: zod
+																			.boolean()
+																			.optional()
+																			.describe(
+																				'An edit of a sent message is shown to the contact.',
+																			),
+																		reply: zod
+																			.boolean()
+																			.optional()
+																			.describe(
+																				'A reply is shown to the contact as a quote of the original message.',
+																			),
+																	})
+																	.optional()
+																	.describe(
+																		'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 																	),
 																created_at: zod
 																	.string()
@@ -2219,6 +2394,31 @@ export const ThreadManagementSearchResponse = zod
 															.describe(
 																'Identifier of the specific integration app or bot.',
 															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+															),
 														created_at: zod
 															.string()
 															.optional()
@@ -2394,6 +2594,31 @@ export const ThreadManagementSearchResponse = zod
 															.describe(
 																'Identifier of the specific integration app or bot.',
 															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+															),
 														created_at: zod
 															.string()
 															.optional()
@@ -2529,6 +2754,31 @@ export const ThreadManagementSearchResponse = zod
 													.optional()
 													.describe(
 														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 													),
 												created_at: zod
 													.string()
@@ -2673,7 +2923,9 @@ export const ThreadManagementSearchResponse = zod
 								type: zod.int().optional().describe('Message type identifier.'),
 							})
 							.optional()
-							.describe('Last message of the linked thread.'),
+							.describe(
+								"Last message of the linked thread.\nIn SearchLeft: the last message within the caller's membership period, where\na system message is returned only when the period has no other messages.",
+							),
 						members: zod
 							.array(
 								zod
@@ -2685,6 +2937,31 @@ export const ThreadManagementSearchResponse = zod
 													.optional()
 													.describe(
 														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 													),
 												created_at: zod
 													.string()
@@ -2822,6 +3099,31 @@ export const ThreadManagementSearchResponse = zod
 															.optional()
 															.describe(
 																'Identifier of the specific integration app or bot.',
+															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 															),
 														created_at: zod
 															.string()
@@ -3041,6 +3343,31 @@ export const ThreadManagementSearchResponse = zod
 															.optional()
 															.describe(
 																'Identifier of the specific integration app or bot.',
+															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 															),
 														created_at: zod
 															.string()
@@ -3281,7 +3608,7 @@ export const ThreadManagementCreateResponse = zod
 					})
 					.optional()
 					.describe(
-						'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when it cannot be resolved (e.g. an internal thread).\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
+						'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when the thread has no known source (e.g. an internal thread).\nWhen its details cannot be read, only id is certain: type may be\nUNSPECIFIED and name / address empty.\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
 					),
 				created_at: zod
 					.string()
@@ -3347,6 +3674,31 @@ export const ThreadManagementCreateResponse = zod
 											.optional()
 											.describe(
 												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 											),
 										created_at: zod
 											.string()
@@ -3532,6 +3884,31 @@ export const ThreadManagementCreateResponse = zod
 															.optional()
 															.describe(
 																'Identifier of the specific integration app or bot.',
+															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 															),
 														created_at: zod
 															.string()
@@ -4060,6 +4437,31 @@ export const ThreadManagementCreateResponse = zod
 													.describe(
 														'Identifier of the specific integration app or bot.',
 													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+													),
 												created_at: zod
 													.string()
 													.optional()
@@ -4235,6 +4637,31 @@ export const ThreadManagementCreateResponse = zod
 													.describe(
 														'Identifier of the specific integration app or bot.',
 													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+													),
 												created_at: zod
 													.string()
 													.optional()
@@ -4370,6 +4797,31 @@ export const ThreadManagementCreateResponse = zod
 											.optional()
 											.describe(
 												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 											),
 										created_at: zod
 											.string()
@@ -4557,6 +5009,31 @@ export const ThreadManagementCreateResponse = zod
 											.describe(
 												'Identifier of the specific integration app or bot.',
 											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+											),
 										created_at: zod
 											.string()
 											.optional()
@@ -4741,6 +5218,31 @@ export const ThreadManagementCreateResponse = zod
 															.optional()
 															.describe(
 																'Identifier of the specific integration app or bot.',
+															),
+														capabilities: zod
+															.object({
+																delete: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		"A deletion of a sent message is applied on the contact's side.",
+																	),
+																edit: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'An edit of a sent message is shown to the contact.',
+																	),
+																reply: zod
+																	.boolean()
+																	.optional()
+																	.describe(
+																		'A reply is shown to the contact as a quote of the original message.',
+																	),
+															})
+															.optional()
+															.describe(
+																'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 															),
 														created_at: zod
 															.string()
@@ -5269,6 +5771,31 @@ export const ThreadManagementCreateResponse = zod
 													.describe(
 														'Identifier of the specific integration app or bot.',
 													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+													),
 												created_at: zod
 													.string()
 													.optional()
@@ -5444,6 +5971,31 @@ export const ThreadManagementCreateResponse = zod
 													.describe(
 														'Identifier of the specific integration app or bot.',
 													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+													),
 												created_at: zod
 													.string()
 													.optional()
@@ -5579,6 +6131,31 @@ export const ThreadManagementCreateResponse = zod
 											.optional()
 											.describe(
 												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 											),
 										created_at: zod
 											.string()
@@ -5719,7 +6296,9 @@ export const ThreadManagementCreateResponse = zod
 						type: zod.int().optional().describe('Message type identifier.'),
 					})
 					.optional()
-					.describe('Last message of the linked thread.'),
+					.describe(
+						"Last message of the linked thread.\nIn SearchLeft: the last message within the caller's membership period, where\na system message is returned only when the period has no other messages.",
+					),
 				members: zod
 					.array(
 						zod
@@ -5731,6 +6310,31 @@ export const ThreadManagementCreateResponse = zod
 											.optional()
 											.describe(
 												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 											),
 										created_at: zod
 											.string()
@@ -5864,6 +6468,31 @@ export const ThreadManagementCreateResponse = zod
 													.optional()
 													.describe(
 														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 													),
 												created_at: zod
 													.string()
@@ -6081,6 +6710,31 @@ export const ThreadManagementCreateResponse = zod
 													.describe(
 														'Identifier of the specific integration app or bot.',
 													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+													),
 												created_at: zod
 													.string()
 													.optional()
@@ -6251,6 +6905,8 @@ export const ThreadManagementGetCountersResponse = zod
 /**
  * @summary Search threads that the caller has left from
  */
+export const threadManagementSearchLeftQueryQScopeDefault = `THREAD_SEARCH_QUERY_SCOPE_ALL`;
+
 export const ThreadManagementSearchLeftQueryParams = zod.object({
 	fields: zod
 		.array(zod.string())
@@ -6275,7 +6931,7 @@ export const ThreadManagementSearchLeftQueryParams = zod.object({
 		.string()
 		.optional()
 		.describe(
-			'Sorting field.\nOptional "+" or "-" prefix indicates ascending or descending order.\nExample: "-created_at", "subject"\nEach item is one membership period of the caller: "created_at" is when the caller\njoined (Started at), "updated_at" is when they left (Ended at), "subject" is the\nchat name as the caller saw it.\nSort-only keys: "channel_name", "queue_name" (threads without a value sort last),\n"duration" (updated_at - created_at of the period).\nDefault: "-updated_at".',
+			'Sorting field.\nOptional "+" or "-" prefix indicates ascending or descending order.\nExample: "-created_at", "subject"\nEach item is one membership period of the caller: "created_at" is when the caller\njoined (Started at), "updated_at" is when they left (Ended at), "subject" is the\nchat name as the caller saw it.\nSort-only keys: "name" (display name of the other participant, as in Search),\n"channel_name", "queue_name" (threads without a value sort last),\n"duration" (updated_at - created_at of the period).\nDefault: "-updated_at".',
 		),
 	size: zod
 		.int()
@@ -6294,7 +6950,16 @@ export const ThreadManagementSearchLeftQueryParams = zod.object({
 		.string()
 		.optional()
 		.describe(
-			'Case-insensitive substring match against the chat name as the caller saw it\n(Thread.subject in the response).',
+			'Case-insensitive substring match against the chat name as the caller saw it\n(Thread.subject in the response). See q_scope to search by participants.',
+		),
+	q_scope: zod
+		.enum([
+			'THREAD_SEARCH_QUERY_SCOPE_ALL',
+			'THREAD_SEARCH_QUERY_SCOPE_COUNTERPARTS',
+		])
+		.default(threadManagementSearchLeftQueryQScopeDefault)
+		.describe(
+			"Scope of the free-text query q. Default ALL matches the chat name only.\nCOUNTERPARTS matches q only against the display names of the other participants\nwhose membership overlapped the caller's period. Ignored when q is empty.\n\n - THREAD_SEARCH_QUERY_SCOPE_ALL: Default: q is matched against the whole thread (subject, all members, variables).\n - THREAD_SEARCH_QUERY_SCOPE_COUNTERPARTS: q is matched only against the other participants of the thread (not the\ncaller), by the display name the caller sees for them. Subject, variables\nand the caller's own name are not matched. Real name, username or phone of\na participant are never matched when they are hidden from the caller.",
 		),
 });
 
@@ -6381,7 +7046,7 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 						})
 						.optional()
 						.describe(
-							'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when it cannot be resolved (e.g. an internal thread).\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
+							'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when the thread has no known source (e.g. an internal thread).\nWhen its details cannot be read, only id is certain: type may be\nUNSPECIFIED and name / address empty.\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
 						),
 					created_at: zod
 						.string()
@@ -6447,6 +7112,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												.optional()
 												.describe(
 													'Identifier of the specific integration app or bot.',
+												),
+											capabilities: zod
+												.object({
+													delete: zod
+														.boolean()
+														.optional()
+														.describe(
+															"A deletion of a sent message is applied on the contact's side.",
+														),
+													edit: zod
+														.boolean()
+														.optional()
+														.describe(
+															'An edit of a sent message is shown to the contact.',
+														),
+													reply: zod
+														.boolean()
+														.optional()
+														.describe(
+															'A reply is shown to the contact as a quote of the original message.',
+														),
+												})
+												.optional()
+												.describe(
+													'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 												),
 											created_at: zod
 												.string()
@@ -6634,6 +7324,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 																.optional()
 																.describe(
 																	'Identifier of the specific integration app or bot.',
+																),
+															capabilities: zod
+																.object({
+																	delete: zod
+																		.boolean()
+																		.optional()
+																		.describe(
+																			"A deletion of a sent message is applied on the contact's side.",
+																		),
+																	edit: zod
+																		.boolean()
+																		.optional()
+																		.describe(
+																			'An edit of a sent message is shown to the contact.',
+																		),
+																	reply: zod
+																		.boolean()
+																		.optional()
+																		.describe(
+																			'A reply is shown to the contact as a quote of the original message.',
+																		),
+																})
+																.optional()
+																.describe(
+																	'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 																),
 															created_at: zod
 																.string()
@@ -7165,6 +7880,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.describe(
 															'Identifier of the specific integration app or bot.',
 														),
+													capabilities: zod
+														.object({
+															delete: zod
+																.boolean()
+																.optional()
+																.describe(
+																	"A deletion of a sent message is applied on the contact's side.",
+																),
+															edit: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'An edit of a sent message is shown to the contact.',
+																),
+															reply: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'A reply is shown to the contact as a quote of the original message.',
+																),
+														})
+														.optional()
+														.describe(
+															'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+														),
 													created_at: zod
 														.string()
 														.optional()
@@ -7340,6 +8080,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.describe(
 															'Identifier of the specific integration app or bot.',
 														),
+													capabilities: zod
+														.object({
+															delete: zod
+																.boolean()
+																.optional()
+																.describe(
+																	"A deletion of a sent message is applied on the contact's side.",
+																),
+															edit: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'An edit of a sent message is shown to the contact.',
+																),
+															reply: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'A reply is shown to the contact as a quote of the original message.',
+																),
+														})
+														.optional()
+														.describe(
+															'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+														),
 													created_at: zod
 														.string()
 														.optional()
@@ -7475,6 +8240,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												.optional()
 												.describe(
 													'Identifier of the specific integration app or bot.',
+												),
+											capabilities: zod
+												.object({
+													delete: zod
+														.boolean()
+														.optional()
+														.describe(
+															"A deletion of a sent message is applied on the contact's side.",
+														),
+													edit: zod
+														.boolean()
+														.optional()
+														.describe(
+															'An edit of a sent message is shown to the contact.',
+														),
+													reply: zod
+														.boolean()
+														.optional()
+														.describe(
+															'A reply is shown to the contact as a quote of the original message.',
+														),
+												})
+												.optional()
+												.describe(
+													'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 												),
 											created_at: zod
 												.string()
@@ -7664,6 +8454,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												.describe(
 													'Identifier of the specific integration app or bot.',
 												),
+											capabilities: zod
+												.object({
+													delete: zod
+														.boolean()
+														.optional()
+														.describe(
+															"A deletion of a sent message is applied on the contact's side.",
+														),
+													edit: zod
+														.boolean()
+														.optional()
+														.describe(
+															'An edit of a sent message is shown to the contact.',
+														),
+													reply: zod
+														.boolean()
+														.optional()
+														.describe(
+															'A reply is shown to the contact as a quote of the original message.',
+														),
+												})
+												.optional()
+												.describe(
+													'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+												),
 											created_at: zod
 												.string()
 												.optional()
@@ -7850,6 +8665,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 																.optional()
 																.describe(
 																	'Identifier of the specific integration app or bot.',
+																),
+															capabilities: zod
+																.object({
+																	delete: zod
+																		.boolean()
+																		.optional()
+																		.describe(
+																			"A deletion of a sent message is applied on the contact's side.",
+																		),
+																	edit: zod
+																		.boolean()
+																		.optional()
+																		.describe(
+																			'An edit of a sent message is shown to the contact.',
+																		),
+																	reply: zod
+																		.boolean()
+																		.optional()
+																		.describe(
+																			'A reply is shown to the contact as a quote of the original message.',
+																		),
+																})
+																.optional()
+																.describe(
+																	'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 																),
 															created_at: zod
 																.string()
@@ -8381,6 +9221,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.describe(
 															'Identifier of the specific integration app or bot.',
 														),
+													capabilities: zod
+														.object({
+															delete: zod
+																.boolean()
+																.optional()
+																.describe(
+																	"A deletion of a sent message is applied on the contact's side.",
+																),
+															edit: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'An edit of a sent message is shown to the contact.',
+																),
+															reply: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'A reply is shown to the contact as a quote of the original message.',
+																),
+														})
+														.optional()
+														.describe(
+															'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+														),
 													created_at: zod
 														.string()
 														.optional()
@@ -8556,6 +9421,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.describe(
 															'Identifier of the specific integration app or bot.',
 														),
+													capabilities: zod
+														.object({
+															delete: zod
+																.boolean()
+																.optional()
+																.describe(
+																	"A deletion of a sent message is applied on the contact's side.",
+																),
+															edit: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'An edit of a sent message is shown to the contact.',
+																),
+															reply: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'A reply is shown to the contact as a quote of the original message.',
+																),
+														})
+														.optional()
+														.describe(
+															'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+														),
 													created_at: zod
 														.string()
 														.optional()
@@ -8691,6 +9581,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												.optional()
 												.describe(
 													'Identifier of the specific integration app or bot.',
+												),
+											capabilities: zod
+												.object({
+													delete: zod
+														.boolean()
+														.optional()
+														.describe(
+															"A deletion of a sent message is applied on the contact's side.",
+														),
+													edit: zod
+														.boolean()
+														.optional()
+														.describe(
+															'An edit of a sent message is shown to the contact.',
+														),
+													reply: zod
+														.boolean()
+														.optional()
+														.describe(
+															'A reply is shown to the contact as a quote of the original message.',
+														),
+												})
+												.optional()
+												.describe(
+													'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 												),
 											created_at: zod
 												.string()
@@ -8833,7 +9748,9 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 							type: zod.int().optional().describe('Message type identifier.'),
 						})
 						.optional()
-						.describe('Last message of the linked thread.'),
+						.describe(
+							"Last message of the linked thread.\nIn SearchLeft: the last message within the caller's membership period, where\na system message is returned only when the period has no other messages.",
+						),
 					members: zod
 						.array(
 							zod
@@ -8845,6 +9762,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 												.optional()
 												.describe(
 													'Identifier of the specific integration app or bot.',
+												),
+											capabilities: zod
+												.object({
+													delete: zod
+														.boolean()
+														.optional()
+														.describe(
+															"A deletion of a sent message is applied on the contact's side.",
+														),
+													edit: zod
+														.boolean()
+														.optional()
+														.describe(
+															'An edit of a sent message is shown to the contact.',
+														),
+													reply: zod
+														.boolean()
+														.optional()
+														.describe(
+															'A reply is shown to the contact as a quote of the original message.',
+														),
+												})
+												.optional()
+												.describe(
+													'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 												),
 											created_at: zod
 												.string()
@@ -8980,6 +9922,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.optional()
 														.describe(
 															'Identifier of the specific integration app or bot.',
+														),
+													capabilities: zod
+														.object({
+															delete: zod
+																.boolean()
+																.optional()
+																.describe(
+																	"A deletion of a sent message is applied on the contact's side.",
+																),
+															edit: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'An edit of a sent message is shown to the contact.',
+																),
+															reply: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'A reply is shown to the contact as a quote of the original message.',
+																),
+														})
+														.optional()
+														.describe(
+															'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 														),
 													created_at: zod
 														.string()
@@ -9196,6 +10163,31 @@ export const ThreadManagementSearchLeftResponse = zod.object({
 														.optional()
 														.describe(
 															'Identifier of the specific integration app or bot.',
+														),
+													capabilities: zod
+														.object({
+															delete: zod
+																.boolean()
+																.optional()
+																.describe(
+																	"A deletion of a sent message is applied on the contact's side.",
+																),
+															edit: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'An edit of a sent message is shown to the contact.',
+																),
+															reply: zod
+																.boolean()
+																.optional()
+																.describe(
+																	'A reply is shown to the contact as a quote of the original message.',
+																),
+														})
+														.optional()
+														.describe(
+															'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 														),
 													created_at: zod
 														.string()
@@ -9418,7 +10410,7 @@ export const ThreadManagementGetResponse = zod
 			})
 			.optional()
 			.describe(
-				'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when it cannot be resolved (e.g. an internal thread).\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
+				'Channel the external participant reaches the thread through: a provider\ngate (WhatsApp, Facebook, Viber BM, custom) or a portal / widget\napplication. Unset when the thread has no known source (e.g. an internal thread).\nWhen its details cannot be read, only id is certain: type may be\nUNSPECIFIED and name / address empty.\nSearch sorts by channel.name with the sort-only key "channel_name"\n(+channel_name / -channel_name); threads without a gate name sort last.',
 			),
 		created_at: zod
 			.string()
@@ -9480,6 +10472,31 @@ export const ThreadManagementGetResponse = zod
 									.optional()
 									.describe(
 										'Identifier of the specific integration app or bot.',
+									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 									),
 								created_at: zod
 									.string()
@@ -9644,6 +10661,31 @@ export const ThreadManagementGetResponse = zod
 													.optional()
 													.describe(
 														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 													),
 												created_at: zod
 													.string()
@@ -10162,6 +11204,31 @@ export const ThreadManagementGetResponse = zod
 											.describe(
 												'Identifier of the specific integration app or bot.',
 											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+											),
 										created_at: zod
 											.string()
 											.optional()
@@ -10331,6 +11398,31 @@ export const ThreadManagementGetResponse = zod
 											.describe(
 												'Identifier of the specific integration app or bot.',
 											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+											),
 										created_at: zod
 											.string()
 											.optional()
@@ -10462,6 +11554,31 @@ export const ThreadManagementGetResponse = zod
 									.optional()
 									.describe(
 										'Identifier of the specific integration app or bot.',
+									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 									),
 								created_at: zod
 									.string()
@@ -10637,6 +11754,31 @@ export const ThreadManagementGetResponse = zod
 									.describe(
 										'Identifier of the specific integration app or bot.',
 									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+									),
 								created_at: zod
 									.string()
 									.optional()
@@ -10798,6 +11940,31 @@ export const ThreadManagementGetResponse = zod
 													.optional()
 													.describe(
 														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 													),
 												created_at: zod
 													.string()
@@ -11316,6 +12483,31 @@ export const ThreadManagementGetResponse = zod
 											.describe(
 												'Identifier of the specific integration app or bot.',
 											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+											),
 										created_at: zod
 											.string()
 											.optional()
@@ -11485,6 +12677,31 @@ export const ThreadManagementGetResponse = zod
 											.describe(
 												'Identifier of the specific integration app or bot.',
 											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+											),
 										created_at: zod
 											.string()
 											.optional()
@@ -11617,6 +12834,31 @@ export const ThreadManagementGetResponse = zod
 									.describe(
 										'Identifier of the specific integration app or bot.',
 									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+									),
 								created_at: zod
 									.string()
 									.optional()
@@ -11746,7 +12988,9 @@ export const ThreadManagementGetResponse = zod
 				type: zod.int().optional().describe('Message type identifier.'),
 			})
 			.optional()
-			.describe('Last message of the linked thread.'),
+			.describe(
+				"Last message of the linked thread.\nIn SearchLeft: the last message within the caller's membership period, where\na system message is returned only when the period has no other messages.",
+			),
 		members: zod
 			.array(
 				zod
@@ -11758,6 +13002,31 @@ export const ThreadManagementGetResponse = zod
 									.optional()
 									.describe(
 										'Identifier of the specific integration app or bot.',
+									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 									),
 								created_at: zod
 									.string()
@@ -11883,6 +13152,31 @@ export const ThreadManagementGetResponse = zod
 											.optional()
 											.describe(
 												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 											),
 										created_at: zod
 											.string()
@@ -12095,6 +13389,31 @@ export const ThreadManagementGetResponse = zod
 											.optional()
 											.describe(
 												'Identifier of the specific integration app or bot.',
+											),
+										capabilities: zod
+											.object({
+												delete: zod
+													.boolean()
+													.optional()
+													.describe(
+														"A deletion of a sent message is applied on the contact's side.",
+													),
+												edit: zod
+													.boolean()
+													.optional()
+													.describe(
+														'An edit of a sent message is shown to the contact.',
+													),
+												reply: zod
+													.boolean()
+													.optional()
+													.describe(
+														'A reply is shown to the contact as a quote of the original message.',
+													),
+											})
+											.optional()
+											.describe(
+												'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 											),
 										created_at: zod
 											.string()
@@ -12405,6 +13724,29 @@ export const ThreadManagementAddMemberResponse = zod.object({
 						.string()
 						.optional()
 						.describe('Identifier of the specific integration app or bot.'),
+					capabilities: zod
+						.object({
+							delete: zod
+								.boolean()
+								.optional()
+								.describe(
+									"A deletion of a sent message is applied on the contact's side.",
+								),
+							edit: zod
+								.boolean()
+								.optional()
+								.describe('An edit of a sent message is shown to the contact.'),
+							reply: zod
+								.boolean()
+								.optional()
+								.describe(
+									'A reply is shown to the contact as a quote of the original message.',
+								),
+						})
+						.optional()
+						.describe(
+							'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+						),
 					created_at: zod
 						.string()
 						.optional()
@@ -12579,6 +13921,29 @@ export const ThreadManagementTransferResponse = zod.object({
 						.string()
 						.optional()
 						.describe('Identifier of the specific integration app or bot.'),
+					capabilities: zod
+						.object({
+							delete: zod
+								.boolean()
+								.optional()
+								.describe(
+									"A deletion of a sent message is applied on the contact's side.",
+								),
+							edit: zod
+								.boolean()
+								.optional()
+								.describe('An edit of a sent message is shown to the contact.'),
+							reply: zod
+								.boolean()
+								.optional()
+								.describe(
+									'A reply is shown to the contact as a quote of the original message.',
+								),
+						})
+						.optional()
+						.describe(
+							'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+						),
 					created_at: zod
 						.string()
 						.optional()
@@ -12742,6 +14107,31 @@ export const ThreadManagementLocateVariablesResponse = zod
 									.optional()
 									.describe(
 										'Identifier of the specific integration app or bot.',
+									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 									),
 								created_at: zod
 									.string()
@@ -12926,6 +14316,31 @@ export const ThreadManagementSetVariablesResponse = zod
 									.describe(
 										'Identifier of the specific integration app or bot.',
 									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+									),
 								created_at: zod
 									.string()
 									.optional()
@@ -13098,6 +14513,31 @@ export const ThreadManagementFlushVariablesResponse = zod
 									.describe(
 										'Identifier of the specific integration app or bot.',
 									),
+								capabilities: zod
+									.object({
+										delete: zod
+											.boolean()
+											.optional()
+											.describe(
+												"A deletion of a sent message is applied on the contact's side.",
+											),
+										edit: zod
+											.boolean()
+											.optional()
+											.describe(
+												'An edit of a sent message is shown to the contact.',
+											),
+										reply: zod
+											.boolean()
+											.optional()
+											.describe(
+												'A reply is shown to the contact as a quote of the original message.',
+											),
+									})
+									.optional()
+									.describe(
+										'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
+									),
 								created_at: zod
 									.string()
 									.optional()
@@ -13249,6 +14689,31 @@ export const ThreadManagementSearchVariablesResponse = zod
 													.optional()
 													.describe(
 														'Identifier of the specific integration app or bot.',
+													),
+												capabilities: zod
+													.object({
+														delete: zod
+															.boolean()
+															.optional()
+															.describe(
+																"A deletion of a sent message is applied on the contact's side.",
+															),
+														edit: zod
+															.boolean()
+															.optional()
+															.describe(
+																'An edit of a sent message is shown to the contact.',
+															),
+														reply: zod
+															.boolean()
+															.optional()
+															.describe(
+																'A reply is shown to the contact as a quote of the original message.',
+															),
+													})
+													.optional()
+													.describe(
+														'Message operations supported by the channel the contact reaches the thread\nthrough: the provider gate, or Webitel itself for contacts without a gate\n(portal, widget and mobile application clients, operators, bots).\nSet for the contacts of thread members only, since one contact may use\ndifferent channels in different threads. Unset when the channel cannot be\nresolved: treat every operation as unsupported.',
 													),
 												created_at: zod
 													.string()

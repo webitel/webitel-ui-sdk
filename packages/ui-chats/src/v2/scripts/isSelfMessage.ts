@@ -1,6 +1,6 @@
 import { getMessageAuthor, toMessageOwner } from '@webitel/chat-web-sdk';
 
-import type { ChatMessage, ThreadModel } from '../types';
+import type { ChatHistoryThread, ChatMessage } from '../types';
 
 /**
  * Whether the operator using the UI sent this message, or this client is
@@ -10,7 +10,7 @@ import type { ChatMessage, ThreadModel } from '../types';
  */
 export const isSelfMessage = (
 	message: ChatMessage,
-	thread: ThreadModel,
+	thread: ChatHistoryThread,
 	selfMemberId: string,
 ): boolean =>
 	getMessageAuthor(

@@ -7,7 +7,7 @@
 </template>
 
 <script setup lang="ts">
-import { WtChip } from '@webitel/ui-sdk/components';
+import WtChip from '@webitel/ui-sdk/components/wt-chip/wt-chip.vue';
 import { ChipColor } from '@webitel/ui-sdk/enums';
 import { computed } from 'vue';
 
@@ -16,6 +16,7 @@ import { formatDividerDate } from '../../../scripts/formatDate';
 
 const props = defineProps<{
 	date: number;
+	timeZone?: string;
 }>();
 
 const { t, locale } = useChatsV2I18n();
@@ -24,6 +25,7 @@ const label = computed(() =>
 	formatDividerDate(props.date, {
 		locale: locale.value,
 		todayLabel: t('history.today'),
+		timeZone: props.timeZone,
 	}),
 );
 </script>

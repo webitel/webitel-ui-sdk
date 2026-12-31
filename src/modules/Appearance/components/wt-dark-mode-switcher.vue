@@ -18,32 +18,54 @@ const setMode = (value) => {
 
 const SWITCHING_CLASS = 'theme--switching';
 
-const switchModeSmoothly = (value) => {
-	const reducedMotion = window.matchMedia?.(
-		'(prefers-reduced-motion: reduce)',
-	).matches;
+const root = document.documentElement;
+let lastSwitchId = 0;
+// `mode` changes only when the view transition callback runs,
+// so a quick second toggle must start from the requested mode
+let requestedMode = getCachedTheme();
 
-	if (!document.startViewTransition || reducedMotion) {
-		setMode(value);
+// a newer switch still needs the class, so only the latest one may remove it
+const allowCssTransitionsAfterSwitch = (switchId) => {
+	if (switchId === lastSwitchId) root.classList.remove(SWITCHING_CLASS);
+};
+
+const setModeWithoutCssTransitions = async (value) => {
+	// each change of this class restyles the whole page: add it together with the theme
+	// and remove it after the animation, so the page freezes for one restyle, not three
+	root.classList.add(SWITCHING_CLASS);
+	setMode(value);
+	await nextTick();
+	// forces a style recalc: a skipped view transition finishes right after this callback,
+	// and new colors must apply before the class is removed, otherwise css transitions animate them
+	root.getBoundingClientRect();
+};
+
+// runs with prefers-reduced-motion too: only opacity changes, nothing moves
+const switchModeSmoothly = (value) => {
+	lastSwitchId += 1;
+	const switchId = lastSwitchId;
+
+	if (!document.startViewTransition) {
+		setModeWithoutCssTransitions(value).finally(() =>
+			allowCssTransitionsAfterSwitch(switchId),
+		);
 		return;
 	}
 
-	const root = document.documentElement;
-	root.classList.add(SWITCHING_CLASS);
-
-	const transition = document.startViewTransition(async () => {
-		setMode(value);
-		await nextTick();
-	});
-
-	transition.finished.finally(() => root.classList.remove(SWITCHING_CLASS));
+	const transition = document.startViewTransition(() =>
+		setModeWithoutCssTransitions(value),
+	);
+	// rejects when a newer switch skips this transition; the theme still changes
+	transition.ready.catch(() => {});
+	transition.finished.finally(() => allowCssTransitionsAfterSwitch(switchId));
 };
 
 const toggleDarkMode = () => {
-	switchModeSmoothly(mode.value === 'light' ? 'dark' : 'light');
+	requestedMode = requestedMode === 'light' ? 'dark' : 'light';
+	switchModeSmoothly(requestedMode);
 };
 
-setMode(getCachedTheme());
+setMode(requestedMode);
 </script>
 
 <template>

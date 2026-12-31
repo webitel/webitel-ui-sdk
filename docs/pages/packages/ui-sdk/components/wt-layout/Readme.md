@@ -13,12 +13,28 @@ import ExampleLayout from './examples/example-layout.vue';
   «гумовий».
 - **Height** — заповнює контейнер.
 - **Border** — 1px тільки зліва, всередині блоку, колір як у Divider (`--p-content-border-color`).
+- **Clip Content** — `overflow: hidden`: Layout обрізає контент і сам не
+  скролиться. Скролиться область контенту всередині (список, таблиця), scrollbar
+  з'являється в ній, у межах відступів Layout. Хедер / action bar над нею
+  лишаються на місці (див. приклад нижче).
 - **Resizing** — користувач змінює ширину перетягуванням межі (або стрілками
-  з фокусом на межі). Сусідній Layout з боку `resizeEdge` компенсує зміну:
+  з фокусом на межі). Ручка розташована всередині Layout, біля краю
+  `resizeEdge`. Сусідній Layout з боку `resizeEdge` компенсує зміну:
   `Layout A + Layout B = Available Width`.
 - **Visibility** — Layout може бути прихований лише сусіднім Layout (тобто
   його власником через `v-if` / `v-show`); сам себе не приховує. Простір
   автоматично перерозподіляється між видимими Layout.
+
+Скрол контенту під нерухомим хедером:
+
+```vue
+<wt-layout>
+  <wt-content-wrapper>Header / action bar</wt-content-wrapper>
+  <wt-content-wrapper scrollable>Список / таблиця</wt-content-wrapper>
+</wt-layout>
+```
+
+Проп `scrollable` див. у [`wt-content-wrapper`](../wt-content-wrapper/Readme.md).
 
 ## Props
 
@@ -56,6 +72,9 @@ import ExampleLayout from './examples/example-layout.vue';
 | `--wt-layout-border-width`        | `1px`                     | `1px`                     |
 | `--wt-layout-border-color`        | `--p-content-border-color` | `--p-content-border-color` |
 | `--wt-layout-min-width`           | `320px`                   | `320px`                   |
+| `--wt-layout-resizer-width`       | `--spacing-2xs`           | `--spacing-2xs`           |
+| `--wt-layout-resizer-line-width`  | `2px`                     | `2px`                     |
+| `--wt-layout-resizer-active-color` | `--p-primary-color`      | `--p-primary-color`       |
 
 Відступи і радіус задаються окремо для кожного режиму, `{mode}` = `compact` / `default` / `comfortable`
 (значення — у таблиці режимів `density` вище, однакові для light і dark):

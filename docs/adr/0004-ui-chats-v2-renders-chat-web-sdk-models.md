@@ -88,3 +88,31 @@ behaviour stays out of the presentation layer, as in v1.
   a square box until it loads.
 - Test fixtures are plain `ChatMessage` / `ThreadModel` objects, no factories
   with transport config.
+
+## Addendum: the client's perspective
+
+Date: 2026-12-30
+
+The web widget (`@webitel/web-widget-ui`) draws the same history for a site
+visitor, a client. Everything above computes the answers for an operator. With
+the visitor passed as `selfMemberId`, `getMessageAuthor` and `toMemberChange`
+already answer correctly; only two rules are the contact centre's:
+
+- **side**: every operator and bot shares the outgoing side against the client;
+  for the client only their own messages are outgoing;
+- **ticks**: `getMessageDelivery` with `rule: 'every-client'` never reads a
+  client's own message as read; for the client it is the default
+  `'any-member'`: read once an operator or a bot read it.
+
+So `ChatThread` / `ChatHistory` take `perspective: 'contact-centre' | 'client'`,
+`'contact-centre'` by default, and pick the rule by it. The rules stay in the
+SDK and the input stays `ChatMessage` plus the thread: a message carries facts,
+the same for everyone, while who is looking is the history's, not the
+message's. Rejected: messages carrying their own `author` / `delivery` /
+`memberChange`, worked out by the consumer, which made the input follow one
+consumer's shape.
+
+`thread` narrows to what v2 reads (`id`, `members`, `readStates`) and takes
+read-only `members`, so a consumer can pass a thread put together from a
+timeline; a `ThreadModel` still fits. Workspace passes nothing new.
+

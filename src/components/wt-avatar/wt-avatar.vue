@@ -6,23 +6,23 @@
     class="wt-avatar"
   >
     <template #default>
-      <wt-badge v-if="badge" :color-variable="badgeColorVar" :icon-badge="isBadge ? props.status : null" />
+      <wt-badge :hidden="!badge" :color="badgeColor" size="sm">
+        <span v-if="isLetterAvatar && !bot" class="wt-avatar__letters-text">
+          {{ avatarLetters }}
+        </span>
 
-      <span v-if="isLetterAvatar && !bot" class="wt-avatar__letters-text">
-        {{ avatarLetters }}
-      </span>
+        <div
+          v-if="bot"
+          class="wt-avatar__bot"
+        >
+          <wt-icon
+            icon="bot"
+            :style="{ fill: 'var(--p-avatar-bot-color)' }"
+          />
+        </div>
 
-      <div
-        v-if="bot"
-        class="wt-avatar__bot"
-      >
-        <wt-icon
-          icon="bot"
-          :style="{ fill: 'var(--p-avatar-bot-color)' }"
-        />
-      </div>
-
-      <img v-if="!isLetterAvatar && !bot" :src="imgSrc" alt="avatar" class="wt-avatar__img" />
+        <img v-if="!isLetterAvatar && !bot" :src="imgSrc" alt="avatar" class="wt-avatar__img" />
+      </wt-badge>
     </template>
   </PAvatar>
 </template>
@@ -32,6 +32,7 @@ import PAvatar from 'primevue/avatar';
 import { computed } from 'vue';
 import defaultAvatar from '../../assets/components/atoms/wt-avatar/default-avatar.svg';
 import AbstractUserStatus from '../../enums/AbstractUserStatus/AbstractUserStatus.enum.js';
+import { BadgeColor } from '../../enums/BadgeColor/BadgeColor';
 import WtBadge from '../wt-badge/wt-badge.vue';
 import WtIcon from '../wt-icon/wt-icon.vue';
 
@@ -208,32 +209,12 @@ const avatarLettersBackground = computed(() => {
 
 const imgSrc = computed(() => props.src || defaultAvatar);
 
-const isBadge = computed(() => {
-	const eligibleStatuses = [
-		AbstractUserStatus.DND,
-		AbstractUserStatus.ONLINE,
-		AbstractUserStatus.PAUSE,
-	];
-	return eligibleStatuses.includes(props.status);
-});
-
-const badgeColorVar = computed(() => {
-	switch (props.status) {
-		case AbstractUserStatus.ACTIVE:
-			return 'online-color';
-		case AbstractUserStatus.DND:
-			return 'dnd-color';
-		case AbstractUserStatus.BUSY:
-			return 'busy-color';
-		case AbstractUserStatus.OFFLINE:
-			return 'offline-color';
-		case AbstractUserStatus.ONLINE:
-			return 'online-color';
-		case AbstractUserStatus.PAUSE:
-			return 'pause-color';
-		default:
-			return 'offline-color';
-	}
+// [Claude] status values match BadgeColor values; active shows as online, unknown statuses fall back to offline
+const badgeColor = computed(() => {
+	if (props.status === AbstractUserStatus.ACTIVE) return BadgeColor.ONLINE;
+	return Object.values(BadgeColor).includes(props.status)
+		? props.status
+		: BadgeColor.OFFLINE;
 });
 </script>
 
@@ -253,6 +234,9 @@ const badgeColorVar = computed(() => {
   display: flex;
   justify-content: center;
   align-items: center;
+  /* [Claude] the bot's circle fills the avatar, as the letters and the image do; without it the circle shrank to its 24px icon */
+  width: 100%;
+  height: 100%;
   aspect-ratio: 1;
   border-radius: 50%;
   background-color: var(--p-avatar-bot-background);
@@ -264,5 +248,12 @@ const badgeColorVar = computed(() => {
     align-items: center;
     width: 100%;
     height: 100%;
+}
+
+.wt-avatar :deep(.wt-badge-wrapper) {
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
 }
 </style>

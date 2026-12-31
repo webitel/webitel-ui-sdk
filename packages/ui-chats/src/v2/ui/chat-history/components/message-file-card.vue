@@ -61,9 +61,10 @@
 </template>
 
 <script setup lang="ts">
-import { WtIcon, WtLoader } from '@webitel/ui-sdk/components';
+import WtIcon from '@webitel/ui-sdk/components/wt-icon/wt-icon.vue';
+import WtLoader from '@webitel/ui-sdk/components/wt-loader/wt-loader.vue';
 import { ComponentSize } from '@webitel/ui-sdk/enums';
-import { prettifyFileSize } from '@webitel/ui-sdk/scripts';
+import prettifyFileSize from '@webitel/ui-sdk/scripts/prettifyFileSize';
 import { computed } from 'vue';
 
 import { toSafeAttachmentUrl } from '../../../../shared/scripts/isSafeAttachmentUrl';
