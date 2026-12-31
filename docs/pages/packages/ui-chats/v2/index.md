@@ -22,13 +22,15 @@ v2 малює лише дві речі: історію повідомлень і
    (`'@webitel/ui-chats'.v2.*`) підмерджуються автоматично. Експортується і з
    `@webitel/ui-chats`, і з `@webitel/ui-chats/v2`; застосунку лише з v2 краще
    брати з `/v2`: кореневий вхід тягне стилі v1 (`css/main.css`).
-2. Токени Workspace — обов'язково:
+2. Кольори й відступи — CSS-змінні `--wt-ui-chats-*`, див. «CSS-змінні». За
+   замовчуванням вони беруть токени Workspace, тож Workspace підключає лише їх:
 
 ```ts
 import '@webitel/styleguide/agent-workspace-app';
 ```
 
-Без них бульбашки й поле введення не матимуть кольорів і відступів.
+Інший застосунок (напр. вебвіджет) задає `--wt-ui-chats-*` сам; без них і без
+токенів Workspace бульбашки й поле введення не матимуть кольорів і відступів.
 
 ## Приклад
 
@@ -277,6 +279,47 @@ Retry видно, лише коли передано `onRetry`, `mode === 'activ
 
 Правила лишаються в chat-web-sdk; prop лише обирає, які з них застосувати. Чому
 так — [ADR 0004, доповнення](https://github.com/webitel/webitel-ui-sdk/blob/main/docs/adr/0004-ui-chats-v2-renders-chat-web-sdk-models.md#addendum-the-clients-perspective).
+
+## CSS-змінні
+
+Компоненти v2 читають лише свої змінні `--wt-ui-chats-*` (плюс змінні ui-sdk і
+PrimeVue: `--spacing-*`, `--text-*`, `--p-*` тощо). Значення за замовчуванням —
+у `src/v2/css/defaults.css`, який підключає вхід `@webitel/ui-chats/v2`: на
+`:root` і `:host` (для shadow root), у найнижчому шарі
+`@layer wt-ui-chats-defaults`, тож значення, задане застосунком будь-де, виграє
+незалежно від порядку підключення. Кольори названо за **стороною**, а не роллю:
+`outgoing` у Workspace — оператор, у віджеті — відвідувач.
+
+| Змінна | Що | За замовчуванням (`--wt-ws-…`) |
+|---|---|---|
+| `--wt-ui-chats-thread-gap` | між історією й полем введення | `chat-window-sizes-root-gap` |
+| `--wt-ui-chats-history-background` | фон історії | `chat-window-colors-root-background` |
+| `--wt-ui-chats-history-gap` | між рядками історії; відступ кнопки «вниз» | `chat-window-sizes-root-gap` |
+| `--wt-ui-chats-history-padding-x` / `-padding-y` | поля історії | `chat-window-sizes-root-padding-x` / `-y` |
+| `--wt-ui-chats-message-gap` | між аватаркою й бульбашкою | `chat-window-sizes-message-item-gap` |
+| `--wt-ui-chats-message-padding-x` / `-padding-y` | поля рядка повідомлення | `chat-window-sizes-message-item-padding-x` / `-y` |
+| `--wt-ui-chats-bubble-gap` | між частинами бульбашки (вкладення, текст, час) | `chat-window-sizes-message-item-chat-message-gap` |
+| `--wt-ui-chats-bubble-padding-x` / `-padding-y` | поля бульбашки | `chat-window-sizes-message-item-chat-message-padding-x` / `-y` |
+| `--wt-ui-chats-bubble-border-radius` | радіус бульбашки | `chat-window-sizes-message-item-chat-message-border-radius` |
+| `--wt-ui-chats-bubble-incoming-background` / `-color` | вхідна бульбашка (ліворуч) | `chat-window-colors-message-item-chat-message-client-background` / `-color` |
+| `--wt-ui-chats-bubble-outgoing-background` / `-color` | вихідна бульбашка (праворуч) | `chat-window-colors-message-item-chat-message-agent-background` / `-color` |
+| `--wt-ui-chats-bubble-error-color` | причина невідправлення | `chat-window-colors-message-item-chat-message-agent-error-color` |
+| `--wt-ui-chats-composer-background` | фон поля введення | `message-composer-colors-root-background` |
+| `--wt-ui-chats-composer-border-radius` | радіус поля введення | `message-composer-sizes-root-border-radius` |
+| `--wt-ui-chats-composer-gap` | між полем і діями | `message-composer-sizes-root-gap` |
+| `--wt-ui-chats-composer-padding-x` / `-padding-y` | поля поля введення | `message-composer-sizes-root-padding-x` / `-y` |
+| `--wt-ui-chats-attach-grid-gap` | сітка прев'ю в модалці «Attach files» | `chat-queue-pannel-sizes-control-panel-gap` |
+| `--wt-ui-chats-attach-file-info-color` | назва й розмір файлу в модалці | `chat-queue-pannel-colors-last-message-text-client-read-color` |
+
+Компоненти й функції ui-sdk v2 імпортує за шляхом
+(`@webitel/ui-sdk/components/wt-icon/wt-icon.vue`, `@webitel/ui-sdk/scripts/prettifyFileSize`),
+не з барелів `@webitel/ui-sdk/components` і `@webitel/ui-sdk/scripts`: вони не
+тришейкаються й тягнуть усі компоненти ui-sdk, а `scripts` — ще й i18n ui-sdk з
+усіма мовами та jssip. Важкі компоненти — галерея, плеєри, emoji, контекстне
+меню — вантажаться на вимогу (`src/v2/ui/lazyComponents.ts`). Правило Biome
+`noRestrictedImports` не пускає імпорт з цих барелів у `src/v2` (крім тестів).
+Це тимчасово: коли барелі ui-sdk стануть тришейкабельними, v2 повернеться до
+них.
 
 ## Режими
 

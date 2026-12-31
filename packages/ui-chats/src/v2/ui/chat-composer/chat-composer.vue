@@ -71,7 +71,8 @@
 </template>
 
 <script setup lang="ts">
-import { WtButton, WtChatEmoji, WtTextarea } from '@webitel/ui-sdk/components';
+import WtButton from '@webitel/ui-sdk/components/wt-button/wt-button.vue';
+import WtTextarea from '@webitel/ui-sdk/components/wt-textarea/wt-textarea.vue';
 import {
 	ButtonColor,
 	ButtonVariant,
@@ -88,6 +89,7 @@ import {
 	type ChatComposerProps,
 	type ChatComposerSlotProps,
 } from '../../types';
+import { WtChatEmoji } from '../lazyComponents';
 import AttachFilesModal from './components/attach-files-modal.vue';
 import AttachMenu from './components/attach-menu.vue';
 
@@ -289,10 +291,10 @@ defineExpose({
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--wt-ws-message-composer-sizes-root-gap);
-  padding: var(--wt-ws-message-composer-sizes-root-padding-y) var(--wt-ws-message-composer-sizes-root-padding-x);
-  border-radius: var(--wt-ws-message-composer-sizes-root-border-radius);
-  background: var(--wt-ws-message-composer-colors-root-background);
+  gap: var(--wt-ui-chats-composer-gap);
+  padding: var(--wt-ui-chats-composer-padding-y) var(--wt-ui-chats-composer-padding-x);
+  border-radius: var(--wt-ui-chats-composer-border-radius);
+  background: var(--wt-ui-chats-composer-background);
 }
 
 .chat-composer__field {
@@ -310,7 +312,7 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--wt-ws-message-composer-sizes-root-gap);
+  gap: var(--wt-ui-chats-composer-gap);
 }
 
 .chat-composer__actions-start {

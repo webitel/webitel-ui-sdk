@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import { WtIcon } from '@webitel/ui-sdk/components';
+import WtIcon from '@webitel/ui-sdk/components/wt-icon/wt-icon.vue';
 
 import type { ChatMessageStatus } from '../../../types';
 

@@ -118,15 +118,14 @@
 
 <script setup lang="ts">
 import { useEventListener } from '@vueuse/core';
-import {
-	WtButton,
-	WtIconBtn,
-	WtLabel,
-	WtPopup,
-	WtTextarea,
-} from '@webitel/ui-sdk/components';
+import WtButton from '@webitel/ui-sdk/components/wt-button/wt-button.vue';
+import WtIconBtn from '@webitel/ui-sdk/components/wt-icon-btn/wt-icon-btn.vue';
+import WtLabel from '@webitel/ui-sdk/components/wt-label/wt-label.vue';
+import WtPopup from '@webitel/ui-sdk/components/wt-popup/wt-popup.vue';
+import WtTextarea from '@webitel/ui-sdk/components/wt-textarea/wt-textarea.vue';
 import { ButtonColor, ComponentSize, IconColor } from '@webitel/ui-sdk/enums';
-import { convertDuration, prettifyFileSize } from '@webitel/ui-sdk/scripts';
+import convertDuration from '@webitel/ui-sdk/scripts/convertDuration';
+import prettifyFileSize from '@webitel/ui-sdk/scripts/prettifyFileSize';
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';
@@ -277,8 +276,7 @@ onBeforeUnmount(() => {
 .attach-files-modal__grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  /* the Figma grid is bound to this ws token */
-  gap: var(--wt-ws-chat-queue-pannel-sizes-control-panel-gap);
+    gap: var(--wt-ui-chats-attach-grid-gap);
 }
 
 .attach-files-modal__grid--single {
@@ -369,8 +367,7 @@ onBeforeUnmount(() => {
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  /* the Figma file info is bound to this ws token */
-  color: var(--wt-ws-chat-queue-pannel-colors-last-message-text-client-read-color);
+    color: var(--wt-ui-chats-attach-file-info-color);
 }
 
 .attach-files-modal__row-name,

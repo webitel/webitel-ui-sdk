@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import { WtRoundedAction } from '@webitel/ui-sdk/components';
+import WtRoundedAction from '@webitel/ui-sdk/components/wt-rounded-action/wt-rounded-action.vue';
 
 const props = withDefaults(
 	defineProps<{
@@ -35,7 +35,7 @@ const emit = defineEmits<{
 <style scoped>
 .scroll-to-bottom-btn {
   position: absolute;
-  right: calc(var(--scrollbar-width) + var(--wt-ws-chat-window-sizes-root-gap) + var(--spacing-xs));
+  right: calc(var(--scrollbar-width) + var(--wt-ui-chats-history-gap) + var(--spacing-xs));
   bottom: var(--spacing-xs);
   display: flex;
   flex-direction: column;

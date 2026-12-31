@@ -1,3 +1,6 @@
+// [Claude] the --wt-ui-chats-* variables, defaulting to the Workspace tokens
+import './css/defaults.css';
+
 export type { UiChatsConfig, UiChatsI18n } from '../config/config';
 // [Claude] the root entry's setConfig without its v1 stylesheet (css/main.css)
 export { setConfig } from '../config/config';

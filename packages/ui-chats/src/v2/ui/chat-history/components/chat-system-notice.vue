@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { WtAvatar } from '@webitel/ui-sdk/components';
+import WtAvatar from '@webitel/ui-sdk/components/wt-avatar/wt-avatar.vue';
 import { computed } from 'vue';
 
 import { useChatsV2I18n } from '../../../locale/useChatsV2I18n';

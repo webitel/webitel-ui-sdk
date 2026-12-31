@@ -2,5 +2,32 @@
 	"root": false,
 	"extends": [
 		"../../biome.jsonc"
+	],
+	"overrides": [
+		{
+			// [Claude] v2 imports ui-sdk components and scripts by path: the barrels are not
+			// tree-shaken and load every component, and (scripts) ui-sdk's i18n with every
+			// locale and jssip. TODO: drop this rule, and src/v2/ui/lazyComponents.ts, once
+			// ui-sdk's barrels are tree-shakeable.
+			"includes": [
+				"src/v2/**",
+				"!src/v2/**/__tests__/**"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"paths": {
+									"@webitel/ui-sdk/components": "Import the component by path (@webitel/ui-sdk/components/wt-x/wt-x.vue); load heavy ones through ui/lazyComponents.ts.",
+									"@webitel/ui-sdk/scripts": "Import the script by path (@webitel/ui-sdk/scripts/<name>)."
+								}
+							}
+						}
+					}
+				}
+			}
+		}
 	]
 }

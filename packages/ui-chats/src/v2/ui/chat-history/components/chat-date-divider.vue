@@ -7,7 +7,7 @@
 </template>
 
 <script setup lang="ts">
-import { WtChip } from '@webitel/ui-sdk/components';
+import WtChip from '@webitel/ui-sdk/components/wt-chip/wt-chip.vue';
 import { ChipColor } from '@webitel/ui-sdk/enums';
 import { computed } from 'vue';
 

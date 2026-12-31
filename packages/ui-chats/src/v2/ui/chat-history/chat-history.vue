@@ -92,7 +92,7 @@
 
 <script setup lang="ts">
 import { toReadStates } from '@webitel/chat-web-sdk';
-import { WtGalleria, WtIntersectionObserver } from '@webitel/ui-sdk/components';
+import WtIntersectionObserver from '@webitel/ui-sdk/components/wt-intersection-observer/wt-intersection-observer.vue';
 import { computed, provide, ref, useTemplateRef, watch } from 'vue';
 
 import { useChatScroll } from '../../../shared/composables/useChatScroll';
@@ -108,6 +108,7 @@ import {
 	// the bubble component below takes the name
 	type ChatMessage as HistoryMessage,
 } from '../../types';
+import { WtGalleria } from '../lazyComponents';
 import ChatDateDivider from './components/chat-date-divider.vue';
 import ChatMessage from './components/chat-message.vue';
 import ChatSystemNotice from './components/chat-system-notice.vue';
@@ -251,7 +252,7 @@ watch(
   display: flex;
   min-height: 0;
   overflow: hidden;
-  background: var(--wt-ws-chat-window-colors-root-background);
+  background: var(--wt-ui-chats-history-background);
 }
 
 .chat-history__scroll {
@@ -265,10 +266,10 @@ watch(
 .chat-history__content {
   display: flex;
   flex-direction: column;
-  gap: var(--wt-ws-chat-window-sizes-root-gap);
-  padding: var(--wt-ws-chat-window-sizes-root-padding-y) var(--wt-ws-chat-window-sizes-root-padding-x);
+  gap: var(--wt-ui-chats-history-gap);
+  padding: var(--wt-ui-chats-history-padding-y) var(--wt-ui-chats-history-padding-x);
   /* the scrollbar sits a root gap away from the messages, as in DES-730 */
-  padding-right: calc(var(--wt-ws-chat-window-sizes-root-padding-x) + var(--wt-ws-chat-window-sizes-root-gap));
+  padding-right: calc(var(--wt-ui-chats-history-padding-x) + var(--wt-ui-chats-history-gap));
 }
 
 .chat-history__sentinel {

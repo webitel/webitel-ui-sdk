@@ -1,4 +1,4 @@
-import { isSafeUrlScheme } from '@webitel/ui-sdk/scripts';
+import { isSafeUrlScheme } from '@webitel/ui-sdk/scripts/isSafeUrlScheme';
 
 // the sender picks the URL, so `javascript:` and `data:` must not reach an href or src
 export const isSafeAttachmentUrl = (url?: string | null): url is string =>

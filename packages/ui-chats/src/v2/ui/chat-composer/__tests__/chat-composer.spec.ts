@@ -15,8 +15,9 @@ import { deferred, mountWithChats } from '../../__tests__/mountWithChats';
 import ChatComposer from '../chat-composer.vue';
 import AttachFilesModal from '../components/attach-files-modal.vue';
 
-vi.mock('@webitel/ui-sdk/components', async (importOriginal) => ({
-	...(await importOriginal<typeof import('@webitel/ui-sdk/components')>()),
+// [Claude] stubs for the components v2 loads on demand, rendered at once
+vi.mock('../../lazyComponents', async (importOriginal) => ({
+	...(await importOriginal<typeof import('../../lazyComponents')>()),
 	WtChatEmoji: {
 		name: 'WtChatEmoji',
 		emits: [
