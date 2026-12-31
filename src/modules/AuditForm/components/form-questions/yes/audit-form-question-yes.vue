@@ -5,7 +5,6 @@
       class="audit-form-question-yes-write"
     >
       <wt-textarea
-        class="audit-form-question-yes-write__description"
         :label="t('vocabulary.description')"
         :model-value="questionModel.description"
         :disabled="readonly"
@@ -113,10 +112,6 @@ function toggleYes(value: boolean | string[]) {
 </script>
 
 <style lang="scss" scoped>
-.audit-form-question-yes-write__description :deep(.wt-textarea__textarea) {
-  min-height: auto;
-}
-
 .audit-form-question-yes-write {
   display: grid;
   grid-template-columns: 3fr 1fr;

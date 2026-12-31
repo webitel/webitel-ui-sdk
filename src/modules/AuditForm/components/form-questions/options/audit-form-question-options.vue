@@ -24,7 +24,6 @@
       </wt-message>
       <wt-divider />
       <wt-textarea
-        class="audit-form-question-options-write__description"
         :label="$t('vocabulary.description')"
         :model-value="questionModel.description"
         :disabled="readonly"
@@ -181,10 +180,6 @@ onMounted(() => v$.value.$touch());
 </script>
 
 <style lang="scss" scoped>
-.audit-form-question-options-write__description :deep(.wt-textarea__textarea) {
-  min-height: auto;
-}
-
 .audit-form-question-options-write {
   display: flex;
   flex-direction: column;

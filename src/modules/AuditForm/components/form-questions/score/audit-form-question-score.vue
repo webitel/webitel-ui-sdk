@@ -60,7 +60,6 @@
       <div class="audit-form-question-score__description">
         <wt-divider />
         <wt-textarea
-          class="audit-form-question-score__textarea"
           :label="$t('vocabulary.description')"
           :model-value="questionModel.description"
           :disabled="readonly"
@@ -258,10 +257,6 @@ onMounted(() => v$.value.$touch());
 </script>
 
 <style lang="scss" scoped>
-.audit-form-question-score__textarea :deep(.wt-textarea__textarea) {
-  min-height: auto;
-}
-
 .audit-form-question-score__write {
   display: grid;
   grid-template-columns: 1fr 1fr 2fr;

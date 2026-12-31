@@ -33,6 +33,7 @@
         :auto-resize="autoresize"
         :readonly="readonly"
         class="wt-textarea__textarea"
+        :class="{ 'wt-textarea__textarea--autoresize': autoresize }"
         @paste="emit('paste', $event)"
         @keydown="handleKeypress"
         @input="handleInput"
@@ -243,6 +244,10 @@ onMounted(() => {
   box-sizing: border-box;
   width: 100%;
   resize: none;
+}
+
+.wt-textarea__textarea--autoresize {
+  min-height: auto;
 }
 
 .wt-textarea--hidden-scrollbar :deep(textarea)::-webkit-scrollbar {
