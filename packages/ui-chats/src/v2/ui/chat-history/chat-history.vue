@@ -2,7 +2,7 @@
   <section class="chat-history">
     <div
       ref="scroll-container"
-      class="chat-history__scroll wt-scrollbar"
+      class="chat-history__scroll"
       @scroll="handleChatScroll"
     >
       <div
@@ -248,6 +248,15 @@ watch(
 
 <style scoped>
 .chat-history {
+  /* [Claude] the whole scrollbar gutter: the bar and its inset on both sides; the scroll-to-bottom button keeps clear of it */
+  --chat-history-scrollbar-gutter: calc(
+    var(--wt-ui-chats-scrollbar-size) + 2 * var(--wt-ui-chats-scrollbar-inset-x)
+  );
+  /* [Claude] the radius counts from the inset's outer edge: without it a rounded bar loses its corners to the inset */
+  --chat-history-scrollbar-radius: calc(
+    var(--wt-ui-chats-scrollbar-border-radius) + var(--wt-ui-chats-scrollbar-inset-x)
+  );
+
   position: relative;
   display: flex;
   min-height: 0;
@@ -269,7 +278,42 @@ watch(
   gap: var(--wt-ui-chats-history-gap);
   padding: var(--wt-ui-chats-history-padding-y) var(--wt-ui-chats-history-padding-x);
   /* the scrollbar sits a root gap away from the messages, as in DES-730 */
-  padding-right: calc(var(--wt-ui-chats-history-padding-x) + var(--wt-ui-chats-history-gap));
+  padding-right: var(
+    --wt-ui-chats-history-padding-right,
+    calc(var(--wt-ui-chats-history-padding-x) + var(--wt-ui-chats-history-gap))
+  );
+}
+
+/* [Claude] The history's own scrollbar, from --wt-ui-chats-scrollbar-*: by default ui-sdk's (wt-scrollbar). An inset is a transparent border around the bar and its track, so the gutter is wider than the painted bar and the bar keeps its distance from the edges. */
+.chat-history__scroll::-webkit-scrollbar {
+  width: var(--chat-history-scrollbar-gutter);
+}
+
+.chat-history__scroll::-webkit-scrollbar-track {
+  margin-block: var(--wt-ui-chats-scrollbar-inset-y);
+  border: var(--wt-ui-chats-scrollbar-inset-x) solid transparent;
+  border-radius: var(--chat-history-scrollbar-radius);
+  background-color: var(--wt-ui-chats-scrollbar-track-color);
+  background-clip: padding-box;
+}
+
+.chat-history__scroll::-webkit-scrollbar-thumb {
+  border: var(--wt-ui-chats-scrollbar-inset-x) solid transparent;
+  border-radius: var(--chat-history-scrollbar-radius);
+  background-color: var(--wt-ui-chats-scrollbar-thumb-color);
+  background-clip: padding-box;
+}
+
+.chat-history__scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--wt-ui-chats-scrollbar-thumb-hover-color);
+}
+
+/* [Claude] Firefox has no ::-webkit-scrollbar: a thin bar in the same colors, without the inset. Only there: Chrome ignores the ::-webkit-scrollbar rules above once scrollbar-color is set. */
+@supports not selector(::-webkit-scrollbar) {
+  .chat-history__scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--wt-ui-chats-scrollbar-thumb-color) var(--wt-ui-chats-scrollbar-track-color);
+  }
 }
 
 .chat-history__sentinel {

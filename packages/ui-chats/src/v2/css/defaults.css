@@ -23,6 +23,22 @@
 		--wt-ui-chats-history-padding-y: var(
 			--wt-ws-chat-window-sizes-root-padding-y
 		);
+		/* [Claude] the history's right padding; by default the side padding plus
+		   a gap before the scrollbar, as in DES-730. Unset here: the history
+		   computes it from those two where they are set */
+
+		/* [Claude] the history's scrollbar: ui-sdk's (wt-scrollbar) by default.
+		   The insets keep the bar off the gutter's sides and the history's top
+		   and bottom */
+		--wt-ui-chats-scrollbar-size: var(--scrollbar-width);
+		--wt-ui-chats-scrollbar-inset-x: 0px;
+		--wt-ui-chats-scrollbar-inset-y: 0px;
+		--wt-ui-chats-scrollbar-border-radius: var(--scrollbar-border-radius);
+		--wt-ui-chats-scrollbar-track-color: var(--scrollbar-bg-color);
+		--wt-ui-chats-scrollbar-thumb-color: var(--scrollbar-thumb-color);
+		--wt-ui-chats-scrollbar-thumb-hover-color: var(
+			--scrollbar-hover-thumb-color
+		);
 
 		/* message row: avatar and bubble */
 		--wt-ui-chats-message-gap: var(--wt-ws-chat-window-sizes-message-item-gap);
