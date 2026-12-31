@@ -1,4 +1,4 @@
-import type { ChatMessage, ChatParticipant, ThreadModel } from '../types';
+import type { ChatHistoryThread, ChatMessage, ChatParticipant } from '../types';
 import { isSelfMessage } from './isSelfMessage';
 
 /**
@@ -13,7 +13,7 @@ export const getMessageSender = ({
 	selfMemberId,
 }: {
 	message: ChatMessage;
-	thread: ThreadModel;
+	thread: ChatHistoryThread;
 	selfMemberId: string;
 }): ChatParticipant | undefined => {
 	if (message.sender) return message.sender;

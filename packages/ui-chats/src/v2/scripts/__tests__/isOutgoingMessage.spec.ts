@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { ChatPerspective } from '../../types';
 import { isOutgoingMessage } from '../isOutgoingMessage';
 import { bot, client, colleague, message, operator, thread } from './fixtures';
 
@@ -114,6 +115,68 @@ describe('a message this client is still sending', () => {
 				message: unsent,
 				thread: internalThread,
 				selfMemberId: operator.id,
+			}),
+		).toBe(true);
+	});
+});
+
+// [Claude] the one using the UI is the client (a site visitor)
+describe('from a client’s perspective', () => {
+	const withClient = thread({
+		members: [
+			operator,
+			bot,
+			client,
+		],
+	});
+
+	const isOutgoing = (chatMessage: ReturnType<typeof message>) =>
+		isOutgoingMessage({
+			message: chatMessage,
+			thread: withClient,
+			selfMemberId: client.id,
+			perspective: ChatPerspective.Client,
+		});
+
+	it('puts only the client’s own messages on the outgoing side', () => {
+		expect(
+			isOutgoing(
+				message({
+					sender: client,
+				}),
+			),
+		).toBe(true);
+		expect(
+			isOutgoing(
+				message({
+					sender: operator,
+				}),
+			),
+		).toBe(false);
+		expect(
+			isOutgoing(
+				message({
+					sender: bot,
+				}),
+			),
+		).toBe(false);
+	});
+
+	it('puts the message the client is still sending there before the thread has members', () => {
+		expect(
+			isOutgoingMessage({
+				message: message({
+					sender: undefined,
+					seq: undefined,
+					sendId: 'send-1',
+					status: 'sending',
+				}),
+				thread: {
+					id: 'thread-1',
+					members: [],
+				},
+				selfMemberId: '',
+				perspective: ChatPerspective.Client,
 			}),
 		).toBe(true);
 	});

@@ -42,6 +42,7 @@
             :message="item.message"
             :thread="props.thread"
             :self-member-id="props.selfMemberId"
+            :perspective="props.perspective"
             :read-states="readStates"
             :mode="props.mode"
             :on-retry="props.onRetry"

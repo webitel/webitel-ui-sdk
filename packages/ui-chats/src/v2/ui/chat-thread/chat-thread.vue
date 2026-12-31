@@ -5,6 +5,7 @@
       :thread="props.thread"
       :messages="props.messages"
       :self-member-id="props.selfMemberId"
+      :perspective="props.perspective"
       :read-states="props.readStates"
       :mode="props.mode"
       :has-more="props.hasMore"

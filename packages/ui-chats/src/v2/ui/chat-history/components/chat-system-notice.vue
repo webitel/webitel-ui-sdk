@@ -35,14 +35,14 @@ import {
 	resolveSystemNotice,
 } from '../../../scripts/resolveSystemNotice';
 import type {
+	ChatHistoryThread,
 	ChatMessage,
 	ResolveAvatarUrl,
-	ThreadModel,
 } from '../../../types';
 
 const props = defineProps<{
 	message: ChatMessage;
-	thread: ThreadModel;
+	thread: ChatHistoryThread;
 	resolveAvatarUrl?: ResolveAvatarUrl;
 }>();
 

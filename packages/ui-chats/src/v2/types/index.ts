@@ -15,6 +15,27 @@ import type {
  */
 export type { ChatMessage, ThreadModel };
 
+/**
+ * [Claude] Whose side of the chat the one using the UI is on. It decides which
+ * messages sit on the outgoing side and by which rule ticks are counted.
+ */
+export const ChatPerspective = {
+	/**
+	 * [Claude] speaks for the contact centre (an operator): every operator and bot
+	 * shares the outgoing side against a client; ticks by chat-web-sdk's
+	 * `'every-client'` rule, read once every client read the message
+	 */
+	ContactCentre: 'contact-centre',
+	/**
+	 * [Claude] a client: only their own messages are outgoing; ticks by the SDK's
+	 * default `'any-member'` rule, read once anyone else read the message
+	 */
+	Client: 'client',
+} as const;
+
+export type ChatPerspective =
+	(typeof ChatPerspective)[keyof typeof ChatPerspective];
+
 export const ChatThreadMode = {
 	/** offered to the operator, not accepted yet: no composer, waiting line */
 	Awaiting: 'awaiting',
@@ -106,13 +127,23 @@ export interface ChatComposerSlotProps {
 	attaching: boolean;
 }
 
+/**
+ * [Claude] The part of a thread v2 reads. A `ThreadModel` fits; so does a
+ * thread put together from a timeline (members may be read-only).
+ */
+export type ChatHistoryThread = Pick<ThreadModel, 'id' | 'readStates'> & {
+	members?: readonly NonNullable<ThreadModel['members']>[number][];
+};
+
 export interface ChatHistoryProps {
 	/** its members name the authors and tell the client from the contact centre */
-	thread: ThreadModel;
+	thread: ChatHistoryThread;
 	/** oldest → newest; current and earlier sessions */
 	messages: readonly ChatMessage[];
-	/** thread-member id of the operator using the UI */
+	/** thread-member id of the one using the UI */
 	selfMemberId: string;
+	/** [Claude] Default: `contact-centre`. */
+	perspective?: ChatPerspective;
 	/**
 	 * Members' read horizons, as a thread timeline keeps them live
 	 * (`snapshot.readStates`). Omit to read them from `thread.readStates`.
@@ -122,7 +153,7 @@ export interface ChatHistoryProps {
 	hasMore?: boolean;
 	onLoadMore?: ChatLoadMoreHandler;
 	/**
-	 * Shows Retry on the operator's own failed messages, in `active` mode only.
+	 * Shows Retry on the own failed messages of the one using the UI, in `active` mode only.
 	 * Retry stays disabled while the promise is pending; a rejection enables it
 	 * again and propagates to the app.
 	 */

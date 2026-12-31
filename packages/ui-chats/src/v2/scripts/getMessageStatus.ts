@@ -1,10 +1,11 @@
 import { getMessageDelivery, toMessageOwner } from '@webitel/chat-web-sdk';
 
-import type {
-	ChatMessage,
-	ChatMessageStatus,
-	ChatReadStates,
-	ThreadModel,
+import {
+	type ChatHistoryThread,
+	type ChatMessage,
+	type ChatMessageStatus,
+	ChatPerspective,
+	type ChatReadStates,
 } from '../types';
 
 /**
@@ -12,6 +13,8 @@ import type {
  * rule: read once every client read it, the contact centre's own positions
  * aside. `null` when no ticks show: someone else's message, a deleted one, a
  * system notice.
+ * [Claude] From a client's perspective, by the SDK's default `'any-member'`
+ * rule: read once anyone else read it.
  */
 export const getMessageStatus = (
 	message: ChatMessage,
@@ -19,10 +22,12 @@ export const getMessageStatus = (
 		thread,
 		readStates,
 		selfMemberId,
+		perspective = ChatPerspective.ContactCentre,
 	}: {
-		thread: ThreadModel;
+		thread: ChatHistoryThread;
 		readStates: ChatReadStates;
 		selfMemberId: string;
+		perspective?: ChatPerspective;
 	},
 ): ChatMessageStatus | null => {
 	if (message.deleted || message.type === 'system') return null;
@@ -36,10 +41,12 @@ export const getMessageStatus = (
 			}),
 		},
 		message,
-		{
-			rule: 'every-client',
-			thread,
-		},
+		perspective === ChatPerspective.Client
+			? undefined
+			: {
+					rule: 'every-client',
+					thread,
+				},
 	);
 	return delivery.mine ? delivery.status : null;
 };
