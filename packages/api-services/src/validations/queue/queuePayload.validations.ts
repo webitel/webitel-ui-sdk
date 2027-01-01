@@ -72,6 +72,7 @@ export const queuePayloadSchema = z.object({
 	recordAll: z.boolean().optional(),
 	allowGreetingAgent: z.boolean().optional(),
 	autoAnswerTone: z.string().nullable().optional(),
+	agentRingtone: z.string().optional(),
 
 	amd: queueAmdSchema.optional(),
 });
