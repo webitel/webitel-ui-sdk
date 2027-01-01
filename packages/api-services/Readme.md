@@ -2,11 +2,12 @@
 
 ## Full build steps
 
-1. `npm run gen:api` - generate API services (both passes, then prune + dedupe)
-2. `npm version patch` - bump version
-3. `npm run build:types` - build types
-4. `npm run format:all` - format code
-5. `npm run publish-lib` - publish library
+1. `npm ci --prefix ../../tools/codegen --ignore-scripts` - install the swagger converters pinned in `tools/codegen`
+2. `PROTOS_SHA=<commit> npm run gen:api` - generate API services (both passes, then prune + dedupe) from that `webitel/protos` commit
+3. `npm version patch` - bump version
+4. `npm run build:types` - build types
+5. `npm run format:all` - format code
+6. `npm run publish-lib` - publish library
 
 ## Contents
 
@@ -164,11 +165,20 @@ import { getDefaultInstance } from '@webitel/api-services/api/defaults';
 
 ### Q: How to generate API?
 
-A: Run [this](https://github.com/webitel/webitel-ui-sdk/actions/workflows/api-services.publish.yml)
-**manual** workflow.
+A: Run [this](https://github.com/webitel/webitel-ui-sdk/actions/workflows/api-services.gen.yml)
+**manual** workflow. It opens a pull request into the branch it was started from.
+Set the `protos_sha` input to generate from a specific `webitel/protos` commit;
+if it is empty, the current head of `main` is used.
+
+Locally, from `packages/api-services`:
+
+```sh
+npm ci --prefix ../../tools/codegen --ignore-scripts
+PROTOS_SHA="$(git ls-remote https://github.com/webitel/protos refs/heads/main | cut -f1)" npm run gen:api
+```
 
 ### Q: generating source?
-A: `https://raw.githubusercontent.com/webitel/protos/main/swagger/api.json`
+A: `https://raw.githubusercontent.com/webitel/protos/<PROTOS_SHA>/swagger/api.json`
 
 ### Q: Versioning?
 A: Automated version patching on each action run.

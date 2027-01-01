@@ -14,23 +14,55 @@ on:
           - next
           - ws2
 
+# Two dispatches on the same ref would bump and publish the same patch version.
+concurrency:
+  group: publish-ui-chats-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+
 jobs:
+  test:
+    permissions:
+      contents: read
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Use Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
+      - run: npm ci
+      - run: npm run --prefix packages/ui-chats test:unit
+
   publish:
+    needs: test
+
     permissions:
       id-token: write  # Required for OIDC, https://docs.npmjs.com/trusted-publishers#github-actions-configuration
-      contents: write
+      contents: read
 
     outputs:
       version: ${{ steps.publish_release.outputs.version }}
 
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          node-version: lts/*
+          node-version: 26
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
 
@@ -41,24 +73,51 @@ jobs:
 
       - name: Publish release
         id: publish_release
+        env:
+          DIST_TAG: ${{ github.ref_name == 'main' && inputs.version_tag || format('release-{0}', github.ref_name) }}
         run: |
           cd packages/ui-chats
-          npm ci
+          npm ci --ignore-scripts
           # Read the bumped version out of package.json rather than off npm's
           # stdout: that output is not reliably a bare version (a leading blank
           # line turned `VERSION=$VERSION` into two lines and GitHub rejected the
           # second one with "Invalid format").
           npm version patch --git-tag-version false >/dev/null
           version="$(jq -r .version package.json)"
-          echo "VERSION=v$version" >> "$GITHUB_ENV"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          npm run lint:fix || true
           (npm run build:types || true)
           npm run lint:package || true
-          npm run utils:publish -- --tag ${{ inputs.version_tag }}
+          npm run utils:publish -- --tag "$DIST_TAG"
 
-      # Commit all changed files back to the repository
-      - uses: stefanzweifel/git-auto-commit-action@v7
+  # The commit happens in a separate job, so the job that can publish to npm
+  # never runs a third-party action and never holds a token that can push.
+  commit-version:
+    needs: publish
+
+    permissions:
+      contents: write
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          commit_message: 'ci: publish @webitel/ui-chats ${{ env.VERSION }}'
+          ref: ${{ github.ref_name }}
+
+      - name: Use Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - name: Set the published version
+        working-directory: packages/ui-chats
+        env:
+          VERSION: ${{ needs.publish.outputs.version }}
+        run: npm version "$VERSION" --git-tag-version false --ignore-scripts --package-lock-only
+
+      - uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
+        with:
+          commit_message: 'ci: publish @webitel/ui-chats v${{ needs.publish.outputs.version }}'
           commit_options: '--no-verify'
+          file_pattern: 'packages/ui-chats/package.json packages/ui-chats/package-lock.json'
