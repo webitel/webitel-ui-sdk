@@ -6,8 +6,9 @@
 </template>
 
 <script setup lang="ts">
-import Autolinker from 'autolinker';
 import { computed } from 'vue';
+
+import { linkifyMessageText } from '../../../../shared/scripts/linkifyMessageText';
 
 const props = defineProps<{
 	text: string;
@@ -15,11 +16,7 @@ const props = defineProps<{
 
 // Autolinker keeps literal "<" signs (DEV-2848) and sanitizes the rest
 const linkedText = computed(() =>
-	Autolinker.link(props.text, {
-		newWindow: true,
-		sanitizeHtml: true,
-		className: 'message-text__link',
-	}),
+	linkifyMessageText(props.text, 'message-text__link'),
 );
 </script>
 
@@ -33,5 +30,7 @@ const linkedText = computed(() =>
 .message-text :deep(.message-text__link) {
   color: var(--text-link-color);
   text-decoration: underline;
+  unicode-bidi: isolate;
+  direction: ltr;
 }
 </style>

@@ -5,12 +5,6 @@
       @close="closeMedia"
     />
     <slot name="main">
-      <dropzone
-        v-if="!isDropzoneDisabled && isDropzoneVisible"
-        @dragenter.prevent
-        @dragleave.prevent="handleDragLeave"
-        @drop="sendFile"
-      />
       <messages-container
         :messages="props.messages"
         :next="props.canLoadNextMessages"
@@ -56,7 +50,7 @@
 <script setup lang="ts">
 import { WebitelContactsContact } from '@webitel/api-services/gen/models';
 import { ComponentSize } from '@webitel/ui-sdk/enums';
-import { computed, provide, ref } from 'vue';
+import { computed, provide, ref, watch } from 'vue';
 import ChatFooterWrapper from './chat-footer/components/chat-footer-wrapper.vue';
 import ChatInputActionsBar from './chat-footer/modules/user-input/components/chat-input-actions-bar.vue';
 import ChatTextField from './chat-footer/modules/user-input/components/chat-text-field.vue';
@@ -65,9 +59,7 @@ import {
 	type SharedActionSlots,
 } from './chat-footer/modules/user-input/enums/ChatAction.enum';
 import ImageViewer from './image-viewer/image-viewer.vue';
-import Dropzone from './messaging/components/dropzone.vue';
 import MessagesContainer from './messaging/components/the-messages-container.vue';
-import { useDropzoneHandlers } from './messaging/composables/useDropzoneHandlers';
 import type {
 	ChatMessageFile,
 	ChatMessageType,
@@ -134,7 +126,6 @@ const mediaView = ref<ChatMessageFile | null>(null);
 uiChatsEmitter?.on('clickChatMessageImage', (message) => {
 	openMedia(message);
 });
-const { isDropzoneVisible, handleDragLeave } = useDropzoneHandlers();
 
 function openMedia(message: ChatMessageType) {
 	mediaView.value = message.file ?? null;
@@ -151,13 +142,34 @@ const slottedChatActions = computed<ChatAction[]>(() => {
 		.filter((key) => key.startsWith('action:'))
 		.map((key) => key.replace('action:', '') as ChatAction);
 });
-const isDropzoneDisabled = computed(
-	() => !props.chatActions.includes(ChatAction.AttachFiles),
+
+let sendingText: string | null = null;
+
+watch(
+	() => props.chatId,
+	() => {
+		draft.value = '';
+		sendingText = null;
+	},
 );
 
 function sendMessage() {
-	emit(`action:${ChatAction.SendMessage}`, draft.value, {
-		onSuccess: () => (draft.value = ''),
+	const text = draft.value;
+	if (!text.trim() || text === sendingText) return;
+	sendingText = text;
+
+	const { chatId } = props;
+	const release = () => {
+		sendingText = null;
+	};
+
+	emit(`action:${ChatAction.SendMessage}`, text, {
+		onSuccess: () => {
+			release();
+			if (props.chatId === chatId) draft.value = '';
+		},
+		onError: release,
+		onComplete: release,
 	});
 }
 

@@ -278,4 +278,20 @@ describe('resolveSystemNotice', () => {
 		);
 		expect(participantName(notice.actor)).toBe('Oleh Bondar');
 	});
+
+	it.each([
+		'constructor',
+		'toString',
+	])('treats the type %s as unknown', (type) => {
+		const notice = resolveSystemNotice(
+			message({
+				system: {
+					type,
+				},
+			}),
+			thread(),
+		);
+		expect(notice.textKey).not.toBeUndefined();
+		expect(notice.tone).toBe('neutral');
+	});
 });

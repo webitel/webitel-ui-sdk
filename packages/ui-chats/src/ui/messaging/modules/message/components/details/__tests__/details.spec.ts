@@ -71,6 +71,12 @@ describe('ChatMessageDocument', () => {
 
 		expect(clicked).toEqual([]);
 	});
+
+	it('does nothing for a data url', async () => {
+		await clickDocument('data:text/html,hello');
+
+		expect(clicked).toEqual([]);
+	});
 });
 
 describe('ChatMessageImage', () => {

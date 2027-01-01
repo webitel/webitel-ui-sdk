@@ -1,8 +1,5 @@
 <template>
-  <section
-    class="the-chat-messages-container"
-    @click="focusOnInput"
-  >
+  <section class="the-chat-messages-container">
     <div
       ref="messages-container"
       class="the-chat-messages-container__wrapper wt-scrollbar"
@@ -120,10 +117,6 @@ const { startObserve } = useObserveHeightUntilStable(chatContainer, () =>
 
 function handleLoadNextMessages() {
 	loadNextMessages(props.next, () => emit(ChatAction.LoadNextMessages));
-}
-
-function focusOnInput() {
-	uiChatsEmitter?.on('focusOnTextField', focus);
 }
 
 function clickOnImage(message: ChatMessageType) {

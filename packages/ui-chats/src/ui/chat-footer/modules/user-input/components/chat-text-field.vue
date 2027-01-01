@@ -17,7 +17,7 @@ import { WtTextarea } from '@webitel/ui-sdk/components';
 import { ComponentSize } from '@webitel/ui-sdk/enums';
 import insertTextAtCursor from 'insert-text-at-cursor';
 import type { Emitter } from 'mitt';
-import { computed, inject, useTemplateRef } from 'vue';
+import { computed, inject, onUnmounted, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import type { UiChatsEmitterEvents } from '../../../../utils/emitter';
@@ -31,9 +31,16 @@ const textModel = defineModel<string>('text', {
 const size = inject<ComponentSize>('size');
 const uiChatsEmitter = inject<Emitter<UiChatsEmitterEvents>>('uiChatsEmitter');
 
+const handleInsertAtCursor = ({ text }: { text: string }) =>
+	insertAtCursor(text);
+
 if (uiChatsEmitter) {
-	uiChatsEmitter.on('insertAtCursor', ({ text }) => insertAtCursor(text));
+	uiChatsEmitter.on('insertAtCursor', handleInsertAtCursor);
 	uiChatsEmitter.on('focusOnTextField', focus);
+	onUnmounted(() => {
+		uiChatsEmitter.off('insertAtCursor', handleInsertAtCursor);
+		uiChatsEmitter.off('focusOnTextField', focus);
+	});
 }
 
 const props = withDefaults(
