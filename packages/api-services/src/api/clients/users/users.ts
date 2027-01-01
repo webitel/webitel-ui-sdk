@@ -1,5 +1,5 @@
 import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
-import deepCopy from 'deep-copy';
+import { cloneDeep } from 'lodash-es';
 
 import { UserStatus } from '../../../enums';
 import { getUsers, SearchUsersQueryParams } from '../../../gen-wire';
@@ -21,6 +21,7 @@ import {
 	sanitizeToWire,
 	snakeToCamel,
 } from '../../transformers';
+import { encodePathParam } from '../../url/requestUrl';
 import { generatePermissionsApi } from '../_shared/generatePermissionsApi';
 import type {
 	AddItemParams,
@@ -147,7 +148,7 @@ const userItemDefaultObject = {
 
 // [Claude] shared by get/add/update: the card shows the add/update response without re-fetching the user
 const itemResponseHandler = (item: ApiParams) => {
-	const copy = deepCopy(item);
+	const copy = cloneDeep(item);
 	if (copy.license) {
 		copy.license.forEach((item: ApiParams) => {
 			item.name = item.prod;
@@ -182,7 +183,7 @@ const restoreLicenseNames =
 	});
 
 const getUser = async ({ itemId: id }: GetItemParams) => {
-	const url = `${baseUrl}/${id}`;
+	const url = `${baseUrl}/${encodePathParam(id)}`;
 
 	try {
 		const response = await instance.get(url);
@@ -201,7 +202,7 @@ const getUser = async ({ itemId: id }: GetItemParams) => {
 };
 
 const preRequestHandler = (item: ApiParams) => {
-	const copy = deepCopy(item);
+	const copy = cloneDeep(item);
 	if (item.device && !item.device.id) copy.device = undefined;
 
 	if (copy.roles)
@@ -283,7 +284,7 @@ const updateUser = async ({ itemInstance, itemId: id }: UpdateItemParams) => {
 		]),
 	]);
 
-	const url = applyTransform(`${baseUrl}/${id}`, [
+	const url = applyTransform(`${baseUrl}/${encodePathParam(id)}`, [
 		addQueryParamsToUrl(
 			itemInstance.generateDevice
 				? [
@@ -316,7 +317,7 @@ const patchUser = async ({ changes, id }: PatchItemParams) => {
 			'profile',
 		]),
 	]);
-	const url = `${baseUrl}/${id}`;
+	const url = `${baseUrl}/${encodePathParam(id)}`;
 	try {
 		const response = await instance.patch(url, body);
 		return applyTransform(response.data, [
@@ -365,7 +366,7 @@ const patchUserPresence = async ({ changes, id }: PatchItemParams) => {
 			'profile',
 		]),
 	]);
-	const url = `${baseUrl}/${id}/presence`;
+	const url = `${baseUrl}/${encodePathParam(id)}/presence`;
 	try {
 		const response = await instance.patch(url, body);
 		return applyTransform(response.data, [
@@ -381,7 +382,7 @@ const patchUserPresence = async ({ changes, id }: PatchItemParams) => {
 };
 
 const deleteUser = async ({ id }: DeleteItemParams) => {
-	const url = `${baseUrl}/${id}?permanent=true`;
+	const url = `${baseUrl}/${encodePathParam(id)}?permanent=true`;
 	// permanent=true for complete deletion
 	try {
 		const response = await instance.delete(url);
@@ -403,7 +404,7 @@ const getUsersLookup = (params: Parameters<typeof getUsersList>[0]) =>
 	});
 
 const generateUserTotpUrl = async ({ id }: DeleteItemParams) => {
-	const url = `${baseUrl}/${id}/2fa`;
+	const url = `${baseUrl}/${encodePathParam(id)}/2fa`;
 	try {
 		const response = await instance.post(url, {});
 		return applyTransform(response.data, []);
@@ -415,7 +416,7 @@ const generateUserTotpUrl = async ({ id }: DeleteItemParams) => {
 };
 
 const logoutUser = async ({ id }: DeleteItemParams) => {
-	const url = `${baseUrl}/${id}/logout`;
+	const url = `${baseUrl}/${encodePathParam(id)}/logout`;
 	try {
 		const response = await instance.post(url, {});
 		return applyTransform(response.data, []);

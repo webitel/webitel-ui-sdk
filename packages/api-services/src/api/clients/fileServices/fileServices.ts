@@ -36,6 +36,7 @@ import {
 	sanitizeToWire,
 	snakeToCamel,
 } from '../../transformers';
+import { encodePathParam } from '../../url/requestUrl';
 import type { ApiId } from '../_shared/types';
 
 const getFilesList = async (
@@ -362,7 +363,7 @@ const uploadFiles = async ({
 
 	try {
 		const response = await getDefaultAxiosInstance().post(
-			`/storage/file/${id}/upload`,
+			`/storage/file/${encodePathParam(id)}/upload`,
 			formData,
 			{
 				params: channel

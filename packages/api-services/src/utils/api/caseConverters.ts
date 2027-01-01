@@ -80,6 +80,12 @@ const shouldConvertArrayValues = (
 		? key !== undefined && convertArrayValues.includes(key)
 		: convertArrayValues !== false;
 
+const unsafeKeys = [
+	'__proto__',
+	'constructor',
+	'prototype',
+];
+
 const convertObject = (
 	obj: ConvertibleValue,
 	converter: (str: string) => string,
@@ -103,6 +109,7 @@ const convertObject = (
 	}
 	const newObj: Record<string, ConvertibleValue> = {};
 	Object.keys(obj).forEach((oldKey) => {
+		if (unsafeKeys.includes(oldKey)) return;
 		if (skipKeys.includes(oldKey)) {
 			newObj[oldKey] = obj[oldKey];
 			return;

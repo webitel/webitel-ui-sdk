@@ -543,6 +543,8 @@ export default {
 			"Parol maxsus belgilar va bo'sh joylarni o'z ichiga olishi mumkin emas",
 		loginValidator: () => `Loginni ism${'@'}domen formatida kiriting`,
 		metaApiVersion: "vXX.X formatida bo'lishi kerak (masalan, v24.0)",
+		chatGatewayUri:
+			'"/" belgisidan keyin faqat harflar (A-Z, a-z), raqamlar (0-9), "-" va "_" dan foydalaning',
 	},
 	webitelUI: {
 		debugRecorder: {

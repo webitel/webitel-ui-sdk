@@ -2,26 +2,28 @@ import type { IStringifyOptions } from 'qs-esm';
 import * as qs from 'qs-esm';
 
 import { generateInstance } from '../../axios/generateInstance';
-import { updateTokenInterceptor } from '../../interceptors/request/updateToken.interceptor';
 import { handleUnauthorizedInterceptor } from '../../interceptors/response/handleUnauthorized.interceptor';
 
 /**
  * Creates a default Axios instance with standard configuration
  * @returns Configured Axios instance
  */
-export const getDefaultInstance = () => {
+export const getDefaultInstance = ({
+	redirectOnUnauthorized = true,
+}: {
+	redirectOnUnauthorized?: boolean;
+} = {}) => {
 	const stringifyOptions = {
 		arrayFormat: 'repeat',
 	};
 
 	return generateInstance({
 		interceptors: {
-			request: [
-				updateTokenInterceptor,
-			],
-			response: [
-				handleUnauthorizedInterceptor,
-			],
+			response: redirectOnUnauthorized
+				? [
+						handleUnauthorizedInterceptor,
+					]
+				: [],
 		},
 		baseURL: import.meta.env.VITE_API_URL,
 		paramsSerializer: (params) => {

@@ -26,6 +26,9 @@ type ExtensionFilterValue =
 
 const quote = (value: ScalarFilterValue) => JSON.stringify(String(value));
 
+const isLiteral = (value: unknown) =>
+	/^(true|false|-?\d+(\.\d+)?)$/.test(String(value));
+
 const lookupId = (value: LookupFilterValue) =>
 	typeof value === 'object' ? value.id : value;
 
@@ -73,7 +76,7 @@ const toCondition = (
 		case TypeKind.Datetime:
 			return toDatetimeCondition(id, value as DatetimeFilterValue);
 		default:
-			return `${id} == ${value}`;
+			return `${id} == ${isLiteral(value) ? value : quote(value as ScalarFilterValue)}`;
 	}
 };
 

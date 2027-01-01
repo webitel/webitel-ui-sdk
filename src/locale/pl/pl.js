@@ -538,6 +538,8 @@ export default {
 			'Hasło nie może zawierać znaków specjalnych ani spacji',
 		loginValidator: () => `Wprowadź login w formacie nazwa${'@'}domena`,
 		metaApiVersion: 'Powinno mieć format vXX.X (np. v24.0)',
+		chatGatewayUri:
+			'Po „/” używaj tylko liter (A-Z, a-z), cyfr (0-9), „-” i „_”',
 	},
 	webitelUI: {
 		debugRecorder: {

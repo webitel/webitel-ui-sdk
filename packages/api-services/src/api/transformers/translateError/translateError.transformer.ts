@@ -45,7 +45,9 @@ const translateError = <T extends TranslatableError>(err: T): T => {
 	// unify, so narrow to the composition-API Composer we run with.
 	const translation = (i18n.global as Composer).t(
 		fullKey,
-		errorTranslationParams[errorId]?.(err.response?.data ?? {}) ?? {},
+		Object.hasOwn(errorTranslationParams, errorId)
+			? errorTranslationParams[errorId](err.response?.data ?? {})
+			: {},
 		{
 			missingWarn: false,
 			fallbackWarn: false,

@@ -64,13 +64,7 @@
           <template #actions="{ item }">
             <wt-icon-action
               action="delete"
-              @click="
-                changeAccessMode({
-                  item,
-                  ruleName: AccessRuleName.R,
-                  mode: { id: AccessMode.Forbidden },
-                })
-              "
+              @click="removeRolePermissions(item)"
             />
           </template>
         </wt-table>
@@ -82,11 +76,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-	AccessMode,
-	AccessRuleColumn,
-	AccessRuleName,
-} from '@webitel/api-services/enums';
+import { AccessRuleColumn } from '@webitel/api-services/enums';
 import { IconAction } from '@webitel/ui-sdk/enums';
 import { useTableEmpty } from '@webitel/ui-sdk/src/modules/TableComponentModule/composables/useTableEmpty';
 import { computed } from 'vue';
@@ -118,6 +108,7 @@ const props = withDefaults(
 		changeAccessMode: (payload: ChangeAccessModePayload) => unknown;
 		existingGranteeIds?: PermissionGrantee['id'][];
 		addRolePermissions: (role: PermissionGrantee) => Promise<unknown>;
+		removeRolePermissions: (item: PermissionEntity) => Promise<unknown>;
 		access?: PermissionsUserAccess;
 	}>(),
 	{

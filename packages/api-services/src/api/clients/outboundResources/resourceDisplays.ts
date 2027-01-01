@@ -23,6 +23,7 @@ import {
 	snakeToCamel,
 	starToSearch,
 } from '../../transformers';
+import { encodePathParam } from '../../url/requestUrl';
 import type {
 	ApiId,
 	ApiParams,
@@ -217,11 +218,15 @@ const uploadResourceDisplays = async ({
 	formData.append('map', map);
 
 	try {
-		const response = await instance.post(`/displays/${parentId}`, formData, {
-			headers: {
-				'Content-Type': 'multipart/form-data',
+		const response = await instance.post(
+			`/displays/${encodePathParam(parentId)}`,
+			formData,
+			{
+				headers: {
+					'Content-Type': 'multipart/form-data',
+				},
 			},
-		});
+		);
 		return applyTransform(response.data, [
 			snakeToCamel(),
 		]);

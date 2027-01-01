@@ -1,9 +1,15 @@
 import type { EngineAuditRate } from '@webitel/api-services/gen/models';
-import { getAuditFormService } from '../../../gen-wire';
+import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
+import {
+	CreateAuditFormRateBody,
+	getAuditFormService,
+	UpdateAuditRateBody,
+} from '../../../gen-wire';
 import {
 	applyTransform,
 	camelToSnake,
 	notify,
+	sanitizeToWire,
 	snakeToCamel,
 } from '../../transformers';
 import { auditFormQuestionsResponseHandler } from './auditForms';
@@ -25,9 +31,19 @@ const responseTransformers = [
 	fillAnswersCreatedAtFromRate,
 ];
 
+const toRateId = (rateId: EngineAuditRate['id']) => {
+	const id = Number(rateId);
+	if (!Number.isSafeInteger(id) || id <= 0) {
+		throw new Error('Audit rate id must be a positive integer');
+	}
+	return String(id);
+};
+
 const getAuditRate = async (rateId: EngineAuditRate['id']) => {
+	const id = toRateId(rateId);
+
 	try {
-		const response = await getAuditFormService().readAuditRate(String(rateId));
+		const response = await getAuditFormService().readAuditRate(id);
 		return applyTransform(response.data, responseTransformers);
 	} catch (err) {
 		throw applyTransform(err, [
@@ -37,7 +53,12 @@ const getAuditRate = async (rateId: EngineAuditRate['id']) => {
 };
 
 const addAuditRate = async (itemInstance: EngineAuditRate) => {
+	const fieldsToSend = getShallowFieldsToSendFromZodSchema(
+		CreateAuditFormRateBody,
+	);
+
 	const item = applyTransform(itemInstance, [
+		sanitizeToWire(fieldsToSend),
 		camelToSnake(),
 	]);
 	try {
@@ -57,14 +78,15 @@ const updateAuditRate = async ({
 	itemId: EngineAuditRate['id'];
 	itemInstance: EngineAuditRate;
 }) => {
+	const id = toRateId(itemId);
+	const fieldsToSend = getShallowFieldsToSendFromZodSchema(UpdateAuditRateBody);
+
 	const item = applyTransform(itemInstance, [
+		sanitizeToWire(fieldsToSend),
 		camelToSnake(),
 	]);
 	try {
-		const response = await getAuditFormService().updateAuditRate(
-			String(itemId),
-			item,
-		);
+		const response = await getAuditFormService().updateAuditRate(id, item);
 		return applyTransform(response.data, responseTransformers);
 	} catch (err) {
 		throw applyTransform(err, [
@@ -74,8 +96,10 @@ const updateAuditRate = async ({
 };
 
 const deleteAuditRate = async (rateId: EngineAuditRate['id']) => {
+	const id = toRateId(rateId);
+
 	try {
-		await getAuditFormService().deleteAuditRate(String(rateId));
+		await getAuditFormService().deleteAuditRate(id);
 	} catch (err) {
 		throw applyTransform(err, [
 			notify,

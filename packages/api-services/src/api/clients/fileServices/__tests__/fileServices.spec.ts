@@ -179,4 +179,13 @@ describe('FileServicesAPI.upload', () => {
 		expect(body).toBeInstanceOf(FormData);
 		expect(body.get('report.pdf')).toBeInstanceOf(File);
 	});
+
+	it('encodes the entity id in the upload url', async () => {
+		await FileServicesAPI.upload({
+			id: '7?x=1#y',
+			files: [],
+		});
+
+		expect(captured[0].url).toBe('/storage/file/7%3Fx%3D1%23y/upload');
+	});
 });

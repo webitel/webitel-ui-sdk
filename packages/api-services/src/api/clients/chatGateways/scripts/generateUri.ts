@@ -5,9 +5,6 @@
 export const generateUri = () => {
 	const length = 31;
 	const charset = 'abcdefghijklmnopqrstuvwxyz';
-	let value = '/';
-	for (let i = 0; i < length; i += 1) {
-		value += charset.charAt(Math.floor(Math.random() * charset.length));
-	}
-	return value;
+	const values = crypto.getRandomValues(new Uint32Array(length));
+	return `/${Array.from(values, (value) => charset[value % charset.length]).join('')}`;
 };

@@ -1,6 +1,6 @@
 import { getShallowFieldsToSendFromZodSchema } from '@webitel/api-services/gen/utils';
 import { triggerSchema } from '@webitel/api-services/validations';
-import deepCopy from 'deep-copy';
+import { cloneDeep } from 'lodash-es';
 import { getTriggerService } from '../../../gen-wire';
 import { getDefaultGetListResponse, getDefaultGetParams } from '../../defaults';
 import {
@@ -35,7 +35,7 @@ const fieldsToSend = getShallowFieldsToSendFromZodSchema(triggerSchema);
 
 /** The form binds `variables` as a `{ key, value }[]`, the API takes a map. */
 const preRequestHandler = (item: ApiParams) => {
-	const copy = deepCopy(item);
+	const copy = cloneDeep(item);
 	copy.variables = (copy.variables ?? []).reduce(
 		(variables: ApiParams, variable: ApiParams) => {
 			if (!variable.key) return variables;
@@ -53,7 +53,7 @@ const preRequestHandler = (item: ApiParams) => {
  * as the item, without a refetch.
  */
 const itemResponseHandler = (response: ApiParams) => {
-	const copy = deepCopy(response);
+	const copy = cloneDeep(response);
 	// [Claude] a trigger without variables gets `{}` (or nothing), which the form needs as `[]` too
 	copy.variables = Object.keys(copy.variables ?? {}).map((key) => ({
 		key,

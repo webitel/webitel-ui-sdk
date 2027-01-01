@@ -31,11 +31,13 @@ export const resolveGrants = ({
 }: ResolveGrantsParams): string | null => {
 	switch (typeof mode === 'number' ? mode : mode?.id) {
 		case AccessMode.Forbidden:
-			return ruleName;
+			return have.rule ? ruleName : null;
 		case AccessMode.Allow:
-			return have.rule || ruleName;
+			return have.rule === ruleName ? null : have.rule || ruleName;
 		case AccessMode.Manage:
-			return `${ruleName}${ruleName}`;
+			return have.rule === `${ruleName}${ruleName}`
+				? null
+				: `${ruleName}${ruleName}`;
 		default:
 			return null;
 	}

@@ -133,4 +133,17 @@ describe('buildUserSchema', () => {
 
 		expect(schema.safeParse(user).success).toBe(true);
 	});
+
+	it('skips a password pattern that is not a regular expression', () => {
+		const schema = buildUserSchema({
+			passwordRegExp: '(',
+		});
+
+		expect(
+			schema.safeParse({
+				...user,
+				password: 'abc',
+			}).success,
+		).toBe(true);
+	});
 });

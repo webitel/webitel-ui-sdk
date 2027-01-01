@@ -41,6 +41,18 @@ setDefaultAxiosInstance(instance);
 `VITE_API_URL`, заголовок `X-Webitel-Access`, перехоплювачі оновлення токена
 та обробки `401`, серіалізація масивів у `qs` як `repeat`.
 
+Кожен інстанс із `generateInstance()` / `getDefaultInstance()`:
+
+- не приймає абсолютних URL (`allowAbsoluteUrls: false`): вони дописуються до
+  `baseURL`. Коли абсолютний URL потрібен свідомо, передайте
+  `allowAbsoluteUrls: true` у конфіг цього запиту;
+- надсилає `X-Webitel-Access` лише на origin сторінки або `baseURL`;
+- відхиляє шлях із сегментами `.` та `..`, зокрема закодованими. Динамічні
+  частини шляху кодуйте через `encodeURIComponent`.
+
+Застосунок без власної сторінки входу може вимкнути перехід на `VITE_AUTH_URL`
+після `401`: `getDefaultInstance({ redirectOnUnauthorized: false })`.
+
 Створення **ліниве**: воно відбувається на першому зверненні, а не на імпорті
 згенерованого модуля. Тому імпорт сервісів у node (тести, msw) не чіпає
 `localStorage`, а сеттер спрацьовує навіть після того, як згенеровані модулі
