@@ -13,7 +13,7 @@ import IconsTable from './icons-table.vue';
 3. ... і підключаються у [`index.ts`](https://github.com/webitel/webitel-ui-sdk/blob/main/src/assets/icons/sprite/index.ts) файлі...
 3. ...хоча "в глибині" сам процес підключення є [складніший](#iconsrepository-how-icons-are-included).
 3. Іконки використовуються **тільки** через [`wt-icon.vue`](../../components/wt-icon/Readme.md) компонент
-4. Основні іконки підключаються глобально у `@webitel/ui-sdk`
+4. Основні іконки реєструє стандартний плагін `@webitel/ui-sdk` (усі одразу) або [lean-плагін](../../plugins/lean-install.md) (лише ті, що йому передали)
 5. [Project-level](#project-level-local-icons) іконки підключаються локально в кожному проєкті
 
 
@@ -36,31 +36,43 @@ import IconsTable from './icons-table.vue';
 Окрема, спільна `Map`'а іконок, в яку можна додавати іконки, і з якої можна через геттер отримувати іконку.
 Це, власне, і є [`iconsRepository.ts`](https://github.com/webitel/webitel-ui-sdk/blob/main/src/assets/icons/iconsRepository.ts).
 
+Репозиторій сам себе не наповнює: усі іконки ui-sdk ([`allIcons.ts`](https://github.com/webitel/webitel-ui-sdk/blob/main/src/assets/icons/allIcons.ts))
+реєструє стандартний плагін (`src/install.ts`) одразу при імпорті `@webitel/ui-sdk`. Lean-плагін реєструє лише іконки,
+передані в опції `icons`, тож решта спрайта в бандл не потрапляє.
+
 ### Нюанси:
 
-За такого підходу, іконка [вставляється](https://github.com/webitel/webitel-ui-sdk/blob/main/src/components/wt-icon/wt-icon.vue#L8) у `wt-icon` через `v-html`, а отже репозиторій не можна експоузити
-у `window`. На рівні додавання іконок до репозиторію, вони "чистяться" через `dompurify`, але, самі розумієте, справа така. 
+За такого підходу, іконка [вставляється](https://github.com/webitel/webitel-ui-sdk/blob/main/src/components/wt-icon/wt-icon.vue#L8) у `wt-icon` через `v-html`.
+Мапа спільна для всієї сторінки (див. нижче), тож до неї можна дістатись і зі сторінки. Тому іконка "чиститься"
+через `dompurify` тоді, коли `wt-icon` її читає (з кешем на кожен SVG), а не лише при додаванні: що б не потрапило
+в мапу, у `v-html` іде тільки очищений SVG.
 
-### Проблеми:
+### Одна мапа на сторінку
 
-> [!WARNING]
-> Зважайте: ця **проблема є актуальною тільки для апплікейшенів, де є свої локальні іконки**, які треба підключати.
-> **Якщо таких іконок немає, то це не проблемою**, бо **глобальні іконки підключаються в середині ліби**.
+`wt-icon` збілджений у дефолтний експорт `@webitel/ui-sdk` (`dist`), а не збілджений `wt-icon.vue` можна імпортнути
+напряму з `@webitel/ui-sdk/components`, і він тягне raw файл `iconsRepository.ts`. Це дві окремі копії модуля.
 
-Через те що ця мапа імпортується у `wt-icon.vue`, який білдиться як ліба у дефолтному експорті `@webitel/ui-sdk`, то і 
-репозиторій іконок також бандлиться разом з лібою.
+Раніше кожна мала свою мапу, і локальні іконки доводилось реєструвати двічі (через `@webitel/ui-sdk` і через
+`@webitel/ui-sdk/icons`). Тепер обидві копії беруть одну мапу з `globalThis` (`Symbol.for('@webitel/ui-sdk/icons-repository')`),
+тож іконку достатньо зареєструвати один раз, через будь-який з імпортів:
 
-В той час, як не збілджений компонент `wt-icon.vue` можна імпортнути напряму з `@webitel/ui-sdk/components`, і
-він тягне raw файл `iconsRepository.ts`.
+```ts
+import { fillIconsRepository } from '@webitel/ui-sdk';
 
-А отже, якщо ми використовуємо у проєкті `wt-icon.vue` одночасно глобально підключений `wt-icon`, і локально імпортнутий
-`wt-icon`, то, фактично, ми маємо 2 окремо живущих версії репозиторія іконок. 
-А отже, локальні іконки треба підключати двічі.
+fillIconsRepository({ icons: [{ iconName: 'adm-section', svg: sectionSvg }] });
+```
 
-Наприклад:
-1. Отак треба [імпортнути](https://github.com/webitel/webitel-flow-diagram/blob/main/src/assets/icons/sprite/index.ts#L1-L2) репозиторії іконок,
-2. а отак – [зареєструвати](https://github.com/webitel/webitel-flow-diagram/blob/main/src/assets/icons/sprite/index.ts#L198-L201) локальні іконки.
+Подвійна реєстрація, яка вже є в проєктах, нічого не ламає.
 
+
+## `IconName`
+
+Назви всіх іконок ui-sdk є в єнамі `IconName` (`@webitel/ui-sdk/enums`): `IconName.CLOSE` — це `'close'`,
+`IconName.CHAT_FILLED` — `'chat--filled'`. Проп `icon` у `wt-icon` підказує ці назви, але приймає й будь-який
+рядок (локальні іконки з `icon-prefix`). Ключі опції `icons` lean-плагіна типізовані `IconName`.
+
+Тест `src/assets/icons/__tests__/iconName.spec.ts` звіряє єнам зі спрайтом: нова іконка в `sprite/` без рядка в
+`IconName` (або навпаки) його валить.
 
 ## Project-level (local) icons
 

@@ -1,6 +1,5 @@
 // .vitepress/theme/index.js
 import 'prismjs/themes/prism.min.css';
-import '__lib__/assets/icons/sprite';
 import './main.css';
 
 import WebitelUI from '__lib__/install.ts';

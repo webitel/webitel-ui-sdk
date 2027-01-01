@@ -9,12 +9,18 @@ import type { AxiosInstance } from 'axios';
 import type { App, Component } from 'vue';
 import type { Router } from 'vue-router';
 import { fillIconsRepository } from './assets/icons';
+import { allIcons } from './assets/icons/allIcons';
 import Components from './components'; // init all components
 import { EVENT_BUS_INJECTION_KEY } from './composables/useEventBus/useEventBus';
 import Directives from './directives'; // init all directives
 import initPrimevue from './plugins/primevue/primevue.plugin';
 
 export { fillIconsRepository };
+
+// [Claude] Every ui-sdk icon, as soon as the app imports ui-sdk (also ahead of app.use), as before the repository stopped filling itself.
+fillIconsRepository({
+	icons: allIcons,
+});
 
 export type WebitelUiInstallOptions = {
 	eventBus: unknown;
