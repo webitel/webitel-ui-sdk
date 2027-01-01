@@ -235,6 +235,10 @@ const init = computed(() => {
 		statusbar: isHtml.value,
 		toolbar_mode: 'sliding' as const,
 		toolbar_sticky: true,
+		xss_sanitization: true,
+		sandbox_iframes: true,
+		convert_unsafe_embeds: true,
+		allow_script_urls: false,
 		placeholder: props.placeholder,
 		// [Claude] TinyMCE's own skins and content styles, bundled by loadTinyMce
 		skin: dark ? 'oxide-dark' : 'oxide',

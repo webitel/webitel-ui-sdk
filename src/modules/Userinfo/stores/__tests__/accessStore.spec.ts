@@ -146,4 +146,41 @@ describe('AccessStore', () => {
 		});
 		expect(router.currentRoute.value.name).not.toBe('users');
 	});
+
+	it.each([
+		[
+			'hides',
+			[],
+			false,
+		],
+		[
+			'shows',
+			[
+				{
+					class: 'users',
+					access: 'r',
+				},
+			],
+			true,
+		],
+	])('%s a section by read access when there is no visibility data', (_, scope, expected) => {
+		const { initialize, hasSectionVisibility, hasReadAccess } =
+			useAccessStore();
+
+		initialize({
+			permissions: [],
+			scope,
+			access: null,
+			license: [],
+		});
+
+		expect(hasReadAccess(WtObject.User)).toBe(expected);
+		expect(
+			hasSectionVisibility({
+				section: AdminSections.Users,
+				object: WtObject.User,
+				app: WtApplication.Admin,
+			}),
+		).toBe(expected);
+	});
 });

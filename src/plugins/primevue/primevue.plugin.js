@@ -31,8 +31,8 @@ import PToast from 'primevue/toast';
 import ToastService from 'primevue/toastservice';
 import PToggleSwitch from 'primevue/toggleswitch';
 import PToolbar from 'primevue/toolbar';
-import Tooltip from 'primevue/tooltip';
 import { computed } from 'vue';
+import Tooltip from '../../directives/tooltip/tooltip';
 import {
 	withCompatMode as changeComponentCompatMode,
 	createPrimevueOptions,

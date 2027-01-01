@@ -110,8 +110,8 @@
 import type { SuperCompatibleRegleFieldStatus } from '@regle/core';
 import type { SelectProps } from 'primevue';
 import PSelect from 'primevue/select';
-import vTooltip from 'primevue/tooltip';
 import { computed, ref, toRefs, useSlots, useTemplateRef } from 'vue';
+import vTooltip from '../../directives/tooltip/tooltip';
 import { ComponentSize, MessageVariant } from '../../enums';
 import { useValidation } from '../../mixins/validationMixin/useValidation';
 import type {

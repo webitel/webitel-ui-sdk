@@ -95,7 +95,7 @@ export const createUserAccessStore = ({
 			object: WtObject;
 			app: WtApplication;
 		}) => {
-			if (bypassMode.value) return true;
+			if (bypassMode.value) return hasReadAccess(object);
 
 			const objectOfSection = object; /*castUiSectionToWtObject(section)*/
 			const hasSectionVisibilityAccess = (section: UiSection) => {

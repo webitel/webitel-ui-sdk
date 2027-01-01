@@ -57,7 +57,12 @@ export function useDestroyableSortable(elRef, options) {
 		destroySortable();
 	});
 
+	function setSortableOption(name, value) {
+		sortable?.option(name, value);
+	}
+
 	return {
 		reloadSortable,
+		setSortableOption,
 	};
 }

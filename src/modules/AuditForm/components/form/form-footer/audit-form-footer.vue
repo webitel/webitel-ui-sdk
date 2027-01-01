@@ -4,7 +4,7 @@
       v-if="mode === 'fill'"
     >
       <wt-button
-        :disabled="props.invalid || disabledSave"
+        :disabled="props.invalid || disabledSave || readonly"
         @click="emit('fill:save')"
       >
         {{ t('reusable.save') }}
@@ -30,13 +30,13 @@
 </template>
 
 <script setup lang="ts">
-import { inject } from 'vue';
+import { inject, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import WtButton from '../../../../../components/wt-button/wt-button.vue';
 
 const mode = inject('mode');
-const readonly = inject('readonly');
+const readonly = inject('readonly', ref(false));
 
 const props = defineProps<{
 	invalid: boolean;

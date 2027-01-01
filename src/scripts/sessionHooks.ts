@@ -73,3 +73,17 @@ export function notifySessionUser(userId: string | number): void {
 		void safely(() => hook(registry.userId as string));
 	}
 }
+
+export const LOGOUT_MARKER_KEY = 'wt-logout-at';
+
+export function notifyLogout(): void {
+	localStorage.setItem(LOGOUT_MARKER_KEY, String(Date.now()));
+}
+
+export function onRemoteLogout(hook: () => unknown): () => void {
+	const listener = ({ key, newValue }: StorageEvent) => {
+		if (key === LOGOUT_MARKER_KEY && newValue) void safely(hook);
+	};
+	window.addEventListener('storage', listener);
+	return () => window.removeEventListener('storage', listener);
+}

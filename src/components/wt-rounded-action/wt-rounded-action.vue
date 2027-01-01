@@ -20,8 +20,8 @@
 </template>
 
 <script setup>
-import vTooltip from 'primevue/tooltip';
 import { computed, ref, watch } from 'vue';
+import vTooltip from '../../directives/tooltip/tooltip';
 import WtIcon from '../wt-icon/wt-icon.vue';
 import WtLoader from '../wt-loader/wt-loader.vue';
 

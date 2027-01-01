@@ -8,10 +8,13 @@ export const getStorageFileUrl = ({
 	type,
 }: GetStorageFileUrlParams): string => {
 	const token = localStorage.getItem('access-token');
-	let url = `${import.meta.env.VITE_API_URL}/storage/file/${id}/download?access_token=${token}`;
+	if (!token) return '';
+
+	let url = `${import.meta.env.VITE_API_URL}/storage/file/${encodeURIComponent(id)}/download?access_token=${encodeURIComponent(token)}`;
 
 	const source = type?.match(/source=[^;]+/)?.[0];
-	if (source) url = `${url}&${source}`;
+	if (source && /^source=[A-Za-z0-9_-]+$/.test(source))
+		url = `${url}&${source}`;
 
 	return url;
 };

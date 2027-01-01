@@ -41,7 +41,7 @@ const iconSvg = computed(() => {
 		? `${props.iconPrefix}-${props.icon}`
 		: props.icon;
 
-	return getIconFromRepository(iconName) || iconName;
+	return getIconFromRepository(iconName) ?? '';
 });
 </script>
 

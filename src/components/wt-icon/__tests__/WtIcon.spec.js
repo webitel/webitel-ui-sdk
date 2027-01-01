@@ -1,5 +1,6 @@
 import { shallowMount } from '@vue/test-utils';
 
+import { iconsRepository } from '../../../assets/icons';
 import WtIcon from '../wt-icon.vue';
 
 describe('WtIcon', () => {
@@ -11,8 +12,8 @@ describe('WtIcon', () => {
 		});
 		expect(wrapper.classes('wt-icon')).toBe(true);
 	});
-	it('correctly computes icon name', () => {
-		const iconName = 'jest-bucket';
+	it('looks the icon up with its prefix', () => {
+		iconsRepository.set('jest-bucket', '<svg></svg>');
 		const wrapper = shallowMount(WtIcon, {
 			props: {
 				icon: 'bucket',
@@ -20,7 +21,8 @@ describe('WtIcon', () => {
 				iconPrefix: 'jest',
 			},
 		});
-		expect(wrapper.vm.iconSvg).toBe(iconName);
+		expect(wrapper.vm.iconSvg).toBe('<svg></svg>');
+		iconsRepository.delete('jest-bucket');
 	});
 
 	it('applies size and color classes', () => {
@@ -50,13 +52,14 @@ describe('WtIcon', () => {
 		expect(wrapper.classes()).toContain('wt-icon--disabled');
 	});
 
-	it('falls back to the raw icon name when not found in the repository', () => {
+	it('renders nothing for a name that is not in the repository', () => {
 		const wrapper = shallowMount(WtIcon, {
 			props: {
-				icon: 'totally-unknown-icon',
+				icon: '<img src="x">',
 			},
 		});
-		expect(wrapper.vm.iconSvg).toBe('totally-unknown-icon');
+		expect(wrapper.find('img').exists()).toBe(false);
+		expect(wrapper.element.innerHTML).toBe('');
 	});
 
 	it('emits click when clicked', async () => {

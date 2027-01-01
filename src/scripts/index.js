@@ -36,7 +36,12 @@ import prettifyTime from './prettifyTime';
 import preventHiddenPageCallsDecorator from './preventHiddenPageCallsDecorator';
 import { reloadOnStaleChunk } from './reloadOnStaleChunk';
 import { saveAsJSON } from './saveAsJSON';
-import { onBeforeLogout, onSessionUser } from './sessionHooks';
+import {
+	LOGOUT_MARKER_KEY,
+	onBeforeLogout,
+	onRemoteLogout,
+	onSessionUser,
+} from './sessionHooks';
 import {
 	getNextSortOrder,
 	queryToSortAdapter,
@@ -63,11 +68,13 @@ export {
 	isSafeUrlScheme,
 	kebabToCamel,
 	kebabToSnake,
+	LOGOUT_MARKER_KEY,
 	normalizeToTimestamp,
 	objCamelToKebab,
 	objCamelToSnake,
 	objSnakeToCamel,
 	onBeforeLogout,
+	onRemoteLogout,
 	onSessionUser,
 	prettifyFileSize,
 	prettifyTime,

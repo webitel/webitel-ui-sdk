@@ -47,8 +47,8 @@
 
 <script setup lang="ts">
 import { ChipColor } from '@webitel/ui-sdk/enums';
-import vTooltip from 'primevue/tooltip';
 import { computed } from 'vue';
+import vTooltip from '../../../directives/tooltip/tooltip';
 import { displayText, EMPTY_SYMBOL } from '../../../utils';
 import WtChip from '../../wt-chip/wt-chip.vue';
 import WtPopover from '../../wt-popover/wt-popover.vue';

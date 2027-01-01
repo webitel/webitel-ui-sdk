@@ -1,6 +1,8 @@
 import { saveAs } from 'file-saver-es';
 import jszipUtils from 'jszip-utils';
 
+import { toZipEntryName } from '../../../scripts/file/storageFile/zipEntryName';
+
 import type { ExportedItem } from '../types/types';
 
 export function saveZip(blob: Blob, filename: string) {
@@ -17,15 +19,10 @@ export function fetchFileBinary(url: string): Promise<string | ArrayBuffer> {
 }
 
 export function handleMimeType(item: ExportedItem): string {
-	const assertedExt = item.name.split('.').pop();
-	const nameWithoutExt = assertedExt
-		? item.name.split('.').slice(0, -1).join('.')
-		: item.name;
+	const name = toZipEntryName(item.name, String(item.id));
+	if (name.lastIndexOf('.') > 0) return name;
+
 	const mimeExt = item.mimeType?.split('/').pop();
-	if (assertedExt) {
-		return `${nameWithoutExt}.${assertedExt}`;
-	} else if (mimeExt) {
-		return `${nameWithoutExt}.${mimeExt}`;
-	}
-	return nameWithoutExt;
+
+	return mimeExt ? `${name}.${mimeExt}` : name;
 }

@@ -30,7 +30,7 @@
 <script setup>
 import { useVuelidate } from '@vuelidate/core';
 import { maxValue, minValue, required } from '@vuelidate/validators';
-import { computed, inject, onMounted, toRefs } from 'vue';
+import { computed, inject, onMounted, ref, toRefs } from 'vue';
 
 import WtIconBtn from '../../../../../components/wt-icon-btn/wt-icon-btn.vue';
 import decimalValidator from '../../../../../validations/vuelidate/validators/decimalValidator.js';
@@ -53,8 +53,8 @@ const emit = defineEmits([
 
 // is needed for useVuelidate, because props.question/props.result isn't reactive
 const { option } = toRefs(props);
-const readonly = inject('readonly', false);
-const isDeleteDisabled = computed(() => props.first || readonly);
+const readonly = inject('readonly', ref(false));
+const isDeleteDisabled = computed(() => props.first || readonly.value);
 
 const v$ = useVuelidate(
 	computed(() => ({

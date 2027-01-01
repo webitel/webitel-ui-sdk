@@ -44,7 +44,7 @@
         mode="read"
       />
       <div
-        v-show="isAnswer"
+        v-show="isAnswer && !readonly"
         class="audit-form-question--clear"
         @click="resetAnswer"
       >
@@ -53,6 +53,7 @@
       <wt-input-text
         v-if="answerModel?.createdAt"
         :model-value="answerModel.comment"
+        :disabled="readonly"
         :label="t('reusable.comment')"
         @update:model-value="updateAnswer({ comment: $event })"
       />
@@ -74,7 +75,7 @@ import type {
 	EngineQuestionAnswer,
 } from '@webitel/api-services/gen/models';
 import { EngineAuditQuestionType } from '@webitel/api-services/gen/models';
-import { computed, inject } from 'vue';
+import { computed, inject, type Ref, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { WtDivider, WtHint, WtIcon } from '../../../components';
@@ -85,7 +86,7 @@ import AuditFormQuestionOptions from './form-questions/options/audit-form-questi
 import AuditFormQuestionScore from './form-questions/score/audit-form-question-score.vue';
 import AuditFormQuestionYes from './form-questions/yes/audit-form-question-yes.vue';
 
-const readonly = inject('readonly');
+const readonly = inject<Ref<boolean>>('readonly', ref(false));
 
 const answerModel = defineModel<EngineQuestionAnswer | null>('answer');
 
@@ -132,6 +133,7 @@ const updateAnswer = (value: EngineQuestionAnswer) => {
 };
 
 const resetAnswer = () => {
+	if (readonly.value) return;
 	answerModel.value = {
 		...answerModel.value,
 		score: null, // reset only score field

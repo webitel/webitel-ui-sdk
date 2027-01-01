@@ -282,7 +282,6 @@ import { SortSymbols } from '@webitel/ui-sdk/scripts/sortQueryAdapters';
 import type { DataTableProps } from 'primevue';
 import PColumn from 'primevue/column';
 import PTable, { type DataTableSortEvent } from 'primevue/datatable';
-import vTooltip from 'primevue/tooltip';
 import {
 	computed,
 	nextTick,
@@ -294,6 +293,7 @@ import {
 	watch,
 } from 'vue';
 import { useI18n } from 'vue-i18n';
+import vTooltip from '../../directives/tooltip/tooltip';
 import { getNextSortOrder } from '../../scripts/sortQueryAdapters';
 import {
 	DEFAULT_COLUMN_WIDTH,
