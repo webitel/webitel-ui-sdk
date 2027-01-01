@@ -10,15 +10,20 @@ Notification bar listens to <b>eventBus 'notification' event</b> and represents 
 notifications using wt-notification component. 'notification' <b>events</b> should have
 the following <b>format</b>:
 
-```json
+```js
 {
-  "type": "success",
-  "message": "Notification message",
-  "timeout": 4000 //not required, default 4000ms
+  type: 'success',
+  text: 'Notification message',
+  timeout: 4,
+  onClick: () => {},
 }
 ```
 
-If 'timeout' is not specified notifications-bar message will be discarded after 4s.
+'timeout' and 'onClick' are not required. 'timeout' is in seconds. If 'timeout'
+is not specified notifications-bar message will be discarded after 4s.
+
+If 'onClick' is passed, the message gets a pointer cursor. A click on the message
+closes it and calls 'onClick'. A click on the close button only closes the message.
 
 ## Important
 
