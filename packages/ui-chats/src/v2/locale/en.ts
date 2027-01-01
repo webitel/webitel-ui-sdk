@@ -34,12 +34,9 @@ const en = {
 		retry: 'Retry',
 	},
 	systemNotice: {
-		started: 'Chat started by {actor}',
 		joined: '{actor} joined the chat',
-		accepted: '{actor} accepted the chat',
 		transferred: '{actor} transferred the chat',
 		left: '{actor} left the chat',
-		ended: 'Chat ended by {actor}',
 		unknown: 'System event',
 		system: 'system',
 	},

@@ -34,12 +34,9 @@ export default {
 		retry: 'Ponów',
 	},
 	systemNotice: {
-		started: 'Czat rozpoczęty: {actor}',
 		joined: 'Nowy uczestnik czatu: {actor}',
-		accepted: 'Czat przyjęty: {actor}',
 		transferred: 'Czat przekazany: {actor}',
 		left: 'Uczestnik opuścił czat: {actor}',
-		ended: 'Czat zakończony: {actor}',
 		unknown: 'Zdarzenie systemowe',
 		system: 'system',
 	},

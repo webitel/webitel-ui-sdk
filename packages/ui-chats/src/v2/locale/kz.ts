@@ -34,12 +34,9 @@ export default {
 		retry: 'Қайталау',
 	},
 	systemNotice: {
-		started: 'Чат басталды: {actor}',
 		joined: 'Чатқа жаңа қатысушы: {actor}',
-		accepted: 'Чат қабылданды: {actor}',
 		transferred: 'Чат ауыстырылды: {actor}',
 		left: 'Қатысушы чаттан шықты: {actor}',
-		ended: 'Чат аяқталды: {actor}',
 		unknown: 'Жүйелік оқиға',
 		system: 'жүйе',
 	},

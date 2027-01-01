@@ -37,11 +37,7 @@ const toTimestamp = (value: string | undefined): number => {
  * REST sends `editedAt` (the last update time) on every history message, so
  * its presence says nothing. `revisionCount` counts every revision, a
  * deletion included: the message was edited only when it counts more than
- * that.
- *
- * TODO(WS-218): ask BE whether that is the intended contract, or whether an
- * explicit edited flag / `editedAt` only on edited messages is coming
- * (question 4 in the WS-218 thread).
+ * that (BE contract, WS-218).
  */
 const isEdited = (message: IMessage): boolean =>
 	!!message.editedAt &&

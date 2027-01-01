@@ -34,12 +34,9 @@ export default {
 		retry: 'Reîncearcă',
 	},
 	systemNotice: {
-		started: 'Chat început de {actor}',
 		joined: '{actor} s-a alăturat chatului',
-		accepted: '{actor} a acceptat chatul',
 		transferred: '{actor} a transferat chatul',
 		left: '{actor} a părăsit chatul',
-		ended: 'Chat încheiat de {actor}',
 		unknown: 'Eveniment de sistem',
 		system: 'sistem',
 	},

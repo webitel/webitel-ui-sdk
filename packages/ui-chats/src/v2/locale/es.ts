@@ -34,12 +34,9 @@ export default {
 		retry: 'Reintentar',
 	},
 	systemNotice: {
-		started: 'Chat iniciado por {actor}',
 		joined: '{actor} se unió al chat',
-		accepted: '{actor} aceptó el chat',
 		transferred: '{actor} transfirió el chat',
 		left: '{actor} salió del chat',
-		ended: 'Chat finalizado por {actor}',
 		unknown: 'Evento del sistema',
 		system: 'el sistema',
 	},

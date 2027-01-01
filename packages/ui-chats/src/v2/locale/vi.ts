@@ -34,12 +34,9 @@ export default {
 		retry: 'Thử lại',
 	},
 	systemNotice: {
-		started: 'Cuộc trò chuyện được bắt đầu bởi {actor}',
 		joined: '{actor} đã tham gia cuộc trò chuyện',
-		accepted: '{actor} đã tiếp nhận cuộc trò chuyện',
 		transferred: '{actor} đã chuyển cuộc trò chuyện',
 		left: '{actor} đã rời cuộc trò chuyện',
-		ended: 'Cuộc trò chuyện được kết thúc bởi {actor}',
 		unknown: 'Sự kiện hệ thống',
 		system: 'hệ thống',
 	},
