@@ -99,6 +99,7 @@ export * from './teamTriggers/teamFlows';
 export * from './timeline/timeline';
 export * from './triggers/triggerJobs';
 export * from './triggers/triggers';
+export * from './userNotifications/userNotifications';
 export * from './userSettings/userSettings';
 export * from './users/users';
 export * from './userTokens/userTokens';
