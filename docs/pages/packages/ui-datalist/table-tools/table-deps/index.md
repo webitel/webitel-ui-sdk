@@ -130,6 +130,54 @@ const { addFilter, updateFilter, deleteFilter } = tableStore;
 </wt-table>
 ```
 
+### Підключення: пошук
+
+`DynamicFilterSearchComponent` — рядок пошуку, який зберігає введений текст як звичайний фільтр
+у `filtersManager`. Всередині — [WtSearchBar](../../../ui-sdk/components/wt-search-bar/Readme.md).
+
+```vue
+<template>
+  <dynamic-filter-search
+    :filters-manager="filtersManager"
+    :is-filters-restoring="isFiltersRestoring"
+    @filter:add="addFilter"
+    @filter:update="updateFilter"
+    @filter:delete="deleteFilter"
+  />
+</template>
+
+<script lang="ts" setup>
+import { DynamicFilterSearchComponent as DynamicFilterSearch } from '@webitel/ui-datalist/filters';
+import { storeToRefs } from 'pinia';
+
+import { useCasesDatalistStore } from '../stores/datalist/casesDatalistStore';
+
+const tableStore = useCasesDatalistStore();
+const { filtersManager, isFiltersRestoring } = storeToRefs(tableStore);
+const { addFilter, updateFilter, deleteFilter } = tableStore;
+</script>
+```
+
+#### Props
+
+| Name                  | Type                                    | Default    | Description |
+| --------------------- | --------------------------------------- | ---------- | ----------- |
+| `filtersManager`      | `IFiltersManager`                       | required   | `filtersManager` з table store |
+| `isFiltersRestoring`  | `Boolean`                               | `false`    | Чи триває відновлення фільтрів з url або sessionStorage. Передавайте `isFiltersRestoring` з table store |
+| `singleSearchName`    | `String`                                | `'search'` | Ім'я фільтра, в який пишеться текст, коли режимів пошуку немає |
+| `searchModeOptions`   | `DynamicFilterSearchSearchModeOption[]` |            | Режими пошуку. Працюють, коли їх більше одного |
+| `searchMode`          | `String`                                |            | Поточний режим пошуку (`v-model:search-mode`). Він же — ім'я фільтра |
+| `collapsible`         | `Boolean`                               | `false`    | Згортає порожнє поле до кнопки з лупою. Режими пошуку тоді не підтримуються |
+| `placeholder`         | `String`                                | 'Search'   | Плейсхолдер поля |
+
+#### Навіщо `isFiltersRestoring`
+
+Table store відновлює фільтри асинхронно, вже після того, як рядок пошуку створено. Коли
+`isFiltersRestoring` стає `false`, компонент бере відновлене значення фільтра і показує його в полі.
+
+Якщо не передати цей проп, після перезавантаження сторінки табличка буде відфільтрована,
+а поле пошуку — порожнє.
+
 ### `filterOptions` / `header.filter`: ім'я чи вже готовий конфіг
 
 І в `filterOptions` (для панелі), і в `header.filter` (для колонки) — один і той же принцип: запис
