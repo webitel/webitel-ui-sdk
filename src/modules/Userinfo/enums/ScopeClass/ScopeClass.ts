@@ -49,6 +49,7 @@ export const ScopeClass = {
 	ShiftTemplates: 'shift_templates',
 	WorkingConditions: 'working_conditions',
 	AgentWorkingConditions: 'agent_working_conditions',
+	AgentAbsences: 'agent_absences',
 	ListNumber: 'cc_list_number',
 	CaseLookups: 'case_lookups',
 	FilesPolicy: 'files_policy',

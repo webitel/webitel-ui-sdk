@@ -159,7 +159,8 @@ import WtLabel from '../wt-label/wt-label.vue';
 import WtMessage from '../wt-message/wt-message.vue';
 import { useDatepicker } from './_internals/composables/useDatepicker';
 
-interface Props extends DatePickerProps {
+// [Claude] The model is wt-datepicker's own (`number`, see defineModel), not PrimeVue's `Date`.
+interface Props extends Omit<DatePickerProps, 'modelValue'> {
 	showTime?: boolean;
 	minDate?: Date;
 	maxDate?: Date;

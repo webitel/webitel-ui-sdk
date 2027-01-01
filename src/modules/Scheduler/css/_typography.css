@@ -1,0 +1,5 @@
+/* [Claude] Scheduler typography in one place (Figma Components/Scheduler): the text styles the styleguide has no typo-* class for, as `font` (weight size/line-height family). */
+:root {
+	/* [Claude] Small text of the cells (10px, semibold): the shift's time (Week, Month) and «+N» (Figma PauseChip More). */
+	--wt-scheduler-caption-font: 600 10px / 12px "Montserrat", monospace;
+}

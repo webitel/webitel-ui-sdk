@@ -60,6 +60,7 @@ export const WtObject = {
 	QuickReply: 'quickReply',
 	ListNumber: 'listNumber',
 	AgentWorkingCondition: 'agentWorkingCondition',
+	AgentAbsence: 'agentAbsence',
 	FilePolicy: 'filePolicy',
 	PortalUser: 'portalUser',
 } as const;
