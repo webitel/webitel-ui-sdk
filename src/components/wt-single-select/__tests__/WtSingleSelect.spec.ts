@@ -1,4 +1,5 @@
 import { mount, shallowMount } from '@vue/test-utils';
+import { nextTick } from 'vue';
 
 import WtSingleSelect from '../wt-single-select.vue';
 
@@ -182,5 +183,59 @@ describe('WtSingleSelect', () => {
 		expect(searches.at(-1)).toBe('');
 
 		vi.useRealTimers();
+	});
+
+	describe('tooltip', () => {
+		afterEach(() => {
+			document.body.innerHTML = '';
+		});
+
+		// [Claude] browser order: pointerenter, then mouseenter (v-tooltip); dispatched by hand,
+		// since wrapper.trigger() skips disabled elements and mouseenter doesn't bubble
+		const hoverTooltip = async (
+			pointerTarget: Element,
+			input: Element = pointerTarget,
+		) => {
+			pointerTarget.dispatchEvent(new Event('pointerenter'));
+			await nextTick();
+			input.dispatchEvent(new MouseEvent('mouseenter'));
+			await new Promise((resolve) => setTimeout(resolve));
+			return (
+				document.body.querySelector('.p-tooltip-text')?.textContent ?? null
+			);
+		};
+
+		const mountSelect = (props: Record<string, unknown>) =>
+			mount(WtSingleSelect, {
+				props,
+				attachTo: document.body,
+			});
+
+		it('shows the selected label', async () => {
+			const wrapper = mountSelect({
+				options: [
+					{
+						label: 'Selected option',
+					},
+				],
+				modelValue: {
+					label: 'Selected option',
+				},
+			});
+			expect(
+				await hoverTooltip(wrapper.find('.wt-single-select__value').element),
+			).toBe('Selected option');
+		});
+
+		it('shows the placeholder while nothing is selected', async () => {
+			const wrapper = mountSelect({
+				placeholder: 'Placeholder',
+			});
+			expect(
+				await hoverTooltip(
+					wrapper.find('.wt-single-select__placeholder').element,
+				),
+			).toBe('Placeholder');
+		});
 	});
 });

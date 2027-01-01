@@ -4,6 +4,7 @@ import {
 	shallowMount,
 	type VueWrapper,
 } from '@vue/test-utils';
+import { nextTick } from 'vue';
 
 import { PasswordAction } from '../../../enums';
 import WtPassword from '../wt-password.vue';
@@ -432,5 +433,53 @@ describe('WtPassword', () => {
 				})
 				.props('disabled'),
 		).toBe(true);
+	});
+
+	describe('tooltip', () => {
+		afterEach(() => {
+			document.body.innerHTML = '';
+		});
+
+		// [Claude] browser order: pointerenter, then mouseenter (v-tooltip); dispatched by hand,
+		// since wrapper.trigger() skips disabled elements and mouseenter doesn't bubble
+		const hoverTooltip = async (
+			pointerTarget: Element,
+			input: Element = pointerTarget,
+		) => {
+			pointerTarget.dispatchEvent(new Event('pointerenter'));
+			await nextTick();
+			input.dispatchEvent(new MouseEvent('mouseenter'));
+			await new Promise((resolve) => setTimeout(resolve));
+			return (
+				document.body.querySelector('.p-tooltip-text')?.textContent ?? null
+			);
+		};
+
+		const hoverPassword = (props: Record<string, unknown>) => {
+			const wrapper = mount(WtPassword, {
+				props,
+				attachTo: document.body,
+			});
+			return hoverTooltip(
+				wrapper.find('.p-password').element,
+				wrapper.find('input').element,
+			);
+		};
+
+		it('shows the placeholder while the field is empty', async () => {
+			expect(
+				await hoverPassword({
+					placeholder: 'Placeholder',
+				}),
+			).toBe('Placeholder');
+		});
+
+		it('never shows the password itself', async () => {
+			expect(
+				await hoverPassword({
+					modelValue: 'a-very-long-secret-password',
+				}),
+			).toBeNull();
+		});
 	});
 });

@@ -24,6 +24,7 @@
       <p-input-text
         :id="inputId"
         ref="inputText"
+        v-tooltip="tooltipText"
         :model-value="model"
         :disabled="disabled"
         :invalid="invalid"
@@ -203,6 +204,11 @@ const isValueHidden = ref(props.hideInputValue);
 
 const isInputMasked = computed(
 	() => !!model.value?.length && isValueHidden.value,
+);
+
+// [Claude] the value, or the placeholder while it's empty; never a hidden value
+const tooltipText = computed(() =>
+	isInputMasked.value ? '' : model.value || props.placeholder || props.label,
 );
 
 const eyeIconName = computed(() =>
