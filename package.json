@@ -189,7 +189,7 @@
 	},
 	"engines": {
 		"npm": "11",
-		"node": "v24"
+		"node": "v26"
 	},
 	"repository": {
 		"type": "git",

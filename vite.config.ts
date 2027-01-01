@@ -133,6 +133,11 @@ export default (/*{ mode }*/) => {
 			},
 			globals: true,
 			environment: 'happy-dom',
+			// Node 25+ ships its own localStorage, which hides the happy-dom one
+			// and throws without --localstorage-file. Turn it off in test workers.
+			execArgv: [
+				'--no-experimental-webstorage',
+			],
 			setupFiles: [
 				'./tests/config/config.js',
 			],
