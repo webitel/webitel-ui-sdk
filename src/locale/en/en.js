@@ -547,6 +547,8 @@ export default deepmerge(
 				'Password cannot contain special symbols and whitespaces',
 			loginValidator: () => `Enter login in the format name${'@'}domain`,
 			metaApiVersion: 'Should look like vXX.X (e.g., v24.0)',
+			chatGatewayUri:
+				'Use letters (A-Z, a-z), numbers (0-9), "-" and "_" after the leading "/"',
 		},
 		webitelUI: {
 			debugRecorder: {

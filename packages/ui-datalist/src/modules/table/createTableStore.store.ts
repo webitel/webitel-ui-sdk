@@ -277,10 +277,16 @@ export const tableStoreBody = <Entity extends Identifiable>(
 
 	const patchItemProperty = async ({
 		index,
+		id,
 		path,
 		value,
 	}: PatchItemPropertyParams) => {
-		const item = dataList.value[index];
+		const item =
+			id === undefined
+				? dataList.value[index]
+				: dataList.value.find((row) => row.id === id);
+		if (!item) return;
+
 		const changes = {};
 		set(changes, path, value);
 
@@ -427,6 +433,13 @@ export const tableStoreBody = <Entity extends Identifiable>(
 		parentId?: string | number;
 	} = {}) => {
 		if (storeParentId) {
+			if (parentId.value && String(parentId.value) !== String(storeParentId)) {
+				abortLoadsInFlight();
+				dataList.value = [];
+				selected.value = [];
+				aggs.value = undefined;
+				isLoading.value = false;
+			}
 			parentId.value = storeParentId;
 			isNested.value = true;
 		}

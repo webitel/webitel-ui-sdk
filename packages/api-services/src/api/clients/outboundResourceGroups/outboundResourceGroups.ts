@@ -1,4 +1,4 @@
-import deepCopy from 'deep-copy';
+import { cloneDeep } from 'lodash-es';
 import { getOutboundResourceGroupService } from '../../../gen-wire';
 import { getDefaultGetListResponse, getDefaultGetParams } from '../../defaults';
 import {
@@ -34,7 +34,7 @@ const fieldsToSend = [
  * `{ startTimeOfDay, endTimeOfDay }`. `responseHandler` maps them back.
  */
 const preRequestHandler = (item: ApiParams) => {
-	const copy = deepCopy(item);
+	const copy = cloneDeep(item);
 	copy.time = copy.time.map((range: ApiParams) => ({
 		startTimeOfDay: range.start,
 		endTimeOfDay: range.end,

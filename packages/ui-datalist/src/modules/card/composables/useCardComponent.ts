@@ -60,7 +60,7 @@ export const useCardComponent = <
 		originalItemInstance,
 		validationSchema,
 		isLoading,
-		// isSaving, // todo: use me
+		isSaving,
 		error,
 	} = storeToRefs(cardStore);
 
@@ -89,6 +89,7 @@ export const useCardComponent = <
 	const disabledSave = computed<boolean>(
 		() =>
 			!(toValue(hasSaveAccess) ?? true) ||
+			!!isSaving.value ||
 			!isAnyFieldEdited.value ||
 			hasValidationErrors.value,
 	);

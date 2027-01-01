@@ -141,8 +141,9 @@ export const stringifyCaseFilters = (filters: ApiParams) => {
 	const result: string[] = [];
 
 	for (const [key, value] of Object.entries(filters)) {
-		const transformer =
-			filterTransformersMap[key] || filterTransformersMap.others;
+		const transformer = Object.hasOwn(filterTransformersMap, key)
+			? filterTransformersMap[key]
+			: filterTransformersMap.others;
 
 		const strValue = transformer(value, key);
 

@@ -6,6 +6,7 @@ import type {
 import type { Ref } from 'vue';
 
 import type { IFiltersManager } from '../filters';
+import type { FiltersManagerConfig } from '../filters/classes/FiltersManager';
 import type { DatalistStoreProviderType } from './StoreProvider';
 
 /**
@@ -55,11 +56,13 @@ export interface useTableStoreConfig<Entity> {
 	disablePersistence?: boolean | [];
 	storeType?: DatalistStoreProviderType;
 	isAppendDataList?: boolean;
+	filtersManagerConfig?: FiltersManagerConfig;
 	// etagMode: boolean;
 }
 
 export interface PatchItemPropertyParams {
 	index: number;
+	id?: string | number;
 	path: string;
 	value: unknown;
 }

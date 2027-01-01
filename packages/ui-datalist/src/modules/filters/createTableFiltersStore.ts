@@ -79,14 +79,16 @@ export const tableFiltersStoreBody = (
 			/* use custom .fromString() logic, provided by FiltersManager */
 			onRestore: async (restore, name) => {
 				isRestoring.value = true;
-				const snapshotStr = await restore(name);
-				/*
+				try {
+					const snapshotStr = await restore(name);
+					/*
         snapshot as string because we know that filtersManager.toString() returns string,
          not string[]
          */
-				if (snapshotStr) filtersManager.fromString(snapshotStr as string);
-
-				isRestoring.value = false;
+					if (snapshotStr) filtersManager.fromString(snapshotStr as string);
+				} finally {
+					isRestoring.value = false;
+				}
 			},
 		});
 

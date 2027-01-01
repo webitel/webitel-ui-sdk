@@ -64,6 +64,7 @@ export default (/*{ mode }*/) => {
 			   through one is invisible to components resolved through the other */
 			dedupe: [
 				'pinia',
+				'vue-router',
 			],
 		},
 		plugins: [

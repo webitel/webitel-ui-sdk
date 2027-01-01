@@ -15,6 +15,7 @@ import {
 	snakeToCamel,
 	starToSearch,
 } from '../../transformers';
+import { encodePathParam } from '../../url/requestUrl';
 import type { ApiId, ApiParams, PatchItemParams } from './types';
 
 const permissionsUrl = 'acl';
@@ -24,20 +25,20 @@ export const handlePermissionsList = (items: ApiParams[]) => {
 		...item,
 		access: {
 			x: {
-				id: (item.granted.match(/x/g) || []).length + 1,
-				rule: 'x'.repeat((item.granted.match(/x/g) || []).length),
+				id: ((item.granted ?? '').match(/x/g) || []).length + 1,
+				rule: 'x'.repeat(((item.granted ?? '').match(/x/g) || []).length),
 			},
 			r: {
-				id: (item.granted.match(/r/g) || []).length + 1,
-				rule: 'r'.repeat((item.granted.match(/r/g) || []).length),
+				id: ((item.granted ?? '').match(/r/g) || []).length + 1,
+				rule: 'r'.repeat(((item.granted ?? '').match(/r/g) || []).length),
 			},
 			w: {
-				id: (item.granted.match(/w/g) || []).length + 1,
-				rule: 'w'.repeat((item.granted.match(/w/g) || []).length),
+				id: ((item.granted ?? '').match(/w/g) || []).length + 1,
+				rule: 'w'.repeat(((item.granted ?? '').match(/w/g) || []).length),
 			},
 			d: {
-				id: (item.granted.match(/d/g) || []).length + 1,
-				rule: 'd'.repeat((item.granted.match(/d/g) || []).length),
+				id: ((item.granted ?? '').match(/d/g) || []).length + 1,
+				rule: 'd'.repeat(((item.granted ?? '').match(/d/g) || []).length),
 			},
 		},
 	}));
@@ -98,7 +99,7 @@ export const generatePermissionsApi = (baseUrl: string) => {
 			toAclFields,
 			sanitize(fieldsToSend),
 			camelToSnake(),
-			generateUrl(`${baseUrl}/${parentId}/${permissionsUrl}`),
+			generateUrl(`${baseUrl}/${encodePathParam(parentId)}/${permissionsUrl}`),
 		]);
 		try {
 			const response = await instance.get(url);
@@ -124,7 +125,7 @@ export const generatePermissionsApi = (baseUrl: string) => {
 		const body = applyTransform(changes, [
 			camelToSnake(),
 		]);
-		const url = `${baseUrl}/${id}/${permissionsUrl}`;
+		const url = `${baseUrl}/${encodePathParam(id)}/${permissionsUrl}`;
 		try {
 			const response = await instance.patch(url, body);
 			return applyTransform(response.data, [

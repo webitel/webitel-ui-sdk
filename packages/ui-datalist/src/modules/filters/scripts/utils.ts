@@ -9,16 +9,16 @@ export const filterValueToSnapshotKey = (name: FilterName): string =>
 	`${name}_val`;
 
 const filterLabelFromSnapshotKey = (snapshotKey: string): FilterName =>
-	snapshotKey.replace('_lbl', '');
+	snapshotKey.slice(0, -'_lbl'.length);
 
 const filterValueFromSnapshotKey = (snapshotKey: string): FilterName =>
-	snapshotKey.replace('_val', '');
+	snapshotKey.slice(0, -'_val'.length);
 
 const isLabelSnapshotKey = (snapshotKey: string): boolean =>
-	snapshotKey.includes('_lbl');
+	snapshotKey.endsWith('_lbl');
 
 const isValueSnapshotKey = (snapshotKey: string): boolean =>
-	snapshotKey.includes('_val');
+	snapshotKey.endsWith('_val');
 
 export const filterNameFromSnapshotKey = (
 	snapshotKey: string,

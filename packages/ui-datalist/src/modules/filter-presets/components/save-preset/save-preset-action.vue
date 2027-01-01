@@ -159,9 +159,11 @@ const handlePresetOverwriteConfirmation = async ({
 	onCompleted,
 }: SubmitConfig) => {
 	try {
+		const name = presetToOverwriteWith.value?.name;
 		const { items } = await getPresetList(
 			{
-				search: presetToOverwriteWith.value?.name,
+				search: name,
+				size: 1000,
 				presetNamespace: props.namespace,
 			},
 			{
@@ -170,9 +172,19 @@ const handlePresetOverwriteConfirmation = async ({
 				},
 			},
 		);
-		const { id: existingPresetId } = items[0];
+		const existingPreset = items?.find(
+			(item: EnginePresetQuery) => item.name === name,
+		);
+		if (!existingPreset) {
+			const error = new Error(`Preset "${name}" was not found`);
+			eventBus?.$emit('notification', {
+				type: 'error',
+				text: error.message,
+			});
+			throw error;
+		}
 		await updatePreset({
-			id: existingPresetId,
+			id: existingPreset.id,
 			item: {
 				...presetToOverwriteWith.value,
 			},

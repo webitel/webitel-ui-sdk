@@ -9,6 +9,13 @@ import { usePersistedStorage } from '../persist/usePersistedStorage';
 import type { Identifiable } from '../types/createDatalistStore.types';
 import type { useTableStoreConfig } from '../types/tableStore.types';
 
+const MAX_RESTORED_PAGE_SIZE = 1000;
+
+const toPositiveInteger = (value: unknown) => {
+	const number = Number(value);
+	return Number.isSafeInteger(number) && number > 0 ? number : undefined;
+};
+
 export const tablePaginationStoreBody = (namespace?: string) => {
 	const page = ref(1);
 	const size = ref(10);
@@ -53,9 +60,8 @@ export const tablePaginationStoreBody = (namespace?: string) => {
 				});
 			},
 			onRestore: async (restore, name) => {
-				const value = await restore(name);
-				const numValue = Number(value);
-				if (numValue) page.value = numValue;
+				const restored = toPositiveInteger(await restore(name));
+				if (restored) page.value = restored;
 			},
 		});
 
@@ -75,9 +81,8 @@ export const tablePaginationStoreBody = (namespace?: string) => {
 				});
 			},
 			onRestore: async (restore, name) => {
-				const value = await restore(name);
-				const numValue = Number(value);
-				if (numValue) size.value = numValue;
+				const restored = toPositiveInteger(await restore(name));
+				if (restored) size.value = Math.min(restored, MAX_RESTORED_PAGE_SIZE);
 			},
 		});
 

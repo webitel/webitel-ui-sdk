@@ -49,6 +49,7 @@ const {
 	updateSort,
 	changeAccessMode,
 	addRolePermissions,
+	removeRolePermissions,
 	$reset,
 } = permissionsStore;
 
@@ -80,6 +81,7 @@ const tabContentProps = computed(() => ({
 	changeAccessMode,
 	existingGranteeIds: existingGranteeIds.value,
 	addRolePermissions,
+	removeRolePermissions,
 	access: props.access,
 }));
 </script>

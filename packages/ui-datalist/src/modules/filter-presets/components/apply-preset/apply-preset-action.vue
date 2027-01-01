@@ -94,7 +94,6 @@ import { EnginePresetQuery } from 'webitel-sdk';
 
 import { AnyFilterConfig } from '../../../filters/modules/filterConfig/classes/FilterConfig';
 import PresetQueryAPI from '../../api/PresetQuery';
-import type { PresetSnapshot } from '../../types/PresetSnapshot';
 import PresetPreview from './preset-preview.vue';
 
 const props = defineProps<{
@@ -250,7 +249,7 @@ const updatePreset = async ({
 				...preset,
 			},
 			id: Number(preset.id),
-			namespace: (preset.preset as PresetSnapshot | undefined)?.namespace ?? '',
+			namespace: props.namespace,
 		});
 		eventBus?.$emit('notification', {
 			type: 'success',

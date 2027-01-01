@@ -13,6 +13,7 @@ import CaseSlaConditionFilterValuePreview from './case-sla-condition-filter-valu
 
 class CaseSlaConditionFilterConfig extends WtSysTypeFilterConfig {
 	readonly name = FilterOption.CaseSlaCondition;
+	readonly accessObject = WtObject.Slas;
 	valueInputComponent = CaseSlaConditionFilterValueField;
 	valuePreviewComponent = CaseSlaConditionFilterValuePreview;
 

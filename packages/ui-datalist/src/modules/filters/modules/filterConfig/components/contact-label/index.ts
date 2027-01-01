@@ -14,6 +14,7 @@ import ContactLabelFilterValuePreview from './contact-label-filter-value-preview
 
 class ContactLabelFilterConfig extends WtSysTypeFilterConfig {
 	readonly name = FilterOption.ContactLabel;
+	readonly accessObject = WtObject.Contact;
 	valueInputComponent = ContactLabelFilterValueField;
 	valuePreviewComponent = ContactLabelFilterValuePreview;
 

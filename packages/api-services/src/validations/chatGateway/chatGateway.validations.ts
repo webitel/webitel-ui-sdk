@@ -316,6 +316,9 @@ const providerRules = (
 	}
 };
 
+const isChannelUri = (value: unknown) =>
+	!isFilled(value) || /^\/?[A-Za-z0-9_-]+$/.test(String(value));
+
 const URI_MIN_LENGTH = 3;
 
 /**
@@ -434,6 +437,10 @@ export const chatGatewaySchema = z
 					});
 				}
 			}
+		}
+
+		if (!isChannelUri(gateway.uri)) {
+			addIssue('uri', i18nIssue('chatGatewayUri'));
 		}
 
 		if (gateway.uri && gateway.uri.length < URI_MIN_LENGTH) {

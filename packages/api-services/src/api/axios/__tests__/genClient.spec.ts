@@ -39,7 +39,7 @@ describe('genClient', () => {
 		const fallback = getDefaultAxiosInstance();
 
 		expect(typeof fallback.get).toBe('function');
-		expect(fallback.defaults.headers['X-Webitel-Access']).toBeDefined();
+		expect(fallback.defaults.allowAbsoluteUrls).toBe(false);
 	});
 
 	/*
